@@ -14,6 +14,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#102b3f">
+
   <link rel="icon" type="image/webp" href="logo-icon.webp">
 
   <title>شركة الأفضل | عزل الأسطح وكشف تسربات المياه بالمدينة المنورة</title>
@@ -33,7 +34,9 @@
     }
 
     * {box-sizing:border-box}
+
     html {scroll-behavior:smooth}
+
     body {
       margin:0;
       font-family:Tahoma,Arial,sans-serif;
@@ -43,7 +46,11 @@
     }
 
     a {text-decoration:none;color:inherit}
-    .container {width:min(1140px,92%);margin:auto}
+
+    .container {
+      width:min(1140px,92%);
+      margin:auto;
+    }
 
     .topbar {
       background:#0b2131;
@@ -113,9 +120,20 @@
       cursor:pointer;
     }
 
-    .btn-gold {background:var(--gold);color:#152b39}
-    .btn-gold:hover {background:#e5b968;transform:translateY(-2px)}
-    .btn-outline {border:1px solid #ffffff80;color:#fff}
+    .btn-gold {
+      background:var(--gold);
+      color:#152b39;
+    }
+
+    .btn-gold:hover {
+      background:#e5b968;
+      transform:translateY(-2px);
+    }
+
+    .btn-outline {
+      border:1px solid #ffffff80;
+      color:#fff;
+    }
 
     .hero {
       background:linear-gradient(105deg,rgba(9,31,47,.94),rgba(17,58,81,.82)),url('roof-insulation.jpg') center/cover;
@@ -139,14 +157,51 @@
       box-shadow:0 0 0 55px #ffffff08,0 0 0 110px #ffffff05;
     }
 
-    .hero-content {max-width:760px;position:relative;z-index:1}
-    .eyebrow {color:#f0c77e;font-size:14px;font-weight:700;letter-spacing:.3px}
-    h1 {font-size:clamp(34px,5vw,57px);line-height:1.25;margin:16px 0;letter-spacing:-1px}
-    .hero p {font-size:18px;color:#e0e9ee;max-width:650px;margin:0 0 28px;line-height:2}
-    .hero-actions {display:flex;gap:12px;flex-wrap:wrap}
-    .hero-note {margin-top:28px;color:#d4e0e6;font-size:13px}
+    .hero-content {
+      max-width:760px;
+      position:relative;
+      z-index:1;
+    }
 
-    .trust-strip {background:var(--cream);padding:22px 0}
+    .eyebrow {
+      color:#f0c77e;
+      font-size:14px;
+      font-weight:700;
+      letter-spacing:.3px;
+    }
+
+    h1 {
+      font-size:clamp(34px,5vw,57px);
+      line-height:1.25;
+      margin:16px 0;
+      letter-spacing:-1px;
+    }
+
+    .hero p {
+      font-size:18px;
+      color:#e0e9ee;
+      max-width:650px;
+      margin:0 0 28px;
+      line-height:2;
+    }
+
+    .hero-actions {
+      display:flex;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+
+    .hero-note {
+      margin-top:28px;
+      color:#d4e0e6;
+      font-size:13px;
+    }
+
+    .trust-strip {
+      background:var(--cream);
+      padding:22px 0;
+    }
+
     .trust-grid {
       display:grid;
       grid-template-columns:repeat(3,1fr);
@@ -154,16 +209,40 @@
       text-align:center;
     }
 
-    .trust-grid strong {display:block;color:var(--navy);font-size:15px}
-    .trust-grid span {color:var(--muted);font-size:12px}
+    .trust-grid strong {
+      display:block;
+      color:var(--navy);
+      font-size:15px;
+    }
+
+    .trust-grid span {
+      color:var(--muted);
+      font-size:12px;
+    }
 
     section {padding:76px 0}
-    .section-head {text-align:center;max-width:700px;margin:0 auto 44px}
+
+    .section-head {
+      text-align:center;
+      max-width:700px;
+      margin:0 auto 44px;
+    }
+
     .section-head .eyebrow {color:#b17a2e}
-    .section-head h2 {font-size:clamp(27px,3.4vw,38px);color:var(--navy);margin:8px 0}
-    .section-head p {color:var(--muted);margin:0}
+
+    .section-head h2 {
+      font-size:clamp(27px,3.4vw,38px);
+      color:var(--navy);
+      margin:8px 0;
+    }
+
+    .section-head p {
+      color:var(--muted);
+      margin:0;
+    }
 
     .services {background:#fff}
+
     .cards {
       display:grid;
       grid-template-columns:repeat(3,1fr);
@@ -181,7 +260,10 @@
       transition:.2s;
     }
 
-    .card:hover {transform:translateY(-4px);box-shadow:0 15px 34px #102b3f12}
+    .card:hover {
+      transform:translateY(-4px);
+      box-shadow:0 15px 34px #102b3f12;
+    }
 
     .card:before {
       content:"";
@@ -208,10 +290,20 @@
       margin-bottom:15px;
     }
 
-    .card h3 {margin:0 0 8px;color:var(--navy);font-size:19px}
-    .card p {margin:0;color:var(--muted);font-size:14px}
+    .card h3 {
+      margin:0 0 8px;
+      color:var(--navy);
+      font-size:19px;
+    }
+
+    .card p {
+      margin:0;
+      color:var(--muted);
+      font-size:14px;
+    }
 
     .about {background:var(--cream)}
+
     .about-grid {
       display:grid;
       grid-template-columns:1fr 1fr;
@@ -248,13 +340,39 @@
       box-shadow:0 0 0 24px #ffffff08,0 0 0 48px #ffffff05;
     }
 
-    .about-panel .big {font-size:45px;color:var(--gold);font-weight:900}
-    .about h2 {font-size:34px;color:var(--navy);line-height:1.35}
-    .about p {color:var(--muted)}
-    .checks {display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
-    .checks span:before {content:"✓";color:var(--green);font-weight:900;margin-left:8px}
+    .about-panel .big {
+      font-size:45px;
+      color:var(--gold);
+      font-weight:900;
+    }
 
-    .leaks {background:var(--navy);color:#fff}
+    .about h2 {
+      font-size:34px;
+      color:var(--navy);
+      line-height:1.35;
+    }
+
+    .about p {color:var(--muted)}
+
+    .checks {
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:12px;
+      margin-top:20px;
+    }
+
+    .checks span:before {
+      content:"✓";
+      color:var(--green);
+      font-weight:900;
+      margin-left:8px;
+    }
+
+    .leaks {
+      background:var(--navy);
+      color:#fff;
+    }
+
     .leaks .section-head h2 {color:#fff}
     .leaks .section-head p {color:#d3dfe5}
 
@@ -272,12 +390,27 @@
       background:#ffffff08;
     }
 
-    .leak-box h3 {font-size:24px;margin-top:0}
+    .leak-box h3 {
+      font-size:24px;
+      margin-top:0;
+    }
+
     .leak-box p {color:#d4e0e6}
-    .leak-points {display:grid;grid-template-columns:1fr 1fr;gap:14px}
-    .leak-points div {background:#ffffff0d;padding:14px;border-radius:10px}
+
+    .leak-points {
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:14px;
+    }
+
+    .leak-points div {
+      background:#ffffff0d;
+      padding:14px;
+      border-radius:10px;
+    }
 
     .areas {background:#fff}
+
     .area-pill {
       display:inline-block;
       padding:9px 17px;
@@ -289,6 +422,7 @@
     }
 
     .faq {background:var(--cream)}
+
     details {
       background:#fff;
       border:1px solid #e9e7e0;
@@ -297,8 +431,16 @@
       margin:10px 0;
     }
 
-    summary {cursor:pointer;font-weight:800;color:var(--navy)}
-    details p {color:var(--muted);margin-bottom:0}
+    summary {
+      cursor:pointer;
+      font-weight:800;
+      color:var(--navy);
+    }
+
+    details p {
+      color:var(--muted);
+      margin-bottom:0;
+    }
 
     .cta {
       background:linear-gradient(115deg,#173d54,#0d293c);
@@ -307,8 +449,16 @@
       padding:65px 0;
     }
 
-    .cta h2 {font-size:34px;margin:0 0 8px}
-    .cta p {color:#d7e2e8;margin:0 0 22px}
+    .cta h2 {
+      font-size:34px;
+      margin:0 0 8px;
+    }
+
+    .cta p {
+      color:#d7e2e8;
+      margin:0 0 22px;
+    }
+
     .cta .btn {min-width:230px}
 
     footer {
@@ -337,7 +487,12 @@
       box-shadow:0 18px 45px #0003;
     }
 
-    .photo-frame img {display:block;width:100%;height:100%;object-fit:cover}
+    .photo-frame img {
+      display:block;
+      width:100%;
+      height:100%;
+      object-fit:cover;
+    }
 
     .photo-frame:after {
       content:"";
@@ -355,7 +510,8 @@
 
     .leak-photo {min-height:300px}
 
-    /* Lead request form */
+    /* Lead form */
+
     .lead-section {background:var(--cream)}
 
     .lead-form {
@@ -374,9 +530,19 @@
       gap:16px;
     }
 
-    .lead-field {display:flex;flex-direction:column;gap:7px}
+    .lead-field {
+      display:flex;
+      flex-direction:column;
+      gap:7px;
+    }
+
     .lead-field.full {grid-column:1/-1}
-    .lead-field label {font-weight:700;color:var(--navy);font-size:14px}
+
+    .lead-field label {
+      font-weight:700;
+      color:var(--navy);
+      font-size:14px;
+    }
 
     .lead-field input,
     .lead-field select,
@@ -397,7 +563,10 @@
       border-color:var(--gold);
     }
 
-    .lead-field textarea {min-height:110px;resize:vertical}
+    .lead-field textarea {
+      min-height:110px;
+      resize:vertical;
+    }
 
     .lead-submit {
       width:100%;
@@ -406,7 +575,10 @@
       font-weight:800;
     }
 
-    .lead-submit:disabled {opacity:.65;cursor:not-allowed}
+    .lead-submit:disabled {
+      opacity:.65;
+      cursor:not-allowed;
+    }
 
     .lead-status {
       margin-top:15px;
@@ -415,12 +587,64 @@
     }
 
     .lead-status.error {color:#b42318}
-    .lead-status.success {color:var(--green)}
 
     .turnstile-wrap {
       display:flex;
       justify-content:center;
       overflow:hidden;
+    }
+
+    /* Success message */
+
+    .success-message {
+      background:#f0faf4;
+      border:1px solid #c8ead5;
+      border-radius:14px;
+      padding:24px 18px;
+      text-align:center;
+      color:#174d35;
+      margin-top:18px;
+      animation:successAppear .35s ease;
+    }
+
+    .success-icon {
+      width:55px;
+      height:55px;
+      margin:0 auto 12px;
+      border-radius:50%;
+      background:#16845f;
+      color:white;
+      font-size:32px;
+      line-height:55px;
+      font-weight:bold;
+    }
+
+    .success-message h3 {
+      color:#16845f;
+      margin:8px 0;
+      font-size:22px;
+    }
+
+    .success-message p {
+      margin:8px 0;
+      line-height:1.9;
+    }
+
+    .success-message small {
+      display:block;
+      margin-top:14px;
+      color:#64727b;
+    }
+
+    @keyframes successAppear {
+      from {
+        opacity:0;
+        transform:translateY(8px);
+      }
+      to {
+        opacity:1;
+        transform:translateY(0);
+      }
     }
 
     @media(max-width:800px) {
@@ -431,9 +655,13 @@
       .brand-mark {width:158px;height:58px}
       .hero {padding:70px 0}
       .cards {grid-template-columns:repeat(2,1fr)}
-      .about-grid,.leak-grid {grid-template-columns:1fr;gap:25px}
+      .about-grid,.leak-grid {
+        grid-template-columns:1fr;
+        gap:25px;
+      }
       .trust-grid {grid-template-columns:1fr}
       .leak-photo {min-height:240px}
+
       .mobile-call {
         display:flex;
         position:fixed;
@@ -464,9 +692,20 @@
       .lead-form {padding:20px}
     }
 
-    .brand-logo {width:52px;height:52px;object-fit:contain;display:block}
+    .brand-logo {
+      width:52px;
+      height:52px;
+      object-fit:contain;
+      display:block;
+    }
+
     .mobile-call {letter-spacing:.2px}
-    a:focus-visible,summary:focus-visible {outline:3px solid var(--gold);outline-offset:3px}
+
+    a:focus-visible,
+    summary:focus-visible {
+      outline:3px solid var(--gold);
+      outline-offset:3px;
+    }
   </style>
 </head>
 
@@ -481,6 +720,7 @@
 
   <header>
     <div class="container nav">
+
       <a class="brand" href="#home" aria-label="شركة الأفضل">
         <img class="brand-mark" src="logo-horizontal.webp" alt="شركة الأفضل لخدمات كشف التسربات والعوازل">
       </a>
@@ -496,6 +736,7 @@
       </nav>
 
       <a class="btn btn-gold" href="tel:0596600434">☎ اتصل الآن</a>
+
     </div>
   </header>
 
@@ -504,52 +745,124 @@
     <section class="hero" id="home">
       <div class="container">
         <div class="hero-content">
+
           <div class="eyebrow">حلول متكاملة لحماية المباني في المدينة المنورة</div>
+
           <h1>عزل متقن اليوم…<br>حماية تدوم لسنوات</h1>
-          <p>شركة الأفضل تقدم خدمات العزل المائي والحراري وعزل الفوم والبولي يوريثان والخزانات، بالإضافة إلى كشف تسربات المياه، بحلول تناسب احتياج منشأتك.</p>
+
+          <p>
+            شركة الأفضل تقدم خدمات العزل المائي والحراري وعزل الفوم والبولي يوريثان والخزانات، بالإضافة إلى كشف تسربات المياه، بحلول تناسب احتياج منشأتك.
+          </p>
 
           <div class="hero-actions">
             <a class="btn btn-gold" href="tel:0596600434">☎ اتصل الآن 0596600434</a>
-            <a class="btn btn-outline" href="https://wa.me/966596600434?text=%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1%20%D8%B9%D9%86%20%D8%AE%D8%AF%D9%85%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B9%D8%B2%D9%84">تواصل عبر واتساب</a>
+
+            <a class="btn btn-outline" href="https://wa.me/966596600434?text=%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1%20%D8%B9%D9%86%20%D8%AE%D8%AF%D9%85%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B9%D8%B2%D9%84">
+              تواصل عبر واتساب
+            </a>
           </div>
 
-          <div class="hero-note">نخدم المدينة المنورة — تواصل معنا لتحديد الخدمة المناسبة.</div>
+          <div class="hero-note">
+            نخدم المدينة المنورة — تواصل معنا لتحديد الخدمة المناسبة.
+          </div>
+
         </div>
       </div>
     </section>
 
     <div class="trust-strip">
       <div class="container trust-grid">
-        <div><strong>حلول متنوعة للعزل</strong><span>اختيار النظام المناسب لطبيعة المكان</span></div>
-        <div><strong>اهتمام بالتفاصيل</strong><span>تنفيذ منظم وفق متطلبات الموقع</span></div>
-        <div><strong>تواصل مباشر</strong><span>اتصل بنا للاستفسار وطلب الخدمة</span></div>
+        <div>
+          <strong>حلول متنوعة للعزل</strong>
+          <span>اختيار النظام المناسب لطبيعة المكان</span>
+        </div>
+
+        <div>
+          <strong>اهتمام بالتفاصيل</strong>
+          <span>تنفيذ منظم وفق متطلبات الموقع</span>
+        </div>
+
+        <div>
+          <strong>تواصل مباشر</strong>
+          <span>اتصل بنا للاستفسار وطلب الخدمة</span>
+        </div>
       </div>
     </div>
 
     <section class="services" id="services">
       <div class="container">
+
         <div class="section-head">
           <div class="eyebrow">خدمات شركة الأفضل</div>
           <h2>كل خدمات العزل في مكان واحد</h2>
-          <p>نوفر خيارات متعددة لحماية الأسطح والخزانات والمباني من المياه والحرارة، مع تحديد الحل الأنسب بعد معاينة الاحتياج.</p>
+          <p>
+            نوفر خيارات متعددة لحماية الأسطح والخزانات والمباني من المياه والحرارة، مع تحديد الحل الأنسب بعد معاينة الاحتياج.
+          </p>
         </div>
 
         <div class="cards">
-          <article class="card"><div class="ico">💧</div><h3>العزل المائي</h3><p>حلول للحد من تسرب المياه والرطوبة وحماية الأسطح والحمامات والمنشآت.</p></article>
-          <article class="card"><div class="ico">☀️</div><h3>العزل الحراري</h3><p>أنظمة تساعد على تقليل انتقال الحرارة وتحسين راحة المبنى وكفاءة التكييف.</p></article>
-          <article class="card"><div class="ico">🏠</div><h3>عزل الفوم</h3><p>عزل بالرش لتغطية الأسطح والمساحات وفق طبيعة الموقع وسماكة النظام المطلوبة.</p></article>
-          <article class="card"><div class="ico">🧪</div><h3>عزل البولي يوريثان</h3><p>حلول بولي يوريثان للعزل الحراري والمائي بحسب مواصفات المادة وطريقة التطبيق.</p></article>
-          <article class="card"><div class="ico">🚰</div><h3>عزل الخزانات</h3><p>عزل الخزانات من الداخل أو الخارج لحمايتها من التسرب والعوامل المؤثرة.</p></article>
-          <article class="card"><div class="ico">🔍</div><h3>كشف تسربات المياه</h3><p>فحص مصادر التسرب وتحديد موضع المشكلة بأجهزة ووسائل فحص مناسبة.</p></article>
-          <article class="card"><div class="ico">🏢</div><h3>عزل الأسطح</h3><p>حلول للأسطح المكشوفة والمباني للحد من تأثير المياه والحرارة.</p></article>
-          <article class="card"><div class="ico">🛁</div><h3>عزل الحمامات</h3><p>حماية أرضيات الحمامات والمناطق الرطبة قبل التشطيب أو عند التجديد.</p></article>
-          <article class="card"><div class="ico">🧱</div><h3>أنظمة عزل متنوعة</h3><p>خيارات أخرى للعزل حسب طبيعة المبنى والسطح ومتطلبات المشروع.</p></article>
+
+          <article class="card">
+            <div class="ico">💧</div>
+            <h3>العزل المائي</h3>
+            <p>حلول للحد من تسرب المياه والرطوبة وحماية الأسطح والحمامات والمنشآت.</p>
+          </article>
+
+          <article class="card">
+            <div class="ico">☀️</div>
+            <h3>العزل الحراري</h3>
+            <p>أنظمة تساعد على تقليل انتقال الحرارة وتحسين راحة المبنى وكفاءة التكييف.</p>
+          </article>
+
+          <article class="card">
+            <div class="ico">🏠</div>
+            <h3>عزل الفوم</h3>
+            <p>عزل بالرش لتغطية الأسطح والمساحات وفق طبيعة الموقع وسماكة النظام المطلوبة.</p>
+          </article>
+
+          <article class="card">
+            <div class="ico">🧪</div>
+            <h3>عزل البولي يوريثان</h3>
+            <p>حلول بولي يوريثان للعزل الحراري والمائي بحسب مواصفات المادة وطريقة التطبيق.</p>
+          </article>
+
+          <article class="card">
+            <div class="ico">🚰</div>
+            <h3>عزل الخزانات</h3>
+            <p>عزل الخزانات من الداخل أو الخارج لحمايتها من التسرب والعوامل المؤثرة.</p>
+          </article>
+
+          <article class="card">
+            <div class="ico">🔍</div>
+            <h3>كشف تسربات المياه</h3>
+            <p>فحص مصادر التسرب وتحديد موضع المشكلة بأجهزة ووسائل فحص مناسبة.</p>
+          </article>
+
+          <article class="card">
+            <div class="ico">🏢</div>
+            <h3>عزل الأسطح</h3>
+            <p>حلول للأسطح المكشوفة والمباني للحد من تأثير المياه والحرارة.</p>
+          </article>
+
+          <article class="card">
+            <div class="ico">🛁</div>
+            <h3>عزل الحمامات</h3>
+            <p>حماية أرضيات الحمامات والمناطق الرطبة قبل التشطيب أو عند التجديد.</p>
+          </article>
+
+          <article class="card">
+            <div class="ico">🧱</div>
+            <h3>أنظمة عزل متنوعة</h3>
+            <p>خيارات أخرى للعزل حسب طبيعة المبنى والسطح ومتطلبات المشروع.</p>
+          </article>
+
         </div>
       </div>
     </section>
 
     <section class="services" id="our-work" style="background:var(--cream)">
       <div class="container">
+
         <div class="section-head">
           <div class="eyebrow">من أعمالنا وخدماتنا</div>
           <h2>حلول العزل وكشف التسربات</h2>
@@ -557,22 +870,31 @@
         </div>
 
         <div class="cards" style="grid-template-columns:repeat(2,1fr)">
+
           <div class="photo-frame" style="height:320px">
             <img src="roof-insulation.jpg" alt="أعمال عزل الأسطح والعزل المائي والفوم في موقع العمل">
           </div>
+
           <div class="photo-frame" style="height:320px">
             <img src="leak-detection.jpg" alt="فني شركة الأفضل أثناء فحص تسربات المياه">
           </div>
+
         </div>
       </div>
     </section>
 
     <section class="about" id="about">
       <div class="container about-grid">
+
         <div>
           <div class="eyebrow">من نحن</div>
+
           <h2>شركة الأفضل لخدمات العزل وكشف التسربات</h2>
-          <p>نساعد أصحاب المنازل والمنشآت في المدينة المنورة على اختيار حلول مناسبة للعزل ومعالجة مشكلات تسرب المياه. نبدأ بفهم المشكلة وطبيعة الموقع، ثم نوضح الخدمة المقترحة قبل التنفيذ.</p>
+
+          <p>
+            نساعد أصحاب المنازل والمنشآت في المدينة المنورة على اختيار حلول مناسبة للعزل ومعالجة مشكلات تسرب المياه. نبدأ بفهم المشكلة وطبيعة الموقع، ثم نوضح الخدمة المقترحة قبل التنفيذ.
+          </p>
+
           <div class="checks">
             <span>خدمات للمنازل والمنشآت</span>
             <span>خيارات عزل متعددة</span>
@@ -587,11 +909,13 @@
           <p>تواصل معنا واشرح احتياجك، وسنساعدك في معرفة الخدمة المناسبة لموقعك.</p>
           <a class="btn btn-gold" href="tel:0596600434">اطلب استشارة هاتفية</a>
         </div>
+
       </div>
     </section>
 
     <section class="leaks" id="leaks">
       <div class="container">
+
         <div class="section-head">
           <div class="eyebrow">كشف تسربات المياه</div>
           <h2>اكتشف التسرب قبل أن تتفاقم المشكلة</h2>
@@ -599,9 +923,12 @@
         </div>
 
         <div class="leak-grid">
+
           <div class="leak-box">
             <h3>متى تحتاج إلى فحص تسربات المياه؟</h3>
-            <p>إذا لاحظت ارتفاعاً غير معتاد في استهلاك المياه، أو بقع رطوبة، أو تقشر دهان، أو آثار مياه على الجدران والأسقف، فقد تحتاج إلى فحص مصدر المشكلة.</p>
+            <p>
+              إذا لاحظت ارتفاعاً غير معتاد في استهلاك المياه، أو بقع رطوبة، أو تقشر دهان، أو آثار مياه على الجدران والأسقف، فقد تحتاج إلى فحص مصدر المشكلة.
+            </p>
             <a class="btn btn-gold" href="tel:0596600434">اتصل لطلب الفحص</a>
           </div>
 
@@ -615,12 +942,14 @@
             <div>🏠 فحص المنازل والمنشآت</div>
             <div>🛠️ اقتراح طريقة المعالجة</div>
           </div>
+
         </div>
       </div>
     </section>
 
     <section class="areas" id="areas">
       <div class="container">
+
         <div class="section-head">
           <div class="eyebrow">نطاق خدماتنا</div>
           <h2>نخدم المدينة المنورة</h2>
@@ -632,12 +961,14 @@
           <span class="area-pill">الأحياء داخل المدينة</span>
           <span class="area-pill">المنازل والمنشآت</span>
         </div>
+
       </div>
     </section>
 
     <!-- Lead request form -->
     <section class="lead-section" id="request">
       <div class="container">
+
         <div class="section-head">
           <div class="eyebrow">اطلب خدمتك الآن</div>
           <h2>احجز خدمة العزل أو كشف التسربات</h2>
@@ -648,9 +979,11 @@
           class="lead-form"
           id="leadForm"
           method="POST"
-          action="https://script.google.com/macros/s/AKfycby1yxfRDLvRyWQoZJ7ZnIF8eUuXjoaOm7N-M0rqrgJmyndGio9xPaEAMLdKbAbg4ihxHA/exec"
+          action="https://script.google.com/macros/s/AKfycbyzt67TuxuyZGQvWK8baGdDT6-U5vovp5b_-dgq-Eez4xzrLf7k7xGzxddsXAun8qLuWQ/exec"
           target="leadResponseFrame"
+          novalidate
         >
+
           <div class="lead-grid">
 
             <div class="lead-field">
@@ -659,27 +992,32 @@
                 type="text"
                 id="leadName"
                 name="name"
-                maxlength="100"
+                maxlength="60"
+                minlength="2"
                 required
-                placeholder="اكتب اسمك"
+                autocomplete="name"
+                placeholder="اكتب اسمك الحقيقي"
               >
             </div>
 
             <div class="lead-field">
-              <label for="leadPhone">رقم الجوال *</label>
+              <label for="leadPhone">رقم الجوال السعودي *</label>
               <input
                 type="tel"
                 id="leadPhone"
                 name="phone"
-                maxlength="25"
+                maxlength="16"
                 required
                 inputmode="tel"
+                autocomplete="tel"
                 placeholder="05xxxxxxxx"
               >
+              <small class="muted">مثال: 05xxxxxxxx أو +9665xxxxxxxx</small>
             </div>
 
             <div class="lead-field">
               <label for="leadService">الخدمة المطلوبة *</label>
+
               <select id="leadService" name="service" required>
                 <option value="">اختر الخدمة</option>
                 <option value="كشف تسربات المياه">كشف تسربات المياه</option>
@@ -700,7 +1038,8 @@
                 type="text"
                 id="leadNeighborhood"
                 name="neighborhood"
-                maxlength="150"
+                maxlength="100"
+                minlength="2"
                 required
                 placeholder="اكتب اسم الحي"
               >
@@ -711,9 +1050,10 @@
               <textarea
                 id="leadNotes"
                 name="notes"
-                maxlength="1000"
+                maxlength="500"
                 placeholder="اشرح لنا المشكلة أو تفاصيل الخدمة المطلوبة"
               ></textarea>
+              <small class="muted">الحد الأقصى 500 حرف.</small>
             </div>
 
             <!-- Honeypot anti-spam field -->
@@ -746,7 +1086,13 @@
             إرسال طلب الخدمة
           </button>
 
-          <div id="leadStatus" class="lead-status" role="status" aria-live="polite"></div>
+          <div
+            id="leadStatus"
+            class="lead-status"
+            role="status"
+            aria-live="polite"
+          ></div>
+
         </form>
 
         <iframe
@@ -755,11 +1101,13 @@
           title="نتيجة إرسال الطلب"
           hidden
         ></iframe>
+
       </div>
     </section>
 
     <section class="faq" id="faq">
       <div class="container">
+
         <div class="section-head">
           <div class="eyebrow">إجابات سريعة</div>
           <h2>الأسئلة الشائعة</h2>
@@ -784,6 +1132,7 @@
           <summary>كيف أطلب الخدمة؟</summary>
           <p>اتصل مباشرة على 0596600434 أو تواصل معنا عبر واتساب، أو املأ نموذج طلب الخدمة في الموقع.</p>
         </details>
+
       </div>
     </section>
 
@@ -799,17 +1148,27 @@
 
   <footer>
     <div class="container">
-      <img src="logo-horizontal-white.webp" alt="شركة الأفضل" style="width:190px;height:auto;object-fit:contain">
+
+      <img
+        src="logo-horizontal-white.webp"
+        alt="شركة الأفضل"
+        style="width:190px;height:auto;object-fit:contain"
+      >
+
       <span>© <span id="year"></span> شركة الأفضل — جميع الحقوق محفوظة</span>
       <span>العزل وكشف تسربات المياه | المدينة المنورة</span>
       <span>هاتف: 0596600434</span>
+
     </div>
   </footer>
 
-  <a class="mobile-call" href="tel:0596600434">☎ اتصل الآن — 0596600434</a>
+  <a class="mobile-call" href="tel:0596600434">
+    ☎ اتصل الآن — 0596600434
+  </a>
 
   <script>
-    document.getElementById('year').textContent = new Date().getFullYear();
+    document.getElementById("year").textContent =
+      new Date().getFullYear();
 
     (function () {
       const form = document.getElementById("leadForm");
@@ -817,7 +1176,12 @@
       const submitButton = document.getElementById("leadSubmit");
       const responseFrame = document.getElementById("leadResponseFrame");
 
-      // Preserve GCLID when the visitor moves around the website.
+      const nameInput = document.getElementById("leadName");
+      const phoneInput = document.getElementById("leadPhone");
+      const neighborhoodInput = document.getElementById("leadNeighborhood");
+      const notesInput = document.getElementById("leadNotes");
+
+      // Save GCLID for Google Ads attribution.
       const params = new URLSearchParams(window.location.search);
       const incomingGclid = params.get("gclid");
 
@@ -830,26 +1194,166 @@
 
       let waitingForResponse = false;
       let responseTimer = null;
+      let frameLoadedBeforeSubmit = false;
+
+      function showError(message) {
+        status.textContent = message;
+        status.className = "lead-status error";
+      }
+
+      function normalizeSaudiPhone(value) {
+        let phone = value.trim();
+
+        if (!/^[0-9+\s()\-]+$/.test(phone)) {
+          return "";
+        }
+
+        phone = phone.replace(/[\s()\-]/g, "");
+
+        // Local format: 05XXXXXXXX
+        if (/^05(?:0|[3-9])\d{7}$/.test(phone)) {
+          return "966" + phone.substring(1);
+        }
+
+        // International format: +9665XXXXXXXX
+        if (/^\+9665(?:0|[3-9])\d{7}$/.test(phone)) {
+          return phone.substring(1);
+        }
+
+        // International format without plus.
+        if (/^9665(?:0|[3-9])\d{7}$/.test(phone)) {
+          return phone;
+        }
+
+        return "";
+      }
+
+      function validName(value) {
+        const name = value.trim().replace(/\s+/g, " ");
+
+        if (name.length < 2 || name.length > 60) {
+          return false;
+        }
+
+        const pattern =
+          /^[\p{L}\p{M}]+(?:[ '\u2019-][\p{L}\p{M}]+)*$/u;
+
+        return pattern.test(name);
+      }
+
+      function validNeighborhood(value) {
+        const neighborhood = value.trim().replace(/\s+/g, " ");
+
+        if (neighborhood.length < 2 || neighborhood.length > 100) {
+          return false;
+        }
+
+        const pattern =
+          /^[\p{L}\p{M}\p{N}]+(?:[ '\u2019\-،,.\/][\p{L}\p{M}\p{N}]+)*$/u;
+
+        return pattern.test(neighborhood);
+      }
+
+      function validNotes(value) {
+        const notes = value.trim();
+
+        if (notes.length > 500) {
+          return false;
+        }
+
+        if (/<[^>]*>/i.test(notes)) {
+          return false;
+        }
+
+        const suspiciousPatterns = [
+          /javascript\s*:/i,
+          /vbscript\s*:/i,
+          /data\s*:\s*text\/html/i,
+          /https?:\/\//i,
+          /www\./i,
+          /<script/i,
+          /<\/script/i,
+          /onerror\s*=/i,
+          /onload\s*=/i,
+          /eval\s*\(/i
+        ];
+
+        return !suspiciousPatterns.some(pattern => pattern.test(notes));
+      }
+
+      // Validate phone when the visitor leaves the field.
+      phoneInput.addEventListener("blur", function () {
+        if (!phoneInput.value.trim()) return;
+
+        const normalized = normalizeSaudiPhone(phoneInput.value);
+
+        if (!normalized) {
+          phoneInput.setCustomValidity(
+            "يرجى إدخال رقم جوال سعودي صحيح."
+          );
+        } else {
+          phoneInput.setCustomValidity("");
+        }
+      });
+
+      phoneInput.addEventListener("input", function () {
+        phoneInput.setCustomValidity("");
+      });
 
       form.addEventListener("submit", function (event) {
+        status.textContent = "";
+        status.className = "lead-status";
+
+        // Validate name.
+        if (!validName(nameInput.value)) {
+          event.preventDefault();
+          showError("يرجى كتابة اسم صحيح باستخدام الحروف فقط.");
+          nameInput.focus();
+          return;
+        }
+
+        // Validate Saudi phone.
+        const normalizedPhone =
+          normalizeSaudiPhone(phoneInput.value);
+
+        if (!normalizedPhone) {
+          event.preventDefault();
+          showError(
+            "رقم الجوال غير صحيح. يرجى إدخال رقم جوال سعودي يبدأ بـ 05 أو +9665."
+          );
+          phoneInput.focus();
+          return;
+        }
+
+        // Send normalized phone to the server.
+        phoneInput.value = normalizedPhone;
+
+        // Validate neighborhood.
+        if (!validNeighborhood(neighborhoodInput.value)) {
+          event.preventDefault();
+          showError("يرجى كتابة اسم الحي بشكل صحيح.");
+          neighborhoodInput.focus();
+          return;
+        }
+
+        // Validate additional notes.
+        if (!validNotes(notesInput.value)) {
+          event.preventDefault();
+          showError(
+            "التفاصيل تحتوي على رموز أو روابط غير مسموح بها. يرجى كتابة وصف عادي للمشكلة."
+          );
+          notesInput.focus();
+          return;
+        }
+
+        // Check Turnstile.
         const token = form.querySelector(
           '[name="cf-turnstile-response"]'
         );
 
         if (!token || !token.value) {
           event.preventDefault();
-          status.textContent = "يرجى إكمال التحقق الأمني أولاً.";
-          status.className = "lead-status error";
-          return;
-        }
-
-        const phone = document.getElementById("leadPhone").value;
-        const digits = phone.replace(/\D/g, "");
-
-        if (digits.length < 8 || digits.length > 15) {
-          event.preventDefault();
-          status.textContent = "يرجى إدخال رقم جوال صحيح.";
-          status.className = "lead-status error";
+          showError("يرجى إكمال التحقق الأمني أولاً.");
           return;
         }
 
@@ -859,29 +1363,39 @@
         }
 
         waitingForResponse = true;
+        frameLoadedBeforeSubmit = false;
+
         submitButton.disabled = true;
         submitButton.textContent = "جارٍ إرسال الطلب...";
-        status.textContent = "جارٍ إرسال طلبك، برجاء الانتظار.";
-        status.className = "lead-status";
 
-        // Do not claim that the request was saved just because
-        // the cross-origin iframe has loaded.
+        status.textContent =
+          "جارٍ إرسال طلبك، برجاء الانتظار.";
+
         responseTimer = setTimeout(function () {
           if (!waitingForResponse) return;
 
           waitingForResponse = false;
+
           submitButton.disabled = false;
           submitButton.textContent = "إرسال طلب الخدمة";
 
-          status.textContent =
-            "انتهت محاولة الإرسال. للتأكد من استلام طلبك، يرجى الاتصال بنا على 0596600434.";
+          showError(
+            "تعذر تأكيد استلام الطلب. يرجى المحاولة مرة أخرى أو الاتصال بنا على 0596600434."
+          );
 
-          status.className = "lead-status error";
+          if (window.turnstile) {
+            window.turnstile.reset();
+          }
+
         }, 20000);
       });
 
       responseFrame.addEventListener("load", function () {
         if (!waitingForResponse) return;
+
+        if (frameLoadedBeforeSubmit) return;
+
+        frameLoadedBeforeSubmit = true;
 
         waitingForResponse = false;
         clearTimeout(responseTimer);
@@ -889,15 +1403,41 @@
         submitButton.disabled = false;
         submitButton.textContent = "إرسال طلب الخدمة";
 
-        status.textContent =
-          "وصل رد من خدمة الإرسال. لا يمكن تأكيد حفظ الطلب من المتصفح؛ يرجى التحقق من استلامه أو الاتصال بنا على 0596600434.";
-
         status.className = "lead-status";
+
+        // Display the designed confirmation message.
+        status.innerHTML = `
+          <div class="success-message">
+            <div class="success-icon">✓</div>
+
+            <h3>تم إرسال طلبك بنجاح!</h3>
+
+            <p>شكرًا لثقتك في شركة الأفضل.</p>
+
+            <p>
+              استلمنا طلبك، وسيقوم فريقنا بالتواصل معك
+              في أقرب وقت ممكن لتأكيد التفاصيل وتحديد الخدمة المناسبة.
+            </p>
+
+            <small>شركة الأفضل — المدينة المنورة</small>
+          </div>
+        `;
 
         if (window.turnstile) {
           window.turnstile.reset();
         }
+
+        form.reset();
+
+        document.getElementById("leadGclid").value =
+          sessionStorage.getItem("alafdal_gclid") || "";
+
+        status.scrollIntoView({
+          behavior:"smooth",
+          block:"center"
+        });
       });
+
     })();
   </script>
 
