@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Visitor Intelligence | لوحة الزوار</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root{color-scheme:dark;--bg:#0a1020;--panel:#111a2d;--panel2:#162238;--line:#25344d;--text:#edf3ff;--muted:#91a2bd;--accent:#62a5ff;--green:#40d6a0;--amber:#f5bc58;--red:#ff7777;--shadow:0 18px 55px #0005}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -15%,#1c3765 0,transparent 35%),var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif;min-height:100vh}
+    button,input{font:inherit}button{cursor:pointer}.wrap{max-width:1440px;margin:auto;padding:28px 22px 60px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:24px}.brand{display:flex;align-items:center;gap:13px}.logo{width:46px;height:46px;border-radius:15px;background:linear-gradient(135deg,#4d9cff,#765be8);display:grid;place-items:center;font-size:22px;font-weight:bold;box-shadow:0 8px 24px #397ce955}.brand h1{margin:0;font-size:20px}.brand p{margin:5px 0 0;color:var(--muted);font-size:12px}.top-actions{display:flex;gap:9px;align-items:center}.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:11px;padding:10px 14px}.btn.primary{background:#2364bd;border-color:#367ed9}.btn:hover{filter:brightness(1.12)}.login-shell{max-width:430px;margin:9vh auto;background:#101a2d;border:1px solid var(--line);border-radius:22px;padding:28px;box-shadow:var(--shadow)}.login-shell h2{margin:0 0 8px}.muted{color:var(--muted)}.field{display:grid;gap:7px;margin:17px 0}.field label{font-size:13px;color:#c4d2e8}.field input,.search{background:#0b1425;border:1px solid var(--line);color:var(--text);padding:12px 13px;border-radius:11px;outline:none;width:100%}.field input:focus,.search:focus{border-color:var(--accent)}.error{color:#ff9696;font-size:13px;min-height:20px;margin-top:10px}.notice{border:1px solid #594a26;background:#291f13;color:#e9c98b;border-radius:12px;padding:12px 14px;font-size:12px;line-height:1.7;margin:16px 0 22px}.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:13px;margin:20px 0}.stat,.panel{background:linear-gradient(155deg,#14213a,#10192b);border:1px solid var(--line);border-radius:17px;box-shadow:var(--shadow)}.stat{padding:17px}.stat .label{color:var(--muted);font-size:12px}.stat strong{display:block;font-size:27px;margin-top:10px;letter-spacing:.2px}.stat .hint{color:#9eb0ca;font-size:11px;margin-top:5px}.toolbar{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:19px 0}.toolbar .search{max-width:480px}.panel{overflow:hidden}.panel-head{display:flex;align-items:center;justify-content:space-between;padding:17px 19px;border-bottom:1px solid var(--line)}.panel-head h2{font-size:16px;margin:0}.count{font-size:12px;color:var(--muted)}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:940px}th,td{text-align:right;padding:13px 15px;border-bottom:1px solid #233149;font-size:12px;white-space:nowrap}th{color:#91a2bd;font-weight:600;background:#0e182a;position:sticky;top:0}tbody tr{cursor:pointer}tbody tr:hover{background:#182844}.id{font-family:ui-monospace,Consolas,monospace;color:#a9caff;direction:ltr;text-align:right}.pill{display:inline-flex;border-radius:99px;padding:5px 8px;font-size:11px;background:#173659;color:#a9d0ff}.pill.green{background:#123e35;color:#87f0cb}.pill.gold{background:#49371a;color:#ffda8b}.empty{padding:35px;text-align:center;color:var(--muted)}.detail{margin-top:18px;padding:0}.detail-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:16px}.mini{background:#0c1729;border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}.mini span{display:block;color:var(--muted);font-size:11px;margin-bottom:8px}.mini b{font-size:12px;overflow-wrap:anywhere}.timeline{padding:8px 20px 18px}.timeline-item{display:grid;grid-template-columns:15px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid #233149}.dot{width:9px;height:9px;border-radius:50%;background:var(--accent);margin-top:5px;box-shadow:0 0 0 4px #398bff20}.timeline-item strong{font-size:12px}.timeline-item small{display:block;color:var(--muted);margin-top:5px;font-size:11px;direction:ltr;text-align:right}.hide{display:none!important}.footer{text-align:center;color:#70819c;font-size:11px;padding:26px 0}.loading{opacity:.65;pointer-events:none}@media(max-width:1050px){.stats{grid-template-columns:repeat(3,1fr)}}@media(max-width:700px){.wrap{padding:18px 12px}.top{align-items:flex-start}.brand h1{font-size:16px}.stats{grid-template-columns:repeat(2,1fr)}.stat strong{font-size:23px}.toolbar{align-items:stretch;flex-direction:column}.toolbar .search{max-width:none}.detail-grid{grid-template-columns:repeat(2,1fr)}.top-actions .btn{padding:9px;font-size:12px}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <div class="brand"><div class="logo">V</div><div><h1>Visitor Intelligence</h1><p>لوحة إدارة وتحليل زوار الموقع</p></div></div>
+      <div class="top-actions"><span id="adminLabel" class="muted" style="font-size:12px"></span><button id="signOut" class="btn hide">تسجيل الخروج</button></div>
+    </header>
+
+    <section id="login" class="login-shell">
+      <h2>تسجيل دخول الإدارة</h2>
+      <p class="muted" style="font-size:13px;line-height:1.8">الدخول مخصص لحسابات الإدارة المصرح لها فقط.</p>
+      <form id="loginForm">
+        <div class="field"><label for="email">البريد الإلكتروني</label><input id="email" type="email" autocomplete="username" required></div>
+        <div class="field"><label for="password">كلمة المرور</label><input id="password" type="password" autocomplete="current-password" required></div>
+        <button class="btn primary" style="width:100%" type="submit">دخول</button>
+        <div id="loginError" class="error"></div>
+      </form>
+      <div class="notice">يجب تشغيل ملف SQL أولًا، وإنشاء مستخدم في Supabase Auth وإضافته إلى قائمة مسؤولي لوحة الزوار. المفتاح الموجود في هذه الصفحة Publishable فقط، ولا يمنح صلاحية قراءة البيانات دون تسجيل دخول وسياسات RLS.</div>
+    </section>
+
+    <main id="app" class="hide">
+      <div class="notice">المعرف هنا يمثل متصفحًا معروفًا للنظام، وليس هوية مؤكدة لشخص. وقد يشترك أكثر من زائر في عنوان IP واحد، كما قد يتغير عنوان الزائر بمرور الوقت.</div>
+      <section class="stats">
+        <div class="stat"><div class="label">الزوار المعروفون</div><strong id="totalVisitors">—</strong><div class="hint">ملفات متصفح مميزة</div></div>
+        <div class="stat"><div class="label">إجمالي الزيارات</div><strong id="totalVisits">—</strong><div class="hint">من جدول الزيارات</div></div>
+        <div class="stat"><div class="label">الجلسات</div><strong id="totalSessions">—</strong><div class="hint">جلسات مميزة</div></div>
+        <div class="stat"><div class="label">ضغطات الاتصال</div><strong id="phoneClicks">—</strong><div class="hint">نقرات، وليست مكالمات مؤكدة</div></div>
+        <div class="stat"><div class="label">ضغطات واتساب</div><strong id="waClicks">—</strong><div class="hint">نقرات، وليست رسائل مؤكدة</div></div>
+      </section>
+
+      <div class="toolbar">
+        <input id="search" class="search" placeholder="ابحث بالـ Visitor ID أو IP أو الجهاز أو المتصفح...">
+        <button id="refresh" class="btn">تحديث البيانات</button>
+      </div>
+
+      <section class="panel">
+        <div class="panel-head"><h2>ملفات الزوار</h2><span id="rowsCount" class="count">—</span></div>
+        <div class="table-wrap"><table><thead><tr><th>معرف الزائر</th><th>الزيارات</th><th>الجلسات</th><th>الأجهزة</th><th>أنظمة التشغيل</th><th>عناوين IP</th><th>نقرات الإعلانات</th><th>آخر ظهور</th></tr></thead><tbody id="visitorRows"><tr><td colspan="8" class="empty">سجّل الدخول لعرض البيانات</td></tr></tbody></table></div>
+      </section>
+
+      <section id="detail" class="panel detail hide">
+        <div class="panel-head"><h2 id="detailTitle">تفاصيل الزائر</h2><button id="closeDetail" class="btn">إغلاق</button></div>
+        <div id="detailGrid" class="detail-grid"></div>
+        <div class="panel-head"><h2>السجل الزمني للنشاط</h2><span class="count">آخر 100 حدث</span></div>
+        <div id="timeline" class="timeline"><div class="empty">اختر زائرًا من الجدول.</div></div>
+      </section>
+    </main>
+    <div class="footer">Visitor Intelligence · بيانات مجمعة من زيارات الموقع وأحداث التفاعل</div>
+  </div>
+
+<script>
+(() => {
+  const SUPABASE_URL = "https://pdyrubccrwjgybhjdtzn.supabase.co";
+  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_xzD3ZUaJ5Z_GKi1ukMZA1g_TeLynxAC";
+  const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+  });
+  const $ = (id) => document.getElementById(id);
+  let profiles = [];
+  const fmt = (value) => value == null ? "—" : new Intl.NumberFormat("ar-SA").format(Number(value));
+  const dateFmt = (value) => value ? new Intl.DateTimeFormat("ar-SA", {dateStyle:"medium", timeStyle:"short", timeZone:"Asia/Riyadh"}).format(new Date(value)) : "—";
+  const arr = (v) => Array.isArray(v) ? v.filter(Boolean).join("، ") : "—";
+  const esc = (s) => String(s ?? "—").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const setError = (message) => { $("loginError").textContent = message || ""; };
+
+  async function showSession(session) {
+    if (!session) {
+      $("login").classList.remove("hide"); $("app").classList.add("hide"); $("signOut").classList.add("hide"); $("adminLabel").textContent = "";
+      return;
+    }
+    $("login").classList.add("hide"); $("app").classList.remove("hide"); $("signOut").classList.remove("hide");
+    $("adminLabel").textContent = session.user.email || "حساب الإدارة";
+    await loadProfiles();
+  }
+
+  async function loadProfiles() {
+    $("refresh").classList.add("loading");
+    const { data, error } = await client.from("visitor_profiles").select("*").order("last_seen_at", {ascending:false}).limit(500);
+    $("refresh").classList.remove("loading");
+    if (error) {
+      $("visitorRows").innerHTML = `<tr><td colspan="8" class="empty">تعذر تحميل البيانات: ${esc(error.message)}</td></tr>`;
+      return;
+    }
+    profiles = data || [];
+    $("totalVisitors").textContent = fmt(profiles.length);
+    $("totalVisits").textContent = fmt(profiles.reduce((s,p)=>s+Number(p.visit_count||0),0));
+    $("totalSessions").textContent = fmt(profiles.reduce((s,p)=>s+Number(p.session_count||0),0));
+    $("phoneClicks").textContent = fmt(profiles.reduce((s,p)=>s+Number(p.phone_click_count||0),0));
+    $("waClicks").textContent = fmt(profiles.reduce((s,p)=>s+Number(p.whatsapp_click_count||0),0));
+    renderProfiles();
+  }
+
+  function renderProfiles() {
+    const q = $("search").value.trim().toLowerCase();
+    const filtered = profiles.filter(p => [p.visitor_id, ...(p.ip_addresses||[]), ...(p.device_types||[]), ...(p.operating_systems||[]), ...(p.browsers||[])].join(" ").toLowerCase().includes(q));
+    $("rowsCount").textContent = `${fmt(filtered.length)} زائر`;
+    if (!filtered.length) { $("visitorRows").innerHTML = '<tr><td colspan="8" class="empty">لا توجد نتائج مطابقة.</td></tr>'; return; }
+    $("visitorRows").innerHTML = filtered.map(p => `<tr data-visitor="${esc(p.visitor_id)}">
+      <td class="id">${esc(p.visitor_id)}</td><td>${fmt(p.visit_count)}</td><td>${fmt(p.session_count)}</td>
+      <td>${esc(arr(p.device_types))}</td><td>${esc(arr(p.operating_systems))}</td>
+      <td><span class="pill">${fmt(p.ip_count)} عنوان</span></td><td><span class="pill green">${fmt(p.ad_click_visits)}</span></td><td>${esc(dateFmt(p.last_seen_at))}</td></tr>`).join("");
+    document.querySelectorAll("tr[data-visitor]").forEach(row => row.addEventListener("click", () => openVisitor(row.dataset.visitor)));
+  }
+
+  async function openVisitor(visitorId) {
+    const p = profiles.find(x => x.visitor_id === visitorId); if (!p) return;
+    $("detail").classList.remove("hide"); $("detailTitle").textContent = `ملف الزائر: ${visitorId}`;
+    const cards = [
+      ["عدد الزيارات",fmt(p.visit_count)],["عدد الجلسات",fmt(p.session_count)],["أول زيارة",dateFmt(p.first_visit_at)],["آخر ظهور",dateFmt(p.last_seen_at)],
+      ["عناوين IP",arr(p.ip_addresses)],["الأجهزة",arr(p.device_types)],["أنظمة التشغيل",arr(p.operating_systems)],["المتصفحات",arr(p.browsers)],
+      ["زيارات بمعرف إعلان",fmt(p.ad_click_visits)],["مرجع Google",fmt(p.google_referrer_visits)],["مباشر / غير معروف",fmt(p.direct_or_unknown_visits)],["إحالات أخرى",fmt(p.referral_visits)],
+      ["ضغطات اتصال",fmt(p.phone_click_count)],["ضغطات واتساب",fmt(p.whatsapp_click_count)],["محاولات نموذج",fmt(p.lead_form_attempt_count)],["أعلى درجة مسجلة",fmt(p.max_recorded_risk_score)]
+    ];
+    $("detailGrid").innerHTML = cards.map(([k,v])=>`<div class="mini"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join("");
+    $("timeline").innerHTML = '<div class="empty">جارٍ تحميل النشاط...</div>';
+    const {data,error} = await client.from("visitor_activity_timeline").select("*").eq("visitor_id",visitorId).order("created_at",{ascending:false}).limit(100);
+    if(error){$("timeline").innerHTML=`<div class="empty">تعذر تحميل النشاط: ${esc(error.message)}</div>`;return;}
+    if(!data?.length){$("timeline").innerHTML='<div class="empty">لا توجد أحداث مسجلة لهذا الزائر حتى الآن.</div>';return;}
+    $("timeline").innerHTML=data.map(item=>`<div class="timeline-item"><span class="dot"></span><div><strong>${esc(item.event_name)} ${item.activity_type==="visit"?'<span class="pill">زيارة</span>':'<span class="pill gold">تفاعل</span>'}</strong><small>${esc(dateFmt(item.created_at))} · ${esc(item.page_path||"/")} · IP: ${esc(item.ip_address||"—")}</small></div></div>`).join("");
+    $("detail").scrollIntoView({behavior:"smooth",block:"start"});
+  }
+
+  $("loginForm").addEventListener("submit", async (e)=>{
+    e.preventDefault(); setError("");
+    const {data,error}=await client.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
+    if(error){setError(error.message);return;}
+    await showSession(data.session);
+  });
+  $("signOut").addEventListener("click", async()=>{await client.auth.signOut(); await showSession(null);});
+  $("refresh").addEventListener("click",loadProfiles);
+  $("search").addEventListener("input",renderProfiles);
+  $("closeDetail").addEventListener("click",()=>$("detail").classList.add("hide"));
+  client.auth.getSession().then(({data})=>showSession(data.session));
+  client.auth.onAuthStateChange((_event,session)=>{if(!session)showSession(null);});
+})();
+</script>
+</body>
+</html>
