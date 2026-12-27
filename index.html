@@ -707,41 +707,23 @@
       outline-offset:3px;
     }
 
-    /* Visitor Intelligence: unobtrusive privacy disclosure */
-    .privacy-note-link {
-      color: #f0c77e;
+    /* Small, conventional footer links; no tracking banner or disclosure panel. */
+    .footer-policy-link,
+    .footer-analytics-toggle {
+      color: #dce7ec;
+      font: inherit;
+      font-size: 12px;
       text-decoration: underline;
       text-underline-offset: 3px;
-      font-size: 12px;
+      background: transparent;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
       white-space: nowrap;
     }
-    .privacy-disclosure {
-      margin-top: 16px;
-      padding: 16px 18px;
-      border: 1px solid #ffffff26;
-      border-radius: 12px;
-      background: #ffffff08;
-      color: #d6e0e6;
-      font-size: 12px;
-      line-height: 1.9;
-    }
-    .privacy-disclosure summary {
-      color: #f0c77e;
-      cursor: pointer;
-      font-weight: 800;
-    }
-    .privacy-disclosure p { margin: 10px 0 0; color: #d6e0e6; }
-    .privacy-disclosure button {
-      margin-top: 12px;
-      border: 1px solid #ffffff55;
-      border-radius: 8px;
-      padding: 8px 12px;
-      background: transparent;
-      color: #fff;
-      font: inherit;
-      cursor: pointer;
-    }
-    .privacy-state { margin-inline-start: 10px; color: #f0c77e; }
+    .footer-policy-link:hover,
+    .footer-analytics-toggle:hover { color: #f0c77e; }
+    .privacy-state { color: #f0c77e; font-size: 12px; }
   </style>
 </head>
 
@@ -751,8 +733,6 @@
     <div class="container">
       <span>خدمات العزل وكشف تسربات المياه بالمدينة المنورة</span>
       <span>للحجز والاستفسار: 0596600434</span>
-      <span>قد نسجل IP وبيانات الجهاز ومصدر الزيارة لأمن الموقع وقياس الزيارات.</span>
-      <a class="privacy-note-link" href="#privacy-notice">تفاصيل الخصوصية</a>
     </div>
   </div>
 
@@ -1196,39 +1176,10 @@
       <span>© <span id="year"></span> شركة الأفضل — جميع الحقوق محفوظة</span>
       <span>العزل وكشف تسربات المياه | المدينة المنورة</span>
       <span>هاتف: 0596600434</span>
-      <button type="button" class="analytics-settings-link" id="analyticsSettingsLink">إعدادات الخصوصية</button>
+      <a class="footer-policy-link" href="/privacy-policy.html">سياسة الخصوصية</a>
+      <button type="button" class="footer-analytics-toggle" id="analyticsOptOut">إيقاف التحليلات</button>
+      <span class="privacy-state" id="analyticsPrivacyState" aria-live="polite"></span>
 
-    </div>
-
-    <div class="container">
-      <details class="privacy-disclosure" id="privacy-notice">
-        <summary>معلومات عن بيانات الزيارة والخصوصية</summary>
-        <p>
-          يستخدم الموقع نظامًا داخليًا لقياس الزيارات وحماية الموقع وتحليل مصادر الزيارات وتحسين الخدمة.
-          قد تشمل البيانات عنوان IP العام الذي يستخرجه الخادم، ونوع الجهاز ونظام التشغيل والمتصفح،
-          والصفحة التي تمت زيارتها ومصدر الإحالة ومعرّفات الحملات مثل UTM وGCLID عند توفرها.
-          يُنشأ معرّف عشوائي مستعار للمتصفح ويُحفظ محليًا لربط زيارات المتصفح نفسه بمرور الوقت،
-          كما تُستخدم جلسة تتجدد بعد 30 دقيقة من عدم النشاط.
-        </p>
-        <p>
-          لا يقرأ الموقع عنوان MAC، ولا يطلب إحداثيات GPS، ولا يستخرج عنوان المنزل. عنوان IP قد يكون
-          مشتركًا أو متغيرًا ولا يثبت هوية شخص بعينه. تُرسل بيانات الزيارة إلى خدمة قاعدة البيانات
-          المستخدمة لتشغيل النظام، ولا تُستخدم وحدها للحكم بأن الزائر محتال أو لاستبعاده من الإعلانات.
-          وقد تعمل أدوات Google الموجودة بالموقع عبر Google Tag Manager وفق إعداداتها المستقلة؛
-          وهذا الخيار لا يوقفها.
-        </p>
-        <p>
-          معرّف المتصفح عشوائي ومستعار، وليس اسمًا أو رقمًا حقيقيًا للشخص، وقد يتغير عند حذف بيانات
-          الموقع أو استخدام متصفح أو جهاز آخر. لا يقرأ الموقع عنوان MAC ولا يطلب إحداثيات GPS ولا يستخرج
-          عنوان المنزل. إيقاف هذا الخيار يمنع إرسال زيارات مستقبلية إلى نظام التتبع الداخلي من هذا المتصفح، لكنه لا
-          يوقف سجلات الاستضافة أو أدوات Google المستقلة، ولا يحذف السجلات السابقة. يجب استكمال سياسة
-          الخصوصية التفصيلية قبل التشغيل العام لتوضيح الأساس النظامي للمعالجة، ومزودي الخدمة ومواقع
-          معالجة البيانات، وفترة الاحتفاظ، وحقوق صاحب البيانات ووسيلة ممارستها. للاستفسار، تواصل مع
-          شركة الأفضل على 0596600434.
-        </p>
-        <button type="button" id="analyticsOptOut">إيقاف تحليلات الزيارة على هذا المتصفح</button>
-        <span class="privacy-state" id="analyticsPrivacyState" aria-live="polite"></span>
-      </details>
     </div>
   </footer>
 
