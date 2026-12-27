@@ -1733,6 +1733,21 @@
     if (queue.length >= MAX_BATCH) flush(false);
   }
 
+  // Build one event record for high-priority conversions (phone / WhatsApp).
+  // This helper is also used by the immediate-send path below.
+  function createEvent(eventName, details) {
+    const identity = readIdentity();
+    if (!identity) return null;
+
+    return Object.assign({
+      client_event_id: uuidV4(),
+      visitor_id: identity.visitor_id,
+      session_id: identity.session_id,
+      event_name: eventName,
+      page_path: window.location.pathname || "/"
+    }, details || {});
+  }
+
   async function flush(keepalive) {
     if (flushing || queue.length === 0) return;
     const identity = readIdentity();
