@@ -81,6 +81,8 @@
   const VISIT_PAGE_SIZE = 10, TIMELINE_PAGE_SIZE = 50;
   let profiles = [], selectedVisitorId = null, visitsOffset = 0, timelineOffset = 0, visitsTotal = null, timelineTotal = null;
   let currentVisits = [], currentTimeline = [];
+  // Raw event counts are the source of truth for phone/WhatsApp filters.
+  let phoneEventCounts = null, whatsappEventCounts = null;
   const fmt = value => value == null ? "—" : new Intl.NumberFormat("ar-SA").format(Number(value));
   const dateFmt = value => value ? new Intl.DateTimeFormat("ar-SA",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Riyadh"}).format(new Date(value)) : "—";
   const arr = value => Array.isArray(value) && value.length ? value.filter(Boolean).join("، ") : "—";
@@ -122,12 +124,36 @@
     $('login').classList.add('hide');$('app').classList.remove('hide');$('refresh').classList.remove('hide');$('signOut').classList.remove('hide');$('adminLabel').textContent=session.user.email||"حساب الإدارة";
     await loadProfiles();
   }
+  async function fetchEventCounts(eventName){
+    const counts = new Map();
+    const pageSize = 1000;
+    let from = 0;
+    while(true){
+      const {data,error}=await client.from('visit_events').select('visitor_id').eq('event_name',eventName).order('created_at',{ascending:false}).range(from,from+pageSize-1);
+      if(error) throw error;
+      const rows=data||[];
+      for(const row of rows){ if(row.visitor_id) counts.set(row.visitor_id,(counts.get(row.visitor_id)||0)+1); }
+      if(rows.length<pageSize) break;
+      from += pageSize;
+      if(from>=50000) break; // safety cap; normal site traffic is far below this
+    }
+    return counts;
+  }
   async function loadProfiles(){
     $('refresh').classList.add('loading');setStatus("جارٍ تحميل ملفات الزوار...");
     const {data,error}=await client.from('visitor_profiles').select('*').order('last_seen_at',{ascending:false}).limit(1000);
     $('refresh').classList.remove('loading');
     if(error){profiles=[];renderStats();$('visitorRows').innerHTML=`<tr><td colspan="9" class="empty">تعذر تحميل البيانات: ${esc(error.message)}<br>تحقق من صلاحيات الإدارة وسياسات RLS.</td></tr>`;setStatus("فشل تحميل ملفات الزوار",true);return;}
-    profiles=data||[];renderStats();renderProfiles();setStatus(profiles.length?`تم تحميل ${fmt(profiles.length)} ملف زائر.`:"لا توجد ملفات زوار حتى الآن.");
+    profiles=data||[];
+    try{
+      const [phoneCounts,waCounts]=await Promise.all([fetchEventCounts('phone_click'),fetchEventCounts('whatsapp_click')]);
+      phoneEventCounts=phoneCounts;whatsappEventCounts=waCounts;
+    }catch(eventError){
+      phoneEventCounts=null;whatsappEventCounts=null;
+      setStatus(`تعذر تحديث عدادات الاتصال والواتساب من سجل الأحداث: ${eventError.message}. سيتم استخدام ملخص ملفات الزوار.`,true);
+    }
+    renderStats();renderProfiles();
+    if(!$('status').classList.contains('error'))setStatus(profiles.length?`تم تحميل ${fmt(profiles.length)} ملف زائر.`:"لا توجد ملفات زوار حتى الآن.");
     $('updatedAt').textContent=`آخر تحديث: ${dateFmt(new Date().toISOString())}`;
     if(selectedVisitorId&&profiles.some(p=>p.visitor_id===selectedVisitorId))await openVisitor(selectedVisitorId,false);
   }
@@ -135,8 +161,8 @@
     $('totalVisitors').textContent=fmt(profiles.length);
     $('totalVisits').textContent=fmt(profiles.reduce((s,p)=>s+Number(p.visit_count||0),0));
     $('totalSessions').textContent=fmt(profiles.reduce((s,p)=>s+Number(p.session_count||0),0));
-    $('phoneClicks').textContent=fmt(profiles.reduce((s,p)=>s+Number(p.phone_click_count||0),0));
-    $('waClicks').textContent=fmt(profiles.reduce((s,p)=>s+Number(p.whatsapp_click_count||0),0));
+    $('phoneClicks').textContent=fmt(phoneEventCounts ? [...phoneEventCounts.values()].reduce((a,b)=>a+b,0) : profiles.reduce((s,p)=>s+Number(p.phone_click_count||0),0));
+    $('waClicks').textContent=fmt(whatsappEventCounts ? [...whatsappEventCounts.values()].reduce((a,b)=>a+b,0) : profiles.reduce((s,p)=>s+Number(p.whatsapp_click_count||0),0));
     $('eventTotal').textContent=fmt(profiles.reduce((s,p)=>s+Number(p.event_count||0),0));
   }
   function renderProfiles(){
@@ -147,8 +173,8 @@
       if(mode==='returning'&&Number(p.visit_count||0)<2)return false;
       if(mode==='ads'&&Number(p.ad_click_visits||0)<1)return false;
       if(mode==='multiip'&&Number(p.ip_count||0)<2)return false;
-      if(mode==='phone'&&Number(p.phone_click_count||0)<1)return false;
-      if(mode==='whatsapp'&&Number(p.whatsapp_click_count||0)<1)return false;
+      if(mode==='phone'&&!(phoneEventCounts ? phoneEventCounts.has(p.visitor_id) : Number(p.phone_click_count||0)>0))return false;
+      if(mode==='whatsapp'&&!(whatsappEventCounts ? whatsappEventCounts.has(p.visitor_id) : Number(p.whatsapp_click_count||0)>0))return false;
       return true;
     });
     $('rowsCount').textContent=`${fmt(filtered.length)} من ${fmt(profiles.length)} زائر`;
@@ -158,7 +184,7 @@
   }
   function renderDetail(p){
     $('detailTitle').textContent=`ملف الزائر: ${p.visitor_id}`;
-    const cards=[['عدد الزيارات',fmt(p.visit_count)],['عدد الجلسات',fmt(p.session_count)],['أول زيارة',dateFmt(p.first_visit_at)],['آخر ظهور',dateFmt(p.last_seen_at)],['الأجهزة',arr(p.device_types)],['أنظمة التشغيل',arr(p.operating_systems)],['المتصفحات',arr(p.browsers)],['عدد عناوين IP',fmt(p.ip_count)],['زيارات بمعرف إعلان',fmt(p.ad_click_visits)],['عدد الأحداث',fmt(p.event_count)],['ضغطات اتصال',fmt(p.phone_click_count)],['ضغطات واتساب',fmt(p.whatsapp_click_count)],['محاولات النموذج',fmt(p.lead_form_attempt_count)],['أحداث التمرير',fmt(p.scroll_event_count)],['أعلى درجة اشتباه مسجلة',fmt(p.max_recorded_risk_score)]];
+    const cards=[['عدد الزيارات',fmt(p.visit_count)],['عدد الجلسات',fmt(p.session_count)],['أول زيارة',dateFmt(p.first_visit_at)],['آخر ظهور',dateFmt(p.last_seen_at)],['الأجهزة',arr(p.device_types)],['أنظمة التشغيل',arr(p.operating_systems)],['المتصفحات',arr(p.browsers)],['عدد عناوين IP',fmt(p.ip_count)],['زيارات بمعرف إعلان',fmt(p.ad_click_visits)],['عدد الأحداث',fmt(p.event_count)],['ضغطات اتصال',fmt(phoneEventCounts ? (phoneEventCounts.get(p.visitor_id)||0) : p.phone_click_count)],['ضغطات واتساب',fmt(whatsappEventCounts ? (whatsappEventCounts.get(p.visitor_id)||0) : p.whatsapp_click_count)],['محاولات النموذج',fmt(p.lead_form_attempt_count)],['أحداث التمرير',fmt(p.scroll_event_count)],['أعلى درجة اشتباه مسجلة',fmt(p.max_recorded_risk_score)]];
     $('detailGrid').innerHTML=cards.map(([k,v])=>`<div class="mini"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('');
     const ips=Array.isArray(p.ip_addresses)?p.ip_addresses:[];
     $('ipList').innerHTML=ips.length?ips.map(ip=>`<span class="ip-chip">${esc(ip)} <button class="btn small" data-copy-ip="${esc(ip)}">نسخ</button></span>`).join(''):'<div class="empty">لا توجد عناوين IP مسجلة.</div>';
@@ -224,7 +250,22 @@
   $('signOut').addEventListener('click',async()=>{await client.auth.signOut();await showSession(null);});
   $('refresh').addEventListener('click',loadProfiles);
   $('search').addEventListener('input',renderProfiles);
-  $('filter').addEventListener('change',renderProfiles);
+  $('filter').addEventListener('change',async()=>{
+    const mode=$('filter').value;
+    if(mode==='phone'||mode==='whatsapp'){
+      $('visitorRows').innerHTML='<tr><td colspan="9" class="empty">جارٍ تحديث بيانات ضغطات الاتصال والواتساب...</td></tr>';
+      try{
+        if(mode==='phone')phoneEventCounts=await fetchEventCounts('phone_click');
+        else whatsappEventCounts=await fetchEventCounts('whatsapp_click');
+        renderStats();renderProfiles();setStatus('تم تحديث فلتر التفاعلات من سجلات الأحداث مباشرة.');
+      }catch(err){
+        setStatus(`تعذر تحميل أحداث الفلتر: ${err.message}`,true);
+        renderProfiles();
+      }
+      return;
+    }
+    renderProfiles();
+  });
   $('resetFilters').addEventListener('click',()=>{$('search').value='';$('filter').value='all';renderProfiles();});
   $('closeDetail').addEventListener('click',()=>{$('detail').classList.add('hide');selectedVisitorId=null;});
   $('copyVisitor').addEventListener('click',()=>selectedVisitorId&&clip(selectedVisitorId));
