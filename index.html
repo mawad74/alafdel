@@ -708,22 +708,15 @@
     }
 
     /* Small, conventional footer links; no tracking banner or disclosure panel. */
-    .footer-policy-link,
-    .footer-analytics-toggle {
+    .footer-policy-link {
       color: #dce7ec;
       font: inherit;
       font-size: 12px;
       text-decoration: underline;
       text-underline-offset: 3px;
-      background: transparent;
-      border: 0;
-      padding: 0;
-      cursor: pointer;
       white-space: nowrap;
     }
-    .footer-policy-link:hover,
-    .footer-analytics-toggle:hover { color: #f0c77e; }
-    .privacy-state { color: #f0c77e; font-size: 12px; }
+    .footer-policy-link:hover { color: #f0c77e; }
   </style>
 </head>
 
@@ -1177,8 +1170,6 @@
       <span>العزل وكشف تسربات المياه | المدينة المنورة</span>
       <span>هاتف: 0596600434</span>
       <a class="footer-policy-link" href="/privacy-policy.html">سياسة الخصوصية</a>
-      <button type="button" class="footer-analytics-toggle" id="analyticsOptOut">إيقاف التحليلات</button>
-      <span class="privacy-state" id="analyticsPrivacyState" aria-live="polite"></span>
 
     </div>
   </footer>
@@ -1476,12 +1467,9 @@
       const SUPABASE_PUBLISHABLE_KEY =
         "sb_publishable_xzD3ZUaJ5Z_GKi1ukMZA1g_TeLynxAC";
 
-      const OPT_OUT_KEY = "alafdal_analytics_optout_v1";
       const VISITOR_KEY = "alafdal_visitor_id_v2";
       const SESSION_KEY = "alafdal_tracking_session_v2";
       const SESSION_TIMEOUT_MS = 30 * 60 * 1000;
-      const optOutButton = document.getElementById("analyticsOptOut");
-      const privacyState = document.getElementById("analyticsPrivacyState");
 
       function safeGet(storage, key) {
         try { return storage.getItem(key); } catch (_) { return null; }
@@ -1628,8 +1616,6 @@
       }
 
       async function sendPageView() {
-        if (safeGet(localStorage, OPT_OUT_KEY) === "1") return;
-
         const visitorId = getOrCreateVisitorId();
         const sessionId = startOrResumeSession();
         const params = new URLSearchParams(window.location.search);
@@ -1677,28 +1663,6 @@
         }
       }
 
-      if (optOutButton) {
-        optOutButton.addEventListener("click", function () {
-          safeSet(localStorage, OPT_OUT_KEY, "1");
-          safeRemove(localStorage, VISITOR_KEY);
-          safeRemove(localStorage, SESSION_KEY);
-          safeRemove(sessionStorage, "alafdal_visitor_session_id_v1");
-          safeRemove(sessionStorage, "alafdal_tracking_session_id_v1");
-          if (privacyState) privacyState.textContent = "تم إيقاف نظام التتبع الداخلي على هذا المتصفح.";
-          optOutButton.disabled = true;
-          optOutButton.textContent = "تم إيقاف التحليلات";
-        });
-      }
-
-      if (safeGet(localStorage, OPT_OUT_KEY) === "1") {
-        if (privacyState) privacyState.textContent = "نظام التتبع الداخلي متوقف على هذا المتصفح.";
-        if (optOutButton) {
-          optOutButton.disabled = true;
-          optOutButton.textContent = "تم إيقاف التحليلات";
-        }
-        return;
-      }
-
       ["pointerdown", "keydown", "scroll", "touchstart", "focus"].forEach(function (eventName) {
         window.addEventListener(eventName, recordActivity, {passive: true});
       });
@@ -1720,7 +1684,6 @@
   const EVENT_URL = "https://pdyrubccrwjgybhjdtzn.supabase.co/functions/v1/track-event";
   // Public/publishable key only. Never place a service-role or secret key in browser code.
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_xzD3ZUaJ5Z_GKi1ukMZA1g_TeLynxAC";
-  const OPT_OUT_KEY = "alafdal_analytics_optout_v1";
   const VISITOR_KEY = "alafdal_visitor_id_v2";
   const SESSION_KEY = "alafdal_tracking_session_v2";
   const MAX_BATCH = 10;
@@ -1730,11 +1693,6 @@
   let maxScrollPercent = 0;
   let engagedMs = 0;
   let visibleSince = document.visibilityState === "visible" ? performance.now() : null;
-
-  function optedOut() {
-    try { return localStorage.getItem(OPT_OUT_KEY) === "1"; }
-    catch (_) { return true; }
-  }
 
   function readIdentity() {
     try {
@@ -1759,7 +1717,6 @@
   }
 
   function enqueue(eventName, details) {
-    if (optedOut()) return;
     const identity = readIdentity();
     if (!identity) return;
 
@@ -1777,7 +1734,7 @@
   }
 
   async function flush(keepalive) {
-    if (flushing || queue.length === 0 || optedOut()) return;
+    if (flushing || queue.length === 0) return;
     const identity = readIdentity();
     if (!identity) return;
 
@@ -1812,8 +1769,6 @@
       flushing = false;
     }
   }
-
-  if (optedOut()) return;
 
   // Page view detail complements the visit row stored by track-visitor.
   enqueue("page_view");
