@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
-  <title>Visitor Intelligence | لوحة الزوار V3</title>
+  <title>Visitor Intelligence | لوحة الزوار V5 Filter Fix</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root{color-scheme:dark;--bg:#080f1c;--panel:#111b2b;--panel2:#17253a;--line:#263751;--text:#edf4ff;--muted:#93a6c0;--accent:#68aaff;--green:#45d6a5;--amber:#f1bd65;--red:#ff8585;--shadow:0 18px 55px #0005}
@@ -148,6 +148,11 @@
     try{
       const [phoneCounts,waCounts]=await Promise.all([fetchEventCounts('phone_click'),fetchEventCounts('whatsapp_click')]);
       phoneEventCounts=phoneCounts;whatsappEventCounts=waCounts;
+      const profilePhoneTotal=profiles.reduce((sum,p)=>sum+Number(p.phone_click_count||0),0);
+      const profileWaTotal=profiles.reduce((sum,p)=>sum+Number(p.whatsapp_click_count||0),0);
+      if((phoneCounts.size===0&&profilePhoneTotal>0)||(waCounts.size===0&&profileWaTotal>0)){
+        setStatus("تم استخدام عدادات ملفات الزوار المؤكدة؛ استعلام الأحداث المباشر لم يُرجع صفوفًا.");
+      }
     }catch(eventError){
       phoneEventCounts=null;whatsappEventCounts=null;
       setStatus(`تعذر تحديث عدادات الاتصال والواتساب من سجل الأحداث: ${eventError.message}. سيتم استخدام ملخص ملفات الزوار.`,true);
@@ -157,12 +162,26 @@
     $('updatedAt').textContent=`آخر تحديث: ${dateFmt(new Date().toISOString())}`;
     if(selectedVisitorId&&profiles.some(p=>p.visitor_id===selectedVisitorId))await openVisitor(selectedVisitorId,false);
   }
+  // Prefer the aggregate values from visitor_profiles, while also accepting
+  // direct event rows when the browser can read visit_events. An empty Map
+  // must NOT hide non-zero counters already returned by the admin view.
+  function phoneCountFor(profile){
+    const fromProfile = Number(profile?.phone_click_count || 0);
+    const fromEvents = Number(phoneEventCounts?.get(profile?.visitor_id) || 0);
+    return Math.max(fromProfile, fromEvents);
+  }
+  function whatsappCountFor(profile){
+    const fromProfile = Number(profile?.whatsapp_click_count || 0);
+    const fromEvents = Number(whatsappEventCounts?.get(profile?.visitor_id) || 0);
+    return Math.max(fromProfile, fromEvents);
+  }
+
   function renderStats(){
     $('totalVisitors').textContent=fmt(profiles.length);
     $('totalVisits').textContent=fmt(profiles.reduce((s,p)=>s+Number(p.visit_count||0),0));
     $('totalSessions').textContent=fmt(profiles.reduce((s,p)=>s+Number(p.session_count||0),0));
-    $('phoneClicks').textContent=fmt(phoneEventCounts ? [...phoneEventCounts.values()].reduce((a,b)=>a+b,0) : profiles.reduce((s,p)=>s+Number(p.phone_click_count||0),0));
-    $('waClicks').textContent=fmt(whatsappEventCounts ? [...whatsappEventCounts.values()].reduce((a,b)=>a+b,0) : profiles.reduce((s,p)=>s+Number(p.whatsapp_click_count||0),0));
+    $('phoneClicks').textContent=fmt(profiles.reduce((sum,p)=>sum+phoneCountFor(p),0));
+    $('waClicks').textContent=fmt(profiles.reduce((sum,p)=>sum+whatsappCountFor(p),0));
     $('eventTotal').textContent=fmt(profiles.reduce((s,p)=>s+Number(p.event_count||0),0));
   }
   function renderProfiles(){
@@ -173,8 +192,8 @@
       if(mode==='returning'&&Number(p.visit_count||0)<2)return false;
       if(mode==='ads'&&Number(p.ad_click_visits||0)<1)return false;
       if(mode==='multiip'&&Number(p.ip_count||0)<2)return false;
-      if(mode==='phone'&&!(phoneEventCounts ? phoneEventCounts.has(p.visitor_id) : Number(p.phone_click_count||0)>0))return false;
-      if(mode==='whatsapp'&&!(whatsappEventCounts ? whatsappEventCounts.has(p.visitor_id) : Number(p.whatsapp_click_count||0)>0))return false;
+      if(mode==='phone'&&phoneCountFor(p)<1)return false;
+      if(mode==='whatsapp'&&whatsappCountFor(p)<1)return false;
       return true;
     });
     $('rowsCount').textContent=`${fmt(filtered.length)} من ${fmt(profiles.length)} زائر`;
@@ -184,7 +203,7 @@
   }
   function renderDetail(p){
     $('detailTitle').textContent=`ملف الزائر: ${p.visitor_id}`;
-    const cards=[['عدد الزيارات',fmt(p.visit_count)],['عدد الجلسات',fmt(p.session_count)],['أول زيارة',dateFmt(p.first_visit_at)],['آخر ظهور',dateFmt(p.last_seen_at)],['الأجهزة',arr(p.device_types)],['أنظمة التشغيل',arr(p.operating_systems)],['المتصفحات',arr(p.browsers)],['عدد عناوين IP',fmt(p.ip_count)],['زيارات بمعرف إعلان',fmt(p.ad_click_visits)],['عدد الأحداث',fmt(p.event_count)],['ضغطات اتصال',fmt(phoneEventCounts ? (phoneEventCounts.get(p.visitor_id)||0) : p.phone_click_count)],['ضغطات واتساب',fmt(whatsappEventCounts ? (whatsappEventCounts.get(p.visitor_id)||0) : p.whatsapp_click_count)],['محاولات النموذج',fmt(p.lead_form_attempt_count)],['أحداث التمرير',fmt(p.scroll_event_count)],['أعلى درجة اشتباه مسجلة',fmt(p.max_recorded_risk_score)]];
+    const cards=[['عدد الزيارات',fmt(p.visit_count)],['عدد الجلسات',fmt(p.session_count)],['أول زيارة',dateFmt(p.first_visit_at)],['آخر ظهور',dateFmt(p.last_seen_at)],['الأجهزة',arr(p.device_types)],['أنظمة التشغيل',arr(p.operating_systems)],['المتصفحات',arr(p.browsers)],['عدد عناوين IP',fmt(p.ip_count)],['زيارات بمعرف إعلان',fmt(p.ad_click_visits)],['عدد الأحداث',fmt(p.event_count)],['ضغطات اتصال',fmt(phoneCountFor(p))],['ضغطات واتساب',fmt(whatsappCountFor(p))],['محاولات النموذج',fmt(p.lead_form_attempt_count)],['أحداث التمرير',fmt(p.scroll_event_count)],['أعلى درجة اشتباه مسجلة',fmt(p.max_recorded_risk_score)]];
     $('detailGrid').innerHTML=cards.map(([k,v])=>`<div class="mini"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('');
     const ips=Array.isArray(p.ip_addresses)?p.ip_addresses:[];
     $('ipList').innerHTML=ips.length?ips.map(ip=>`<span class="ip-chip">${esc(ip)} <button class="btn small" data-copy-ip="${esc(ip)}">نسخ</button></span>`).join(''):'<div class="empty">لا توجد عناوين IP مسجلة.</div>';
