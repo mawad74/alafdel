@@ -746,7 +746,7 @@
         <a href="#faq">الأسئلة الشائعة</a>
       </nav>
 
-      <a class="btn btn-gold" href="tel:0596600434">☎ اتصل الآن</a>
+      <a class="btn btn-gold" data-track-click="phone" href="tel:0596600434">☎ اتصل الآن</a>
 
     </div>
   </header>
@@ -766,9 +766,9 @@
           </p>
 
           <div class="hero-actions">
-            <a class="btn btn-gold" href="tel:0596600434">☎ اتصل الآن 0596600434</a>
+            <a class="btn btn-gold" data-track-click="phone" href="tel:0596600434">☎ اتصل الآن 0596600434</a>
 
-            <a class="btn btn-outline" href="https://wa.me/966596600434?text=%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1%20%D8%B9%D9%86%20%D8%AE%D8%AF%D9%85%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B9%D8%B2%D9%84">
+            <a class="btn btn-outline" data-track-click="whatsapp" href="https://wa.me/966596600434?text=%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1%20%D8%B9%D9%86%20%D8%AE%D8%AF%D9%85%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B9%D8%B2%D9%84">
               تواصل عبر واتساب
             </a>
           </div>
@@ -918,7 +918,7 @@
           <div class="big">الأفضل</div>
           <h3>حماية تبدأ بالتشخيص الصحيح</h3>
           <p>تواصل معنا واشرح احتياجك، وسنساعدك في معرفة الخدمة المناسبة لموقعك.</p>
-          <a class="btn btn-gold" href="tel:0596600434">اطلب استشارة هاتفية</a>
+          <a class="btn btn-gold" data-track-click="phone" href="tel:0596600434">اطلب استشارة هاتفية</a>
         </div>
 
       </div>
@@ -940,7 +940,7 @@
             <p>
               إذا لاحظت ارتفاعاً غير معتاد في استهلاك المياه، أو بقع رطوبة، أو تقشر دهان، أو آثار مياه على الجدران والأسقف، فقد تحتاج إلى فحص مصدر المشكلة.
             </p>
-            <a class="btn btn-gold" href="tel:0596600434">اتصل لطلب الفحص</a>
+            <a class="btn btn-gold" data-track-click="phone" href="tel:0596600434">اتصل لطلب الفحص</a>
           </div>
 
           <div class="photo-frame leak-photo">
@@ -1151,7 +1151,7 @@
       <div class="container">
         <h2>تحتاج إلى عزل أو كشف تسربات؟</h2>
         <p>تواصل مع شركة الأفضل في المدينة المنورة الآن.</p>
-        <a class="btn btn-gold" href="tel:0596600434">☎ اتصل الآن 0596600434</a>
+        <a class="btn btn-gold" data-track-click="phone" href="tel:0596600434">☎ اتصل الآن 0596600434</a>
       </div>
     </section>
 
@@ -1174,7 +1174,7 @@
     </div>
   </footer>
 
-  <a class="mobile-call" href="tel:0596600434">
+  <a class="mobile-call" data-track-click="phone" href="tel:0596600434">
     ☎ اتصل الآن — 0596600434
   </a>
   </div>
@@ -1773,37 +1773,49 @@
   // Page view detail complements the visit row stored by track-visitor.
   enqueue("page_view");
 
-  // Resolve anchors robustly, including clicks on nested SVG/icon elements.
+  // Resolve marked conversion links and ordinary anchors, including nested icons.
   function findAnchor(event) {
-    if (typeof event.composedPath === "function") {
-      const path = event.composedPath();
-      for (const node of path) {
-        if (node instanceof HTMLAnchorElement && node.hasAttribute("href")) return node;
-      }
+    const path = typeof event.composedPath === "function" ? event.composedPath() : [];
+    for (const node of path) {
+      if (!(node instanceof Element)) continue;
+      const match = node.closest("[data-track-click], a[href]");
+      if (match) return match;
     }
     const target = event.target;
     const element = target instanceof Element ? target : target && target.parentElement;
-    return element && element.closest ? element.closest("a[href]") : null;
+    return element && element.closest
+      ? element.closest("[data-track-click], a[href]")
+      : null;
   }
 
-  function createEvent(eventName, details) {
-    const identity = readIdentity();
-    if (!identity) return null;
-    return Object.assign({
-      client_event_id: uuidV4(),
-      visitor_id: identity.visitor_id,
-      session_id: identity.session_id,
-      event_name: eventName,
-      page_path: window.location.pathname || "/"
-    }, details || {});
+  function classifyConversion(anchor) {
+    const explicit = (anchor.getAttribute("data-track-click") || "").toLowerCase();
+    const rawHref = (anchor.getAttribute("href") || "").trim();
+    if (explicit === "phone" || /^tel:/i.test(rawHref)) {
+      return { event_name: "phone_click", target_type: "phone" };
+    }
+    if (explicit === "whatsapp" || /^whatsapp:/i.test(rawHref)) {
+      return { event_name: "whatsapp_click", target_type: "whatsapp" };
+    }
+    let destination;
+    try { destination = new URL(rawHref, window.location.href); }
+    catch (_) { return null; }
+    const host = destination.hostname.toLowerCase();
+    const isWhatsApp = host === "wa.me" || host.endsWith(".wa.me") ||
+      host === "whatsapp.com" || host.endsWith(".whatsapp.com");
+    return isWhatsApp
+      ? { event_name: "whatsapp_click", target_type: "whatsapp" }
+      : null;
   }
 
-  // Critical conversion-intent clicks are sent immediately instead of waiting in
-  // the regular 5-second batch. Same-tab navigation is delayed briefly so the
-  // browser can start the request before opening the dialer/WhatsApp.
+  // Conversion-intent clicks are sent immediately. Capture at window level so
+  // page scripts that handle bubbling clicks cannot swallow the analytics event.
   function sendCriticalClick(event, anchor, eventName, targetType) {
     const record = createEvent(eventName, { target_type: targetType });
-    if (!record) return false;
+    if (!record) {
+      console.warn("[Visitor tracking] No visitor/session identity; click was not queued.");
+      return false;
+    }
 
     const href = anchor.href || anchor.getAttribute("href");
     const target = (anchor.getAttribute("target") || "").toLowerCase();
@@ -1825,20 +1837,24 @@
         session_id: record.session_id,
         events: [record]
       })
-    }).then(function (response) {
-      if (!response.ok) {
-        console.warn("Critical visitor event was not accepted:", eventName, response.status);
+    }).then(async function (response) {
+      let payload = null;
+      try { payload = await response.clone().json(); } catch (_) {}
+      if (!response.ok || !payload || payload.success !== true || Number(payload.accepted) < 1) {
+        console.warn("[Visitor tracking] Click event not accepted:", eventName, response.status, payload);
+      } else {
+        console.info("[Visitor tracking] Click event saved:", eventName, payload.accepted);
       }
-      return response;
+      return response.ok && payload && payload.success === true && Number(payload.accepted) > 0;
     }).catch(function (error) {
-      console.warn("Critical visitor event request failed:", eventName, error);
-      return null;
+      console.warn("[Visitor tracking] Click event request failed:", eventName, error);
+      return false;
     });
 
-    // Do not interfere with open-in-new-tab or modified clicks. keepalive lets
-    // the small request continue while the browser opens the destination.
+    // Modified clicks/new tabs retain normal browser behavior; keepalive continues the request.
     if (modifiedClick) return true;
 
+    // For normal clicks, wait briefly for the event response, then open the requested destination.
     event.preventDefault();
     let navigated = false;
     function continueToDestination() {
@@ -1846,39 +1862,31 @@
       navigated = true;
       window.location.assign(href);
     }
-
-    // Navigate as soon as the request settles, but never hold up the customer
-    // for more than 450 ms if the network is slow.
     Promise.race([
       request,
-      new Promise(function (resolve) { window.setTimeout(resolve, 450); })
+      new Promise(function (resolve) { window.setTimeout(resolve, 700); })
     ]).finally(continueToDestination);
-
     return true;
   }
 
-  // Classify links without storing phone numbers, WhatsApp message text, or full URLs.
-  document.addEventListener("click", function (event) {
+  let conversionClickHandled = false;
+  window.addEventListener("click", function (event) {
+    if (conversionClickHandled) return;
     const anchor = findAnchor(event);
     if (!anchor) return;
 
-    const rawHref = (anchor.getAttribute("href") || "").trim();
-    if (/^tel:/i.test(rawHref)) {
-      sendCriticalClick(event, anchor, "phone_click", "phone");
+    const conversion = classifyConversion(anchor);
+    if (conversion) {
+      conversionClickHandled = true;
+      window.setTimeout(function () { conversionClickHandled = false; }, 0);
+      sendCriticalClick(event, anchor, conversion.event_name, conversion.target_type);
       return;
     }
 
+    const rawHref = (anchor.getAttribute("href") || "").trim();
     let destination;
     try { destination = new URL(rawHref, window.location.href); }
     catch (_) { return; }
-
-    const host = destination.hostname.toLowerCase();
-    const isWhatsApp = host === "wa.me" || host.endsWith(".wa.me") ||
-      host === "whatsapp.com" || host.endsWith(".whatsapp.com");
-    if (isWhatsApp) {
-      sendCriticalClick(event, anchor, "whatsapp_click", "whatsapp");
-      return;
-    }
 
     if (destination.origin === window.location.origin) {
       if (destination.hash) {
