@@ -706,6 +706,80 @@
       outline:3px solid var(--gold);
       outline-offset:3px;
     }
+  
+
+    /* Visitor Intelligence analytics consent */
+    .analytics-consent[hidden] {display:none!important}
+    .analytics-consent {
+      position:fixed;
+      inset:auto 16px 16px 16px;
+      z-index:10000;
+      display:flex;
+      justify-content:center;
+      pointer-events:none;
+    }
+    .analytics-consent-card {
+      width:min(760px,100%);
+      padding:22px;
+      border:1px solid #d9e1e6;
+      border-radius:18px;
+      background:#fff;
+      color:#1d2c36;
+      box-shadow:0 18px 60px #06172535;
+      pointer-events:auto;
+      direction:rtl;
+    }
+    .analytics-consent-card h2 {
+      margin:0 0 8px;
+      color:#102b3f;
+      font-size:19px;
+    }
+    .analytics-consent-card p {
+      margin:7px 0;
+      color:#52616c;
+      font-size:13px;
+      line-height:1.8;
+    }
+    .analytics-consent-actions {
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top:15px;
+    }
+    .analytics-consent-actions button {
+      min-height:44px;
+      padding:10px 17px;
+      border-radius:10px;
+      border:1px solid #d7e0e5;
+      font:inherit;
+      font-weight:800;
+      cursor:pointer;
+    }
+    #analyticsAccept {
+      color:#fff;
+      background:#16845f;
+      border-color:#16845f;
+    }
+    #analyticsReject {
+      color:#243746;
+      background:#f5f7f8;
+    }
+    .analytics-settings-link {
+      border:0;
+      padding:0;
+      background:transparent;
+      color:inherit;
+      font:inherit;
+      text-decoration:underline;
+      cursor:pointer;
+    }
+    @media(max-width:520px) {
+      .analytics-consent {inset:auto 9px 78px 9px}
+      .analytics-consent-card {padding:17px;border-radius:15px}
+      .analytics-consent-actions {display:grid;grid-template-columns:1fr}
+      .analytics-consent-actions button {width:100%}
+    }
+
   </style>
 </head>
 
@@ -1158,6 +1232,7 @@
       <span>© <span id="year"></span> شركة الأفضل — جميع الحقوق محفوظة</span>
       <span>العزل وكشف تسربات المياه | المدينة المنورة</span>
       <span>هاتف: 0596600434</span>
+      <button type="button" class="analytics-settings-link" id="analyticsSettingsLink">إعدادات الخصوصية</button>
 
     </div>
   </footer>
@@ -1165,6 +1240,33 @@
   <a class="mobile-call" href="tel:0596600434">
     ☎ اتصل الآن — 0596600434
   </a>
+
+
+
+  <!-- Visitor Intelligence: consent for the website's own visitor analytics -->
+  <div class="analytics-consent" id="analyticsConsent" role="dialog"
+       aria-labelledby="analyticsConsentTitle" aria-describedby="analyticsConsentText" hidden>
+    <div class="analytics-consent-card">
+      <h2 id="analyticsConsentTitle">خصوصية زيارتك تهمنا</h2>
+      <p id="analyticsConsentText">
+        بموافقتك، يستخدم نظام التحليلات الداخلي لدى شركة الأفضل بيانات الزيارة مثل عنوان IP العام،
+        ونوع الجهاز والمتصفح، والصفحات التي تمت زيارتها، ومصدر الحملة الإعلانية؛ لفهم جودة الزيارات
+        وتحسين الموقع وحماية الحملات من النشاط غير المعتاد.
+      </p>
+      <p>
+        لا يقرأ الموقع عنوان MAC أو موقع GPS تلقائيًا، ولا يستخرج عنوان منزلك. يمكنك رفض التحليلات
+        دون التأثير على الاتصال بالشركة أو إرسال نموذج طلب الخدمة.
+      </p>
+      <p>
+        ملاحظة: هذا الاختيار يخص نظام تحليل الزيارات الداخلي فقط؛ وقد تعمل وسوم Google Tag Manager وفق إعداداتها الحالية،
+        وللتحكم فيها يلزم ضبط إعدادات الموافقة الخاصة بها بشكل منفصل.
+      </p>
+      <div class="analytics-consent-actions">
+        <button type="button" id="analyticsAccept">موافق على تحليلات الزيارات</button>
+        <button type="button" id="analyticsReject">رفض التحليلات</button>
+      </div>
+    </div>
+  </div>
 
   <script>
     document.getElementById("year").textContent =
@@ -1438,6 +1540,237 @@
         });
       });
 
+    })();
+  </script>
+
+
+
+  <!-- Visitor Intelligence tracker: sends one page-view record after consent -->
+  <script>
+    (function () {
+      "use strict";
+
+      const TRACKING_URL =
+        "https://pdyrubccrwjgybhjdtzn.supabase.co/functions/v1/track-visitor";
+      // Publishable keys are designed for browser use. Never put a Supabase secret key here.
+      const SUPABASE_PUBLISHABLE_KEY =
+        "sb_publishable_xzD3ZUaJ5Z_GKi1ukMZA1g_TeLynxAC";
+
+      const CONSENT_KEY = "alafdal_analytics_consent_v1";
+      const CONSENT_MAX_AGE = 180 * 24 * 60 * 60 * 1000;
+      const VISITOR_KEY = "alafdal_visitor_id_v1";
+      const SESSION_KEY = "alafdal_tracking_session_id_v1";
+
+      const consentPanel = document.getElementById("analyticsConsent");
+      const acceptButton = document.getElementById("analyticsAccept");
+      const rejectButton = document.getElementById("analyticsReject");
+      const settingsButton = document.getElementById("analyticsSettingsLink");
+
+      if (!consentPanel || !acceptButton || !rejectButton) return;
+
+      function safeGet(storage, key) {
+        try { return storage.getItem(key); } catch (_) { return null; }
+      }
+
+      function safeSet(storage, key, value) {
+        try { storage.setItem(key, value); return true; } catch (_) { return false; }
+      }
+
+      function safeRemove(storage, key) {
+        try { storage.removeItem(key); } catch (_) {}
+      }
+
+      function makeId(prefix) {
+        let value;
+        if (window.crypto && typeof window.crypto.randomUUID === "function") {
+          value = window.crypto.randomUUID();
+        } else {
+          value = "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
+            const r = Math.random() * 16 | 0;
+            const v = c === "x" ? r : (r & 0x3 | 0x8);
+            return v.toString(16);
+          });
+        }
+        return prefix + "_" + value;
+      }
+
+      function readConsent() {
+        try {
+          const saved = JSON.parse(safeGet(localStorage, CONSENT_KEY) || "null");
+          if (!saved || !["accepted", "rejected"].includes(saved.status)) return null;
+          if (!saved.savedAt || Date.now() - saved.savedAt > CONSENT_MAX_AGE) {
+            safeRemove(localStorage, CONSENT_KEY);
+            return null;
+          }
+          return saved.status;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function saveConsent(status) {
+        safeSet(localStorage, CONSENT_KEY, JSON.stringify({
+          status: status,
+          savedAt: Date.now()
+        }));
+      }
+
+      function getOrCreateId(storage, key, prefix) {
+        let current = safeGet(storage, key);
+        if (current && /^[a-zA-Z0-9_-]{8,100}$/.test(current)) return current;
+        current = makeId(prefix);
+        if (!safeSet(storage, key, current)) {
+          // If persistent storage is blocked, use an ephemeral per-page identifier.
+          current = makeId(prefix);
+        }
+        return current;
+      }
+
+      function getDeviceInfo() {
+        const ua = navigator.userAgent || "";
+        let deviceType = "desktop";
+        if (/iPad|Tablet|PlayBook|Silk/i.test(ua)) {
+          deviceType = "tablet";
+        } else if (/Mobi|Android|iPhone|iPod|Windows Phone/i.test(ua)) {
+          deviceType = "mobile";
+        }
+
+        let os = "Unknown";
+        let match;
+        if ((match = ua.match(/Android\s([0-9.]+)/i))) {
+          os = "Android " + match[1];
+        } else if ((match = ua.match(/(?:iPhone OS|CPU OS)\s([0-9_]+)/i))) {
+          os = "iOS " + match[1].replace(/_/g, ".");
+        } else if ((match = ua.match(/Windows NT\s([0-9.]+)/i))) {
+          const versions = {"10.0":"10/11", "6.3":"8.1", "6.2":"8", "6.1":"7"};
+          os = "Windows " + (versions[match[1]] || match[1]);
+        } else if ((match = ua.match(/Mac OS X\s([0-9_]+)/i))) {
+          os = "macOS " + match[1].replace(/_/g, ".");
+        } else if (/Linux/i.test(ua)) {
+          os = "Linux";
+        }
+
+        let browser = "Unknown browser";
+        if ((match = ua.match(/EdgA?\/([0-9.]+)/))) {
+          browser = "Microsoft Edge " + match[1];
+        } else if ((match = ua.match(/OPR\/([0-9.]+)/))) {
+          browser = "Opera " + match[1];
+        } else if ((match = ua.match(/SamsungBrowser\/([0-9.]+)/))) {
+          browser = "Samsung Internet " + match[1];
+        } else if ((match = ua.match(/CriOS\/([0-9.]+)/))) {
+          browser = "Chrome iOS " + match[1];
+        } else if ((match = ua.match(/FxiOS\/([0-9.]+)/))) {
+          browser = "Firefox iOS " + match[1];
+        } else if ((match = ua.match(/Chrome\/([0-9.]+)/))) {
+          browser = "Chrome " + match[1];
+        } else if ((match = ua.match(/Firefox\/([0-9.]+)/))) {
+          browser = "Firefox " + match[1];
+        } else if ((match = ua.match(/Version\/([0-9.]+).*Safari/))) {
+          browser = "Safari " + match[1];
+        }
+
+        return {
+          device_type: deviceType,
+          operating_system: os.slice(0, 80),
+          browser: browser.slice(0, 500)
+        };
+      }
+
+      function readCampaignValue(params, name, fallbackKey) {
+        const fromUrl = params.get(name);
+        if (fromUrl) return fromUrl.slice(0, 500);
+        return fallbackKey ? (safeGet(sessionStorage, fallbackKey) || "") : "";
+      }
+
+      async function sendPageView() {
+        const visitorId = getOrCreateId(localStorage, VISITOR_KEY, "visitor");
+        const sessionId = getOrCreateId(sessionStorage, SESSION_KEY, "session");
+        const params = new URLSearchParams(window.location.search);
+        const device = getDeviceInfo();
+
+        // Keep the existing form attribution behavior; use the same GCLID when available.
+        const gclid = readCampaignValue(params, "gclid", "alafdal_gclid");
+        const gbraid = readCampaignValue(params, "gbraid", "alafdal_gbraid");
+        const wbraid = readCampaignValue(params, "wbraid", "alafdal_wbraid");
+
+        const payload = {
+          visitor_id: visitorId,
+          session_id: sessionId,
+          device_type: device.device_type,
+          operating_system: device.operating_system,
+          browser: device.browser,
+          page_url: window.location.origin + window.location.pathname,
+          referrer: (function () {
+            try { return document.referrer ? new URL(document.referrer).origin : ""; }
+            catch (_) { return ""; }
+          })(),
+          utm_source: params.get("utm_source") || "",
+          utm_medium: params.get("utm_medium") || "",
+          utm_campaign: params.get("utm_campaign") || "",
+          utm_term: params.get("utm_term") || "",
+          utm_content: params.get("utm_content") || "",
+          gclid: gclid,
+          gbraid: gbraid,
+          wbraid: wbraid
+        };
+
+        try {
+          const response = await fetch(TRACKING_URL, {
+            method: "POST",
+            mode: "cors",
+            credentials: "omit",
+            keepalive: true,
+            headers: {
+              "apikey": SUPABASE_PUBLISHABLE_KEY,
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify(payload)
+          });
+
+          if (!response.ok) {
+            // Do not expose visitor details in the console.
+            console.warn("Visitor analytics request was not accepted:", response.status);
+          }
+        } catch (_) {
+          // Tracking is non-essential; never interrupt the website experience.
+        }
+      }
+
+      function showConsentPanel() {
+        consentPanel.hidden = false;
+      }
+
+      function hideConsentPanel() {
+        consentPanel.hidden = true;
+      }
+
+      acceptButton.addEventListener("click", function () {
+        saveConsent("accepted");
+        hideConsentPanel();
+        sendPageView();
+      });
+
+      rejectButton.addEventListener("click", function () {
+        saveConsent("rejected");
+        hideConsentPanel();
+        safeRemove(localStorage, VISITOR_KEY);
+        safeRemove(sessionStorage, SESSION_KEY);
+      });
+
+      if (settingsButton) {
+        settingsButton.addEventListener("click", function () {
+          showConsentPanel();
+        });
+      }
+
+      const existingConsent = readConsent();
+      if (existingConsent === "accepted") {
+        sendPageView();
+      } else if (existingConsent === "rejected") {
+        hideConsentPanel();
+      } else {
+        showConsentPanel();
+      }
     })();
   </script>
 
