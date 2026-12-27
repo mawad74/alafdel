@@ -151,7 +151,7 @@
       phoneEventCounts=phoneCounts;whatsappEventCounts=whatsappCounts;
       const profilePhoneTotal=profiles.reduce((sum,p)=>sum+Number(p.phone_click_count||0),0);
       const profileWaTotal=profiles.reduce((sum,p)=>sum+Number(p.whatsapp_click_count||0),0);
-      if((phoneCounts.size===0&&profilePhoneTotal>0)||(waCounts.size===0&&profileWaTotal>0)){
+      if((phoneCounts.size===0&&profilePhoneTotal>0)||(whatsappCounts.size===0&&profileWaTotal>0)){
         setStatus("تم استخدام عدادات ملفات الزوار المؤكدة؛ استعلام الأحداث المباشر لم يُرجع صفوفًا.");
       }
     }catch(eventError){
