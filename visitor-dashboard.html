@@ -150,6 +150,32 @@
   const shortId = value => {const s=String(value||"");return s.length>25?s.slice(0,13)+"…"+s.slice(-8):s;};
   const pathOnly = value => {try{const u=new URL(value,location.origin);return u.pathname||"/";}catch{return String(value||"/").split("?")[0];}};
   const urlParams = value => {try{return new URL(value,location.origin).searchParams;}catch{return new URLSearchParams();}};
+  const googleAdsOAuthResult = new URLSearchParams(location.search).get('google_ads_oauth');
+  if (googleAdsOAuthResult) {
+    // Remove the one-time status from the address bar after capturing it.
+    history.replaceState({}, document.title, location.pathname + location.hash);
+  }
+  function showGoogleAdsOAuthResult() {
+    if (!googleAdsOAuthResult) return;
+    const messages = {
+      connected: ['تم ربط حساب Google بنجاح، وتم الرجوع إلى لوحة التحكم. يمكنك الآن مزامنة الحسابات الإعلانية.', 'success'],
+      state_expired: ['انتهت مهلة عملية الربط. اضغط «ربط حساب Google Ads» لبدء محاولة جديدة؛ لا تستخدم رابط الرجوع القديم.', 'error'],
+      state_used: ['تم استخدام رابط الربط من قبل. اضغط «ربط حساب Google Ads» لبدء محاولة جديدة.', 'error'],
+      state_not_found: ['تعذر العثور على حالة عملية الربط. ابدأ الربط من جديد من هذه اللوحة.', 'error'],
+      invalid_return: ['بيانات الرجوع من Google غير مكتملة. ابدأ الربط من جديد من هذه اللوحة.', 'error'],
+      cancelled: ['تم إلغاء عملية الربط من Google. يمكنك المحاولة مرة أخرى من اللوحة.', 'error'],
+      google_error: ['أعادت Google خطأ أثناء التفويض. ابدأ الربط مرة أخرى، وإذا تكرر الخطأ راجع سجلات الدالة.', 'error'],
+      refresh_token_missing: ['لم تُرجع Google رمز Refresh Token. أزل وصول التطبيق من إعدادات حساب Google ثم أعد الربط مع الموافقة على الوصول دون اتصال.', 'error'],
+      scope_missing: ['لم يتم منح صلاحية Google Ads. راجع Google Auth Platform → Data Access وأعد الموافقة على نطاق adwords.', 'error'],
+      callback_failed: ['تعذر إكمال ربط Google Ads. افتح Supabase → Edge Functions → google-ads-oauth-callback → Logs لمعرفة السبب.', 'error']
+    };
+    const [message, kind] = messages[googleAdsOAuthResult] || ['رجعت من Google إلى لوحة التحكم، لكن حالة الربط غير معروفة. حدّث الاتصالات للتحقق.', 'error'];
+    setGoogleAdsStatus(message, kind);
+    if (googleAdsOAuthResult === 'connected') {
+      const node = $('googleAdsStatus');
+      if (node) node.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }
   function sourceInfo(v){
     const src=v.traffic_source||'';
     if(src==='google_ads'||v.gclid||v.gbraid||v.wbraid)return {label:'Google Ads · معرّف نقرة',kind:'ads'};
@@ -181,9 +207,21 @@
     $('timelinePane').classList.toggle('hide',tabId!=='timelinePane');
   }
   async function showSession(session){
-    if(!session){$('login').classList.remove('hide');$('app').classList.add('hide');$('refresh').classList.add('hide');$('signOut').classList.add('hide');$('adminLabel').textContent="";return;}
+    if(!session){
+      $('login').classList.remove('hide');$('app').classList.add('hide');$('refresh').classList.add('hide');$('signOut').classList.add('hide');$('adminLabel').textContent="";
+      if (googleAdsOAuthResult) {
+        const loginMessages = {
+          connected: 'تمت موافقة Google والعودة بنجاح. سجّل دخول لوحة الإدارة لعرض الاتصال.',
+          state_expired: 'انتهت مهلة الربط. سجّل دخول لوحة الإدارة وابدأ الربط من جديد.',
+          state_used: 'رابط الربط مستخدم سابقًا. سجّل دخول لوحة الإدارة وابدأ محاولة جديدة.'
+        };
+        $('loginError').textContent = loginMessages[googleAdsOAuthResult] || 'تم الرجوع من Google. سجّل دخول لوحة الإدارة لمتابعة حالة الربط.';
+      }
+      return;
+    }
     $('login').classList.add('hide');$('app').classList.remove('hide');$('refresh').classList.remove('hide');$('signOut').classList.remove('hide');$('adminLabel').textContent=session.user.email||"حساب الإدارة";
     await Promise.all([loadProfiles(), loadGoogleAdsConnections()]);
+    showGoogleAdsOAuthResult();
   }
   async function loadProfiles(){
     $('refresh').classList.add('loading');
