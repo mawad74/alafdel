@@ -706,80 +706,42 @@
       outline:3px solid var(--gold);
       outline-offset:3px;
     }
-  
 
-    /* Visitor Intelligence analytics consent */
-    .analytics-consent[hidden] {display:none!important}
-    .analytics-consent {
-      position:fixed;
-      inset:auto 16px 16px 16px;
-      z-index:10000;
-      display:flex;
-      justify-content:center;
-      pointer-events:none;
+    /* Visitor Intelligence: unobtrusive privacy disclosure */
+    .privacy-note-link {
+      color: #f0c77e;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      font-size: 12px;
+      white-space: nowrap;
     }
-    .analytics-consent-card {
-      width:min(760px,100%);
-      padding:22px;
-      border:1px solid #d9e1e6;
-      border-radius:18px;
-      background:#fff;
-      color:#1d2c36;
-      box-shadow:0 18px 60px #06172535;
-      pointer-events:auto;
-      direction:rtl;
+    .privacy-disclosure {
+      margin-top: 16px;
+      padding: 16px 18px;
+      border: 1px solid #ffffff26;
+      border-radius: 12px;
+      background: #ffffff08;
+      color: #d6e0e6;
+      font-size: 12px;
+      line-height: 1.9;
     }
-    .analytics-consent-card h2 {
-      margin:0 0 8px;
-      color:#102b3f;
-      font-size:19px;
+    .privacy-disclosure summary {
+      color: #f0c77e;
+      cursor: pointer;
+      font-weight: 800;
     }
-    .analytics-consent-card p {
-      margin:7px 0;
-      color:#52616c;
-      font-size:13px;
-      line-height:1.8;
+    .privacy-disclosure p { margin: 10px 0 0; color: #d6e0e6; }
+    .privacy-disclosure button {
+      margin-top: 12px;
+      border: 1px solid #ffffff55;
+      border-radius: 8px;
+      padding: 8px 12px;
+      background: transparent;
+      color: #fff;
+      font: inherit;
+      cursor: pointer;
     }
-    .analytics-consent-actions {
-      display:flex;
-      gap:10px;
-      flex-wrap:wrap;
-      margin-top:15px;
-    }
-    .analytics-consent-actions button {
-      min-height:44px;
-      padding:10px 17px;
-      border-radius:10px;
-      border:1px solid #d7e0e5;
-      font:inherit;
-      font-weight:800;
-      cursor:pointer;
-    }
-    #analyticsAccept {
-      color:#fff;
-      background:#16845f;
-      border-color:#16845f;
-    }
-    #analyticsReject {
-      color:#243746;
-      background:#f5f7f8;
-    }
-    .analytics-settings-link {
-      border:0;
-      padding:0;
-      background:transparent;
-      color:inherit;
-      font:inherit;
-      text-decoration:underline;
-      cursor:pointer;
-    }
-    @media(max-width:520px) {
-      .analytics-consent {inset:auto 9px 78px 9px}
-      .analytics-consent-card {padding:17px;border-radius:15px}
-      .analytics-consent-actions {display:grid;grid-template-columns:1fr}
-      .analytics-consent-actions button {width:100%}
-    }
-
+    .privacy-state { margin-inline-start: 10px; color: #f0c77e; }
   </style>
 </head>
 
@@ -789,6 +751,8 @@
     <div class="container">
       <span>خدمات العزل وكشف تسربات المياه بالمدينة المنورة</span>
       <span>للحجز والاستفسار: 0596600434</span>
+      <span>قد نسجل IP وبيانات الجهاز ومصدر الزيارة لأمن الموقع وقياس الزيارات.</span>
+      <a class="privacy-note-link" href="#privacy-notice">تفاصيل الخصوصية</a>
     </div>
   </div>
 
@@ -1235,37 +1199,42 @@
       <button type="button" class="analytics-settings-link" id="analyticsSettingsLink">إعدادات الخصوصية</button>
 
     </div>
+
+    <div class="container">
+      <details class="privacy-disclosure" id="privacy-notice">
+        <summary>معلومات عن بيانات الزيارة والخصوصية</summary>
+        <p>
+          يستخدم الموقع نظامًا داخليًا لقياس الزيارات وحماية الموقع وتحليل مصادر الزيارات وتحسين الخدمة.
+          قد تشمل البيانات عنوان IP العام الذي يستخرجه الخادم، ونوع الجهاز ونظام التشغيل والمتصفح،
+          والصفحة التي تمت زيارتها ومصدر الإحالة ومعرّفات الحملات مثل UTM وGCLID عند توفرها.
+          يُنشأ معرّف عشوائي مستعار للمتصفح ويُحفظ محليًا لربط زيارات المتصفح نفسه بمرور الوقت،
+          كما تُستخدم جلسة تتجدد بعد 30 دقيقة من عدم النشاط.
+        </p>
+        <p>
+          لا يقرأ الموقع عنوان MAC، ولا يطلب إحداثيات GPS، ولا يستخرج عنوان المنزل. عنوان IP قد يكون
+          مشتركًا أو متغيرًا ولا يثبت هوية شخص بعينه. تُرسل بيانات الزيارة إلى خدمة قاعدة البيانات
+          المستخدمة لتشغيل النظام، ولا تُستخدم وحدها للحكم بأن الزائر محتال أو لاستبعاده من الإعلانات.
+          وقد تعمل أدوات Google الموجودة بالموقع عبر Google Tag Manager وفق إعداداتها المستقلة؛
+          وهذا الخيار لا يوقفها.
+        </p>
+        <p>
+          معرّف المتصفح عشوائي ومستعار، وليس اسمًا أو رقمًا حقيقيًا للشخص، وقد يتغير عند حذف بيانات
+          الموقع أو استخدام متصفح أو جهاز آخر. لا يقرأ الموقع عنوان MAC ولا يطلب إحداثيات GPS ولا يستخرج
+          عنوان المنزل. إيقاف هذا الخيار يمنع إرسال زيارات مستقبلية إلى نظام التتبع الداخلي من هذا المتصفح، لكنه لا
+          يوقف سجلات الاستضافة أو أدوات Google المستقلة، ولا يحذف السجلات السابقة. يجب استكمال سياسة
+          الخصوصية التفصيلية قبل التشغيل العام لتوضيح الأساس النظامي للمعالجة، ومزودي الخدمة ومواقع
+          معالجة البيانات، وفترة الاحتفاظ، وحقوق صاحب البيانات ووسيلة ممارستها. للاستفسار، تواصل مع
+          شركة الأفضل على 0596600434.
+        </p>
+        <button type="button" id="analyticsOptOut">إيقاف تحليلات الزيارة على هذا المتصفح</button>
+        <span class="privacy-state" id="analyticsPrivacyState" aria-live="polite"></span>
+      </details>
+    </div>
   </footer>
 
   <a class="mobile-call" href="tel:0596600434">
     ☎ اتصل الآن — 0596600434
   </a>
-
-
-
-  <!-- Visitor Intelligence: consent for the website's own visitor analytics -->
-  <div class="analytics-consent" id="analyticsConsent" role="dialog"
-       aria-labelledby="analyticsConsentTitle" aria-describedby="analyticsConsentText" hidden>
-    <div class="analytics-consent-card">
-      <h2 id="analyticsConsentTitle">خصوصية زيارتك تهمنا</h2>
-      <p id="analyticsConsentText">
-        بموافقتك، يستخدم نظام التحليلات الداخلي لدى شركة الأفضل بيانات الزيارة مثل عنوان IP العام،
-        ونوع الجهاز والمتصفح، والصفحات التي تمت زيارتها، ومصدر الحملة الإعلانية؛ لفهم جودة الزيارات
-        وتحسين الموقع وحماية الحملات من النشاط غير المعتاد.
-      </p>
-      <p>
-        لا يقرأ الموقع عنوان MAC أو موقع GPS تلقائيًا، ولا يستخرج عنوان منزلك. يمكنك رفض التحليلات
-        دون التأثير على الاتصال بالشركة أو إرسال نموذج طلب الخدمة.
-      </p>
-      <p>
-        ملاحظة: هذا الاختيار يخص نظام تحليل الزيارات الداخلي فقط؛ وقد تعمل وسوم Google Tag Manager وفق إعداداتها الحالية،
-        وللتحكم فيها يلزم ضبط إعدادات الموافقة الخاصة بها بشكل منفصل.
-      </p>
-      <div class="analytics-consent-actions">
-        <button type="button" id="analyticsAccept">موافق على تحليلات الزيارات</button>
-        <button type="button" id="analyticsReject">رفض التحليلات</button>
-      </div>
-    </div>
   </div>
 
   <script>
@@ -1545,28 +1514,23 @@
 
 
 
-  <!-- Visitor Intelligence tracker: sends one page-view record after consent -->
+  <!-- Visitor Intelligence tracker: persistent pseudonymous visitor + 30-minute session -->
   <script>
     (function () {
       "use strict";
 
       const TRACKING_URL =
         "https://pdyrubccrwjgybhjdtzn.supabase.co/functions/v1/track-visitor";
-      // Publishable keys are designed for browser use. Never put a Supabase secret key here.
+      // This is a public/publishable key. Never place a Supabase secret or service-role key in the page.
       const SUPABASE_PUBLISHABLE_KEY =
         "sb_publishable_xzD3ZUaJ5Z_GKi1ukMZA1g_TeLynxAC";
 
-      const CONSENT_KEY = "alafdal_analytics_consent_v1";
-      const CONSENT_MAX_AGE = 180 * 24 * 60 * 60 * 1000;
-      const VISITOR_KEY = "alafdal_visitor_id_v1";
-      const SESSION_KEY = "alafdal_tracking_session_id_v1";
-
-      const consentPanel = document.getElementById("analyticsConsent");
-      const acceptButton = document.getElementById("analyticsAccept");
-      const rejectButton = document.getElementById("analyticsReject");
-      const settingsButton = document.getElementById("analyticsSettingsLink");
-
-      if (!consentPanel || !acceptButton || !rejectButton) return;
+      const OPT_OUT_KEY = "alafdal_analytics_optout_v1";
+      const VISITOR_KEY = "alafdal_visitor_id_v2";
+      const SESSION_KEY = "alafdal_tracking_session_v2";
+      const SESSION_TIMEOUT_MS = 30 * 60 * 1000;
+      const optOutButton = document.getElementById("analyticsOptOut");
+      const privacyState = document.getElementById("analyticsPrivacyState");
 
       function safeGet(storage, key) {
         try { return storage.getItem(key); } catch (_) { return null; }
@@ -1581,49 +1545,77 @@
       }
 
       function makeId(prefix) {
-        let value;
-        if (window.crypto && typeof window.crypto.randomUUID === "function") {
-          value = window.crypto.randomUUID();
-        } else {
-          value = "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
-            const r = Math.random() * 16 | 0;
-            const v = c === "x" ? r : (r & 0x3 | 0x8);
-            return v.toString(16);
-          });
-        }
+        const value = window.crypto && typeof window.crypto.randomUUID === "function"
+          ? window.crypto.randomUUID()
+          : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
+              const r = Math.random() * 16 | 0;
+              const v = c === "x" ? r : (r & 0x3 | 0x8);
+              return v.toString(16);
+            });
         return prefix + "_" + value;
       }
 
-      function readConsent() {
+      function validId(value) {
+        return typeof value === "string" && /^[a-zA-Z0-9_-]{8,100}$/.test(value);
+      }
+
+      // Persists across browser restarts so a return visit can be linked to this browser.
+      // It is a pseudonymous browser identifier, not a real-world identity or hardware ID.
+      function getOrCreateVisitorId() {
+        let visitorId = safeGet(localStorage, VISITOR_KEY);
+        if (!validId(visitorId)) {
+          visitorId = makeId("visitor");
+          safeSet(localStorage, VISITOR_KEY, visitorId);
+        }
+        return visitorId;
+      }
+
+      function readSession() {
+        const raw = safeGet(localStorage, SESSION_KEY);
+        if (!raw) return null;
         try {
-          const saved = JSON.parse(safeGet(localStorage, CONSENT_KEY) || "null");
-          if (!saved || !["accepted", "rejected"].includes(saved.status)) return null;
-          if (!saved.savedAt || Date.now() - saved.savedAt > CONSENT_MAX_AGE) {
-            safeRemove(localStorage, CONSENT_KEY);
-            return null;
-          }
-          return saved.status;
+          const value = JSON.parse(raw);
+          if (!value || !validId(value.id) || !Number.isFinite(value.lastActivity)) return null;
+          return value;
         } catch (_) {
           return null;
         }
       }
 
-      function saveConsent(status) {
-        safeSet(localStorage, CONSENT_KEY, JSON.stringify({
-          status: status,
-          savedAt: Date.now()
+      let currentSessionId = null;
+      let lastSessionWrite = 0;
+
+      function startOrResumeSession() {
+        const now = Date.now();
+        const saved = readSession();
+        if (saved && now - saved.lastActivity <= SESSION_TIMEOUT_MS) {
+          currentSessionId = saved.id;
+        } else {
+          currentSessionId = makeId("session");
+        }
+        safeSet(localStorage, SESSION_KEY, JSON.stringify({
+          id: currentSessionId,
+          lastActivity: now
         }));
+        lastSessionWrite = now;
+        return currentSessionId;
       }
 
-      function getOrCreateId(storage, key, prefix) {
-        let current = safeGet(storage, key);
-        if (current && /^[a-zA-Z0-9_-]{8,100}$/.test(current)) return current;
-        current = makeId(prefix);
-        if (!safeSet(storage, key, current)) {
-          // If persistent storage is blocked, use an ephemeral per-page identifier.
-          current = makeId(prefix);
+      // Refresh session activity while the visitor interacts with the page.
+      function recordActivity() {
+        if (Date.now() - lastSessionWrite < 10000) return;
+        const now = Date.now();
+        const saved = readSession();
+        if (!saved || now - saved.lastActivity > SESSION_TIMEOUT_MS) {
+          currentSessionId = makeId("session");
+        } else {
+          currentSessionId = saved.id;
         }
-        return current;
+        safeSet(localStorage, SESSION_KEY, JSON.stringify({
+          id: currentSessionId,
+          lastActivity: now
+        }));
+        lastSessionWrite = now;
       }
 
       function getDeviceInfo() {
@@ -1676,22 +1668,21 @@
         };
       }
 
-      function readCampaignValue(params, name, fallbackKey) {
+      function campaignValue(params, name, fallbackKey) {
         const fromUrl = params.get(name);
         if (fromUrl) return fromUrl.slice(0, 500);
-        return fallbackKey ? (safeGet(sessionStorage, fallbackKey) || "") : "";
+        return fallbackKey
+          ? (safeGet(sessionStorage, fallbackKey) || safeGet(localStorage, fallbackKey) || "")
+          : "";
       }
 
       async function sendPageView() {
-        const visitorId = getOrCreateId(localStorage, VISITOR_KEY, "visitor");
-        const sessionId = getOrCreateId(sessionStorage, SESSION_KEY, "session");
+        if (safeGet(localStorage, OPT_OUT_KEY) === "1") return;
+
+        const visitorId = getOrCreateVisitorId();
+        const sessionId = startOrResumeSession();
         const params = new URLSearchParams(window.location.search);
         const device = getDeviceInfo();
-
-        // Keep the existing form attribution behavior; use the same GCLID when available.
-        const gclid = readCampaignValue(params, "gclid", "alafdal_gclid");
-        const gbraid = readCampaignValue(params, "gbraid", "alafdal_gbraid");
-        const wbraid = readCampaignValue(params, "wbraid", "alafdal_wbraid");
 
         const payload = {
           visitor_id: visitorId,
@@ -1709,9 +1700,9 @@
           utm_campaign: params.get("utm_campaign") || "",
           utm_term: params.get("utm_term") || "",
           utm_content: params.get("utm_content") || "",
-          gclid: gclid,
-          gbraid: gbraid,
-          wbraid: wbraid
+          gclid: campaignValue(params, "gclid", "alafdal_gclid"),
+          gbraid: campaignValue(params, "gbraid", "alafdal_gbraid"),
+          wbraid: campaignValue(params, "wbraid", "alafdal_wbraid")
         };
 
         try {
@@ -1728,49 +1719,44 @@
           });
 
           if (!response.ok) {
-            // Do not expose visitor details in the console.
             console.warn("Visitor analytics request was not accepted:", response.status);
           }
         } catch (_) {
-          // Tracking is non-essential; never interrupt the website experience.
+          // Analytics must never interrupt the website experience.
         }
       }
 
-      function showConsentPanel() {
-        consentPanel.hidden = false;
-      }
-
-      function hideConsentPanel() {
-        consentPanel.hidden = true;
-      }
-
-      acceptButton.addEventListener("click", function () {
-        saveConsent("accepted");
-        hideConsentPanel();
-        sendPageView();
-      });
-
-      rejectButton.addEventListener("click", function () {
-        saveConsent("rejected");
-        hideConsentPanel();
-        safeRemove(localStorage, VISITOR_KEY);
-        safeRemove(sessionStorage, SESSION_KEY);
-      });
-
-      if (settingsButton) {
-        settingsButton.addEventListener("click", function () {
-          showConsentPanel();
+      if (optOutButton) {
+        optOutButton.addEventListener("click", function () {
+          safeSet(localStorage, OPT_OUT_KEY, "1");
+          safeRemove(localStorage, VISITOR_KEY);
+          safeRemove(localStorage, SESSION_KEY);
+          safeRemove(sessionStorage, "alafdal_visitor_session_id_v1");
+          safeRemove(sessionStorage, "alafdal_tracking_session_id_v1");
+          if (privacyState) privacyState.textContent = "تم إيقاف نظام التتبع الداخلي على هذا المتصفح.";
+          optOutButton.disabled = true;
+          optOutButton.textContent = "تم إيقاف التحليلات";
         });
       }
 
-      const existingConsent = readConsent();
-      if (existingConsent === "accepted") {
-        sendPageView();
-      } else if (existingConsent === "rejected") {
-        hideConsentPanel();
-      } else {
-        showConsentPanel();
+      if (safeGet(localStorage, OPT_OUT_KEY) === "1") {
+        if (privacyState) privacyState.textContent = "نظام التتبع الداخلي متوقف على هذا المتصفح.";
+        if (optOutButton) {
+          optOutButton.disabled = true;
+          optOutButton.textContent = "تم إيقاف التحليلات";
+        }
+        return;
       }
+
+      ["pointerdown", "keydown", "scroll", "touchstart", "focus"].forEach(function (eventName) {
+        window.addEventListener(eventName, recordActivity, {passive: true});
+      });
+      document.addEventListener("visibilitychange", function () {
+        if (!document.hidden) recordActivity();
+      });
+
+      // Records a page view; the visitor ID persists across visits, sessions expire after 30 idle minutes.
+      sendPageView();
     })();
   </script>
 
