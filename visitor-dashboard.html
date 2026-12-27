@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
-  <title>Visitor Intelligence | لوحة الزوار V10</title>
+  <title>Visitor Intelligence | مركز تحكم شركة الأفضل</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root{color-scheme:dark;--bg:#080f1c;--panel:#111b2b;--panel2:#17253a;--line:#263751;--text:#edf4ff;--muted:#93a6c0;--accent:#68aaff;--green:#45d6a5;--amber:#f1bd65;--red:#ff8585;--shadow:0 18px 55px #0005}
@@ -12,6 +12,54 @@
     .gads-panel{padding:16px}.gads-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.gads-actions{display:flex;gap:8px;flex-wrap:wrap}.gads-connections{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-top:14px}.gads-card{background:#0c1729;border:1px solid var(--line);border-radius:12px;padding:13px;min-width:0}.gads-card h3{font-size:13px;margin:0 0 8px;overflow-wrap:anywhere}.gads-card p{font-size:11px;color:var(--muted);margin:6px 0;line-height:1.7}.gads-accounts{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.gads-account{direction:ltr;font:11px ui-monospace,Consolas,monospace;background:#173659;color:#b9d8ff;border-radius:7px;padding:5px 8px}.gads-status{font-size:12px;line-height:1.8;color:var(--muted);margin-top:10px;white-space:pre-wrap}.gads-status.error{color:#ff9696}.gads-status.success{color:#87f0cb}.gads-note{font-size:11px;color:var(--muted);line-height:1.8;margin-top:10px}.gads-report-stats{grid-template-columns:repeat(7,minmax(0,1fr));margin:12px 0}.gads-report-stats .stat strong{font-size:22px}.gads-report-meta{padding:12px 15px;color:var(--muted);font-size:11px;line-height:1.8}.gads-report-status{padding:12px 15px;color:var(--muted);font-size:12px;line-height:1.8;white-space:pre-wrap}.gads-report-status.error{color:#ff9696}.gads-report-status.success{color:#87f0cb}.gads-report-table{min-width:980px}.gads-report-empty{padding:24px;text-align:center;color:var(--muted)}
     @media(max-width:1100px){.stats{grid-template-columns:repeat(4,1fr)}.gads-report-stats{grid-template-columns:repeat(4,minmax(0,1fr))}.visit-grid{grid-template-columns:repeat(2,1fr)}}
     @media(max-width:700px){.wrap{padding:14px 9px}.top{align-items:flex-start;flex-direction:column}.brand h1{font-size:17px}.stats{grid-template-columns:repeat(2,1fr)}.gads-report-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat strong{font-size:21px}.toolbar{grid-template-columns:1fr 1fr}.toolbar .search{grid-column:1/-1}.detail-grid{grid-template-columns:repeat(2,1fr)}.top-actions{width:100%;justify-content:space-between}.panel-head{align-items:flex-start;flex-direction:column}.visit-grid{grid-template-columns:1fr 1fr}.subhead{align-items:flex-start;flex-direction:column}}
+
+    /* V11: structured multi-page dashboard shell */
+    .wrap{max-width:1800px;padding:18px 22px 36px}
+    .top{margin-bottom:16px;padding:4px 2px}
+    .brand .logo{box-shadow:0 10px 26px #477fe344}
+    .dashboard-shell{display:grid;grid-template-columns:252px minmax(0,1fr);gap:18px;align-items:start;direction:rtl}
+    .sidebar{position:sticky;top:14px;min-height:calc(100vh - 36px);height:calc(100vh - 36px);overflow:auto;background:linear-gradient(180deg,#111d31,#0d1727);border:1px solid #263751;border-radius:19px;padding:15px 12px;box-shadow:0 18px 55px #0004;display:flex;flex-direction:column;z-index:30}
+    .sidebar-brand{display:flex;align-items:center;gap:10px;padding:7px 7px 16px;border-bottom:1px solid #263751}
+    .sidebar-logo{width:39px;height:39px;border-radius:12px;display:grid;place-items:center;font-size:20px;font-weight:900;color:#fff;background:linear-gradient(140deg,#4b9fff,#7059e8);box-shadow:0 8px 24px #477fe344}
+    .sidebar-brand strong{display:block;font-size:12px;direction:ltr;text-align:right}
+    .sidebar-brand span{display:block;color:#91a4bf;font-size:10px;margin-top:5px}
+    .sidebar-site{display:flex;align-items:center;gap:10px;background:#0a1424;border:1px solid #25364f;border-radius:12px;padding:11px;margin:14px 2px 18px}
+    .sidebar-site small,.sidebar-site strong{display:block}.sidebar-site small{color:#8297b3;font-size:10px;margin-bottom:4px}.sidebar-site strong{font-size:11px;direction:ltr;text-align:right;color:#dceaff}
+    .site-live-dot,.secure-dot{width:8px;height:8px;border-radius:50%;background:#43d6a4;box-shadow:0 0 0 4px #43d6a41b;flex:none}
+    .nav-caption{padding:0 10px 9px;color:#687f9d;font-size:10px;font-weight:700;letter-spacing:.4px}
+    .side-nav{display:grid;gap:5px}
+    .nav-item{width:100%;border:1px solid transparent;border-radius:12px;background:transparent;color:#9db0c9;display:flex;align-items:center;gap:10px;padding:10px 9px;text-align:right;transition:.18s ease;min-height:54px}
+    .nav-item:hover{background:#17263c;color:#eaf3ff;border-color:#263a58}
+    .nav-item.active{background:linear-gradient(105deg,#1c3e66,#193152);border-color:#315b8c;color:#f1f7ff;box-shadow:inset -3px 0 #66adff}
+    .nav-icon{width:31px;height:31px;border-radius:9px;display:grid;place-items:center;background:#1a2b43;color:#9fc8ff;font-size:19px;flex:none}
+    .nav-item.active .nav-icon{background:#28558a;color:#fff}
+    .nav-copy{min-width:0;flex:1}.nav-copy b{display:block;font-size:11px;font-weight:700}.nav-copy small{display:block;font-size:9px;color:#7f95b2;margin-top:4px;white-space:normal;line-height:1.5}.nav-item.active .nav-copy small{color:#a9c9ec}
+    .nav-arrow{font-size:20px;color:#83b9f5}.nav-badge{min-width:23px;text-align:center;border-radius:7px;background:#223650;color:#b9d8ff;padding:4px 5px;font-size:10px;direction:ltr}
+    .sidebar-spacer{flex:1;min-height:25px}
+    .sidebar-foot-card{display:flex;gap:9px;align-items:flex-start;padding:11px;background:#101f31;border:1px solid #29415d;border-radius:12px;margin:12px 1px}
+    .foot-icon{width:23px;height:23px;display:grid;place-items:center;border-radius:7px;background:#123b34;color:#6fe1bc;flex:none}
+    .sidebar-foot-card b{font-size:10px;display:block}.sidebar-foot-card small{display:block;color:#849ab5;font-size:9px;line-height:1.6;margin-top:4px}
+    .sidebar-version{display:flex;justify-content:space-between;color:#607894;font:8px ui-monospace,monospace;padding:8px 5px 1px;direction:ltr}.sidebar-version span{color:#8fa6c4}
+    .workspace{min-width:0;direction:rtl}
+    .workspace-topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:5px 2px 14px;margin-bottom:10px;border-bottom:1px solid #253750}
+    .workspace-title-wrap{display:flex;align-items:center;gap:11px}.breadcrumb{font-size:10px;color:#8499b5;margin-bottom:5px}.breadcrumb span{color:#5f7491;margin:0 5px}.workspace-topbar h2{font-size:20px;margin:0;color:#f4f8ff}.workspace-topbar p{font-size:11px;color:#92a6c0;margin:5px 0 0}.workspace-meta{display:flex;align-items:center;gap:8px;font-size:10px;color:#8da3bf;background:#101c2e;border:1px solid #263852;border-radius:99px;padding:8px 11px;white-space:nowrap}
+    .mobile-menu-btn{display:none;border:1px solid #2b4260;background:#14243a;color:#dceaff;border-radius:10px;width:39px;height:39px;font-size:17px}
+    .sidebar-backdrop{display:none}
+    .dashboard-page{display:none;min-width:0}.dashboard-page.active{display:block;animation:pageFade .22s ease}@keyframes pageFade{from{opacity:.72;transform:translateY(4px)}to{opacity:1;transform:none}}
+    .page-intro,.section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 1px 15px}.page-intro h3,.section-heading h3{font-size:18px;margin:4px 0 0}.page-intro p,.section-heading p{font-size:11px;color:#91a5c0;margin:6px 0 0;line-height:1.6}.eyebrow{font-size:9px;color:#78b7ff;font-weight:700;letter-spacing:.5px}.page-context-pill,.section-period{font-size:10px;color:#b8d9ff;background:#132943;border:1px solid #2a4d72;border-radius:99px;padding:8px 11px;white-space:nowrap;direction:ltr}
+    .overview-hero{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:22px 23px;margin:3px 0 19px;border:1px solid #294669;border-radius:17px;background:radial-gradient(circle at 83% 0,#224b7e99,transparent 45%),linear-gradient(115deg,#14243a,#14233a 55%,#172b48);box-shadow:0 15px 40px #0003}
+    .overview-hero h1{font-size:21px;margin:8px 0 6px}.overview-hero p{font-size:11px;color:#a2b7d1;margin:0;line-height:1.8}.overview-site-chip{display:flex;align-items:center;gap:10px;padding:11px 14px;border:1px solid #3a5b7e;background:#0f2035;border-radius:13px;min-width:185px}.overview-site-chip b,.overview-site-chip small{display:block}.overview-site-chip b{font-size:11px}.overview-site-chip small{font-size:9px;color:#91a8c5;margin-top:4px;direction:ltr;text-align:right}
+    .section-heading{margin:0 2px 10px}.section-heading h3{font-size:15px}.section-heading p{font-size:10px}.quick-heading{margin-top:22px}
+    .quick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.quick-card{display:flex;align-items:center;gap:12px;text-align:right;padding:15px;border-radius:14px;background:linear-gradient(145deg,#14233a,#101a2b);border:1px solid #293d59;color:#eef5ff;transition:.18s;min-width:0}.quick-card:hover{border-color:#4777ac;transform:translateY(-2px);background:#172a44}.quick-icon{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-size:19px;flex:none}.quick-icon.blue{background:#17395d;color:#9acaff}.quick-icon.violet{background:#302b59;color:#c1b7ff}.quick-icon.green{background:#153c36;color:#83e6c5}.quick-icon.amber{background:#493819;color:#ffdc93}.quick-card>span:nth-child(2){min-width:0;flex:1}.quick-card b,.quick-card small{display:block}.quick-card b{font-size:11px}.quick-card small{font-size:9px;color:#8da3bf;line-height:1.7;margin-top:5px}.quick-card i{font-style:normal;color:#79b6f5;font-size:18px}
+    .overview-note{display:flex;gap:9px;align-items:flex-start;padding:12px 14px;border:1px solid #4a422b;background:#241f16;border-radius:12px;margin-top:13px;color:#d6c18f}.overview-note>span{font-size:15px}.overview-note p{font-size:10px;line-height:1.8;margin:0}.overview-note b{color:#f2d99f}
+    .gads-panel,.panel{border-radius:15px}.gads-panel{margin-bottom:14px}.gads-report-stats{grid-template-columns:repeat(4,minmax(0,1fr))}.gads-report-table{min-width:980px}
+    .activity-panel{margin-bottom:16px}.activity-head{align-items:center}.activity-controls{display:flex;gap:7px;min-width:min(100%,430px)}.activity-controls .filter{min-width:0}.activity-controls input{flex:1}.activity-controls select{width:165px}.activity-summary{display:flex;gap:7px;flex-wrap:wrap;padding:11px 14px;border-bottom:1px solid #253750}.activity-summary .pill{font-size:10px}.activity-table{min-width:950px}.activity-table td{vertical-align:middle}.activity-foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 15px;background:#0d1727}
+    .toolbar{margin:12px 0}.workspace-footer{text-align:center;color:#607894;font-size:9px;padding:22px 0 6px}.workspace-footer span{padding:0 5px}
+    #status{margin:0 0 13px;padding:6px 2px;min-height:18px;font-size:11px}
+    @media(max-width:1100px){.dashboard-shell{grid-template-columns:220px minmax(0,1fr);gap:12px}.sidebar{padding:12px 9px}.gads-report-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:850px){.wrap{padding:12px 10px 24px}.dashboard-shell{display:block}.sidebar{position:fixed;top:0;bottom:0;right:0;width:min(300px,86vw);height:100dvh;min-height:0;border-radius:0 0 0 18px;transform:translateX(110%);transition:transform .22s ease;z-index:1001}.sidebar.open{transform:translateX(0)}.sidebar-backdrop{display:block;position:fixed;inset:0;background:#020711a8;border:0;opacity:0;pointer-events:none;z-index:1000;transition:opacity .2s}.sidebar-backdrop.show{opacity:1;pointer-events:auto}.mobile-menu-btn{display:block}.workspace-topbar{align-items:flex-start}.workspace-meta{display:none}.top{align-items:center;flex-direction:row}.top-actions{justify-content:flex-end;width:auto}.brand p{display:none}}
+    @media(max-width:600px){.wrap{padding:10px 8px 22px}.top{gap:8px}.brand h1{font-size:15px}.brand .logo{width:37px;height:37px}.top-actions{gap:5px}.top-actions .btn{font-size:10px;padding:8px}.workspace-topbar h2{font-size:17px}.workspace-topbar p{max-width:260px;font-size:10px}.overview-hero{align-items:flex-start;flex-direction:column;padding:17px}.overview-hero h1{font-size:18px}.overview-site-chip{width:100%}.quick-grid{grid-template-columns:1fr}.page-intro{align-items:flex-start;flex-direction:column}.page-context-pill,.section-period{align-self:flex-start}.activity-controls{width:100%;flex-direction:column}.activity-controls select{width:100%}.activity-head{align-items:stretch}.activity-head .panel-head{flex-direction:column}.gads-head{align-items:flex-start}.gads-actions{width:100%}.gads-actions .btn{flex:1}.toolbar{grid-template-columns:1fr 1fr}.toolbar .search{grid-column:1/-1}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.gads-report-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.overview-hero .overview-site-chip{min-width:0}}
+
   </style>
 </head>
 <body>
@@ -32,8 +80,44 @@
   </section>
 
   <main id="app" class="hide">
-    <div id="status" class="status"></div>
-    <section class="stats">
+  <div class="dashboard-shell">
+    <aside class="sidebar" id="dashboardSidebar" aria-label="التنقل الرئيسي">
+      <div class="sidebar-brand">
+        <div class="sidebar-logo">V</div>
+        <div><strong>Visitor Intelligence</strong><span>مركز إدارة شركة الأفضل</span></div>
+      </div>
+      <div class="sidebar-site"><span class="site-live-dot"></span><div><small>الموقع الحالي</small><strong>alafdel.vercel.app</strong></div></div>
+      <div class="nav-caption">القائمة الرئيسية</div>
+      <nav class="side-nav">
+        <button class="nav-item active" type="button" data-page-link="overview"><span class="nav-icon">⌂</span><span class="nav-copy"><b>نظرة عامة</b><small>ملخص أداء الموقع</small></span><span class="nav-arrow">‹</span></button>
+        <button class="nav-item" type="button" data-page-link="google-ads"><span class="nav-icon">↗</span><span class="nav-copy"><b>Google Ads</b><small>الحسابات والحملات</small></span><span class="nav-badge" id="navAdsBadge">3</span></button>
+        <button class="nav-item" type="button" data-page-link="visitors"><span class="nav-icon">◎</span><span class="nav-copy"><b>ملفات الزوار</b><small>الأجهزة والجلسات والزيارات</small></span><span class="nav-badge" id="navVisitorCount">—</span></button>
+        <button class="nav-item" type="button" data-page-link="activity"><span class="nav-icon">≋</span><span class="nav-copy"><b>النشاط والأحداث</b><small>الاتصال والواتساب والنماذج</small></span><span class="nav-badge" id="navEventCount">—</span></button>
+        <button class="nav-item" type="button" data-page-link="ip-review"><span class="nav-icon">⌕</span><span class="nav-copy"><b>مراجعة عناوين IP</b><small>مصادر الزيارات والمراجعة</small></span><span class="nav-badge" id="navIpCount">—</span></button>
+      </nav>
+      <div class="sidebar-spacer"></div>
+      <div class="sidebar-foot-card"><span class="foot-icon">✓</span><div><b>مركز التحكم جاهز</b><small>بيانات الاختبار لا تعني عملاء فعليين.</small></div></div>
+      <div class="sidebar-version">ALAFDEL · INTERNAL DASHBOARD <span>V11</span></div>
+    </aside>
+    <button type="button" class="sidebar-backdrop" id="sidebarBackdrop" aria-label="إغلاق القائمة"></button>
+
+    <div class="workspace">
+      <div class="workspace-topbar">
+        <div class="workspace-title-wrap">
+          <button type="button" class="mobile-menu-btn" id="sidebarToggle" aria-label="فتح القائمة">☰</button>
+          <div><div class="breadcrumb">شركة الأفضل <span>/</span> <span id="currentBreadcrumb">نظرة عامة</span></div><h2 id="currentPageTitle">نظرة عامة</h2><p id="currentPageSubtitle">ملخص سريع لحركة الموقع وأداء الإعلانات.</p></div>
+        </div>
+        <div class="workspace-meta"><span class="secure-dot"></span><span>اتصال آمن</span></div>
+      </div>
+      <div id="status" class="status" role="status" aria-live="polite"></div>
+
+      <section class="dashboard-page active" id="page-overview" data-page="overview">
+        <div class="overview-hero">
+          <div><span class="eyebrow">لوحة متابعة الموقع</span><h1>أهلًا بك في مركز التحكم</h1><p>تابع الزوار، تفاعلات العملاء، وأداء الحملات من مكان واحد.</p></div>
+          <div class="overview-site-chip"><span class="site-live-dot"></span><div><b>شركة الأفضل</b><small>alafdel.vercel.app</small></div></div>
+        </div>
+        <div class="section-heading"><div><h3>ملخص حركة الموقع</h3><p>الأرقام تتحدث عند تحديث البيانات.</p></div><span class="section-period">إجمالي البيانات المتاحة</span></div>
+        <section class="stats">
       <div class="stat"><div class="label">ملفات الزوار</div><strong id="totalVisitors">—</strong><div class="hint">معرفات متصفح مميزة</div></div>
       <div class="stat"><div class="label">إجمالي الزيارات</div><strong id="totalVisits">—</strong><div class="hint">من جدول الزيارات</div></div>
       <div class="stat"><div class="label">الجلسات</div><strong id="totalSessions">—</strong><div class="hint">جلسات مميزة</div></div>
@@ -42,8 +126,19 @@
       <div class="stat"><div class="label">محاولات إرسال النماذج</div><strong id="leadFormAttempts">—</strong><div class="hint">محاولات وليست طلبات مؤكدة</div></div>
       <div class="stat"><div class="label">أحداث مسجلة</div><strong id="eventTotal">—</strong><div class="hint">كل أحداث التفاعل</div></div><div class="stat"><div class="label">زوار نشطون الآن</div><strong id="activeVisitors">—</strong><div class="hint">نبضة حضور خلال آخر دقيقتين</div></div>
     </section>
+        <div class="section-heading quick-heading"><div><h3>الوصول السريع</h3><p>انتقل مباشرة إلى الجزء الذي تريد مراجعته.</p></div></div>
+        <div class="quick-grid">
+          <button class="quick-card" type="button" data-page-go="google-ads"><span class="quick-icon blue">↗</span><span><b>تقارير Google Ads</b><small>الحساب المتصل، الحملات، النقرات والتكلفة</small></span><i>←</i></button>
+          <button class="quick-card" type="button" data-page-go="visitors"><span class="quick-icon violet">◎</span><span><b>ملفات الزوار</b><small>تفاصيل الزيارة والجهاز والموقع الجغرافي</small></span><i>←</i></button>
+          <button class="quick-card" type="button" data-page-go="activity"><span class="quick-icon green">≋</span><span><b>النشاط والأحداث</b><small>ضغطات الاتصال والواتساب ومحاولات النماذج</small></span><i>←</i></button>
+          <button class="quick-card" type="button" data-page-go="ip-review"><span class="quick-icon amber">⌕</span><span><b>مراجعة عناوين IP</b><small>تجميع الزيارات ومؤشرات المراجعة</small></span><i>←</i></button>
+        </div>
+        <div class="overview-note"><span>ⓘ</span><p><b>ملاحظة حول بيانات الاختبار:</b> التفاعلات المسجلة حاليًا تشمل اختباراتك من الهاتف والكمبيوتر. لا تُعامل هذه الأرقام كعملاء أو نتائج إعلانية فعلية قبل إطلاق الحملة.</p></div>
+      </section>
 
-    <section class="panel gads-panel" id="googleAdsPanel">
+      <section class="dashboard-page" id="page-google-ads" data-page="google-ads">
+        <div class="page-intro"><div><span class="eyebrow">التسويق والإعلانات</span><h3>Google Ads</h3><p>إدارة اتصال Google ومراجعة أداء الحساب الإعلاني المرتبط بالموقع.</p></div><span class="page-context-pill">الحساب الأساسي · 6726380315</span></div>
+        <section class="panel gads-panel" id="googleAdsPanel">
       <div class="gads-head">
         <div>
           <h2 style="font-size:15px;margin:0">ربط Google Ads</h2>
@@ -58,8 +153,7 @@
       <div id="googleAdsConnections" class="gads-connections"></div>
       <div class="gads-note">الاتصال يُحفظ على الخادم. لا يتم عرض Refresh Token أو Client Secret داخل لوحة التحكم.</div>
     </section>
-
-    <section class="panel" id="googleAdsReportPanel">
+        <section class="panel" id="googleAdsReportPanel">
       <div class="panel-head">
         <div>
           <h2>أداء حملات Google Ads · شركة الأفضل</h2>
@@ -94,25 +188,20 @@
         </table>
       </div>
     </section>
+      </section>
 
-    <div class="toolbar">
+      <section class="dashboard-page" id="page-visitors" data-page="visitors">
+        <div class="page-intro"><div><span class="eyebrow">تحليل الجمهور</span><h3>ملفات الزوار</h3><p>ابحث عن زائر، راجع جلساته، وافتح تفاصيل كل زيارة.</p></div><span class="page-context-pill" id="visitorPageCount">الزوار المسجلون</span></div>
+        <div class="toolbar">
       <input id="search" class="search" placeholder="ابحث بالـ Visitor ID أو IP أو الجهاز أو المتصفح...">
       <select id="filter" class="filter"><option value="all">كل الزوار</option><option value="returning">زوار متكررون</option><option value="ads">زيارات بها معرّف إعلان</option><option value="multiip">أكثر من عنوان IP</option><option value="phone">ضغطوا اتصال</option><option value="whatsapp">ضغطوا واتساب</option><option value="active">نشطون الآن</option><option value="risk">تحتاج مراجعة</option></select>
       <button id="resetFilters" class="btn">مسح الفلاتر</button><span id="updatedAt" class="tagline">لم يتم التحديث بعد</span>
     </div>
-
-    <section class="panel">
+        <section class="panel">
       <div class="panel-head"><h2>ملفات الزوار</h2><span id="rowsCount" class="count">—</span></div>
       <div class="table-wrap"><table><thead><tr><th>معرف الزائر</th><th>الزيارات</th><th>الجلسات</th><th>الجهاز</th><th>الدولة / المدينة</th><th>عناوين IP</th><th>زيارات إعلانية</th><th>اتصال</th><th>واتساب</th><th>الاشتباه</th><th>الحضور</th><th>آخر ظهور</th></tr></thead><tbody id="visitorRows"><tr><td colspan="12" class="empty">جارٍ التحميل...</td></tr></tbody></table></div>
     </section>
-
-    <section class="panel">
-      <div class="panel-head"><h2>ملخص عناوين IP للمراجعة</h2><div class="row-actions"><button id="exportIps" class="btn small">تصدير CSV</button><span id="ipRowsCount" class="count">—</span></div></div>
-      <div class="table-wrap"><table style="min-width:900px"><thead><tr><th>IP</th><th>الزيارات</th><th>زوار مختلفون</th><th>جلسات</th><th>زيارات إعلانية</th><th>ضغطات اتصال</th><th>ضغطات واتساب</th><th>الدولة / المدينة</th><th>آخر ظهور</th><th>المراجعة</th></tr></thead><tbody id="ipRows"><tr><td colspan="10" class="empty">جارٍ تحميل ملخص العناوين...</td></tr></tbody></table></div>
-      <div class="empty" style="padding:10px 14px">قائمة تحليل ومراجعة فقط؛ مشاركة IP بين عدة زوار لا تعني تلقائيًا وجود إساءة استخدام.</div>
-    </section>
-
-    <section id="detail" class="panel detail hide">
+        <section id="detail" class="panel detail hide">
       <div class="panel-head"><h2 id="detailTitle">تفاصيل الزائر</h2><div class="row-actions"><button id="copyVisitor" class="btn small">نسخ Visitor ID</button><button id="closeDetail" class="btn small">إغلاق</button></div></div>
       <div id="detailGrid" class="detail-grid"></div>
       <div class="subsection"><div class="subhead"><h3>عناوين IP المسجلة</h3><span class="count">قد تشترك أجهزة متعددة في عنوان عام واحد</span></div><div id="ipList" class="ip-list"></div></div>
@@ -128,7 +217,30 @@
         <div class="subhead"><button id="moreTimeline" class="btn small">تحميل أحداث أقدم</button><span id="timelinePageStatus" class="count"></span></div>
       </div>
     </section>
-  </main>
+      </section>
+
+      <section class="dashboard-page" id="page-activity" data-page="activity">
+        <div class="page-intro"><div><span class="eyebrow">سلوك الزوار</span><h3>النشاط والأحداث</h3><p>سجل تفاعلات الموقع بالترتيب الزمني، مع التمييز بين الضغطات والطلبات المؤكدة.</p></div><span class="page-context-pill" id="activityPageCount">— حدث</span></div>
+        <section class="panel activity-panel">
+          <div class="panel-head activity-head"><div><h2>سجل التفاعلات</h2><span class="count">المصدر: visit_events وسجل النشاط</span></div><div class="activity-controls"><input id="eventSearch" class="filter" placeholder="ابحث بالزائر أو IP..." aria-label="البحث في الأحداث"><select id="eventTypeFilter" class="filter" aria-label="نوع الحدث"><option value="all">كل الأحداث</option><option value="phone_click">ضغطات الاتصال</option><option value="whatsapp_click">ضغطات واتساب</option><option value="lead_form_submit_attempt">محاولات النماذج</option><option value="page_view">مشاهدات الصفحات</option><option value="scroll_depth">عمق التمرير</option><option value="page_engagement">مدة التفاعل</option><option value="other">أحداث أخرى</option></select></div></div>
+          <div class="activity-summary" id="activitySummary"></div>
+          <div class="table-wrap"><table class="activity-table"><thead><tr><th>التوقيت</th><th>الحدث</th><th>معرف الزائر</th><th>عنوان IP</th><th>نوع الهدف</th><th>التصنيف</th><th>التفاصيل</th></tr></thead><tbody id="activityRows"><tr><td colspan="7" class="empty">جارٍ تحميل الأحداث...</td></tr></tbody></table></div>
+          <div class="activity-foot"><span id="activityRowsCount" class="count">—</span><span class="count">الضغطات لا تعني مكالمات أو رسائل مؤكدة.</span></div>
+        </section>
+      </section>
+
+      <section class="dashboard-page" id="page-ip-review" data-page="ip-review">
+        <div class="page-intro"><div><span class="eyebrow">مراجعة الزيارات</span><h3>عناوين IP</h3><p>راجع حجم الزيارات والأجهزة والجلسات المرتبطة بكل عنوان.</p></div><span class="page-context-pill" id="ipPageCount">— عنوان</span></div>
+        <section class="panel">
+      <div class="panel-head"><h2>ملخص عناوين IP للمراجعة</h2><div class="row-actions"><button id="exportIps" class="btn small">تصدير CSV</button><span id="ipRowsCount" class="count">—</span></div></div>
+      <div class="table-wrap"><table style="min-width:900px"><thead><tr><th>IP</th><th>الزيارات</th><th>زوار مختلفون</th><th>جلسات</th><th>زيارات إعلانية</th><th>ضغطات اتصال</th><th>ضغطات واتساب</th><th>الدولة / المدينة</th><th>آخر ظهور</th><th>المراجعة</th></tr></thead><tbody id="ipRows"><tr><td colspan="10" class="empty">جارٍ تحميل ملخص العناوين...</td></tr></tbody></table></div>
+      <div class="empty" style="padding:10px 14px">قائمة تحليل ومراجعة فقط؛ مشاركة IP بين عدة زوار لا تعني تلقائيًا وجود إساءة استخدام.</div>
+    </section>
+      </section>
+      <div class="workspace-footer">Visitor Intelligence <span>·</span> لوحة إدارة داخلية لشركة الأفضل</div>
+    </div>
+  </div>
+</main>
   <div class="footer">Visitor Intelligence · لوحة إدارة داخلية</div>
 </div>
 <script>
@@ -170,6 +282,7 @@
       addEventToMap(eventCountsByIp,normalizedIp(event.ip_address),event);
     }
     trackingEventsLoaded=true;
+    renderActivityEvents();
   }
   async function fetchPagedRows(table,select,filter){
     const result=[];const pageSize=1000;let offset=0;
@@ -203,6 +316,7 @@
     }catch(tableError){
       trackingEvents=[];eventCountsByVisitor.clear();eventCountsByIp.clear();
       trackingEventsError=tableError?.message||timelineError?.message||'تعذرت قراءة أحداث التفاعل';
+      renderActivityEvents();
       console.warn('Could not load tracking events from admin timeline or visit_events:',{timelineError,tableError});
     }
   }
@@ -266,6 +380,61 @@
     };
   }
   function eventLabel(name){return ({page_visit:"زيارة صفحة",page_view:"مشاهدة صفحة",phone_click:"ضغط اتصال",whatsapp_click:"ضغط واتساب",section_navigation:"تنقل لقسم",internal_link_click:"ضغط رابط داخلي",external_link_click:"ضغط رابط خارجي",lead_form_submit_attempt:"محاولة إرسال نموذج",scroll_depth:"عمق التمرير",page_engagement:"مدة التفاعل"})[name]||name||"نشاط";}
+
+  const DASHBOARD_PAGES = {
+    overview: ['نظرة عامة','ملخص سريع لحركة الموقع وأداء الإعلانات.'],
+    'google-ads': ['Google Ads','إدارة اتصال Google ومراجعة أداء الحساب الإعلاني المرتبط بالموقع.'],
+    visitors: ['ملفات الزوار','ابحث عن زائر، راجع جلساته، وافتح تفاصيل كل زيارة.'],
+    activity: ['النشاط والأحداث','سجل تفاعلات الموقع بالترتيب الزمني.'],
+    'ip-review': ['مراجعة عناوين IP','راجع حجم الزيارات والأجهزة والجلسات المرتبطة بكل عنوان.']
+  };
+  function switchDashboardPage(page, updateUrl=true){
+    if(!DASHBOARD_PAGES[page]) page='overview';
+    document.querySelectorAll('.dashboard-page').forEach(node=>node.classList.toggle('active',node.dataset.page===page));
+    document.querySelectorAll('[data-page-link]').forEach(node=>node.classList.toggle('active',node.dataset.pageLink===page));
+    $('currentPageTitle').textContent=DASHBOARD_PAGES[page][0];
+    $('currentBreadcrumb').textContent=DASHBOARD_PAGES[page][0];
+    $('currentPageSubtitle').textContent=DASHBOARD_PAGES[page][1];
+    $('dashboardSidebar').classList.remove('open');$('sidebarBackdrop').classList.remove('show');
+    if(updateUrl && location.hash !== '#'+page) history.pushState({},'',location.pathname+location.search+'#'+page);
+    if(page==='activity') renderActivityEvents();
+    if(page==='visitors' && selectedVisitorId) $('detail').scrollIntoView({block:'nearest'});
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  function targetTypeLabel(value){return ({phone:'اتصال',whatsapp:'واتساب',form:'نموذج',section:'قسم',internal:'رابط داخلي',external:'رابط خارجي'})[value]||'—';}
+  function eventGroupLabel(name){
+    if(name==='phone_click')return 'اتصال';
+    if(name==='whatsapp_click')return 'واتساب';
+    if(name==='lead_form_submit_attempt')return 'نموذج';
+    if(name==='page_view')return 'مشاهدة';
+    if(name==='scroll_depth')return 'تمرير';
+    if(name==='page_engagement')return 'تفاعل';
+    return 'تنقل';
+  }
+  function renderActivityEvents(){
+    if(!$('activityRows'))return;
+    const q=($('eventSearch')?.value||'').trim().toLowerCase();
+    const type=$('eventTypeFilter')?.value||'all';
+    const allowed=['phone_click','whatsapp_click','lead_form_submit_attempt','page_view','scroll_depth','page_engagement'];
+    const filtered=trackingEvents.filter(event=>{
+      const matchesType=type==='all'||(type==='other'?!allowed.includes(event.event_name):event.event_name===type);
+      const haystack=[event.visitor_id,event.ip_address,event.event_name,event.target_type,event.activity_type].join(' ').toLowerCase();
+      return matchesType&&(!q||haystack.includes(q));
+    });
+    $('activityRowsCount').textContent=`عرض ${fmt(filtered.length)} من ${fmt(trackingEvents.length)} حدث`;
+    $('activityPageCount').textContent=`${fmt(trackingEvents.length)} حدث`;
+    $('navEventCount').textContent=fmt(trackingEvents.length);
+    const counts={phone:trackingEvents.filter(e=>e.event_name==='phone_click').length,whatsapp:trackingEvents.filter(e=>e.event_name==='whatsapp_click').length,forms:trackingEvents.filter(e=>e.event_name==='lead_form_submit_attempt').length};
+    $('activitySummary').innerHTML=`<span class="pill">${fmt(trackingEvents.length)} إجمالي الأحداث</span><span class="pill green">${fmt(counts.phone)} ضغطات اتصال</span><span class="pill green">${fmt(counts.whatsapp)} ضغطات واتساب</span><span class="pill gold">${fmt(counts.forms)} محاولات نماذج</span>`;
+    if(!trackingEventsLoaded && trackingEventsError){$('activityRows').innerHTML=`<tr><td colspan="7" class="empty">${esc(trackingEventsError)}</td></tr>`;return;}
+    if(!filtered.length){$('activityRows').innerHTML='<tr><td colspan="7" class="empty">لا توجد أحداث مطابقة للبحث أو الفلتر.</td></tr>';return;}
+    $('activityRows').innerHTML=filtered.map(event=>{
+      const visitor=event.visitor_id||'';
+      const typeClass=event.event_name==='phone_click'||event.event_name==='whatsapp_click'?'green':event.event_name==='lead_form_submit_attempt'?'gold':'gray';
+      return `<tr><td>${esc(dateFmt(event.created_at))}</td><td><span class="pill ${typeClass}">${esc(eventLabel(event.event_name))}</span></td><td class="id">${esc(visitor||'—')}</td><td class="id">${esc(event.ip_address||'—')}</td><td>${esc(targetTypeLabel(event.target_type))}</td><td>${esc(eventGroupLabel(event.event_name))}</td><td>${visitor?`<button class="btn small" type="button" data-open-event-visitor="${esc(visitor)}">عرض الملف</button>`:'—'}</td></tr>`;
+    }).join('');
+  }
+
   function setPageTab(tabId){
     document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tabId));
     $('visitsPane').classList.toggle('hide',tabId!=='visitsPane');
@@ -286,6 +455,7 @@
     }
     $('login').classList.add('hide');$('app').classList.remove('hide');$('refresh').classList.remove('hide');$('signOut').classList.remove('hide');$('adminLabel').textContent=session.user.email||"حساب الإدارة";
     await Promise.all([loadProfiles(), loadGoogleAdsConnections()]);
+    switchDashboardPage(location.hash.slice(1)||'overview',false);
     showGoogleAdsOAuthResult();
   }
   async function loadProfiles(){
@@ -350,6 +520,11 @@
     $('eventTotal').textContent=fmt(trackingEventsLoaded ? trackingEvents.length : profiles.reduce((s,p)=>s+Number(p.event_count||0),0));
     $('leadFormAttempts').textContent=fmt(trackingEventsLoaded ? trackingEvents.filter(e=>e.event_name==='lead_form_submit_attempt').length : profiles.reduce((s,p)=>s+Number(p.lead_form_attempt_count||0),0));
     $('activeVisitors').textContent=fmt(new Set(livePresence.map(p=>p.visitor_id)).size);
+    if($('navVisitorCount'))$('navVisitorCount').textContent=fmt(profiles.length);
+    if($('visitorPageCount'))$('visitorPageCount').textContent=`${fmt(profiles.length)} ملف زائر`;
+    if($('navIpCount'))$('navIpCount').textContent=fmt(ipRows.length);
+    if($('ipPageCount'))$('ipPageCount').textContent=`${fmt(ipRows.length)} عنوان`;
+    renderActivityEvents();
   }
   function profileIsActive(p){return Number(p.active_session_count||0)>0 || livePresence.some(x=>x.visitor_id===p.visitor_id);}
   function renderProfiles(){
@@ -402,7 +577,7 @@
     document.querySelectorAll('[data-copy-ip]').forEach(btn=>btn.addEventListener('click',e=>{e.stopPropagation();clip(btn.dataset.copyIp);}));
   }
   async function openVisitor(visitorId,scroll=true){
-    const p=profiles.find(x=>x.visitor_id===visitorId);if(!p)return;selectedVisitorId=visitorId;
+    const p=profiles.find(x=>x.visitor_id===visitorId);if(!p)return;switchDashboardPage('visitors');selectedVisitorId=visitorId;
     $('detail').classList.remove('hide');renderDetail(p);setPageTab('visitsPane');
     visitsOffset=0;timelineOffset=0;visitsTotal=null;timelineTotal=null;currentVisits=[];currentTimeline=[];
     $('visitList').innerHTML='<div class="empty">جارٍ تحميل الزيارات...</div>';
@@ -608,7 +783,20 @@
     if(button)syncGoogleAdsConnection(button.getAttribute('data-sync-google-connection'),button);
   });
 
-  $('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginError').textContent='';const {data,error}=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){$('loginError').textContent=error.message;return;}await showSession(data.session);});
+
+  document.querySelectorAll('[data-page-link]').forEach(button=>button.addEventListener('click',()=>switchDashboardPage(button.dataset.pageLink)));
+  document.querySelectorAll('[data-page-go]').forEach(button=>button.addEventListener('click',()=>switchDashboardPage(button.dataset.pageGo)));
+  $('sidebarToggle').addEventListener('click',()=>{$('dashboardSidebar').classList.toggle('open');$('sidebarBackdrop').classList.toggle('show');});
+  $('sidebarBackdrop').addEventListener('click',()=>{$('dashboardSidebar').classList.remove('open');$('sidebarBackdrop').classList.remove('show');});
+  window.addEventListener('hashchange',()=>switchDashboardPage(location.hash.slice(1),false));
+  $('eventSearch').addEventListener('input',renderActivityEvents);
+  $('eventTypeFilter').addEventListener('change',renderActivityEvents);
+  $('activityRows').addEventListener('click',event=>{
+    const button=event.target instanceof Element?event.target.closest('[data-open-event-visitor]'):null;
+    if(button)openVisitor(button.getAttribute('data-open-event-visitor'));
+  });
+
+    $('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginError').textContent='';const {data,error}=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){$('loginError').textContent=error.message;return;}await showSession(data.session);});
   $('signOut').addEventListener('click',async()=>{await client.auth.signOut();await showSession(null);});
   $('refresh').addEventListener('click',()=>{loadProfiles();loadGoogleAdsConnections();});
   $('search').addEventListener('input',renderProfiles);
