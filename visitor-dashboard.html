@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
-  <title>Visitor Intelligence | لوحة الزوار V9</title>
+  <title>Visitor Intelligence | لوحة الزوار V10</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root{color-scheme:dark;--bg:#080f1c;--panel:#111b2b;--panel2:#17253a;--line:#263751;--text:#edf4ff;--muted:#93a6c0;--accent:#68aaff;--green:#45d6a5;--amber:#f1bd65;--red:#ff8585;--shadow:0 18px 55px #0005}
-    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 82% -12%,#1c3765 0,transparent 34%),var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif;min-height:100vh}button,input,select{font:inherit}button{cursor:pointer}.wrap{max-width:1580px;margin:auto;padding:24px 18px 50px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:20px}.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#4d9cff,#765be8);display:grid;place-items:center;font-size:22px;font-weight:bold}.brand h1{margin:0;font-size:20px}.brand p{margin:5px 0 0;color:var(--muted);font-size:12px}.top-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:10px;padding:9px 13px}.btn.primary{background:#2364bd;border-color:#367ed9}.btn.small{padding:6px 9px;font-size:11px}.btn.ghost{background:#0b1425}.btn:disabled{opacity:.45;cursor:not-allowed}.btn:hover:not(:disabled){filter:brightness(1.12)}.login-shell{max-width:430px;margin:9vh auto;background:#101a2d;border:1px solid var(--line);border-radius:22px;padding:28px;box-shadow:var(--shadow)}.login-shell h2{margin:0 0 8px}.muted{color:var(--muted)}.field{display:grid;gap:7px;margin:16px 0}.field label{font-size:13px;color:#c4d2e8}.field input,.search,.filter{background:#0b1425;border:1px solid var(--line);color:var(--text);padding:11px 12px;border-radius:10px;outline:none;width:100%}.field input:focus,.search:focus,.filter:focus{border-color:var(--accent)}.error{color:#ff9696;font-size:13px;min-height:20px;margin-top:10px}.stats{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;margin:17px 0}.stat,.panel{background:linear-gradient(155deg,#14213a,#10192b);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}.stat{padding:14px;min-width:0}.stat .label{color:var(--muted);font-size:12px}.stat strong{display:block;font-size:25px;margin-top:9px}.stat .hint{color:#9eb0ca;font-size:10px;margin-top:5px}.toolbar{display:grid;grid-template-columns:minmax(220px,1fr) 205px auto auto;gap:8px;align-items:center;margin:17px 0}.panel{overflow:hidden;margin-bottom:16px}.panel-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line);gap:12px}.panel-head h2{font-size:15px;margin:0}.count{font-size:11px;color:var(--muted)}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:1030px}th,td{text-align:right;padding:11px 12px;border-bottom:1px solid #233149;font-size:12px;white-space:nowrap}th{color:#91a2bd;font-weight:600;background:#0e182a;position:sticky;top:0}tbody tr{cursor:pointer}tbody tr:hover{background:#182844}.id,.ltr{font-family:ui-monospace,Consolas,monospace;color:#a9caff;direction:ltr;text-align:right}.pill{display:inline-flex;border-radius:99px;padding:4px 8px;font-size:10px;background:#173659;color:#a9d0ff;margin:2px}.pill.green{background:#123e35;color:#87f0cb}.pill.gold{background:#49371a;color:#ffda8b}.pill.gray{background:#29364a;color:#c1ccdc}.empty{padding:26px;text-align:center;color:var(--muted);line-height:1.8}.detail{margin-top:18px}.detail-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;padding:14px}.mini{background:#0c1729;border:1px solid var(--line);border-radius:11px;padding:11px;min-width:0}.mini span{display:block;color:var(--muted);font-size:10px;margin-bottom:7px}.mini b{font-size:12px;overflow-wrap:anywhere}.ip-list{display:flex;flex-wrap:wrap;gap:7px;padding:14px}.ip-chip{display:inline-flex;align-items:center;gap:7px;padding:6px 8px;background:#0b1728;border:1px solid #2a3c56;border-radius:9px;font:11px ui-monospace,Consolas,monospace;direction:ltr}.subsection{border-top:1px solid var(--line)}.subhead{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 15px}.subhead h3{font-size:14px;margin:0}.visit-list,.timeline{padding:0 14px 14px}.visit-card{background:#0c1729;border:1px solid #263751;border-radius:12px;padding:13px;margin:9px 0}.visit-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}.visit-top strong{font-size:12px}.visit-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:11px}.visit-field{background:#101e33;border-radius:8px;padding:8px;min-width:0}.visit-field span{display:block;color:var(--muted);font-size:10px;margin-bottom:5px}.visit-field b{font-size:11px;overflow-wrap:anywhere;white-space:normal}.id-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.id-value{font:11px ui-monospace,Consolas,monospace;direction:ltr;overflow-wrap:anywhere;color:#b7d5ff}.timeline-item{display:grid;grid-template-columns:13px 1fr;gap:10px;padding:11px 0;border-bottom:1px solid #233149}.dot{width:8px;height:8px;border-radius:50%;background:var(--accent);margin-top:5px;box-shadow:0 0 0 4px #398bff20}.timeline-item strong{font-size:12px}.timeline-item small{display:block;color:var(--muted);margin-top:5px;font-size:11px;white-space:normal;overflow-wrap:anywhere;line-height:1.7}.section-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.status{font-size:12px;color:var(--muted);min-height:18px}.status.error{color:#ff9696}.hide{display:none!important}.footer{text-align:center;color:#70819c;font-size:10px;padding:16px 0}.loading{opacity:.65;pointer-events:none}.row-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.tagline{font-size:11px;color:var(--muted)}.notice{border:1px solid #594a26;background:#291f13;color:#e9c98b;border-radius:10px;padding:10px 12px;font-size:11px;line-height:1.7;margin:12px 0}.tabbar{display:flex;gap:7px;flex-wrap:wrap;padding:12px 14px;border-bottom:1px solid var(--line)}.tab{border:1px solid var(--line);background:#0b1425;color:var(--muted);padding:8px 12px;border-radius:9px;font-size:12px}.tab.active{background:#19375e;color:#d7e9ff;border-color:#35679f}.nowrap{white-space:nowrap}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 82% -12%,#1c3765 0,transparent 34%),var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif;min-height:100vh}button,input,select{font:inherit}button{cursor:pointer}.wrap{max-width:1580px;margin:auto;padding:24px 18px 50px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:20px}.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#4d9cff,#765be8);display:grid;place-items:center;font-size:22px;font-weight:bold}.brand h1{margin:0;font-size:20px}.brand p{margin:5px 0 0;color:var(--muted);font-size:12px}.top-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:10px;padding:9px 13px}.btn.primary{background:#2364bd;border-color:#367ed9}.btn.small{padding:6px 9px;font-size:11px}.btn.ghost{background:#0b1425}.btn:disabled{opacity:.45;cursor:not-allowed}.btn:hover:not(:disabled){filter:brightness(1.12)}.login-shell{max-width:430px;margin:9vh auto;background:#101a2d;border:1px solid var(--line);border-radius:22px;padding:28px;box-shadow:var(--shadow)}.login-shell h2{margin:0 0 8px}.muted{color:var(--muted)}.field{display:grid;gap:7px;margin:16px 0}.field label{font-size:13px;color:#c4d2e8}.field input,.search,.filter{background:#0b1425;border:1px solid var(--line);color:var(--text);padding:11px 12px;border-radius:10px;outline:none;width:100%}.field input:focus,.search:focus,.filter:focus{border-color:var(--accent)}.error{color:#ff9696;font-size:13px;min-height:20px;margin-top:10px}.stats{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px;margin:17px 0}.stat,.panel{background:linear-gradient(155deg,#14213a,#10192b);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}.stat{padding:14px;min-width:0}.stat .label{color:var(--muted);font-size:12px}.stat strong{display:block;font-size:25px;margin-top:9px}.stat .hint{color:#9eb0ca;font-size:10px;margin-top:5px}.toolbar{display:grid;grid-template-columns:minmax(220px,1fr) 205px auto auto;gap:8px;align-items:center;margin:17px 0}.panel{overflow:hidden;margin-bottom:16px}.panel-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line);gap:12px}.panel-head h2{font-size:15px;margin:0}.count{font-size:11px;color:var(--muted)}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:1030px}th,td{text-align:right;padding:11px 12px;border-bottom:1px solid #233149;font-size:12px;white-space:nowrap}th{color:#91a2bd;font-weight:600;background:#0e182a;position:sticky;top:0}tbody tr{cursor:pointer}tbody tr:hover{background:#182844}.id,.ltr{font-family:ui-monospace,Consolas,monospace;color:#a9caff;direction:ltr;text-align:right}.pill{display:inline-flex;border-radius:99px;padding:4px 8px;font-size:10px;background:#173659;color:#a9d0ff;margin:2px}.pill.green{background:#123e35;color:#87f0cb}.pill.gold{background:#49371a;color:#ffda8b}.pill.gray{background:#29364a;color:#c1ccdc}.empty{padding:26px;text-align:center;color:var(--muted);line-height:1.8}.detail{margin-top:18px}.detail-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;padding:14px}.mini{background:#0c1729;border:1px solid var(--line);border-radius:11px;padding:11px;min-width:0}.mini span{display:block;color:var(--muted);font-size:10px;margin-bottom:7px}.mini b{font-size:12px;overflow-wrap:anywhere}.ip-list{display:flex;flex-wrap:wrap;gap:7px;padding:14px}.ip-chip{display:inline-flex;align-items:center;gap:7px;padding:6px 8px;background:#0b1728;border:1px solid #2a3c56;border-radius:9px;font:11px ui-monospace,Consolas,monospace;direction:ltr}.subsection{border-top:1px solid var(--line)}.subhead{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 15px}.subhead h3{font-size:14px;margin:0}.visit-list,.timeline{padding:0 14px 14px}.visit-card{background:#0c1729;border:1px solid #263751;border-radius:12px;padding:13px;margin:9px 0}.visit-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}.visit-top strong{font-size:12px}.visit-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:11px}.visit-field{background:#101e33;border-radius:8px;padding:8px;min-width:0}.visit-field span{display:block;color:var(--muted);font-size:10px;margin-bottom:5px}.visit-field b{font-size:11px;overflow-wrap:anywhere;white-space:normal}.id-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.id-value{font:11px ui-monospace,Consolas,monospace;direction:ltr;overflow-wrap:anywhere;color:#b7d5ff}.timeline-item{display:grid;grid-template-columns:13px 1fr;gap:10px;padding:11px 0;border-bottom:1px solid #233149}.dot{width:8px;height:8px;border-radius:50%;background:var(--accent);margin-top:5px;box-shadow:0 0 0 4px #398bff20}.timeline-item strong{font-size:12px}.timeline-item small{display:block;color:var(--muted);margin-top:5px;font-size:11px;white-space:normal;overflow-wrap:anywhere;line-height:1.7}.section-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.status{font-size:12px;color:var(--muted);min-height:18px}.status.error{color:#ff9696}.hide{display:none!important}.footer{text-align:center;color:#70819c;font-size:10px;padding:16px 0}.loading{opacity:.65;pointer-events:none}.row-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.tagline{font-size:11px;color:var(--muted)}.notice{border:1px solid #594a26;background:#291f13;color:#e9c98b;border-radius:10px;padding:10px 12px;font-size:11px;line-height:1.7;margin:12px 0}.tabbar{display:flex;gap:7px;flex-wrap:wrap;padding:12px 14px;border-bottom:1px solid var(--line)}.tab{border:1px solid var(--line);background:#0b1425;color:var(--muted);padding:8px 12px;border-radius:9px;font-size:12px}.tab.active{background:#19375e;color:#d7e9ff;border-color:#35679f}.nowrap{white-space:nowrap}
     .gads-panel{padding:16px}.gads-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.gads-actions{display:flex;gap:8px;flex-wrap:wrap}.gads-connections{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-top:14px}.gads-card{background:#0c1729;border:1px solid var(--line);border-radius:12px;padding:13px;min-width:0}.gads-card h3{font-size:13px;margin:0 0 8px;overflow-wrap:anywhere}.gads-card p{font-size:11px;color:var(--muted);margin:6px 0;line-height:1.7}.gads-accounts{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.gads-account{direction:ltr;font:11px ui-monospace,Consolas,monospace;background:#173659;color:#b9d8ff;border-radius:7px;padding:5px 8px}.gads-status{font-size:12px;line-height:1.8;color:var(--muted);margin-top:10px;white-space:pre-wrap}.gads-status.error{color:#ff9696}.gads-status.success{color:#87f0cb}.gads-note{font-size:11px;color:var(--muted);line-height:1.8;margin-top:10px}.gads-report-stats{grid-template-columns:repeat(7,minmax(0,1fr));margin:12px 0}.gads-report-stats .stat strong{font-size:22px}.gads-report-meta{padding:12px 15px;color:var(--muted);font-size:11px;line-height:1.8}.gads-report-status{padding:12px 15px;color:var(--muted);font-size:12px;line-height:1.8;white-space:pre-wrap}.gads-report-status.error{color:#ff9696}.gads-report-status.success{color:#87f0cb}.gads-report-table{min-width:980px}.gads-report-empty{padding:24px;text-align:center;color:var(--muted)}
     @media(max-width:1100px){.stats{grid-template-columns:repeat(4,1fr)}.gads-report-stats{grid-template-columns:repeat(4,minmax(0,1fr))}.visit-grid{grid-template-columns:repeat(2,1fr)}}
     @media(max-width:700px){.wrap{padding:14px 9px}.top{align-items:flex-start;flex-direction:column}.brand h1{font-size:17px}.stats{grid-template-columns:repeat(2,1fr)}.gads-report-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat strong{font-size:21px}.toolbar{grid-template-columns:1fr 1fr}.toolbar .search{grid-column:1/-1}.detail-grid{grid-template-columns:repeat(2,1fr)}.top-actions{width:100%;justify-content:space-between}.panel-head{align-items:flex-start;flex-direction:column}.visit-grid{grid-template-columns:1fr 1fr}.subhead{align-items:flex-start;flex-direction:column}}
@@ -39,6 +39,7 @@
       <div class="stat"><div class="label">الجلسات</div><strong id="totalSessions">—</strong><div class="hint">جلسات مميزة</div></div>
       <div class="stat"><div class="label">ضغطات الاتصال</div><strong id="phoneClicks">—</strong><div class="hint">ضغطات وليست مكالمات مؤكدة</div></div>
       <div class="stat"><div class="label">ضغطات واتساب</div><strong id="waClicks">—</strong><div class="hint">ضغطات وليست رسائل مؤكدة</div></div>
+      <div class="stat"><div class="label">محاولات إرسال النماذج</div><strong id="leadFormAttempts">—</strong><div class="hint">محاولات وليست طلبات مؤكدة</div></div>
       <div class="stat"><div class="label">أحداث مسجلة</div><strong id="eventTotal">—</strong><div class="hint">كل أحداث التفاعل</div></div><div class="stat"><div class="label">زوار نشطون الآن</div><strong id="activeVisitors">—</strong><div class="hint">نبضة حضور خلال آخر دقيقتين</div></div>
     </section>
 
@@ -141,6 +142,70 @@
   const VISIT_PAGE_SIZE = 10, TIMELINE_PAGE_SIZE = 50;
   let profiles = [], selectedVisitorId = null, visitsOffset = 0, timelineOffset = 0, visitsTotal = null, timelineTotal = null;
   let currentVisits = [], currentTimeline = [], ipRows = [], livePresence = [];
+  let trackingEvents = [], trackingEventsLoaded = false, trackingEventsError = null;
+  const eventCountsByVisitor = new Map(), eventCountsByIp = new Map();
+  const blankEventCounts = () => ({ total:0, phone:0, whatsapp:0, forms:0, pageViews:0, scroll:0, engagement:0, engagementMs:0 });
+  const normalizedIp = value => String(value || '').trim().replace(/\/(32|128)$/, '');
+  function eventCountsForVisitor(visitorId){ return eventCountsByVisitor.get(String(visitorId || '')) || blankEventCounts(); }
+  function eventCountsForIp(ip){ return eventCountsByIp.get(normalizedIp(ip)) || blankEventCounts(); }
+  function addEventToMap(map,key,event){
+    if(!key)return;
+    const summary=map.get(key)||blankEventCounts();
+    summary.total++;
+    if(event.event_name==='phone_click')summary.phone++;
+    if(event.event_name==='whatsapp_click')summary.whatsapp++;
+    if(event.event_name==='lead_form_submit_attempt')summary.forms++;
+    if(event.event_name==='page_view')summary.pageViews++;
+    if(event.event_name==='scroll_depth')summary.scroll++;
+    if(event.event_name==='page_engagement'){
+      summary.engagement++;
+      summary.engagementMs+=Math.max(0,Number(event.engagement_ms||event.details?.engagement_ms||0));
+    }
+    map.set(key,summary);
+  }
+  function rebuildEventAggregates(rows){
+    trackingEvents=rows||[];eventCountsByVisitor.clear();eventCountsByIp.clear();
+    for(const event of trackingEvents){
+      addEventToMap(eventCountsByVisitor,event.visitor_id,event);
+      addEventToMap(eventCountsByIp,normalizedIp(event.ip_address),event);
+    }
+    trackingEventsLoaded=true;
+  }
+  async function fetchPagedRows(table,select,filter){
+    const result=[];const pageSize=1000;let offset=0;
+    for(let page=0;page<100;page++){
+      let query=client.from(table).select(select).order('created_at',{ascending:false}).range(offset,offset+pageSize-1);
+      if(filter)query=filter(query);
+      const {data,error}=await query;
+      if(error)throw error;
+      const rows=data||[];result.push(...rows);
+      if(rows.length<pageSize)break;
+      offset+=rows.length;
+    }
+    return result;
+  }
+  async function loadTrackingEvents(){
+    trackingEventsError=null;trackingEventsLoaded=false;
+    let timelineError=null;
+    // Prefer the existing admin-readable timeline view. A table with RLS can return
+    // zero visible rows without an error, even while SQL Editor (postgres) sees data.
+    try{
+      const timelineRows=await fetchPagedRows('visitor_activity_timeline','visitor_id,ip_address,event_name,target_type,created_at,activity_type,details');
+      const allowed=new Set(['page_view','phone_click','whatsapp_click','section_navigation','internal_link_click','external_link_click','lead_form_submit_attempt','scroll_depth','page_engagement']);
+      const eventRows=timelineRows.filter(row=>row.activity_type!=='visit' && allowed.has(row.event_name));
+      if(eventRows.length){rebuildEventAggregates(eventRows);return;}
+      timelineError=new Error('لم يُرجع سجل النشاط أحداث تفاعل مرئية لحساب الإدارة.');
+    }catch(error){timelineError=error;}
+    try{
+      const rows=await fetchPagedRows('visit_events','visitor_id,ip_address,event_name,target_type,created_at,engagement_ms');
+      if(!rows.length)throw new Error('لم تُرجع visit_events أي صفوف مرئية. قد تحتاج سياسة SELECT لحساب الإدارة.');
+      rebuildEventAggregates(rows);
+    }catch(tableError){
+      trackingEvents=[];eventCountsByVisitor.clear();eventCountsByIp.clear();
+      trackingEventsError=tableError?.message||timelineError?.message||'تعذرت قراءة أحداث التفاعل';
+      console.warn('Could not load tracking events from admin timeline or visit_events:',{timelineError,tableError});
+    }
+  }
   const fmt = value => value == null ? "—" : new Intl.NumberFormat("ar-SA").format(Number(value));
   const dateFmt = value => value ? new Intl.DateTimeFormat("ar-SA",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Riyadh"}).format(new Date(value)) : "—";
   const arr = value => Array.isArray(value) && value.length ? value.filter(Boolean).join("، ") : "—";
@@ -229,7 +294,8 @@
     const [profileResult,presenceResult,ipResult] = await Promise.all([
       client.from('visitor_profiles').select('*').order('last_seen_at',{ascending:false}).limit(1000),
       client.from('visitor_presence').select('visitor_id,session_id,last_seen_at').gte('last_seen_at',new Date(Date.now()-120000).toISOString()).limit(2000),
-      client.from('ip_activity_summary').select('*').order('visit_count',{ascending:false}).limit(500)
+      client.from('ip_activity_summary').select('*').order('visit_count',{ascending:false}).limit(500),
+      loadTrackingEvents()
     ]);
     $('refresh').classList.remove('loading');
     if(profileResult.error){
@@ -243,25 +309,46 @@
     renderStats();renderProfiles();renderIpRows();
     if(presenceResult.error) console.warn('Presence query unavailable:',presenceResult.error.message);
     if(ipResult.error) console.warn('IP summary query unavailable:',ipResult.error.message);
-    setStatus(`تم تحميل ${fmt(profiles.length)} ملف زائر.`);
+    setStatus(trackingEventsError
+      ? `تم تحميل ${fmt(profiles.length)} ملف زائر، لكن تعذرت قراءة أحداث التفاعل: ${trackingEventsError}`
+      : `تم تحميل ${fmt(profiles.length)} ملف زائر و${fmt(trackingEvents.length)} حدث تفاعل.`);
     $('updatedAt').textContent=`آخر تحديث: ${dateFmt(new Date().toISOString())}`;
     if(selectedVisitorId && profiles.some(p=>p.visitor_id===selectedVisitorId)) await openVisitor(selectedVisitorId,false);
   }
-  // Click counts are read only from the verified visitor_profiles aggregate view.
+  // Prefer raw recorded events; use view aggregates only if both event sources are unavailable.
   function phoneCountFor(profile){
-    return Math.max(0, Number(profile?.phone_click_count || 0));
+    return Math.max(0, trackingEventsLoaded ? eventCountsForVisitor(profile?.visitor_id).phone : Number(profile?.phone_click_count || 0));
   }
   function whatsappCountFor(profile){
-    return Math.max(0, Number(profile?.whatsapp_click_count || 0));
+    return Math.max(0, trackingEventsLoaded ? eventCountsForVisitor(profile?.visitor_id).whatsapp : Number(profile?.whatsapp_click_count || 0));
+  }
+  function totalEventsFor(profile){
+    return Math.max(0, trackingEventsLoaded ? eventCountsForVisitor(profile?.visitor_id).total : Number(profile?.event_count || 0));
+  }
+  function leadFormsFor(profile){
+    return Math.max(0, trackingEventsLoaded ? eventCountsForVisitor(profile?.visitor_id).forms : Number(profile?.lead_form_attempt_count || 0));
+  }
+  function scrollEventsFor(profile){
+    return Math.max(0, trackingEventsLoaded ? eventCountsForVisitor(profile?.visitor_id).scroll : Number(profile?.scroll_event_count || 0));
+  }
+  function engagementMsFor(profile){
+    return Math.max(0, trackingEventsLoaded ? eventCountsForVisitor(profile?.visitor_id).engagementMs : Number(profile?.total_engagement_ms || 0));
+  }
+  function ipPhoneCountFor(row){
+    return Math.max(0, trackingEventsLoaded ? eventCountsForIp(row?.ip_address).phone : Number(row?.phone_click_count || 0));
+  }
+  function ipWhatsappCountFor(row){
+    return Math.max(0, trackingEventsLoaded ? eventCountsForIp(row?.ip_address).whatsapp : Number(row?.whatsapp_click_count || 0));
   }
 
   function renderStats(){
     $('totalVisitors').textContent=fmt(profiles.length);
     $('totalVisits').textContent=fmt(profiles.reduce((s,p)=>s+Number(p.visit_count||0),0));
     $('totalSessions').textContent=fmt(profiles.reduce((s,p)=>s+Number(p.session_count||0),0));
-    $('phoneClicks').textContent=fmt(profiles.reduce((sum,p)=>sum+phoneCountFor(p),0));
-    $('waClicks').textContent=fmt(profiles.reduce((sum,p)=>sum+whatsappCountFor(p),0));
-    $('eventTotal').textContent=fmt(profiles.reduce((s,p)=>s+Number(p.event_count||0),0));
+    $('phoneClicks').textContent=fmt(trackingEventsLoaded ? trackingEvents.filter(e=>e.event_name==='phone_click').length : profiles.reduce((sum,p)=>sum+phoneCountFor(p),0));
+    $('waClicks').textContent=fmt(trackingEventsLoaded ? trackingEvents.filter(e=>e.event_name==='whatsapp_click').length : profiles.reduce((sum,p)=>sum+whatsappCountFor(p),0));
+    $('eventTotal').textContent=fmt(trackingEventsLoaded ? trackingEvents.length : profiles.reduce((s,p)=>s+Number(p.event_count||0),0));
+    $('leadFormAttempts').textContent=fmt(trackingEventsLoaded ? trackingEvents.filter(e=>e.event_name==='lead_form_submit_attempt').length : profiles.reduce((s,p)=>s+Number(p.lead_form_attempt_count||0),0));
     $('activeVisitors').textContent=fmt(new Set(livePresence.map(p=>p.visitor_id)).size);
   }
   function profileIsActive(p){return Number(p.active_session_count||0)>0 || livePresence.some(x=>x.visitor_id===p.visitor_id);}
@@ -293,20 +380,20 @@
     if(!ipRows.length){$('ipRows').innerHTML='<tr><td colspan="10" class="empty">لا توجد عناوين IP مسجلة بعد.</td></tr>';return;}
     $('ipRows').innerHTML=ipRows.map(x=>{
       const geo=[...(x.countries||[]),...(x.cities||[])].filter(Boolean).join(' / ')||'غير متاح';
-      return `<tr><td class="id">${esc(x.ip_address)}</td><td>${fmt(x.visit_count)}</td><td>${fmt(x.visitor_count)}</td><td>${fmt(x.session_count)}</td><td>${fmt(x.ad_visit_count)}</td><td>${fmt(x.phone_click_count)}</td><td>${fmt(x.whatsapp_click_count)}</td><td>${esc(geo)}</td><td>${esc(dateFmt(x.last_seen_at))}</td><td><span class="pill ${x.needs_manual_review?'gold':'gray'}">${x.needs_manual_review?'مراجعة يدوية':'مراقبة'}</span><button class="btn small" data-copy-ip-summary="${esc(x.ip_address)}">نسخ</button></td></tr>`;
+      return `<tr><td class="id">${esc(x.ip_address)}</td><td>${fmt(x.visit_count)}</td><td>${fmt(x.visitor_count)}</td><td>${fmt(x.session_count)}</td><td>${fmt(x.ad_visit_count)}</td><td>${fmt(ipPhoneCountFor(x))}</td><td>${fmt(ipWhatsappCountFor(x))}</td><td>${esc(geo)}</td><td>${esc(dateFmt(x.last_seen_at))}</td><td><span class="pill ${x.needs_manual_review?'gold':'gray'}">${x.needs_manual_review?'مراجعة يدوية':'مراقبة'}</span><button class="btn small" data-copy-ip-summary="${esc(x.ip_address)}">نسخ</button></td></tr>`;
     }).join('');
     document.querySelectorAll('[data-copy-ip-summary]').forEach(btn=>btn.addEventListener('click',()=>clip(btn.dataset.copyIpSummary)));
   }
   function exportIpCsv(){
     const headers=['ip_address','visit_count','visitor_count','session_count','ad_visit_count','phone_click_count','whatsapp_click_count','countries','cities','last_seen_at','needs_manual_review'];
-    const rows=ipRows.map(x=>headers.map(k=>Array.isArray(x[k])?x[k].join(' | '):(x[k]??'')));
+    const rows=ipRows.map(x=>headers.map(k=>k==='phone_click_count'?ipPhoneCountFor(x):k==='whatsapp_click_count'?ipWhatsappCountFor(x):Array.isArray(x[k])?x[k].join(' | '):(x[k]??'')));
     const csv='\uFEFF'+[headers,...rows].map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');
     const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
     const a=document.createElement('a');a.href=url;a.download='visitor-ip-review.csv';a.click();URL.revokeObjectURL(url);
   }
   function renderDetail(p){
     $('detailTitle').textContent=`ملف الزائر: ${p.visitor_id}`;
-    const cards=[['عدد الزيارات',fmt(p.visit_count)],['عدد الجلسات',fmt(p.session_count)],['أول زيارة',dateFmt(p.first_visit_at)],['آخر ظهور',dateFmt(p.last_seen_at)],['الأجهزة',arr(p.device_types)],['أنظمة التشغيل',arr(p.operating_systems)],['المتصفحات',arr(p.browsers)],['الدول',arr(p.countries)],['المدن',arr(p.cities)],['مزودو الإنترنت',arr(p.isps)],['عدد عناوين IP',fmt(p.ip_count)],['زيارات بمعرف إعلان',fmt(p.ad_click_visits)],['مصادر الإعلان',arr(p.ad_sources)],['الحملات',arr(p.campaign_ids)],['الكلمات',arr(p.ad_keywords)],['عدد الأحداث',fmt(p.event_count)],['ضغطات اتصال',fmt(phoneCountFor(p))],['ضغطات واتساب',fmt(whatsappCountFor(p))],['وقت التفاعل النشط (دقيقة)',fmt(Math.round(Number(p.total_engagement_ms||0)/60000))],['محاولات النموذج',fmt(p.lead_form_attempt_count)],['أحداث التمرير',fmt(p.scroll_event_count)],['درجة المراجعة',fmt(p.risk_score)],['الحالة',p.risk_level==='high'?'مراجعة مرتفعة':p.risk_level==='review'?'تحتاج مراجعة':'عادية'],['جلسات نشطة الآن',fmt(p.active_session_count)]];
+    const cards=[['عدد الزيارات',fmt(p.visit_count)],['عدد الجلسات',fmt(p.session_count)],['أول زيارة',dateFmt(p.first_visit_at)],['آخر ظهور',dateFmt(p.last_seen_at)],['الأجهزة',arr(p.device_types)],['أنظمة التشغيل',arr(p.operating_systems)],['المتصفحات',arr(p.browsers)],['الدول',arr(p.countries)],['المدن',arr(p.cities)],['مزودو الإنترنت',arr(p.isps)],['عدد عناوين IP',fmt(p.ip_count)],['زيارات بمعرف إعلان',fmt(p.ad_click_visits)],['مصادر الإعلان',arr(p.ad_sources)],['الحملات',arr(p.campaign_ids)],['الكلمات',arr(p.ad_keywords)],['عدد الأحداث',fmt(totalEventsFor(p))],['ضغطات اتصال',fmt(phoneCountFor(p))],['ضغطات واتساب',fmt(whatsappCountFor(p))],['وقت التفاعل النشط (دقيقة)',fmt(Math.round(engagementMsFor(p)/60000))],['محاولات النموذج',fmt(leadFormsFor(p))],['أحداث التمرير',fmt(scrollEventsFor(p))],['درجة المراجعة',fmt(p.risk_score)],['الحالة',p.risk_level==='high'?'مراجعة مرتفعة':p.risk_level==='review'?'تحتاج مراجعة':'عادية'],['جلسات نشطة الآن',fmt(p.active_session_count)]];
     $('detailGrid').innerHTML=cards.map(([k,v])=>`<div class="mini"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('');
     const reasons=Array.isArray(p.risk_reasons)?p.risk_reasons:[];
     $('detailGrid').insertAdjacentHTML('beforeend',`<div class="mini" style="grid-column:1/-1"><span>أسباب المراجعة الآلية (مؤشرات وليست إثباتًا)</span><b>${esc(reasons.length?reasons.join(' · '):'لا توجد مؤشرات مراجعة حالية')}</b></div>`);
