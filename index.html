@@ -1456,7 +1456,7 @@
 
 
 
-  <!-- Visitor Intelligence tracker: persistent pseudonymous visitor + 30-minute session -->
+  <!-- Visitor Intelligence V9: visitor/session, Google Ads attribution, safe behavior events and live presence -->
   <script>
     (function () {
       "use strict";
@@ -1607,59 +1607,103 @@
         };
       }
 
-      function campaignValue(params, name, fallbackKey) {
-        const fromUrl = params.get(name);
-        if (fromUrl) return fromUrl.slice(0, 500);
-        return fallbackKey
-          ? (safeGet(sessionStorage, fallbackKey) || safeGet(localStorage, fallbackKey) || "")
-          : "";
+      const ATTRIBUTION_KEY = "alafdal_attribution_v9";
+      const ATTRIBUTION_PARAMS = {
+        gclid: "gclid", gbraid: "gbraid", wbraid: "wbraid",
+        utm_source: "utm_source", utm_medium: "utm_medium", utm_campaign: "utm_campaign",
+        utm_term: "utm_term", utm_content: "utm_content",
+        campaignid: "campaign_id", gad_campaignid: "campaign_id", adgroupid: "ad_group_id", gad_source: "ad_source",
+        keyword: "ad_keyword", matchtype: "ad_match_type", creative: "ad_creative_id",
+        device: "ad_device", network: "ad_network", placement: "ad_placement",
+        targetid: "ad_target_id", feeditemid: "ad_feed_item_id", extensionid: "ad_extension_id",
+        search_term_matchtype: "search_term_match_type"
+      };
+
+      function captureAttribution(params, sessionId) {
+        let saved = {};
+        try { saved = JSON.parse(safeGet(sessionStorage, ATTRIBUTION_KEY) || "{}"); }
+        catch (_) { saved = {}; }
+        if (!saved || saved.session_id !== sessionId) saved = { session_id: sessionId };
+        Object.entries(ATTRIBUTION_PARAMS).forEach(function ([param, field]) {
+          const value = params.get(param);
+          if (value) saved[field] = value.slice(0, field === "ad_keyword" || field === "utm_term" ? 250 : 500);
+        });
+        // Preserve the explicit campaign ID if both Google parameter spellings exist.
+        if (params.get("campaignid")) saved.campaign_id = params.get("campaignid").slice(0, 80);
+        try { safeSet(sessionStorage, ATTRIBUTION_KEY, JSON.stringify(saved)); } catch (_) {}
+        // Compatibility with the existing lead form's GCLID field.
+        if (saved.gclid) safeSet(sessionStorage, "alafdal_gclid", saved.gclid);
+        if (saved.gbraid) safeSet(sessionStorage, "alafdal_gbraid", saved.gbraid);
+        if (saved.wbraid) safeSet(sessionStorage, "alafdal_wbraid", saved.wbraid);
+        return saved;
+      }
+
+      function getReferrerOrigin() {
+        try { return document.referrer ? new URL(document.referrer).origin : ""; }
+        catch (_) { return ""; }
+      }
+
+      function sendTrafficSource(attribution, referrer) {
+        if (attribution.gclid || attribution.gbraid || attribution.wbraid) return "google_ads";
+        if (attribution.utm_source) return "utm";
+        if (!referrer) return "direct_or_unknown";
+        try {
+          const host = new URL(referrer).hostname.toLowerCase();
+          if (host === "google.com" || host.endsWith(".google.com") || host.endsWith(".google.sa") || host.endsWith(".google.co.uk")) return "google_referral";
+        } catch (_) {}
+        return "referral";
       }
 
       async function sendPageView() {
         const visitorId = getOrCreateVisitorId();
         const sessionId = startOrResumeSession();
         const params = new URLSearchParams(window.location.search);
+        const attribution = captureAttribution(params, sessionId);
         const device = getDeviceInfo();
-
+        const referrer = getReferrerOrigin();
+        const currentPath = window.location.origin + (window.location.pathname || "/");
         const payload = {
           visitor_id: visitorId,
           session_id: sessionId,
           device_type: device.device_type,
           operating_system: device.operating_system,
           browser: device.browser,
-          page_url: window.location.origin + window.location.pathname,
-          referrer: (function () {
-            try { return document.referrer ? new URL(document.referrer).origin : ""; }
-            catch (_) { return ""; }
-          })(),
-          utm_source: params.get("utm_source") || "",
-          utm_medium: params.get("utm_medium") || "",
-          utm_campaign: params.get("utm_campaign") || "",
-          utm_term: params.get("utm_term") || "",
-          utm_content: params.get("utm_content") || "",
-          gclid: campaignValue(params, "gclid", "alafdal_gclid"),
-          gbraid: campaignValue(params, "gbraid", "alafdal_gbraid"),
-          wbraid: campaignValue(params, "wbraid", "alafdal_wbraid")
+          page_url: currentPath,
+          referrer: referrer,
+          landing_path: window.location.pathname || "/",
+          traffic_source: sendTrafficSource(attribution, referrer),
+          ad_source: attribution.ad_source || "",
+          gclid: attribution.gclid || "",
+          gbraid: attribution.gbraid || "",
+          wbraid: attribution.wbraid || "",
+          utm_source: attribution.utm_source || "",
+          utm_medium: attribution.utm_medium || "",
+          utm_campaign: attribution.utm_campaign || "",
+          utm_term: attribution.utm_term || "",
+          utm_content: attribution.utm_content || "",
+          campaign_id: attribution.campaign_id || "",
+          ad_group_id: attribution.ad_group_id || "",
+          ad_keyword: attribution.ad_keyword || "",
+          ad_match_type: attribution.ad_match_type || "",
+          ad_creative_id: attribution.ad_creative_id || "",
+          ad_device: attribution.ad_device || "",
+          ad_network: attribution.ad_network || "",
+          ad_placement: attribution.ad_placement || "",
+          ad_target_id: attribution.ad_target_id || "",
+          ad_feed_item_id: attribution.ad_feed_item_id || "",
+          ad_extension_id: attribution.ad_extension_id || "",
+          search_term_match_type: attribution.search_term_match_type || ""
         };
 
         try {
           const response = await fetch(TRACKING_URL, {
-            method: "POST",
-            mode: "cors",
-            credentials: "omit",
-            keepalive: true,
-            headers: {
-              "apikey": SUPABASE_PUBLISHABLE_KEY,
-              "Content-Type": "application/json"
-            },
+            method: "POST", mode: "cors", credentials: "omit", keepalive: true,
+            headers: { "apikey": SUPABASE_PUBLISHABLE_KEY, "Content-Type": "application/json" },
             body: JSON.stringify(payload)
           });
-
-          if (!response.ok) {
-            console.warn("Visitor analytics request was not accepted:", response.status);
-          }
+          if (!response.ok) console.warn("Visitor analytics request was not accepted:", response.status);
         } catch (_) {
-          // Analytics must never interrupt the website experience.
+          // Tracking failures never interrupt the customer-facing site.
         }
       }
 
@@ -1682,6 +1726,7 @@
   "use strict";
 
   const EVENT_URL = "https://pdyrubccrwjgybhjdtzn.supabase.co/functions/v1/track-event";
+  const PRESENCE_URL = "https://pdyrubccrwjgybhjdtzn.supabase.co/functions/v1/track-presence";
   // Public/publishable key only. Never place a service-role or secret key in browser code.
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_xzD3ZUaJ5Z_GKi1ukMZA1g_TeLynxAC";
   const VISITOR_KEY = "alafdal_visitor_id_v2";
@@ -1785,8 +1830,46 @@
     }
   }
 
+  // Lightweight live-presence heartbeat; runs only while the page is visible.
+  // It stores the current page/session, not screen contents or keystrokes.
+  let presenceInFlight = false;
+  async function sendPresence() {
+    if (document.visibilityState !== "visible" || presenceInFlight) return;
+    const identity = readIdentity();
+    if (!identity) return;
+    presenceInFlight = true;
+    const ua = navigator.userAgent || "";
+    let deviceType = /iPad|Tablet|PlayBook|Silk/i.test(ua) ? "tablet" : (/Mobi|Android|iPhone|iPod|Windows Phone/i.test(ua) ? "mobile" : "desktop");
+    let operatingSystem = /Android/i.test(ua) ? "Android" : (/iPhone|iPad|iPod/i.test(ua) ? "iOS" : (/Windows/i.test(ua) ? "Windows" : (/Mac OS X|Macintosh/i.test(ua) ? "macOS" : (/Linux/i.test(ua) ? "Linux" : "Unknown"))));
+    let browser = /Edg\//.test(ua) ? "Edge" : (/OPR\//.test(ua) ? "Opera" : (/Chrome\//.test(ua) ? "Chrome" : (/Firefox\//.test(ua) ? "Firefox" : (/Safari\//.test(ua) ? "Safari" : "Unknown"))));
+    try {
+      const response = await fetch(PRESENCE_URL, {
+        method: "POST", mode: "cors", credentials: "omit", keepalive: true,
+        headers: { "apikey": SUPABASE_PUBLISHABLE_KEY, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          visitor_id: identity.visitor_id,
+          session_id: identity.session_id,
+          page_path: window.location.pathname || "/",
+          device_type: deviceType,
+          operating_system: operatingSystem,
+          browser: browser
+        })
+      });
+      if (!response.ok) console.warn("Visitor presence was not accepted:", response.status);
+    } catch (error) {
+      console.warn("Visitor presence request failed:", error);
+    } finally {
+      presenceInFlight = false;
+    }
+  }
+
   // Page view detail complements the visit row stored by track-visitor.
   enqueue("page_view");
+  sendPresence();
+  window.setInterval(sendPresence, 30000);
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible") sendPresence();
+  });
 
   // Resolve marked conversion links and ordinary anchors, including nested icons.
   function findAnchor(event) {
@@ -1954,13 +2037,26 @@
     }, 150);
   }, { passive: true });
 
-  // Approximate active tab time; background time is not counted.
+  // Count only time while the page is visible; send each segment once.
+  // This is engagement duration, not a screen recording.
+  let engagementAlreadySentMs = 0;
+  function commitVisibleTime() {
+    if (visibleSince !== null) {
+      engagedMs += Math.max(0, performance.now() - visibleSince);
+      visibleSince = null;
+    }
+    const delta = Math.max(0, Math.round(engagedMs - engagementAlreadySentMs));
+    if (delta >= 1000) {
+      enqueue("page_engagement", {
+        engagement_ms: Math.min(3600000, delta)
+      });
+      engagementAlreadySentMs = engagedMs;
+    }
+  }
+
   document.addEventListener("visibilitychange", function () {
     if (document.visibilityState === "hidden") {
-      if (visibleSince !== null) {
-        engagedMs += Math.max(0, performance.now() - visibleSince);
-        visibleSince = null;
-      }
+      commitVisibleTime();
       flush(true);
     } else if (visibleSince === null) {
       visibleSince = performance.now();
@@ -1968,15 +2064,7 @@
   });
 
   window.addEventListener("pagehide", function () {
-    if (visibleSince !== null) {
-      engagedMs += Math.max(0, performance.now() - visibleSince);
-      visibleSince = null;
-    }
-    if (engagedMs >= 1000) {
-      enqueue("page_engagement", {
-        engagement_ms: Math.min(3600000, Math.round(engagedMs))
-      });
-    }
+    commitVisibleTime();
     flush(true);
   });
 
