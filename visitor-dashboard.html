@@ -124,20 +124,21 @@
     $('login').classList.add('hide');$('app').classList.remove('hide');$('refresh').classList.remove('hide');$('signOut').classList.remove('hide');$('adminLabel').textContent=session.user.email||"حساب الإدارة";
     await loadProfiles();
   }
-  async function fetchEventCounts(eventName){
-    const counts = new Map();
-    const pageSize = 1000;
-    let from = 0;
-    while(true){
-      const {data,error}=await client.from('visit_events').select('visitor_id').eq('event_name',eventName).order('created_at',{ascending:false}).range(from,from+pageSize-1);
-      if(error) throw error;
-      const rows=data||[];
-      for(const row of rows){ if(row.visitor_id) counts.set(row.visitor_id,(counts.get(row.visitor_id)||0)+1); }
-      if(rows.length<pageSize) break;
-      from += pageSize;
-      if(from>=50000) break; // safety cap; normal site traffic is far below this
+  async function fetchClickCounts(){
+    // Read counts through an admin-checked SECURITY DEFINER RPC. This avoids
+    // depending on direct client SELECT access to visit_events under RLS.
+    const {data,error}=await client.rpc('get_visitor_click_counts');
+    if(error) throw error;
+    const phoneCounts=new Map(), whatsappCounts=new Map();
+    for(const row of (data||[])){
+      const visitorId=row.visitor_id;
+      if(!visitorId) continue;
+      const phone=Number(row.phone_click_count||0);
+      const whatsapp=Number(row.whatsapp_click_count||0);
+      if(phone>0) phoneCounts.set(visitorId,phone);
+      if(whatsapp>0) whatsappCounts.set(visitorId,whatsapp);
     }
-    return counts;
+    return {phoneCounts,whatsappCounts};
   }
   async function loadProfiles(){
     $('refresh').classList.add('loading');setStatus("جارٍ تحميل ملفات الزوار...");
@@ -146,8 +147,8 @@
     if(error){profiles=[];renderStats();$('visitorRows').innerHTML=`<tr><td colspan="9" class="empty">تعذر تحميل البيانات: ${esc(error.message)}<br>تحقق من صلاحيات الإدارة وسياسات RLS.</td></tr>`;setStatus("فشل تحميل ملفات الزوار",true);return;}
     profiles=data||[];
     try{
-      const [phoneCounts,waCounts]=await Promise.all([fetchEventCounts('phone_click'),fetchEventCounts('whatsapp_click')]);
-      phoneEventCounts=phoneCounts;whatsappEventCounts=waCounts;
+      const {phoneCounts,whatsappCounts}=await fetchClickCounts();
+      phoneEventCounts=phoneCounts;whatsappEventCounts=whatsappCounts;
       const profilePhoneTotal=profiles.reduce((sum,p)=>sum+Number(p.phone_click_count||0),0);
       const profileWaTotal=profiles.reduce((sum,p)=>sum+Number(p.whatsapp_click_count||0),0);
       if((phoneCounts.size===0&&profilePhoneTotal>0)||(waCounts.size===0&&profileWaTotal>0)){
@@ -274,9 +275,12 @@
     if(mode==='phone'||mode==='whatsapp'){
       $('visitorRows').innerHTML='<tr><td colspan="9" class="empty">جارٍ تحديث بيانات ضغطات الاتصال والواتساب...</td></tr>';
       try{
-        if(mode==='phone')phoneEventCounts=await fetchEventCounts('phone_click');
-        else whatsappEventCounts=await fetchEventCounts('whatsapp_click');
-        renderStats();renderProfiles();setStatus('تم تحديث فلتر التفاعلات من سجلات الأحداث مباشرة.');
+        if(phoneEventCounts===null||whatsappEventCounts===null){
+          const counts=await fetchClickCounts();
+          phoneEventCounts=counts.phoneCounts;
+          whatsappEventCounts=counts.whatsappCounts;
+        }
+        renderStats();renderProfiles();setStatus(`تم تحديث الفلتر: ${mode==='phone'?'الاتصال':'واتساب'} · ${fmt((mode==='phone'?phoneEventCounts:whatsappEventCounts).size)} زائر لديه ضغطات مسجلة.`);
       }catch(err){
         setStatus(`تعذر تحميل أحداث الفلتر: ${err.message}`,true);
         renderProfiles();
