@@ -1760,5 +1760,218 @@
     })();
   </script>
 
+
+  <script>
+/* Visitor behavior events: clicks, navigation, scroll depth and active-page time. */
+(function () {
+  "use strict";
+
+  const EVENT_URL = "https://pdyrubccrwjgybhjdtzn.supabase.co/functions/v1/track-event";
+  // Public/publishable key only. Never place a service-role or secret key in browser code.
+  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_xzD3ZUaJ5Z_GKi1ukMZA1g_TeLynxAC";
+  const OPT_OUT_KEY = "alafdal_analytics_optout_v1";
+  const VISITOR_KEY = "alafdal_visitor_id_v2";
+  const SESSION_KEY = "alafdal_tracking_session_v2";
+  const MAX_BATCH = 10;
+  const FLUSH_INTERVAL_MS = 5000;
+  const queue = [];
+  let flushing = false;
+  let maxScrollPercent = 0;
+  let engagedMs = 0;
+  let visibleSince = document.visibilityState === "visible" ? performance.now() : null;
+
+  function optedOut() {
+    try { return localStorage.getItem(OPT_OUT_KEY) === "1"; }
+    catch (_) { return true; }
+  }
+
+  function readIdentity() {
+    try {
+      const visitorId = localStorage.getItem(VISITOR_KEY);
+      const rawSession = localStorage.getItem(SESSION_KEY);
+      const session = rawSession ? JSON.parse(rawSession) : null;
+      if (!visitorId || !session || !session.id) return null;
+      return { visitor_id: visitorId, session_id: session.id };
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function uuidV4() {
+    if (window.crypto && typeof window.crypto.randomUUID === "function") {
+      return window.crypto.randomUUID();
+    }
+    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
+      const r = Math.random() * 16 | 0;
+      return (c === "x" ? r : (r & 0x3 | 0x8)).toString(16);
+    });
+  }
+
+  function enqueue(eventName, details) {
+    if (optedOut()) return;
+    const identity = readIdentity();
+    if (!identity) return;
+
+    const event = Object.assign({
+      client_event_id: uuidV4(),
+      visitor_id: identity.visitor_id,
+      session_id: identity.session_id,
+      event_name: eventName,
+      page_path: window.location.pathname || "/"
+    }, details || {});
+
+    // Never collect form values, names, phone numbers, free text or full query strings.
+    queue.push(event);
+    if (queue.length >= MAX_BATCH) flush(false);
+  }
+
+  async function flush(keepalive) {
+    if (flushing || queue.length === 0 || optedOut()) return;
+    const identity = readIdentity();
+    if (!identity) return;
+
+    const batch = queue.splice(0, MAX_BATCH);
+    flushing = true;
+    try {
+      const response = await fetch(EVENT_URL, {
+        method: "POST",
+        mode: "cors",
+        credentials: "omit",
+        keepalive: Boolean(keepalive),
+        headers: {
+          "apikey": SUPABASE_PUBLISHABLE_KEY,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          visitor_id: identity.visitor_id,
+          session_id: identity.session_id,
+          events: batch
+        })
+      });
+      if (!response.ok) {
+        // Keep a small in-memory retry queue. Do not block navigation or the website.
+        queue.unshift.apply(queue, batch);
+        while (queue.length > 30) queue.pop();
+        console.warn("Visitor event batch was not accepted:", response.status);
+      }
+    } catch (_) {
+      queue.unshift.apply(queue, batch);
+      while (queue.length > 30) queue.pop();
+    } finally {
+      flushing = false;
+    }
+  }
+
+  if (optedOut()) return;
+
+  // Page view detail complements the visit row stored by track-visitor.
+  enqueue("page_view");
+
+  // Classify links without storing phone numbers or external URLs.
+  document.addEventListener("click", function (event) {
+    const anchor = event.target && event.target.closest
+      ? event.target.closest("a[href]")
+      : null;
+    if (!anchor) return;
+
+    const href = (anchor.getAttribute("href") || "").trim();
+    if (/^tel:/i.test(href)) {
+      enqueue("phone_click", { target_type: "phone" });
+      return;
+    }
+
+    let destination;
+    try { destination = new URL(href, window.location.href); }
+    catch (_) { return; }
+
+    const host = destination.hostname.toLowerCase();
+    if (host === "wa.me" || host.endsWith(".wa.me") ||
+        host === "whatsapp.com" || host.endsWith(".whatsapp.com")) {
+      enqueue("whatsapp_click", { target_type: "whatsapp" });
+      return;
+    }
+
+    if (destination.origin === window.location.origin) {
+      if (destination.hash) {
+        enqueue("section_navigation", {
+          target_type: "section",
+          target_path: destination.hash
+        });
+      } else if (destination.pathname !== window.location.pathname) {
+        enqueue("internal_link_click", {
+          target_type: "internal",
+          target_path: destination.pathname
+        });
+      }
+    } else if (destination.protocol === "http:" || destination.protocol === "https:") {
+      enqueue("external_link_click", { target_type: "external" });
+    }
+  }, true);
+
+  // Count a valid form submission attempt only; no form field values are collected.
+  const leadForm = document.getElementById("leadForm");
+  if (leadForm) {
+    leadForm.addEventListener("submit", function (event) {
+      if (!event.defaultPrevented) {
+        enqueue("lead_form_submit_attempt", { target_type: "form" });
+      }
+    });
+  }
+
+  // Record each scroll milestone once per page.
+  const scrollMilestones = [25, 50, 75, 90, 100];
+  let scrollScheduled = false;
+  window.addEventListener("scroll", function () {
+    if (scrollScheduled) return;
+    scrollScheduled = true;
+    window.setTimeout(function () {
+      scrollScheduled = false;
+      const doc = document.documentElement;
+      const maxScroll = Math.max(0, doc.scrollHeight - window.innerHeight);
+      if (maxScroll <= 0) return;
+      const percent = Math.min(100, Math.round((window.scrollY / maxScroll) * 100));
+      scrollMilestones.forEach(function (milestone) {
+        if (percent >= milestone && maxScrollPercent < milestone) {
+          enqueue("scroll_depth", {
+            target_type: null,
+            scroll_percent: milestone
+          });
+        }
+      });
+      if (percent > maxScrollPercent) maxScrollPercent = percent;
+    }, 150);
+  }, { passive: true });
+
+  // Approximate active tab time; background time is not counted.
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "hidden") {
+      if (visibleSince !== null) {
+        engagedMs += Math.max(0, performance.now() - visibleSince);
+        visibleSince = null;
+      }
+      flush(true);
+    } else if (visibleSince === null) {
+      visibleSince = performance.now();
+    }
+  });
+
+  window.addEventListener("pagehide", function () {
+    if (visibleSince !== null) {
+      engagedMs += Math.max(0, performance.now() - visibleSince);
+      visibleSince = null;
+    }
+    if (engagedMs >= 1000) {
+      enqueue("page_engagement", {
+        engagement_ms: Math.min(3600000, Math.round(engagedMs))
+      });
+    }
+    flush(true);
+  });
+
+  window.setInterval(function () { flush(false); }, FLUSH_INTERVAL_MS);
+})();
+
+  </script>
+
 </body>
 </html>
