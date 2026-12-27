@@ -1773,27 +1773,110 @@
   // Page view detail complements the visit row stored by track-visitor.
   enqueue("page_view");
 
-  // Classify links without storing phone numbers or external URLs.
+  // Resolve anchors robustly, including clicks on nested SVG/icon elements.
+  function findAnchor(event) {
+    if (typeof event.composedPath === "function") {
+      const path = event.composedPath();
+      for (const node of path) {
+        if (node instanceof HTMLAnchorElement && node.hasAttribute("href")) return node;
+      }
+    }
+    const target = event.target;
+    const element = target instanceof Element ? target : target && target.parentElement;
+    return element && element.closest ? element.closest("a[href]") : null;
+  }
+
+  function createEvent(eventName, details) {
+    const identity = readIdentity();
+    if (!identity) return null;
+    return Object.assign({
+      client_event_id: uuidV4(),
+      visitor_id: identity.visitor_id,
+      session_id: identity.session_id,
+      event_name: eventName,
+      page_path: window.location.pathname || "/"
+    }, details || {});
+  }
+
+  // Critical conversion-intent clicks are sent immediately instead of waiting in
+  // the regular 5-second batch. Same-tab navigation is delayed briefly so the
+  // browser can start the request before opening the dialer/WhatsApp.
+  function sendCriticalClick(event, anchor, eventName, targetType) {
+    const record = createEvent(eventName, { target_type: targetType });
+    if (!record) return false;
+
+    const href = anchor.href || anchor.getAttribute("href");
+    const target = (anchor.getAttribute("target") || "").toLowerCase();
+    const modifiedClick = event.button !== 0 || event.metaKey || event.ctrlKey ||
+      event.shiftKey || event.altKey || anchor.hasAttribute("download") ||
+      (target && target !== "_self");
+
+    const request = fetch(EVENT_URL, {
+      method: "POST",
+      mode: "cors",
+      credentials: "omit",
+      keepalive: true,
+      headers: {
+        "apikey": SUPABASE_PUBLISHABLE_KEY,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        visitor_id: record.visitor_id,
+        session_id: record.session_id,
+        events: [record]
+      })
+    }).then(function (response) {
+      if (!response.ok) {
+        console.warn("Critical visitor event was not accepted:", eventName, response.status);
+      }
+      return response;
+    }).catch(function (error) {
+      console.warn("Critical visitor event request failed:", eventName, error);
+      return null;
+    });
+
+    // Do not interfere with open-in-new-tab or modified clicks. keepalive lets
+    // the small request continue while the browser opens the destination.
+    if (modifiedClick) return true;
+
+    event.preventDefault();
+    let navigated = false;
+    function continueToDestination() {
+      if (navigated) return;
+      navigated = true;
+      window.location.assign(href);
+    }
+
+    // Navigate as soon as the request settles, but never hold up the customer
+    // for more than 450 ms if the network is slow.
+    Promise.race([
+      request,
+      new Promise(function (resolve) { window.setTimeout(resolve, 450); })
+    ]).finally(continueToDestination);
+
+    return true;
+  }
+
+  // Classify links without storing phone numbers, WhatsApp message text, or full URLs.
   document.addEventListener("click", function (event) {
-    const anchor = event.target && event.target.closest
-      ? event.target.closest("a[href]")
-      : null;
+    const anchor = findAnchor(event);
     if (!anchor) return;
 
-    const href = (anchor.getAttribute("href") || "").trim();
-    if (/^tel:/i.test(href)) {
-      enqueue("phone_click", { target_type: "phone" });
+    const rawHref = (anchor.getAttribute("href") || "").trim();
+    if (/^tel:/i.test(rawHref)) {
+      sendCriticalClick(event, anchor, "phone_click", "phone");
       return;
     }
 
     let destination;
-    try { destination = new URL(href, window.location.href); }
+    try { destination = new URL(rawHref, window.location.href); }
     catch (_) { return; }
 
     const host = destination.hostname.toLowerCase();
-    if (host === "wa.me" || host.endsWith(".wa.me") ||
-        host === "whatsapp.com" || host.endsWith(".whatsapp.com")) {
-      enqueue("whatsapp_click", { target_type: "whatsapp" });
+    const isWhatsApp = host === "wa.me" || host.endsWith(".wa.me") ||
+      host === "whatsapp.com" || host.endsWith(".whatsapp.com");
+    if (isWhatsApp) {
+      sendCriticalClick(event, anchor, "whatsapp_click", "whatsapp");
       return;
     }
 
