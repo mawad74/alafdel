@@ -2118,9 +2118,16 @@
 
   </script>
 
-  <section class="replay-consent" id="sessionReplayConsent" role="dialog" aria-label="إعدادات تسجيل التصفح" hidden>
-    <div><strong>تحسين تجربة الموقع</strong><p>يمكنك السماح بتسجيل طريقة عرض الصفحة والتفاعلات لتحسين الموقع. يتم إخفاء حقول الإدخال والنماذج من التسجيل. يمكنك رفض التسجيل أو تغيير اختيارك من إعدادات الخصوصية.</p></div>
-    <div class="replay-consent-actions"><button class="primary" id="sessionReplayAccept" type="button">السماح بالتسجيل</button><button id="sessionReplayDecline" type="button">عدم السماح</button></div>
+  <section class="replay-consent" id="sessionReplayConsent" role="dialog" aria-modal="true" aria-label="إعدادات الخصوصية" aria-hidden="true" hidden>
+    <div>
+      <strong>إعدادات الخصوصية</strong>
+      <p>يُستخدم تسجيل الجلسات لفهم طريقة استخدام صفحات الموقع وتحسينها. يتم إخفاء حقول الإدخال وحجب النماذج من التسجيل. يمكنك تشغيل التسجيل أو إيقافه في أي وقت من هنا. لمزيد من التفاصيل راجع <a href="/privacy-policy.html" style="color:#d6b36d;text-decoration:underline">سياسة الخصوصية</a>.</p>
+    </div>
+    <div class="replay-consent-actions">
+      <button class="primary" id="sessionReplayAccept" type="button">تفعيل تسجيل الجلسات</button>
+      <button id="sessionReplayDecline" type="button">إيقاف تسجيل الجلسات</button>
+      <button id="sessionReplayCloseSettings" type="button">إغلاق</button>
+    </div>
   </section>
 
   <script type="module" src="/session-replay-recorder.js"></script>
