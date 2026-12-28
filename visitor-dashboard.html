@@ -201,6 +201,82 @@
 
 
 
+
+  /* NEXORA visitor profile redesign — modal hierarchy, grouped facts, clear IP actions */
+  .visitor-detail-backdrop{position:fixed;inset:0;z-index:140;display:none;background:rgba(2,8,18,.78);backdrop-filter:blur(8px)}
+  .visitor-detail-backdrop.show{display:block}
+  .visitor-detail-drawer{position:fixed;z-index:150;top:50%;left:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);display:flex;flex-direction:column;width:min(1180px,calc(100vw - 40px));height:min(92dvh,960px);max-height:calc(100dvh - 28px);margin:0;overflow:hidden;border:1px solid #324b6b;border-radius:24px;background:linear-gradient(160deg,#101e33 0%,#0b1525 58%,#0b1727 100%);box-shadow:0 34px 110px rgba(0,0,0,.68);overscroll-behavior:contain;animation:nxVisitorModalIn .2s ease}
+  @keyframes nxVisitorModalIn{from{opacity:.55;transform:translate(-50%,-48%) scale(.985)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+  body.visitor-drawer-open{overflow:hidden}
+  .visitor-detail-header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex:none;padding:19px 23px;border-bottom:1px solid #2a405d;background:radial-gradient(circle at 12% 0,rgba(69,135,209,.18),transparent 34%),linear-gradient(110deg,#162b46,#122139 58%,#14243b)}
+  .visitor-detail-heading{display:flex;align-items:center;gap:14px;min-width:0}
+  .visitor-profile-avatar{display:grid;place-items:center;width:50px;height:50px;flex:none;border:1px solid #527eae;border-radius:16px;background:linear-gradient(145deg,#2e659e,#36477e);color:#fff;font:800 21px ui-monospace,monospace;box-shadow:0 9px 25px #0004}
+  .visitor-detail-heading-copy{display:grid;gap:4px;min-width:0}
+  .visitor-detail-eyebrow,.visitor-section-kicker{font:700 9px ui-monospace,Consolas,monospace;letter-spacing:1px;color:#7db7ed;direction:ltr;text-align:right}
+  .visitor-detail-heading h2{margin:0;color:#f1f6ff;font-size:19px;font-weight:800}
+  .visitor-detail-subtitle{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:2px 0 0;color:#91a8c4;font-size:10px;line-height:1.6}
+  .visitor-id-code{direction:ltr;font:10px ui-monospace,Consolas,monospace;color:#c3dcfa;overflow-wrap:anywhere}
+  .visitor-status-pill{display:inline-flex;align-items:center;padding:3px 8px;border-radius:99px;border:1px solid #355270;background:#152d47;color:#b8d9f5;font-size:9px}
+  .visitor-status-pill.high{border-color:#76543c;background:#34251c;color:#f2c69b}.visitor-status-pill.review{border-color:#6b5a32;background:#2d281b;color:#ecd38d}.visitor-status-pill.normal{border-color:#285848;background:#122e29;color:#9be6c8}
+  .visitor-last-seen{color:#849bb6}
+  .visitor-detail-header-actions{display:flex;align-items:center;gap:8px;flex:none}
+  .visitor-detail-header-actions .btn{min-height:38px;padding:8px 12px;border-radius:10px}
+  .visitor-close-btn{background:#1a2a40!important;border-color:#415876!important;color:#d7e5f5!important}
+  .visitor-detail-scroll{flex:1;min-height:0;overflow:auto;padding:21px 23px 26px;scrollbar-width:thin;scrollbar-color:#37516e transparent}
+  .visitor-detail-section-block{margin:0 0 22px;min-width:0}
+  .visitor-section-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:0 1px 11px}
+  .visitor-section-heading>div{display:grid;gap:4px}
+  .visitor-section-heading h3{margin:0;color:#eaf2fe;font-size:14px;font-weight:800}
+  .visitor-section-caption{color:#7f96b3;font-size:10px}
+  .visitor-metrics-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px}
+  .visitor-metric-card{display:flex;align-items:center;gap:10px;min-width:0;padding:13px 12px;border:1px solid #2b405b;border-radius:14px;background:linear-gradient(145deg,#14243a,#101d30);box-shadow:0 8px 22px rgba(0,0,0,.12)}
+  .visitor-metric-icon{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:10px;background:#1d3855;color:#a8d2fa;font-size:18px}
+  .visitor-metric-card.violet .visitor-metric-icon{background:#302a55;color:#c8bbff}.visitor-metric-card.cyan .visitor-metric-icon{background:#143b4b;color:#8edbf0}.visitor-metric-card.green .visitor-metric-icon{background:#153e37;color:#8ce4c4}.visitor-metric-card.amber .visitor-metric-icon{background:#46371f;color:#f0cf8a}
+  .visitor-metric-card>div{min-width:0}.visitor-metric-card small,.visitor-metric-card strong{display:block}.visitor-metric-card small{font-size:9px;color:#91a6c0;white-space:nowrap}.visitor-metric-card strong{margin-top:5px;color:#f2f7ff;font-size:17px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+  .visitor-detail-info-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .visitor-info-group{min-width:0;padding:14px;border:1px solid #2a405b;border-radius:15px;background:linear-gradient(145deg,rgba(19,34,55,.96),rgba(13,25,42,.96))}
+  .visitor-info-group-heading{display:flex;align-items:center;gap:8px;padding-bottom:10px;margin-bottom:9px;border-bottom:1px solid #273d58;color:#9bc8f2}
+  .visitor-info-group-heading>span{display:grid;place-items:center;width:26px;height:26px;border-radius:8px;background:#1c3551;font-size:15px}
+  .visitor-info-group-heading h4{margin:0;color:#e4eefb;font-size:11px;font-weight:800}
+  .visitor-info-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  .visitor-info-item{min-width:0;padding:9px 10px;border:1px solid rgba(50,73,101,.65);border-radius:10px;background:rgba(7,18,32,.48)}
+  .visitor-info-item span,.visitor-info-item strong{display:block}
+  .visitor-info-item span{margin-bottom:5px;color:#8198b4;font-size:9px}
+  .visitor-info-item strong{color:#dce8f7;font-size:10px;line-height:1.7;font-weight:650;overflow-wrap:anywhere;white-space:normal}
+  .visitor-info-item strong.long-value{color:#b6cbe2;font-weight:500}
+  .visitor-info-group:last-child .visitor-info-items{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .visitor-ip-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:9px}
+  .visitor-ip-card{display:flex;align-items:center;justify-content:space-between;gap:11px;min-width:0;padding:12px 13px;border:1px solid #2c4561;border-radius:13px;background:linear-gradient(145deg,#12243a,#0d1a2d)}
+  .visitor-ip-main{display:grid;gap:5px;min-width:0}
+  .visitor-ip-eyebrow{color:#7691ae;font:700 8px ui-monospace,monospace;letter-spacing:1px;direction:ltr;text-align:right}
+  .visitor-ip-value{color:#dcecff;font:600 12px ui-monospace,Consolas,monospace;direction:ltr;overflow-wrap:anywhere}
+  .visitor-ip-state{display:inline-flex;align-items:center;gap:6px;color:#9cb0c8;font-size:9px}
+  .visitor-ip-state i{width:6px;height:6px;border-radius:50%;background:#8a9bb0}.visitor-ip-state.excluded{color:#90e2c3}.visitor-ip-state.excluded i{background:#45d6a5}.visitor-ip-state.not-excluded i{background:#8ca6c3}.visitor-ip-state.unknown{color:#efc984}.visitor-ip-state.unknown i{background:#e6ad62}
+  .visitor-ip-actions{display:flex;align-items:center;gap:6px;flex:none}.visitor-ip-actions .btn{min-height:34px;padding:6px 9px;font-size:10px}
+  .visitor-empty-state{grid-column:1/-1;padding:17px;border:1px dashed #38516e;border-radius:12px;color:#8fa5bf;text-align:center;font-size:11px}
+  .visitor-tabs{display:flex;gap:6px;flex-wrap:wrap;padding:5px;margin:0 0 13px;border:1px solid #2c425d;border-radius:12px;background:#0b1829}
+  .visitor-tabs .tab{flex:1;min-height:39px;border:1px solid transparent;border-radius:9px;background:transparent;color:#91a8c2;font-size:11px}
+  .visitor-tabs .tab.active{border-color:#365e88;background:linear-gradient(110deg,#1c3d62,#1a3150);color:#eff7ff;box-shadow:0 5px 15px #0002}
+  .visitor-tab-panel{min-width:0;padding:14px;border:1px solid #2a405b;border-radius:15px;background:rgba(12,24,41,.76)}
+  .visitor-subhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px}
+  .visitor-subhead>div{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.visitor-subhead h4{margin:0;color:#e5eefb;font-size:12px}
+  .visitor-load-more{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:11px;margin-top:10px;border-top:1px solid #263a54}
+  .visitor-load-more .btn{min-height:34px}
+  .visitor-detail-drawer .visit-list,.visitor-detail-drawer .timeline{padding:0;max-height:none}
+  .visitor-detail-drawer .visit-card{margin:8px 0;padding:13px;border:1px solid #2a405c;border-radius:12px;background:#101e31}
+  .visitor-detail-drawer .visit-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+  .visitor-detail-drawer .visit-field{background:#0b1829;border:1px solid #203651;border-radius:9px}
+  .visitor-detail-drawer .timeline-item{padding:12px 2px}
+  @media(max-width:1000px){.visitor-metrics-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.visitor-detail-info-grid{grid-template-columns:1fr}.visitor-detail-drawer .visit-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  @media(max-width:720px){
+    .visitor-detail-drawer{top:8px;left:8px;right:8px;bottom:8px;transform:none;width:auto;height:auto;max-height:none;border-radius:18px;animation:nxVisitorMobileIn .18s ease}
+    @keyframes nxVisitorMobileIn{from{opacity:.6;transform:translateY(8px)}to{opacity:1;transform:none}}
+    .visitor-detail-header{align-items:flex-start;padding:13px 14px;gap:9px}.visitor-detail-heading{gap:9px}.visitor-profile-avatar{width:40px;height:40px;border-radius:12px;font-size:17px}.visitor-detail-heading h2{font-size:15px}.visitor-detail-eyebrow{font-size:8px}.visitor-detail-subtitle{gap:5px;font-size:9px}.visitor-detail-header-actions{gap:5px}.visitor-detail-header-actions .btn{min-height:34px;padding:6px 8px;font-size:9px}.visitor-detail-header-actions #copyVisitor{font-size:0}.visitor-detail-header-actions #copyVisitor span{font-size:13px}
+    .visitor-detail-scroll{padding:14px 12px 20px}.visitor-section-heading{align-items:flex-start;flex-direction:column;gap:4px}.visitor-metrics-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.visitor-metric-card{padding:10px 9px;gap:8px}.visitor-metric-icon{width:29px;height:29px;font-size:15px}.visitor-metric-card small{font-size:8px}.visitor-metric-card strong{font-size:15px}
+    .visitor-info-items,.visitor-info-group:last-child .visitor-info-items{grid-template-columns:repeat(2,minmax(0,1fr))}.visitor-ip-grid{grid-template-columns:1fr}.visitor-ip-card{align-items:flex-start;flex-direction:column}.visitor-ip-actions{width:100%}.visitor-ip-actions .btn{flex:1}.visitor-tab-panel{padding:10px}.visitor-detail-drawer .visit-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.visitor-load-more{align-items:flex-start;flex-direction:column}.visitor-load-more .btn{width:100%}
+  }
+  @media(max-width:390px){.visitor-detail-header{flex-direction:column}.visitor-detail-header-actions{width:100%;justify-content:flex-end}.visitor-detail-header-actions #copyVisitor{font-size:9px}.visitor-detail-drawer .visit-grid{grid-template-columns:1fr}.visitor-info-items,.visitor-info-group:last-child .visitor-info-items{grid-template-columns:1fr}}
+
 </style>
   <link rel="stylesheet" href="/nexora-theme.css">
 </head>
@@ -418,22 +494,53 @@
       <div class="table-wrap"><table><thead><tr><th>معرف الزائر</th><th>الزيارات</th><th>الجلسات</th><th>الجهاز</th><th>الدولة / المدينة</th><th>عناوين IP</th><th>زيارات إعلانية</th><th>اتصال</th><th>واتساب</th><th>الاشتباه</th><th>الحضور</th><th>آخر ظهور</th></tr></thead><tbody id="visitorRows"><tr><td colspan="12" class="empty">جارٍ التحميل...</td></tr></tbody></table></div>
     </section>
         <button type="button" id="visitorDetailBackdrop" class="visitor-detail-backdrop" aria-label="إغلاق تفاصيل الزائر"></button>
-        <section id="detail" class="panel detail visitor-detail-drawer hide" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
-      <div class="panel-head"><h2 id="detailTitle">تفاصيل الزائر</h2><div class="row-actions"><button id="copyVisitor" class="btn small">نسخ Visitor ID</button><button id="closeDetail" class="btn small">إغلاق</button></div></div>
-      <div id="detailGrid" class="detail-grid"></div>
-      <div class="subsection"><div class="subhead"><h3>عناوين IP المسجلة</h3><span class="count">قد تشترك أجهزة متعددة في عنوان عام واحد</span></div><div id="ipList" class="ip-list"></div></div>
-      <div class="tabbar"><button class="tab active" data-tab="visitsPane">الزيارات التفصيلية</button><button class="tab" data-tab="timelinePane">السجل الزمني للأحداث والزيارات</button></div>
-      <div id="visitsPane">
-        <div class="subhead"><h3>كل زيارة على حدة</h3><span id="visitsCount" class="count">—</span></div>
-        <div id="visitList" class="visit-list"><div class="empty">جارٍ تحميل الزيارات...</div></div>
-        <div class="subhead"><button id="moreVisits" class="btn small">تحميل زيارات أقدم</button><span id="visitsPageStatus" class="count"></span></div>
-      </div>
-      <div id="timelinePane" class="hide">
-        <div class="subhead"><h3>التفاعلات بالترتيب الزمني</h3><span id="timelineCount" class="count">—</span></div>
-        <div id="timeline" class="timeline"><div class="empty">جارٍ تحميل السجل...</div></div>
-        <div class="subhead"><button id="moreTimeline" class="btn small">تحميل أحداث أقدم</button><span id="timelinePageStatus" class="count"></span></div>
-      </div>
-    </section>
+        <section id="detail" class="visitor-detail-drawer hide" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+          <header class="visitor-detail-header">
+            <div class="visitor-detail-heading">
+              <span class="visitor-profile-avatar" aria-hidden="true">V</span>
+              <div class="visitor-detail-heading-copy">
+                <span class="visitor-detail-eyebrow">NEXORA · VISITOR PROFILE</span>
+                <h2 id="detailTitle">ملف الزائر</h2>
+                <p id="detailSubtitle" class="visitor-detail-subtitle">تفاصيل رحلة الزائر داخل الموقع</p>
+              </div>
+            </div>
+            <div class="visitor-detail-header-actions">
+              <button id="copyVisitor" class="btn small" type="button"><span aria-hidden="true">▢</span> نسخ المعرّف</button>
+              <button id="closeDetail" class="btn small visitor-close-btn" type="button" aria-label="إغلاق التفاصيل">إغلاق <span aria-hidden="true">✕</span></button>
+            </div>
+          </header>
+          <div class="visitor-detail-scroll" id="visitorDetailScroll">
+            <section class="visitor-detail-section-block visitor-metrics-section">
+              <div class="visitor-section-heading"><div><span class="visitor-section-kicker">OVERVIEW</span><h3>ملخص سريع</h3></div><span class="visitor-section-caption">أهم مؤشرات هذا الزائر</span></div>
+              <div id="detailMetrics" class="visitor-metrics-grid"></div>
+            </section>
+            <section class="visitor-detail-section-block">
+              <div class="visitor-section-heading"><div><span class="visitor-section-kicker">VISITOR DETAILS</span><h3>بيانات الزائر</h3></div><span class="visitor-section-caption">الجهاز والموقع ومصدر الزيارة والسلوك</span></div>
+              <div id="detailGrid" class="visitor-detail-info-grid"></div>
+            </section>
+            <section class="visitor-detail-section-block visitor-ips-section">
+              <div class="visitor-section-heading"><div><span class="visitor-section-kicker">NETWORK</span><h3>عناوين IP المسجلة</h3></div><span class="visitor-section-caption">قد تشترك أجهزة متعددة في عنوان عام واحد</span></div>
+              <div id="ipList" class="visitor-ip-grid"></div>
+            </section>
+            <section class="visitor-detail-section-block visitor-activity-section">
+              <div class="visitor-section-heading"><div><span class="visitor-section-kicker">VISIT JOURNEY</span><h3>رحلة الزائر</h3></div><span class="visitor-section-caption">الزيارات والتفاعلات المسجلة</span></div>
+              <div class="visitor-tabs tabbar" role="tablist" aria-label="تفاصيل رحلة الزائر">
+                <button class="tab active" type="button" data-tab="visitsPane" role="tab" aria-selected="true">الزيارات التفصيلية</button>
+                <button class="tab" type="button" data-tab="timelinePane" role="tab" aria-selected="false">السجل الزمني</button>
+              </div>
+              <div id="visitsPane" class="visitor-tab-panel">
+                <div class="visitor-subhead"><div><h4>كل زيارة على حدة</h4><span id="visitsCount" class="count">—</span></div></div>
+                <div id="visitList" class="visit-list"><div class="empty">جارٍ تحميل الزيارات...</div></div>
+                <div class="visitor-load-more"><button id="moreVisits" class="btn small" type="button">تحميل زيارات أقدم</button><span id="visitsPageStatus" class="count"></span></div>
+              </div>
+              <div id="timelinePane" class="visitor-tab-panel hide">
+                <div class="visitor-subhead"><div><h4>التفاعلات بالترتيب الزمني</h4><span id="timelineCount" class="count">—</span></div></div>
+                <div id="timeline" class="timeline"><div class="empty">جارٍ تحميل السجل...</div></div>
+                <div class="visitor-load-more"><button id="moreTimeline" class="btn small" type="button">تحميل أحداث أقدم</button><span id="timelinePageStatus" class="count"></span></div>
+              </div>
+            </section>
+          </div>
+        </section>
       </section>
 
       <section class="dashboard-page" id="page-sessions" data-page="sessions">
@@ -762,6 +869,21 @@
     renderIpAuditRows();
   }
   const fmt = value => value == null ? "—" : new Intl.NumberFormat("ar-SA").format(Number(value));
+  function reportNumber(value, maximumFractionDigits=0){
+    const number=Number(value);
+    return new Intl.NumberFormat('ar-EG',{maximumFractionDigits}).format(Number.isFinite(number)?number:0);
+  }
+  function reportMoney(value,currency='SAR'){
+    const amount=Number(value||0);
+    try{return new Intl.NumberFormat('ar-EG',{style:'currency',currency:currency||'SAR',maximumFractionDigits:2}).format(Number.isFinite(amount)?amount:0);}
+    catch{return `${fmt(Number.isFinite(amount)?amount:0)} ${currency||''}`.trim();}
+  }
+  function reportStatusLabel(value){
+    return ({ENABLED:'مفعّلة',PAUSED:'متوقفة مؤقتًا',REMOVED:'محذوفة',UNKNOWN:'غير معروفة',UNSPECIFIED:'غير محددة'})[value]||value||'غير معروف';
+  }
+  function reportChannelLabel(value){
+    return ({SEARCH:'بحث',DISPLAY:'شبكة عرض',SHOPPING:'تسوّق',VIDEO:'فيديو',MULTI_CHANNEL:'متعددة القنوات',PERFORMANCE_MAX:'Performance Max',DEMAND_GEN:'Demand Gen',LOCAL:'محلية',SMART:'ذكية',HOTEL:'فنادق',UNKNOWN:'غير معروف',UNSPECIFIED:'غير محدد'})[value]||value||'—';
+  }
   const dateFmt = value => value ? new Intl.DateTimeFormat("ar-SA",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Riyadh"}).format(new Date(value)) : "—";
   const arr = value => Array.isArray(value) && value.length ? value.filter(Boolean).join("، ") : "—";
   const esc = value => String(value ?? "—").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1257,7 +1379,7 @@
   }
 
   function setPageTab(tabId){
-    document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tabId));
+    document.querySelectorAll('[data-tab]').forEach(b=>{const active=b.dataset.tab===tabId;b.classList.toggle('active',active);b.setAttribute('aria-selected',String(active));});
     $('visitsPane').classList.toggle('hide',tabId!=='visitsPane');
     $('timelinePane').classList.toggle('hide',tabId!=='timelinePane');
   }
@@ -1410,18 +1532,52 @@
     const a=document.createElement('a');a.href=url;a.download='visitor-ip-review.csv';a.click();URL.revokeObjectURL(url);
   }
   function renderDetail(p){
-    $('detailTitle').textContent=`ملف الزائر: ${p.visitor_id}`;
-    const cards=[['عدد الزيارات',fmt(p.visit_count)],['عدد الجلسات',fmt(p.session_count)],['أول زيارة',dateFmt(p.first_visit_at)],['آخر ظهور',dateFmt(p.last_seen_at)],['الأجهزة',arr(p.device_types)],['أنظمة التشغيل',arr(p.operating_systems)],['المتصفحات',arr(p.browsers)],['الدول',arr(p.countries)],['المدن',arr(p.cities)],['مزودو الإنترنت',arr(p.isps)],['عدد عناوين IP',fmt(p.ip_count)],['زيارات بمعرف إعلان',fmt(p.ad_click_visits)],['مصادر الإعلان',arr(p.ad_sources)],['الحملات',arr(p.campaign_ids)],['الكلمات',arr(p.ad_keywords)],['عدد الأحداث',fmt(totalEventsFor(p))],['ضغطات اتصال',fmt(phoneCountFor(p))],['ضغطات واتساب',fmt(whatsappCountFor(p))],['وقت التفاعل النشط (دقيقة)',fmt(Math.round(engagementMsFor(p)/60000))],['محاولات النموذج',fmt(leadFormsFor(p))],['أحداث التمرير',fmt(scrollEventsFor(p))],['درجة المراجعة',fmt(p.risk_score)],['الحالة',p.risk_level==='high'?'مراجعة مرتفعة':p.risk_level==='review'?'تحتاج مراجعة':'عادية'],['جلسات نشطة الآن',fmt(p.active_session_count)]];
-    $('detailGrid').innerHTML=cards.map(([k,v])=>`<div class="mini"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('');
+    const visitorId=String(p.visitor_id||'');
+    const risk=Number(p.risk_score||0);
+    const riskLabel=risk>=60?'مراجعة مرتفعة':risk>=30?'تحتاج مراجعة':'حالة عادية';
+    $('detailTitle').textContent='ملف الزائر';
+    $('detailSubtitle').innerHTML=`<span class="visitor-id-code">${esc(visitorId)}</span><span class="visitor-status-pill ${risk>=60?'high':risk>=30?'review':'normal'}">${esc(riskLabel)}</span><span class="visitor-last-seen">آخر ظهور: ${esc(dateFmt(p.last_seen_at))}</span>`;
+
+    const metrics=[
+      ['الزيارات',fmt(p.visit_count),'▤','blue'],
+      ['الجلسات',fmt(p.session_count),'◷','violet'],
+      ['الأحداث',fmt(totalEventsFor(p)),'⌁','cyan'],
+      ['ضغطات الاتصال',fmt(phoneCountFor(p)),'☎','green'],
+      ['ضغطات واتساب',fmt(whatsappCountFor(p)),'◉','green'],
+      ['وقت التفاعل',`${fmt(Math.round(engagementMsFor(p)/60000))} دقيقة`,'◴','amber']
+    ];
+    $('detailMetrics').innerHTML=metrics.map(([label,value,icon,tone])=>`<article class="visitor-metric-card ${tone}"><span class="visitor-metric-icon" aria-hidden="true">${icon}</span><div><small>${esc(label)}</small><strong>${esc(value)}</strong></div></article>`).join('');
+
     const reasons=Array.isArray(p.risk_reasons)?p.risk_reasons:[];
-    $('detailGrid').insertAdjacentHTML('beforeend',`<div class="mini" style="grid-column:1/-1"><span>أسباب المراجعة الآلية (مؤشرات وليست إثباتًا)</span><b>${esc(reasons.length?reasons.join(' · '):'لا توجد مؤشرات مراجعة حالية')}</b></div>`);
+    const groups=[
+      {title:'الجهاز والموقع',icon:'⌖',items:[
+        ['الأجهزة',arr(p.device_types)],['أنظمة التشغيل',arr(p.operating_systems)],['المتصفحات',arr(p.browsers)],['الدول',arr(p.countries)],['المدن',arr(p.cities)],['مزودو الإنترنت',arr(p.isps)],['عدد عناوين IP',fmt(p.ip_count)]
+      ]},
+      {title:'مصدر الزيارة والإعلانات',icon:'↗',items:[
+        ['أول زيارة',dateFmt(p.first_visit_at)],['زيارات بمعرّف إعلان',fmt(p.ad_click_visits)],['مصادر الإعلان',arr(p.ad_sources)],['الحملات',arr(p.campaign_ids)],['الكلمات',arr(p.ad_keywords)]
+      ]},
+      {title:'التفاعل والتحويلات',icon:'⌁',items:[
+        ['محاولات إرسال النماذج',fmt(leadFormsFor(p))],['أحداث التمرير',fmt(scrollEventsFor(p))],['جلسات نشطة الآن',fmt(p.active_session_count)]
+      ]},
+      {title:'مؤشرات جودة الزيارة',icon:'◇',items:[
+        ['درجة المراجعة',fmt(risk)],['الحالة',riskLabel],['ملاحظات المراجعة',reasons.length?reasons.join(' · '):'لا توجد مؤشرات مراجعة حالية']
+      ]}
+    ];
+    $('detailGrid').innerHTML=groups.map(group=>`<section class="visitor-info-group"><div class="visitor-info-group-heading"><span aria-hidden="true">${group.icon}</span><h4>${esc(group.title)}</h4></div><div class="visitor-info-items">${group.items.map(([label,value])=>`<div class="visitor-info-item"><span>${esc(label)}</span><strong>${esc(value)}</strong></div>`).join('')}</div></section>`).join('');
+
     const ips=Array.isArray(p.ip_addresses)?p.ip_addresses:[];
     $('ipList').innerHTML=ips.length?ips.map(ip=>{
       const state=ipExclusionState(ip),excluded=state.account||state.campaigns.length;
-      const label=state.unknown?'إعادة التحقق':excluded?'إلغاء الاستبعاد':'استبعاد';
-      return `<span class="ip-chip"><span class="ip-chip-value">${esc(ip)}</span><button class="btn small" data-copy-ip="${esc(ip)}">نسخ</button><button class="btn small ${excluded?'':'primary'}" data-manage-ip-exclusion="${esc(ip)}">${label}</button></span>`;
-    }).join(''):'<div class="empty">لا توجد عناوين IP مسجلة.</div>';
-    document.querySelectorAll('[data-copy-ip]').forEach(btn=>btn.addEventListener('click',e=>{e.stopPropagation();clip(btn.dataset.copyIp);}));
+      const label=state.unknown?'إعادة التحقق':excluded?'إدارة الاستبعاد':'استبعاد من Google Ads';
+      const statusClass=state.unknown?'unknown':excluded?'excluded':'not-excluded';
+      return `<article class="visitor-ip-card"><div class="visitor-ip-main"><span class="visitor-ip-eyebrow">IP ADDRESS</span><strong class="visitor-ip-value">${esc(ip)}</strong><span class="visitor-ip-state ${statusClass}"><i></i>${esc(state.label)}</span></div><div class="visitor-ip-actions"><button class="btn small" type="button" data-copy-ip="${esc(ip)}">نسخ</button><button class="btn small ${excluded?'':'primary'}" type="button" data-manage-ip-exclusion="${esc(ip)}">${label}</button></div></article>`;
+    }).join(''):'<div class="visitor-empty-state">لا توجد عناوين IP مسجلة لهذا الزائر.</div>';
+
+    $('detailGrid').querySelectorAll('.visitor-info-item').forEach(item=>{
+      const strong=item.querySelector('strong');
+      if(strong && strong.textContent.length>90)strong.classList.add('long-value');
+    });
+    $('ipList').querySelectorAll('[data-copy-ip]').forEach(btn=>btn.addEventListener('click',e=>{e.stopPropagation();clip(btn.dataset.copyIp);}));
     $('ipList').querySelectorAll('[data-manage-ip-exclusion]').forEach(btn=>btn.addEventListener('click',e=>{e.stopPropagation();openIpExclusionModal(btn.dataset.manageIpExclusion);}));
   }
   async function openVisitor(visitorId){
@@ -1429,6 +1585,7 @@
     switchDashboardPage('visitors');selectedVisitorId=visitorId;
     $('detail').classList.remove('hide');$('visitorDetailBackdrop').classList.add('show');
     document.body.classList.add('visitor-drawer-open');
+    if($('visitorDetailScroll'))$('visitorDetailScroll').scrollTop=0;
     await syncGoogleAdsIpExclusions();
     renderDetail(p);setPageTab('visitsPane');
     visitsOffset=0;timelineOffset=0;visitsTotal=null;timelineTotal=null;currentVisits=[];currentTimeline=[];
