@@ -4,7 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
-  <title>Visitor Intelligence | مركز تحكم شركة الأفضل</title>
+  <title>NEXORA | Growth Intelligence</title>
+  <meta name="theme-color" content="#08111f">
+  <meta name="description" content="NEXORA — منصة ذكاء النمو وتحليل أداء الحملات وسلوك الزوار.">
+  <link rel="icon" type="image/x-icon" href="/nexora-favicon.ico">
+  <link rel="icon" type="image/png" sizes="512x512" href="/nexora-app-icon.png">
+  <link rel="apple-touch-icon" href="/nexora-app-icon.png">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root{color-scheme:dark;--bg:#080f1c;--panel:#111b2b;--panel2:#17253a;--line:#263751;--text:#edf4ff;--muted:#93a6c0;--accent:#68aaff;--green:#45d6a5;--amber:#f1bd65;--red:#ff8585;--shadow:0 18px 55px #0005}
@@ -61,62 +66,107 @@
     @media(max-width:600px){.wrap{padding:10px 8px 22px}.top{gap:8px}.brand h1{font-size:15px}.brand .logo{width:37px;height:37px}.top-actions{gap:5px}.top-actions .btn{font-size:10px;padding:8px}.workspace-topbar h2{font-size:17px}.workspace-topbar p{max-width:260px;font-size:10px}.overview-hero{align-items:flex-start;flex-direction:column;padding:17px}.overview-hero h1{font-size:18px}.overview-site-chip{width:100%}.quick-grid{grid-template-columns:1fr}.page-intro{align-items:flex-start;flex-direction:column}.page-context-pill,.section-period{align-self:flex-start}.activity-controls{width:100%;flex-direction:column}.activity-controls select{width:100%}.activity-head{align-items:stretch}.activity-head .panel-head{flex-direction:column}.gads-head{align-items:flex-start}.gads-actions{width:100%}.gads-actions .btn{flex:1}.toolbar{grid-template-columns:1fr 1fr}.toolbar .search{grid-column:1/-1}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.gads-report-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.overview-hero .overview-site-chip{min-width:0}}
 
   </style>
+  <link rel="stylesheet" href="/nexora-theme.css">
 </head>
 <body>
 <div class="wrap">
-  <header class="top">
-    <div class="brand"><div class="logo">V</div><div><h1>Visitor Intelligence</h1><p>ملفات الزوار · مصادر Google Ads · الدولة والمدينة · الحضور · النشاط</p></div></div>
-    <div class="top-actions"><span id="adminLabel" class="muted" style="font-size:11px"></span><button id="refresh" class="btn hide">تحديث البيانات</button><button id="signOut" class="btn hide">تسجيل الخروج</button></div>
+  <header class="top login-topbar">
+    <a class="brand" href="/visitor-dashboard.html" aria-label="NEXORA الرئيسية">
+      <span class="brand-mark"><img src="/nexora-app-icon.webp" alt=""></span>
+      <span class="brand-copy"><strong>NEXORA</strong><small>GROWTH INTELLIGENCE</small></span>
+    </a>
+    <div class="login-top-note"><span class="secure-dot"></span><span>مساحة عمل آمنة</span></div>
   </header>
 
-  <section id="login" class="login-shell">
-    <h2>تسجيل دخول الإدارة</h2>
-    <p class="muted" style="font-size:13px;line-height:1.8">الدخول مخصص لحسابات الإدارة المصرح لها.</p>
-    <form id="loginForm">
-      <div class="field"><label for="email">البريد الإلكتروني</label><input id="email" type="email" autocomplete="username" required></div>
-      <div class="field"><label for="password">كلمة المرور</label><input id="password" type="password" autocomplete="current-password" required></div>
-      <button class="btn primary" style="width:100%" type="submit">دخول</button><div id="loginError" class="error"></div>
-    </form>
+  <section id="login" class="login-shell" aria-labelledby="loginHeading">
+    <div class="login-layout">
+      <section class="login-story" aria-label="NEXORA Growth Intelligence">
+        <div class="login-story-brand"><span class="story-mark"><img src="/nexora-app-icon.webp" alt=""></span><div><strong>NEXORA</strong><small>GROWTH INTELLIGENCE</small></div></div>
+        <div class="login-story-copy">
+          <span class="story-kicker"><i></i> PLATFORM ACCESS</span>
+          <h1>كل إشارات النمو،<br><em>في رؤية واحدة.</em></h1>
+          <p>منصة واحدة تجمع أداء الإعلانات، حركة الزوار، وتفاعلات العملاء لتمنحك صورة أوضح وقرارات أسرع.</p>
+        </div>
+        <div class="login-art" aria-hidden="true">
+          <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
+          <div class="art-core"><img src="/nexora-mark.webp" alt=""></div>
+          <div class="art-node node-a"></div><div class="art-node node-b"></div><div class="art-node node-c"></div>
+          <div class="art-grid"></div>
+        </div>
+        <div class="login-story-foot"><span>وضوح في البيانات</span><b></b><span>ثقة في القرار</span><b></b><span>جاهزة للنمو</span></div>
+      </section>
+      <section class="login-card-side">
+        <div class="login-card">
+          <div class="login-card-heading">
+            <span class="login-eyebrow">مرحبًا بعودتك</span>
+            <h2 id="loginHeading">تسجيل الدخول</h2>
+            <p>ادخل إلى مساحة عمل NEXORA.</p>
+          </div>
+          <form id="loginForm">
+            <div class="field"><label for="email">البريد الإلكتروني</label><div class="input-wrap"><span class="input-icon" aria-hidden="true">@</span><input id="email" type="email" autocomplete="username" placeholder="name@company.com" required></div></div>
+            <div class="field"><label for="password">كلمة المرور</label><div class="input-wrap"><span class="input-icon" aria-hidden="true">⌑</span><input id="password" type="password" autocomplete="current-password" placeholder="أدخل كلمة المرور" required><button id="togglePassword" class="password-toggle" type="button" aria-label="إظهار كلمة المرور" aria-pressed="false">إظهار</button></div></div>
+            <button class="btn primary login-submit" type="submit"><span>دخول إلى مساحة العمل</span><span aria-hidden="true">←</span></button>
+            <div id="loginError" class="error" role="alert" aria-live="polite"></div>
+          </form>
+          <div class="login-card-foot"><span class="lock-icon" aria-hidden="true">◆</span><span>الدخول متاح لحسابات الإدارة المصرّح لها فقط.</span></div>
+        </div>
+      </section>
+    </div>
   </section>
 
   <main id="app" class="hide">
   <div class="dashboard-shell">
     <aside class="sidebar" id="dashboardSidebar" aria-label="التنقل الرئيسي">
       <div class="sidebar-brand">
-        <div class="sidebar-logo">V</div>
-        <div><strong>Visitor Intelligence</strong><span>مركز إدارة شركة الأفضل</span></div>
+        <span class="sidebar-logo"><img src="/nexora-app-icon.webp" alt=""></span>
+        <div class="sidebar-brand-copy"><strong>NEXORA</strong><span>GROWTH INTELLIGENCE</span></div>
       </div>
-      <div class="sidebar-site"><span class="site-live-dot"></span><div><small>الموقع الحالي</small><strong>alafdel.vercel.app</strong></div></div>
-      <div class="nav-caption">القائمة الرئيسية</div>
+      <div class="sidebar-site"><span class="site-live-dot"></span><div><small>مساحة العمل الحالية</small><strong>شركة الأفضل</strong><em>alafdel.vercel.app</em></div></div>
+      <div class="nav-caption">مساحة العمل</div>
       <nav class="side-nav">
-        <button class="nav-item active" type="button" data-page-link="overview"><span class="nav-icon">⌂</span><span class="nav-copy"><b>نظرة عامة</b><small>ملخص أداء الموقع</small></span><span class="nav-arrow">‹</span></button>
-        <button class="nav-item" type="button" data-page-link="google-ads"><span class="nav-icon">↗</span><span class="nav-copy"><b>Google Ads</b><small>الحسابات والحملات</small></span><span class="nav-badge" id="navAdsBadge">3</span></button>
-        <button class="nav-item" type="button" data-page-link="visitors"><span class="nav-icon">◎</span><span class="nav-copy"><b>ملفات الزوار</b><small>الأجهزة والجلسات والزيارات</small></span><span class="nav-badge" id="navVisitorCount">—</span></button>
-        <button class="nav-item" type="button" data-page-link="activity"><span class="nav-icon">≋</span><span class="nav-copy"><b>النشاط والأحداث</b><small>الاتصال والواتساب والنماذج</small></span><span class="nav-badge" id="navEventCount">—</span></button>
-        <button class="nav-item" type="button" data-page-link="ip-review"><span class="nav-icon">⌕</span><span class="nav-copy"><b>مراجعة عناوين IP</b><small>مصادر الزيارات والمراجعة</small></span><span class="nav-badge" id="navIpCount">—</span></button>
+        <button class="nav-item active" type="button" data-page-link="overview"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3.5 10 8.5-7 8.5 7v10a1 1 0 0 1-1 1h-5.2v-6.5h-4.6V21H4.5a1 1 0 0 1-1-1z"/></svg></span><span class="nav-copy"><b>نظرة عامة</b><small>ملخص الأداء</small></span><span class="nav-arrow">‹</span></button>
+      </nav>
+      <div class="nav-caption">الاستحواذ</div>
+      <nav class="side-nav">
+        <button class="nav-item" type="button" data-page-link="google-ads"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7.5 7H17v9.5"/></svg></span><span class="nav-copy"><b>Google Ads</b><small>الحسابات والحملات</small></span><span class="nav-badge" id="navAdsBadge">3</span></button>
+      </nav>
+      <div class="nav-caption">الجمهور والسلوك</div>
+      <nav class="side-nav">
+        <button class="nav-item" type="button" data-page-link="visitors"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.3"/><path d="M3.5 20v-1.2a5.5 5.5 0 0 1 11 0V20M16 5.2a3 3 0 0 1 0 5.8M17 14.5a4.5 4.5 0 0 1 3.5 4.4V20"/></svg></span><span class="nav-copy"><b>ملفات الزوار</b><small>الأشخاص والجلسات</small></span><span class="nav-badge" id="navVisitorCount">—</span></button>
+        <button class="nav-item" type="button" data-page-link="activity"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h3l2.2-6 4.1 12 2.4-7 1.3 3H21"/></svg></span><span class="nav-copy"><b>النشاط والأحداث</b><small>التفاعلات والتحركات</small></span><span class="nav-badge" id="navEventCount">—</span></button>
+      </nav>
+      <div class="nav-caption">جودة الزيارات</div>
+      <nav class="side-nav">
+        <button class="nav-item" type="button" data-page-link="ip-review"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5M10.8 7.5v3.8M10.8 14.5h.01"/></svg></span><span class="nav-copy"><b>مراجعة عناوين IP</b><small>تحليل مصادر الزيارات</small></span><span class="nav-badge" id="navIpCount">—</span></button>
       </nav>
       <div class="sidebar-spacer"></div>
-      <div class="sidebar-foot-card"><span class="foot-icon">✓</span><div><b>مركز التحكم جاهز</b><small>بيانات الاختبار لا تعني عملاء فعليين.</small></div></div>
-      <div class="sidebar-version">ALAFDEL · INTERNAL DASHBOARD <span>V11</span></div>
+      <div class="sidebar-foot-card"><span class="foot-icon">●</span><div><b>بيئة اختبار</b><small>البيانات الحالية من اختباراتك.</small></div></div>
+      <div class="sidebar-version"><span>NEXORA · PRIVATE WORKSPACE</span><b>01</b></div>
     </aside>
     <button type="button" class="sidebar-backdrop" id="sidebarBackdrop" aria-label="إغلاق القائمة"></button>
 
     <div class="workspace">
       <div class="workspace-topbar">
         <div class="workspace-title-wrap">
-          <button type="button" class="mobile-menu-btn" id="sidebarToggle" aria-label="فتح القائمة">☰</button>
-          <div><div class="breadcrumb">شركة الأفضل <span>/</span> <span id="currentBreadcrumb">نظرة عامة</span></div><h2 id="currentPageTitle">نظرة عامة</h2><p id="currentPageSubtitle">ملخص سريع لحركة الموقع وأداء الإعلانات.</p></div>
+          <button type="button" class="mobile-menu-btn" id="sidebarToggle" aria-label="فتح القائمة" aria-expanded="false">☰</button>
+          <button type="button" class="sidebar-collapse" id="sidebarCollapse" aria-label="طي القائمة" title="طي القائمة">⇥</button>
+          <div><div class="breadcrumb">NEXORA <span>/</span> شركة الأفضل <span>/</span> <span id="currentBreadcrumb">نظرة عامة</span></div><h2 id="currentPageTitle">نظرة عامة</h2><p id="currentPageSubtitle">ملخص أداء مساحة العمل.</p></div>
         </div>
-        <div class="workspace-meta"><span class="secure-dot"></span><span>اتصال آمن</span></div>
+        <div class="workspace-meta">
+          <span class="workspace-env"><i class="secure-dot"></i> بيئة اختبار</span>
+          <span id="adminLabel" class="admin-email"></span>
+          <button id="refresh" class="btn top-action-btn hide" title="تحديث البيانات"><span aria-hidden="true">↻</span> تحديث</button>
+          <button id="signOut" class="btn top-action-btn signout-btn hide"><span aria-hidden="true">↪</span> خروج</button>
+        </div>
       </div>
       <div id="status" class="status" role="status" aria-live="polite"></div>
 
       <section class="dashboard-page active" id="page-overview" data-page="overview">
         <div class="overview-hero">
-          <div><span class="eyebrow">لوحة متابعة الموقع</span><h1>أهلًا بك في مركز التحكم</h1><p>تابع الزوار، تفاعلات العملاء، وأداء الحملات من مكان واحد.</p></div>
+          <div><span class="eyebrow">مساحة العمل · AL AFDAL</span><h1>مرحبًا بعودتك.</h1><p>صورة واضحة لحركة الموقع وأداء الإعلانات.</p></div>
           <div class="overview-site-chip"><span class="site-live-dot"></span><div><b>شركة الأفضل</b><small>alafdel.vercel.app</small></div></div>
         </div>
-        <div class="section-heading"><div><h3>ملخص حركة الموقع</h3><p>الأرقام تتحدث عند تحديث البيانات.</p></div><span class="section-period">إجمالي البيانات المتاحة</span></div>
+        <div class="section-heading"><div><h3>مؤشرات الأداء</h3><p>ملخص النشاط المسجل على الموقع.</p></div><span class="section-period">كل الفترات</span></div>
         <section class="stats">
       <div class="stat"><div class="label">ملفات الزوار</div><strong id="totalVisitors">—</strong><div class="hint">معرفات متصفح مميزة</div></div>
       <div class="stat"><div class="label">إجمالي الزيارات</div><strong id="totalVisits">—</strong><div class="hint">من جدول الزيارات</div></div>
@@ -126,38 +176,38 @@
       <div class="stat"><div class="label">محاولات إرسال النماذج</div><strong id="leadFormAttempts">—</strong><div class="hint">محاولات وليست طلبات مؤكدة</div></div>
       <div class="stat"><div class="label">أحداث مسجلة</div><strong id="eventTotal">—</strong><div class="hint">كل أحداث التفاعل</div></div><div class="stat"><div class="label">زوار نشطون الآن</div><strong id="activeVisitors">—</strong><div class="hint">نبضة حضور خلال آخر دقيقتين</div></div>
     </section>
-        <div class="section-heading quick-heading"><div><h3>الوصول السريع</h3><p>انتقل مباشرة إلى الجزء الذي تريد مراجعته.</p></div></div>
+        <div class="section-heading quick-heading"><div><h3>الوصول السريع</h3><p>الأقسام الأكثر استخدامًا.</p></div></div>
         <div class="quick-grid">
-          <button class="quick-card" type="button" data-page-go="google-ads"><span class="quick-icon blue">↗</span><span><b>تقارير Google Ads</b><small>الحساب المتصل، الحملات، النقرات والتكلفة</small></span><i>←</i></button>
-          <button class="quick-card" type="button" data-page-go="visitors"><span class="quick-icon violet">◎</span><span><b>ملفات الزوار</b><small>تفاصيل الزيارة والجهاز والموقع الجغرافي</small></span><i>←</i></button>
-          <button class="quick-card" type="button" data-page-go="activity"><span class="quick-icon green">≋</span><span><b>النشاط والأحداث</b><small>ضغطات الاتصال والواتساب ومحاولات النماذج</small></span><i>←</i></button>
-          <button class="quick-card" type="button" data-page-go="ip-review"><span class="quick-icon amber">⌕</span><span><b>مراجعة عناوين IP</b><small>تجميع الزيارات ومؤشرات المراجعة</small></span><i>←</i></button>
+          <button class="quick-card" type="button" data-page-go="google-ads"><span class="quick-icon blue">↗</span><span><b>أداء الإعلانات</b><small>الحساب والحملات والتكلفة</small></span><i>←</i></button>
+          <button class="quick-card" type="button" data-page-go="visitors"><span class="quick-icon violet">◎</span><span><b>ملفات الزوار</b><small>الأشخاص والجلسات والمصادر</small></span><i>←</i></button>
+          <button class="quick-card" type="button" data-page-go="activity"><span class="quick-icon green">≋</span><span><b>النشاط والأحداث</b><small>الاتصال والواتساب والنماذج</small></span><i>←</i></button>
+          <button class="quick-card" type="button" data-page-go="ip-review"><span class="quick-icon amber">⌕</span><span><b>جودة الزيارات</b><small>مراجعة عناوين IP</small></span><i>←</i></button>
         </div>
-        <div class="overview-note"><span>ⓘ</span><p><b>ملاحظة حول بيانات الاختبار:</b> التفاعلات المسجلة حاليًا تشمل اختباراتك من الهاتف والكمبيوتر. لا تُعامل هذه الأرقام كعملاء أو نتائج إعلانية فعلية قبل إطلاق الحملة.</p></div>
+        <div class="overview-note"><span>i</span><p><b>وضع الاختبار:</b> التفاعلات الحالية من أجهزتك، وليست نتائج عملاء أو حملة منشورة.</p></div>
       </section>
 
       <section class="dashboard-page" id="page-google-ads" data-page="google-ads">
-        <div class="page-intro"><div><span class="eyebrow">التسويق والإعلانات</span><h3>Google Ads</h3><p>إدارة اتصال Google ومراجعة أداء الحساب الإعلاني المرتبط بالموقع.</p></div><span class="page-context-pill">الحساب الأساسي · 6726380315</span></div>
+        <div class="page-intro"><div><span class="eyebrow">الاستحواذ</span><h3>Google Ads</h3><p>الحساب المرتبط وأداء الحملات.</p></div><span class="page-context-pill">الحساب الأساسي · 6726380315</span></div>
         <section class="panel gads-panel" id="googleAdsPanel">
       <div class="gads-head">
         <div>
-          <h2 style="font-size:15px;margin:0">ربط Google Ads</h2>
-          <div class="tagline" style="margin-top:6px">اربط حساب Google، ثم اسحب أرقام الحسابات الإعلانية المتاحة.</div>
+          <h2 style="font-size:15px;margin:0">حسابات Google Ads</h2>
+          <div class="tagline" style="margin-top:6px">الاتصال والحسابات المتاحة.</div>
         </div>
         <div class="gads-actions">
-          <button id="connectGoogleAds" class="btn primary">ربط حساب Google Ads</button>
+          <button id="connectGoogleAds" class="btn primary">إضافة حساب Google</button>
           <button id="refreshGoogleAds" class="btn">تحديث الاتصالات</button>
         </div>
       </div>
       <div id="googleAdsStatus" class="gads-status" aria-live="polite">جارٍ التحقق من اتصالات Google Ads...</div>
       <div id="googleAdsConnections" class="gads-connections"></div>
-      <div class="gads-note">الاتصال يُحفظ على الخادم. لا يتم عرض Refresh Token أو Client Secret داخل لوحة التحكم.</div>
+      <div class="gads-note">الاتصال محفوظ بشكل آمن.</div>
     </section>
         <section class="panel" id="googleAdsReportPanel">
       <div class="panel-head">
         <div>
-          <h2>أداء حملات Google Ads · شركة الأفضل</h2>
-          <div class="tagline" style="margin-top:6px">التقرير يُسحب مباشرة من الحساب الأساسي المرتبط بالموقع فقط.</div>
+          <h2>أداء الحملات</h2>
+          <div class="tagline" style="margin-top:6px">بيانات الحساب الأساسي لموقع شركة الأفضل.</div>
         </div>
         <div class="row-actions">
           <select id="googleAdsDateRange" class="filter" style="width:auto;min-width:145px">
@@ -191,7 +241,7 @@
       </section>
 
       <section class="dashboard-page" id="page-visitors" data-page="visitors">
-        <div class="page-intro"><div><span class="eyebrow">تحليل الجمهور</span><h3>ملفات الزوار</h3><p>ابحث عن زائر، راجع جلساته، وافتح تفاصيل كل زيارة.</p></div><span class="page-context-pill" id="visitorPageCount">الزوار المسجلون</span></div>
+        <div class="page-intro"><div><span class="eyebrow">الجمهور</span><h3>ملفات الزوار</h3><p>استكشف الزوار وافتح تفاصيل كل ملف.</p></div><span class="page-context-pill" id="visitorPageCount">الزوار المسجلون</span></div>
         <div class="toolbar">
       <input id="search" class="search" placeholder="ابحث بالـ Visitor ID أو IP أو الجهاز أو المتصفح...">
       <select id="filter" class="filter"><option value="all">كل الزوار</option><option value="returning">زوار متكررون</option><option value="ads">زيارات بها معرّف إعلان</option><option value="multiip">أكثر من عنوان IP</option><option value="phone">ضغطوا اتصال</option><option value="whatsapp">ضغطوا واتساب</option><option value="active">نشطون الآن</option><option value="risk">تحتاج مراجعة</option></select>
@@ -220,7 +270,7 @@
       </section>
 
       <section class="dashboard-page" id="page-activity" data-page="activity">
-        <div class="page-intro"><div><span class="eyebrow">سلوك الزوار</span><h3>النشاط والأحداث</h3><p>سجل تفاعلات الموقع بالترتيب الزمني، مع التمييز بين الضغطات والطلبات المؤكدة.</p></div><span class="page-context-pill" id="activityPageCount">— حدث</span></div>
+        <div class="page-intro"><div><span class="eyebrow">السلوك</span><h3>النشاط والأحداث</h3><p>كل التفاعلات المسجلة على الموقع.</p></div><span class="page-context-pill" id="activityPageCount">— حدث</span></div>
         <section class="panel activity-panel">
           <div class="panel-head activity-head"><div><h2>سجل التفاعلات</h2><span class="count">المصدر: visit_events وسجل النشاط</span></div><div class="activity-controls"><input id="eventSearch" class="filter" placeholder="ابحث بالزائر أو IP..." aria-label="البحث في الأحداث"><select id="eventTypeFilter" class="filter" aria-label="نوع الحدث"><option value="all">كل الأحداث</option><option value="phone_click">ضغطات الاتصال</option><option value="whatsapp_click">ضغطات واتساب</option><option value="lead_form_submit_attempt">محاولات النماذج</option><option value="page_view">مشاهدات الصفحات</option><option value="scroll_depth">عمق التمرير</option><option value="page_engagement">مدة التفاعل</option><option value="other">أحداث أخرى</option></select></div></div>
           <div class="activity-summary" id="activitySummary"></div>
@@ -230,18 +280,18 @@
       </section>
 
       <section class="dashboard-page" id="page-ip-review" data-page="ip-review">
-        <div class="page-intro"><div><span class="eyebrow">مراجعة الزيارات</span><h3>عناوين IP</h3><p>راجع حجم الزيارات والأجهزة والجلسات المرتبطة بكل عنوان.</p></div><span class="page-context-pill" id="ipPageCount">— عنوان</span></div>
+        <div class="page-intro"><div><span class="eyebrow">جودة الزيارات</span><h3>مراجعة عناوين IP</h3><p>مؤشرات الزيارات حسب عنوان IP.</p></div><span class="page-context-pill" id="ipPageCount">— عنوان</span></div>
         <section class="panel">
       <div class="panel-head"><h2>ملخص عناوين IP للمراجعة</h2><div class="row-actions"><button id="exportIps" class="btn small">تصدير CSV</button><span id="ipRowsCount" class="count">—</span></div></div>
       <div class="table-wrap"><table style="min-width:900px"><thead><tr><th>IP</th><th>الزيارات</th><th>زوار مختلفون</th><th>جلسات</th><th>زيارات إعلانية</th><th>ضغطات اتصال</th><th>ضغطات واتساب</th><th>الدولة / المدينة</th><th>آخر ظهور</th><th>المراجعة</th></tr></thead><tbody id="ipRows"><tr><td colspan="10" class="empty">جارٍ تحميل ملخص العناوين...</td></tr></tbody></table></div>
       <div class="empty" style="padding:10px 14px">قائمة تحليل ومراجعة فقط؛ مشاركة IP بين عدة زوار لا تعني تلقائيًا وجود إساءة استخدام.</div>
     </section>
       </section>
-      <div class="workspace-footer">Visitor Intelligence <span>·</span> لوحة إدارة داخلية لشركة الأفضل</div>
+      <div class="workspace-footer">NEXORA <span>·</span> GROWTH INTELLIGENCE</div>
     </div>
   </div>
 </main>
-  <div class="footer">Visitor Intelligence · لوحة إدارة داخلية</div>
+  <div class="footer">NEXORA · GROWTH INTELLIGENCE</div>
 </div>
 <script>
 (() => {
@@ -382,16 +432,16 @@
   function eventLabel(name){return ({page_visit:"زيارة صفحة",page_view:"مشاهدة صفحة",phone_click:"ضغط اتصال",whatsapp_click:"ضغط واتساب",section_navigation:"تنقل لقسم",internal_link_click:"ضغط رابط داخلي",external_link_click:"ضغط رابط خارجي",lead_form_submit_attempt:"محاولة إرسال نموذج",scroll_depth:"عمق التمرير",page_engagement:"مدة التفاعل"})[name]||name||"نشاط";}
 
   const DASHBOARD_PAGES = {
-    overview: ['نظرة عامة','ملخص سريع لحركة الموقع وأداء الإعلانات.'],
-    'google-ads': ['Google Ads','إدارة اتصال Google ومراجعة أداء الحساب الإعلاني المرتبط بالموقع.'],
-    visitors: ['ملفات الزوار','ابحث عن زائر، راجع جلساته، وافتح تفاصيل كل زيارة.'],
-    activity: ['النشاط والأحداث','سجل تفاعلات الموقع بالترتيب الزمني.'],
-    'ip-review': ['مراجعة عناوين IP','راجع حجم الزيارات والأجهزة والجلسات المرتبطة بكل عنوان.']
+    overview: ['نظرة عامة','ملخص أداء مساحة العمل.'],
+    'google-ads': ['Google Ads','الحساب المرتبط وأداء الحملات.'],
+    visitors: ['ملفات الزوار','استكشف الزوار والجلسات والزيارات.'],
+    activity: ['النشاط والأحداث','تفاعلات الموقع بالترتيب الزمني.'],
+    'ip-review': ['مراجعة عناوين IP','مؤشرات الزيارات حسب عنوان IP.']
   };
   function switchDashboardPage(page, updateUrl=true){
     if(!DASHBOARD_PAGES[page]) page='overview';
     document.querySelectorAll('.dashboard-page').forEach(node=>node.classList.toggle('active',node.dataset.page===page));
-    document.querySelectorAll('[data-page-link]').forEach(node=>node.classList.toggle('active',node.dataset.pageLink===page));
+    document.querySelectorAll('[data-page-link]').forEach(node=>{const active=node.dataset.pageLink===page;node.classList.toggle('active',active);if(active)node.setAttribute('aria-current','page');else node.removeAttribute('aria-current');});
     $('currentPageTitle').textContent=DASHBOARD_PAGES[page][0];
     $('currentBreadcrumb').textContent=DASHBOARD_PAGES[page][0];
     $('currentPageSubtitle').textContent=DASHBOARD_PAGES[page][1];
@@ -441,6 +491,7 @@
     $('timelinePane').classList.toggle('hide',tabId!=='timelinePane');
   }
   async function showSession(session){
+    document.body.classList.toggle('is-authenticated', !!session);
     if(!session){
       $('login').classList.remove('hide');$('app').classList.add('hide');$('refresh').classList.add('hide');$('signOut').classList.add('hide');$('adminLabel').textContent="";
       if (googleAdsOAuthResult) {
@@ -669,6 +720,7 @@
       setGoogleAdsStatus('لا يوجد حساب Google Ads مربوط حتى الآن. اضغط «ربط حساب Google Ads» للبدء.');
       return;
     }
+    const PRIMARY_GOOGLE_ADS_CUSTOMER_ID='6726380315';
     const customerResults=await Promise.all(connections.map(async connection=>{
       const result=await client.from('google_ads_customers')
         .select('connection_id,customer_id,is_manager,last_synced_at')
@@ -680,7 +732,7 @@
       const accountHtml=customerError
         ? `<p class="gads-status error">تعذر قراءة الحسابات: ${esc(customerError.message)}</p>`
         : customers.length
-          ? `<div class="gads-accounts">${customers.map(customer=>`<span class="gads-account">${esc(customer.customer_id)}</span>`).join('')}</div>`
+          ? `<div class="gads-accounts">${customers.map(customer=>{const isPrimary=customer.customer_id===PRIMARY_GOOGLE_ADS_CUSTOMER_ID;return `<span class="gads-account-wrap"><span class="gads-account ${isPrimary?'primary-account':''}">${esc(customer.customer_id)}</span>${isPrimary?'<small class="primary-account-label">حساب الموقع</small>':''}</span>`;}).join('')}</div>`
           : '<p>لم تتم مزامنة الحسابات الإعلانية بعد.</p>';
       const synced=customers.map(x=>x.last_synced_at).filter(Boolean).sort().pop();
       return `<article class="gads-card"><h3>${esc(connection.google_email||'حساب Google')}</h3><p>الحالة: ${esc(status)}</p><p>الحسابات الإعلانية المتاحة: ${fmt(customers.length)}</p>${accountHtml}${synced?`<p>آخر مزامنة: ${esc(dateFmt(synced))}</p>`:''}<button class="btn small primary" type="button" data-sync-google-connection="${esc(connection.id)}">مزامنة الحسابات</button></article>`;
@@ -786,8 +838,8 @@
 
   document.querySelectorAll('[data-page-link]').forEach(button=>button.addEventListener('click',()=>switchDashboardPage(button.dataset.pageLink)));
   document.querySelectorAll('[data-page-go]').forEach(button=>button.addEventListener('click',()=>switchDashboardPage(button.dataset.pageGo)));
-  $('sidebarToggle').addEventListener('click',()=>{$('dashboardSidebar').classList.toggle('open');$('sidebarBackdrop').classList.toggle('show');});
-  $('sidebarBackdrop').addEventListener('click',()=>{$('dashboardSidebar').classList.remove('open');$('sidebarBackdrop').classList.remove('show');});
+  $('sidebarToggle').addEventListener('click',()=>{const open=$('dashboardSidebar').classList.toggle('open');$('sidebarBackdrop').classList.toggle('show',open);$('sidebarToggle').setAttribute('aria-expanded',String(open));});
+  $('sidebarBackdrop').addEventListener('click',()=>{$('dashboardSidebar').classList.remove('open');$('sidebarBackdrop').classList.remove('show');$('sidebarToggle').setAttribute('aria-expanded','false');});
   window.addEventListener('hashchange',()=>switchDashboardPage(location.hash.slice(1),false));
   $('eventSearch').addEventListener('input',renderActivityEvents);
   $('eventTypeFilter').addEventListener('change',renderActivityEvents);
@@ -797,6 +849,8 @@
   });
 
     $('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginError').textContent='';const {data,error}=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){$('loginError').textContent=error.message;return;}await showSession(data.session);});
+  $('togglePassword').addEventListener('click',()=>{const input=$('password');const visible=input.type==='password';input.type=visible?'text':'password';$('togglePassword').textContent=visible?'إخفاء':'إظهار';$('togglePassword').setAttribute('aria-pressed',String(visible));$('togglePassword').setAttribute('aria-label',visible?'إخفاء كلمة المرور':'إظهار كلمة المرور');});
+  $('sidebarCollapse').addEventListener('click',()=>{const shell=document.querySelector('.dashboard-shell');const collapsed=shell.classList.toggle('sidebar-mini');$('sidebarCollapse').setAttribute('aria-label',collapsed?'توسيع القائمة':'طي القائمة');$('sidebarCollapse').title=collapsed?'توسيع القائمة':'طي القائمة';});
   $('signOut').addEventListener('click',async()=>{await client.auth.signOut();await showSession(null);});
   $('refresh').addEventListener('click',()=>{loadProfiles();loadGoogleAdsConnections();});
   $('search').addEventListener('input',renderProfiles);
