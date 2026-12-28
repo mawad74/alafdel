@@ -1261,10 +1261,22 @@
     $('visitsPane').classList.toggle('hide',tabId!=='visitsPane');
     $('timelinePane').classList.toggle('hide',tabId!=='timelinePane');
   }
+  // Keep the dashboard UI in sync with the latest auth state. A stale
+  // getSession() result must never overwrite a newer SIGNED_IN event.
+  let authUiUserId = null;
+  let authUiLoadPromise = null;
+
   async function showSession(session){
     document.body.classList.toggle('is-authenticated', !!session);
+
     if(!session){
-      $('login').classList.remove('hide');$('app').classList.add('hide');$('refresh').classList.add('hide');$('signOut').classList.add('hide');$('adminLabel').textContent="";
+      authUiUserId = null;
+      authUiLoadPromise = null;
+      $('login').classList.remove('hide');
+      $('app').classList.add('hide');
+      $('refresh').classList.add('hide');
+      $('signOut').classList.add('hide');
+      $('adminLabel').textContent = '';
       if (googleAdsOAuthResult) {
         const loginMessages = {
           connected: 'تمت موافقة Google والعودة بنجاح. سجّل دخول لوحة الإدارة لعرض الاتصال.',
@@ -1275,11 +1287,37 @@
       }
       return;
     }
-    $('login').classList.add('hide');$('app').classList.remove('hide');$('refresh').classList.remove('hide');$('signOut').classList.remove('hide');$('adminLabel').textContent=session.user.email||"حساب الإدارة";
+
+    const userId = session.user?.id || session.user?.email || 'authenticated';
+    const alreadyShown = authUiUserId === userId && !$('app').classList.contains('hide');
+
+    // Show the authenticated workspace immediately, before optional reports load.
+    $('login').classList.add('hide');
+    $('app').classList.remove('hide');
+    $('refresh').classList.remove('hide');
+    $('signOut').classList.remove('hide');
+    $('adminLabel').textContent = session.user?.email || 'حساب الإدارة';
+    $('loginError').textContent = '';
+    if (alreadyShown) return;
+
+    authUiUserId = userId;
     setGlobalDateDefaults();
-    await Promise.all([loadProfiles(), loadGoogleAdsConnections(), loadGoogleAdsCampaignReport()]);
     switchDashboardPage(location.hash.slice(1)||'overview',false);
     showGoogleAdsOAuthResult();
+
+    const loadPromise = Promise.allSettled([
+      loadProfiles(),
+      loadGoogleAdsConnections(),
+      loadGoogleAdsCampaignReport()
+    ]);
+    authUiLoadPromise = loadPromise;
+    const results = await loadPromise;
+    if (authUiLoadPromise !== loadPromise || authUiUserId !== userId) return;
+    const failed = results.find(result => result.status === 'rejected');
+    if (failed) {
+      const reason = failed.reason;
+      setStatus(reason instanceof Error ? reason.message : 'تعذر تحميل بعض بيانات لوحة التحكم.', true);
+    }
   }
   async function loadProfiles(){
     $('refresh').classList.add('loading');
@@ -1841,7 +1879,42 @@
   document.querySelectorAll('[data-close-ip-modal]').forEach(node=>node.addEventListener('click',()=>{$('ipExclusionModal').classList.add('hide');currentExclusionIp=null;}));
 
 
-    $('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginError').textContent='';const {data,error}=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){$('loginError').textContent=error.message;return;}await showSession(data.session);});
+    $('loginForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const form = $('loginForm');
+    const button = form.querySelector('button[type="submit"]');
+    const originalLabel = button?.innerHTML || '';
+    $('loginError').textContent = '';
+    if (button) { button.disabled = true; button.textContent = 'جارٍ التحقق...'; }
+
+    try {
+      const { data, error } = await client.auth.signInWithPassword({
+        email: $('email').value.trim(),
+        password: $('password').value
+      });
+      if (error) {
+        $('loginError').textContent = error.message || 'تعذر تسجيل الدخول. راجع البريد وكلمة المرور.';
+        return;
+      }
+
+      let session = data?.session || null;
+      if (!session) {
+        const refreshed = await client.auth.getSession();
+        if (refreshed.error) throw refreshed.error;
+        session = refreshed.data?.session || null;
+      }
+      if (!session) {
+        $('loginError').textContent = 'تم إرسال بيانات الدخول، لكن لم يتم استرجاع جلسة صالحة. حدّث الصفحة وحاول مرة أخرى.';
+        return;
+      }
+      await showSession(session);
+    } catch (error) {
+      console.error('[NEXORA Auth] Login failed:', error);
+      $('loginError').textContent = error?.message || 'تعذر الاتصال بخدمة تسجيل الدخول. حاول مرة أخرى.';
+    } finally {
+      if (button) { button.disabled = false; button.innerHTML = originalLabel; }
+    }
+  });
   $('togglePassword').addEventListener('click',()=>{const input=$('password');const visible=input.type==='password';input.type=visible?'text':'password';$('togglePassword').textContent=visible?'إخفاء':'إظهار';$('togglePassword').setAttribute('aria-pressed',String(visible));$('togglePassword').setAttribute('aria-label',visible?'إخفاء كلمة المرور':'إظهار كلمة المرور');});
   $('sidebarCollapse').addEventListener('click',()=>{const shell=document.querySelector('.dashboard-shell');const collapsed=shell.classList.toggle('sidebar-mini');$('sidebarCollapse').setAttribute('aria-label',collapsed?'توسيع القائمة':'طي القائمة');$('sidebarCollapse').title=collapsed?'توسيع القائمة':'طي القائمة';});
   $('signOut').addEventListener('click',async()=>{await client.auth.signOut();await showSession(null);});
@@ -1870,8 +1943,25 @@
   $('exportIps').addEventListener('click',exportIpCsv);
   document.querySelectorAll('[data-tab]').forEach(btn=>btn.addEventListener('click',()=>setPageTab(btn.dataset.tab)));
   setGlobalDateDefaults();
-  client.auth.getSession().then(({data,error})=>{if(error)setStatus(error.message,true);showSession(data?.session||null);});
-  client.auth.onAuthStateChange((_event,session)=>{if(!session)showSession(null);});
+  let authEventVersion = 0;
+  client.auth.onAuthStateChange((event, session) => {
+    authEventVersion += 1;
+    if (event === 'SIGNED_OUT') {
+      void showSession(null);
+    } else if (session) {
+      void showSession(session);
+    }
+  });
+  const authBootstrapVersion = authEventVersion;
+  client.auth.getSession().then(({ data, error }) => {
+    // Ignore a potentially stale initial read if any auth event arrived since it began.
+    if (authEventVersion !== authBootstrapVersion) return;
+    if (error) setStatus(error.message, true);
+    void showSession(data?.session || null);
+  }).catch(error => {
+    console.error('[NEXORA Auth] Could not restore session:', error);
+    $('loginError').textContent = 'تعذر استعادة جلسة الدخول. حدّث الصفحة وحاول مرة أخرى.';
+  });
   window.setInterval(()=>{if(document.visibilityState==='visible' && !$('app').classList.contains('hide')) loadProfiles();},60000);
 })();
 </script>
