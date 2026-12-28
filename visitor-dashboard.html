@@ -842,9 +842,9 @@
   }
   async function getSessionReplayPlayerModule(){
     if(!document.getElementById('rrwebPlayerStyles')){
-      const link=document.createElement('link');link.id='rrwebPlayerStyles';link.rel='stylesheet';link.href='https://cdn.rrweb.com/rrweb-player/2.4.2/style.css';document.head.appendChild(link);
+      const link=document.createElement('link');link.id='rrwebPlayerStyles';link.rel='stylesheet';link.href='https://cdn.rrweb.com/rrweb-player/current/style.css';document.head.appendChild(link);
     }
-    if(!sessionReplayPlayerModule)sessionReplayPlayerModule=import('https://cdn.rrweb.com/rrweb-player/2.4.2/rrweb-player.js').catch(error=>{sessionReplayPlayerModule=null;throw error;});
+    if(!sessionReplayPlayerModule)sessionReplayPlayerModule=import('https://cdn.rrweb.com/rrweb-player/current/rrweb-player.js').catch(error=>{sessionReplayPlayerModule=null;throw error;});
     return sessionReplayPlayerModule;
   }
   function renderSessionReplayRecordings(rows,error){
