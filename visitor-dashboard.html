@@ -150,56 +150,35 @@
   .session-replay-recording small{font-size:10px;color:#91a6bf;line-height:1.6}
   .session-replay-viewer{margin-top:12px;border:1px solid #29415d;border-radius:12px;overflow:hidden;background:#fff}
   .session-replay-viewer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:#101e31;color:#eaf2fd}
-  #sessionReplayPlayer{width:100%;min-height:280px;max-height:620px;overflow:hidden;direction:ltr;background:#fff}
-  #sessionReplayPlayer .rr-player{width:100%!important}
-  #sessionReplayPlayer .rr-player__frame{max-width:100%}
-  /* NEXORA: align rrweb playback controls in a compact, responsive toolbar. */
-  #sessionReplayPlayer .rr-controller{
-    box-sizing:border-box!important;width:100%!important;min-height:70px!important;height:auto!important;
-    display:flex!important;flex-wrap:wrap!important;align-items:center!important;
-    gap:9px 12px!important;padding:11px 14px!important;margin:0!important;
-    direction:ltr!important;
-  }
-  #sessionReplayPlayer .rr-controller__btns{
-    order:1!important;display:flex!important;align-items:center!important;
-    gap:7px!important;flex:0 0 auto!important;margin:0!important;
-  }
-  #sessionReplayPlayer .rr-controller__btns button,
-  #sessionReplayPlayer .rr-controller button{
-    min-width:36px!important;min-height:36px!important;border-radius:9px!important;
-    display:inline-flex!important;align-items:center!important;justify-content:center!important;
-  }
-  #sessionReplayPlayer .rr-controller__timestamp{
-    order:2!important;display:inline-flex!important;align-items:center!important;
-    margin:0 0 0 2px!important;white-space:nowrap!important;
-    font-variant-numeric:tabular-nums!important;
-  }
-  #sessionReplayPlayer .rr-controller__speed{
-    order:3!important;display:inline-flex!important;align-items:center!important;
-    gap:6px!important;margin-inline-start:auto!important;flex:0 0 auto!important;
-  }
-  #sessionReplayPlayer .rr-controller__speed select,
-  #sessionReplayPlayer .rr-controller select{
-    min-height:36px!important;min-width:64px!important;padding:5px 9px!important;
-    border-radius:9px!important;font:600 12px Tahoma,Arial,sans-serif!important;
-  }
-  #sessionReplayPlayer .rr-progress{
-    order:4!important;flex:1 0 100%!important;width:100%!important;
-    min-width:0!important;margin:3px 0 0!important;
-  }
-  #sessionReplayPlayer .rr-controller__progress{
-    order:4!important;flex:1 0 100%!important;width:100%!important;
-    min-width:0!important;margin:3px 0 0!important;
-  }
+  #sessionReplayPlayer{width:100%;min-height:0;height:auto;max-height:none;overflow:visible;display:flex;flex-direction:column;direction:ltr;background:#fff}
+  #sessionReplayPlayer .nx-replay-stage{width:100%;height:clamp(360px,58vh,600px);min-height:360px;overflow:hidden;position:relative;background:#fff}
+  #sessionReplayPlayer .nx-replay-stage .rr-player{width:100%!important;max-width:100%!important}
+  #sessionReplayPlayer .nx-replay-stage .rr-player__frame{max-width:100%}
+  #sessionReplayPlayer .nx-replay-toolbar{box-sizing:border-box;width:100%;display:grid;grid-template-columns:minmax(0,1fr);gap:11px;padding:13px 16px;background:#0c192b;border-top:1px solid #263c59;color:#edf4ff;direction:rtl}
+  #sessionReplayPlayer .nx-replay-toolbar-main{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;min-width:0}
+  #sessionReplayPlayer .nx-replay-controls-left,#sessionReplayPlayer .nx-replay-controls-right{display:flex;align-items:center;gap:9px;flex-wrap:wrap;min-width:0}
+  #sessionReplayPlayer .nx-replay-toolbar button{border:1px solid #385171;border-radius:10px;min-height:40px;padding:8px 13px;background:#172a43;color:#fff;font:600 12px Tahoma,Arial,sans-serif;cursor:pointer;white-space:nowrap}
+  #sessionReplayPlayer .nx-replay-toolbar button.nx-replay-primary{background:#4654eb;border-color:#4654eb;color:#fff;min-width:116px}
+  #sessionReplayPlayer .nx-replay-toolbar button:hover{filter:brightness(1.12)}
+  #sessionReplayPlayer .nx-replay-clock{direction:ltr;white-space:nowrap;font:600 12px Tahoma,Arial,sans-serif;color:#dbe8fb;font-variant-numeric:tabular-nums}
+  #sessionReplayPlayer .nx-replay-speed-wrap{display:flex;align-items:center;gap:7px;color:#aebfd5;font:11px Tahoma,Arial,sans-serif;white-space:nowrap}
+  #sessionReplayPlayer .nx-replay-speed{min-width:78px;min-height:40px;padding:6px 9px;border:1px solid #385171;border-radius:10px;background:#172a43;color:#fff;font:600 12px Tahoma,Arial,sans-serif}
+  #sessionReplayPlayer .nx-replay-timeline{display:block;width:100%;height:7px;margin:2px 0 0;accent-color:#5965f2;cursor:pointer;direction:ltr}
+  #sessionReplayViewer:fullscreen{width:100vw;height:100vh;max-height:100vh;margin:0;border:0;border-radius:0;background:#0c192b;display:flex;flex-direction:column;overflow:auto}
+  #sessionReplayViewer:fullscreen #sessionReplayPlayer{flex:1;min-height:0;overflow:visible}
+  #sessionReplayViewer:fullscreen #sessionReplayPlayer .nx-replay-stage{height:calc(100vh - 132px);min-height:300px;max-height:none}
+  #sessionReplayPlayer .nx-replay-hint{font:10px/1.5 Tahoma,Arial,sans-serif;color:#8fa6c1}
   .session-replay-tag{display:inline-flex;align-items:center;gap:6px;font-size:10px;color:#9cc9ef;background:#102841;border:1px solid #294b6d;padding:5px 9px;border-radius:99px}
   @media(max-width:720px){
     .session-replay-recording{align-items:flex-start;flex-direction:column}
     .session-replay-recording .btn{width:100%}
-    #sessionReplayPlayer{min-height:230px}
-    #sessionReplayPlayer .rr-controller{gap:8px!important;padding:10px!important;min-height:66px!important}
-    #sessionReplayPlayer .rr-controller__btns{gap:6px!important}
-    #sessionReplayPlayer .rr-controller__btns button,#sessionReplayPlayer .rr-controller button{min-width:34px!important;min-height:34px!important}
-    #sessionReplayPlayer .rr-controller__speed{margin-inline-start:auto!important}
+    #sessionReplayPlayer .nx-replay-stage{height:clamp(300px,52vh,480px);min-height:300px}
+    #sessionReplayPlayer .nx-replay-toolbar{padding:10px;gap:9px}
+    #sessionReplayPlayer .nx-replay-toolbar-main{align-items:stretch}
+    #sessionReplayPlayer .nx-replay-controls-left,#sessionReplayPlayer .nx-replay-controls-right{width:100%;justify-content:space-between}
+    #sessionReplayPlayer .nx-replay-toolbar button{min-height:38px;padding:7px 10px}
+    #sessionReplayPlayer .nx-replay-toolbar button.nx-replay-primary{flex:1}
+    #sessionReplayPlayer .nx-replay-speed{min-height:38px}
   }
   @media(max-width:720px){
     #googleAdsPanel{max-width:100%;margin:0}
@@ -498,7 +477,7 @@
   <div class="nexora-modal-backdrop" data-close-session-modal></div>
   <div class="nexora-modal-card session-detail-card">
     <div class="panel-head"><div><h2 id="sessionDetailTitle">تفاصيل الجلسة</h2><span id="sessionDetailMeta" class="count">—</span></div><button type="button" class="btn small" data-close-session-modal>إغلاق</button></div>
-    <div class="modal-body"><div id="sessionDetailSummary" class="session-detail-summary"></div><section class="session-replay-placeholder"><div class="session-replay-head"><strong>مشاهدة الجلسة</strong><span class="session-replay-tag">تسجيل مرئي بموافقة الزائر</span></div><div id="sessionReplayList" class="session-replay-list"><div class="empty">جارٍ البحث عن تسجيلات الجلسة...</div></div><div id="sessionReplayViewer" class="session-replay-viewer hide"><div class="session-replay-viewer-head"><strong id="sessionReplayViewerTitle">إعادة مشاهدة الصفحة</strong><button class="btn small" id="closeSessionReplay" type="button">إغلاق المشاهدة</button></div><div id="sessionReplayPlayer"></div></div></section><div class="session-detail-section"><div class="subhead"><h3>خط سير الجلسة</h3><span class="count">مرتب زمنيًا</span></div><div id="sessionDetailRows" class="session-timeline-list"><div class="empty">جارٍ تحميل تفاصيل الجلسة...</div></div></div></div>
+    <div class="modal-body"><div id="sessionDetailSummary" class="session-detail-summary"></div><section class="session-replay-placeholder"><div class="session-replay-head"><strong>مشاهدة الجلسة</strong><span class="session-replay-tag">تسجيل الجلسة مع حماية الخصوصية</span></div><div id="sessionReplayList" class="session-replay-list"><div class="empty">جارٍ البحث عن تسجيلات الجلسة...</div></div><div id="sessionReplayViewer" class="session-replay-viewer hide"><div class="session-replay-viewer-head"><strong id="sessionReplayViewerTitle">إعادة مشاهدة الصفحة</strong><button class="btn small" id="closeSessionReplay" type="button">إغلاق المشاهدة</button></div><div id="sessionReplayPlayer"></div></div></section><div class="session-detail-section"><div class="subhead"><h3>خط سير الجلسة</h3><span class="count">مرتب زمنيًا</span></div><div id="sessionDetailRows" class="session-timeline-list"><div class="empty">جارٍ تحميل تفاصيل الجلسة...</div></div></div></div>
   </div>
 </div>
 <script>
@@ -897,7 +876,7 @@
     const node=$('sessionReplayList');if(!node)return;
     destroySessionReplayPlayer();
     if(error){node.innerHTML=`<div class="empty">تعذر تحميل تسجيلات الجلسة. تأكد من تنفيذ Migration الخاصة بـ Session Replay وسياسات القراءة.</div>`;return;}
-    if(!rows.length){node.innerHTML='<div class="empty">لا يوجد تسجيل مرئي لهذه الجلسة بعد. يبدأ التسجيل للجلسات الجديدة بعد موافقة الزائر.</div>';return;}
+    if(!rows.length){node.innerHTML='<div class="empty">لا يوجد تسجيل مرئي لهذه الجلسة بعد. تظهر التسجيلات الجديدة بعد بدء تسجيل الجلسة.</div>';return;}
     node.innerHTML=rows.map((row,index)=>{
       const duration=durationLabel(Math.round(Number(row.duration_ms||0)/1000));
       const status=row.recording_status==='completed'?'مكتمل':'تسجيل جزئي';
@@ -910,21 +889,148 @@
     destroySessionReplayPlayer();
     viewer.classList.remove('hide');
     $('sessionReplayViewerTitle').textContent=`مشاهدة الصفحة ${pagePath||''}`;
-    target.innerHTML='<div class="empty" style="color:#526176">جارٍ تحميل التسجيل...</div>';
+    target.innerHTML='<div class="empty" style="color:#526176;padding:24px">جارٍ تحميل التسجيل...</div>';
     try{
       const {data,error}=await client.from('session_replay_chunks').select('chunk_index,events').eq('recording_id',recordingId).order('chunk_index',{ascending:true}).limit(5000);
       if(error)throw error;
       const events=(data||[]).flatMap(row=>Array.isArray(row.events)?row.events:[]);
-      if(!events.length){target.innerHTML='<div class="empty" style="color:#526176">لا توجد أحداث كافية لإعادة مشاهدة هذه الصفحة.</div>';return;}
+      if(!events.length){target.innerHTML='<div class="empty" style="color:#526176;padding:24px">لا توجد أحداث كافية لإعادة مشاهدة هذه الصفحة.</div>';return;}
       const module=await getSessionReplayPlayerModule();
       const Player=module.default||module.rrwebPlayer;
       if(typeof Player!=='function')throw new Error('تعذر تحميل مشغل الجلسات.');
-      target.innerHTML='';
-      const width=Math.max(320,Math.min(1200,target.clientWidth||900));
-      sessionReplayPlayer=new Player({target,props:{events,width,height:560,autoPlay:false,showController:true,speed:1,maxScale:1}});
-    }catch(error){target.innerHTML=`<div class="empty" style="color:#526176">تعذر تشغيل التسجيل: ${esc(error.message||'خطأ غير معروف')}</div>`;}
-  }
 
+      // Render rrweb without its built-in controller. NEXORA owns a separate
+      // toolbar below the replay stage so its controls never get clipped.
+      target.innerHTML=`
+        <div class="nx-replay-stage" id="nxReplayStage"></div>
+        <div class="nx-replay-toolbar" id="nxReplayToolbar" dir="rtl">
+          <div class="nx-replay-toolbar-main">
+            <div class="nx-replay-controls-left">
+              <button class="nx-replay-primary" type="button" id="nxReplayToggle" aria-label="تشغيل التسجيل">▶ تشغيل</button>
+              <span class="nx-replay-clock"><span id="nxReplayCurrent">00:00</span> / <span id="nxReplayDuration">00:00</span></span>
+            </div>
+            <div class="nx-replay-controls-right">
+              <label class="nx-replay-speed-wrap" for="nxReplaySpeed">السرعة
+                <select class="nx-replay-speed" id="nxReplaySpeed">
+                  <option value="0.5">0.5×</option>
+                  <option value="1" selected>1×</option>
+                  <option value="1.5">1.5×</option>
+                  <option value="2">2×</option>
+                  <option value="4">4×</option>
+                </select>
+              </label>
+              <button type="button" id="nxReplaySkipInactive" aria-pressed="false">تخطي الخمول: لا</button>
+              <button type="button" id="nxReplayFullscreen">⛶ تكبير</button>
+            </div>
+          </div>
+          <input class="nx-replay-timeline" id="nxReplayTimeline" type="range" min="0" max="1000" step="10" value="0" aria-label="موضع التسجيل">
+          <div class="nx-replay-hint">استخدم شريط التقدم للانتقال إلى أي لحظة في الجلسة.</div>
+        </div>`;
+
+      const stage=$('nxReplayStage');
+      const width=Math.max(320,Math.min(1400,stage.clientWidth||target.clientWidth||900));
+      const height=Math.max(360,Math.min(600,Math.floor(window.innerHeight*0.58)));
+      sessionReplayPlayer=new Player({target:stage,props:{events,width,height,autoPlay:false,showController:false,speed:1,maxScale:1}});
+
+      const toggle=$('nxReplayToggle');
+      const current=$('nxReplayCurrent');
+      const durationNode=$('nxReplayDuration');
+      const timeline=$('nxReplayTimeline');
+      const speed=$('nxReplaySpeed');
+      const skip=$('nxReplaySkipInactive');
+      const fullscreen=$('nxReplayFullscreen');
+      const meta=sessionReplayPlayer.getMetaData?.()||{};
+      const totalTime=Math.max(0,Number(meta.totalTime)||0);
+      let playing=false;
+      let skipInactive=false;
+      let currentOffset=0;
+
+      const clock=value=>{
+        const seconds=Math.max(0,Math.floor((Number(value)||0)/1000));
+        const minutes=Math.floor(seconds/60);
+        const remainder=seconds%60;
+        return `${String(minutes).padStart(2,'0')}:${String(remainder).padStart(2,'0')}`;
+      };
+      const setPlaying=value=>{
+        playing=!!value;
+        toggle.textContent=playing?'❚❚ إيقاف مؤقت':'▶ تشغيل';
+        toggle.setAttribute('aria-label',playing?'إيقاف مؤقت':'تشغيل التسجيل');
+      };
+      const setOffset=value=>{
+        const bounded=Math.max(0,Math.min(totalTime,Number(value)||0));
+        currentOffset=bounded;
+        timeline.value=String(bounded);
+        current.textContent=clock(bounded);
+      };
+      const normalizedTime=value=>{
+        let number=Number(value);
+        if(!Number.isFinite(number))return 0;
+        const startTime=Number(meta.startTime)||0;
+        const endTime=Number(meta.endTime)||0;
+        if(startTime&&number>=startTime&&(!endTime||number<=endTime+1000))number-=startTime;
+        return Math.max(0,Math.min(totalTime,number));
+      };
+
+      timeline.max=String(Math.max(1,totalTime));
+      timeline.step='100';
+      durationNode.textContent=clock(totalTime);
+      setOffset(0);
+
+      toggle.addEventListener('click',()=>{
+        if(playing){sessionReplayPlayer.pause();setPlaying(false);}
+        else{sessionReplayPlayer.play();setPlaying(true);}
+      });
+      speed.addEventListener('change',()=>sessionReplayPlayer?.setSpeed(Number(speed.value)||1));
+      timeline.addEventListener('input',()=>{
+        current.textContent=clock(Number(timeline.value));
+      });
+      timeline.addEventListener('change',()=>{
+        const seekTo=Number(timeline.value)||0;
+        sessionReplayPlayer?.goto(seekTo,false);
+        setOffset(seekTo);
+        setPlaying(false);
+      });
+      skip.addEventListener('click',()=>{
+        sessionReplayPlayer?.toggleSkipInactive();
+        skipInactive=!skipInactive;
+        skip.textContent=`تخطي الخمول: ${skipInactive?'نعم':'لا'}`;
+        skip.setAttribute('aria-pressed',String(skipInactive));
+      });
+      fullscreen.addEventListener('click',async()=>{
+        try{
+          if(!document.fullscreenElement){await viewer.requestFullscreen?.();}
+          else{await document.exitFullscreen?.();}
+        }catch(error){console.warn('Replay fullscreen unavailable',error);}
+        window.setTimeout(()=>sessionReplayPlayer?.triggerResize?.(),150);
+      });
+      if(!window.__nexoraReplayFullscreenListener){
+        window.__nexoraReplayFullscreenListener=true;
+        document.addEventListener('fullscreenchange',()=>{
+          const button=$('nxReplayFullscreen');
+          if(button)button.textContent=document.fullscreenElement?'⛶ تصغير':'⛶ تكبير';
+          window.setTimeout(()=>sessionReplayPlayer?.triggerResize?.(),120);
+        });
+      }
+      sessionReplayPlayer.addEventListener('ui-update-current-time',event=>{
+        const payload=event?.payload;
+        const time=typeof payload==='number'?payload:(payload?.currentTime??payload?.time??0);
+        setOffset(normalizedTime(time));
+      });
+      sessionReplayPlayer.addEventListener('ui-update-progress',event=>{
+        const progress=Number(event?.payload);
+        if(Number.isFinite(progress)&&progress>=0&&progress<=1&&totalTime>0){
+          const fromProgress=progress*totalTime;
+          if(Math.abs(fromProgress-currentOffset)>1200)setOffset(fromProgress);
+        }
+      });
+      sessionReplayPlayer.addEventListener('ui-update-player-state',event=>{
+        const payload=event?.payload;
+        const state=typeof payload==='string'?payload:(payload?.state??payload?.status??'');
+        if(state==='playing'||state==='paused'||state==='live')setPlaying(state==='playing'||state==='live');
+      });
+      sessionReplayPlayer.addEventListener('finish',()=>setPlaying(false));
+    }catch(error){target.innerHTML=`<div class="empty" style="color:#526176;padding:24px">تعذر تشغيل التسجيل: ${esc(error.message||'خطأ غير معروف')}</div>`;}
+  }
   async function openSessionDetail(visitorId,sessionId){
     if(!visitorId||!sessionId)return;
     destroySessionReplayPlayer();
