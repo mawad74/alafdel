@@ -202,6 +202,31 @@
 
 
 
+
+  /* NEXORA campaign + IP navigation refinements */
+  .google-ads-top-grid{display:grid;grid-template-columns:minmax(250px,.78fr) minmax(0,1.65fr);gap:14px;align-items:stretch;margin-bottom:14px}
+  .google-ads-top-grid>#googleAdsPanel,.google-ads-top-grid>#googleAdsReportPanel{min-width:0;max-width:none;margin:0;height:100%}
+  .google-ads-top-grid>#googleAdsPanel{align-self:start}
+  #googleAdsReportPanel .gads-report-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  #googleAdsReportPanel .gads-report-stats .stat{padding:10px;min-width:0}
+  #googleAdsReportPanel .gads-report-stats .stat strong{font-size:17px}
+  #globalCampaignSelection{max-width:260px;overflow:hidden;text-overflow:ellipsis;direction:rtl}
+  .global-filter-field.source{min-width:190px;max-width:245px;flex:1}
+  .ip-table-link{display:inline-flex;align-items:center;max-width:100%;padding:3px 5px;border:0;border-radius:6px;background:transparent;color:#9dcaff;font:600 11px Tahoma,Arial,sans-serif;direction:ltr;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+  .ip-table-link:hover{background:#18314d;color:#fff}
+  .ip-table-link.visitor-count{direction:rtl;text-decoration:none;border:1px solid #355778;background:#122a43;padding:5px 9px}
+  .ip-visitor-picker-card{max-width:560px}
+  .ip-visitor-picker-list{display:grid;gap:8px}
+  .ip-visitor-choice{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:12px;border:1px solid #2b4462;border-radius:12px;background:#101f33;color:#eef5ff;text-align:right;cursor:pointer}
+  .ip-visitor-choice:hover{border-color:#6aaeff;background:#142b46}
+  .ip-visitor-choice>span:first-child{display:grid;gap:5px;min-width:0}
+  .ip-visitor-choice strong{font:600 11px Tahoma,Arial,sans-serif;overflow-wrap:anywhere}
+  .ip-visitor-choice small{font-size:9px;color:#96abc4;line-height:1.6}
+  .ip-visitor-choice .btn{flex:none}
+  @media(max-width:1050px){.google-ads-top-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.45fr)}}
+  @media(max-width:820px){.google-ads-top-grid{grid-template-columns:1fr}.google-ads-top-grid>#googleAdsPanel{max-width:none}.global-filter-field.source{min-width:160px;max-width:none}}
+  @media(max-width:720px){#googleAdsReportPanel .gads-report-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.ip-visitor-choice{align-items:flex-start;flex-direction:column}.ip-visitor-choice .btn{width:100%}}
+
   /* NEXORA visitor profile redesign — modal hierarchy, grouped facts, clear IP actions */
   .visitor-detail-backdrop{position:fixed;inset:0;z-index:140;display:none;background:rgba(2,8,18,.78);backdrop-filter:blur(8px)}
   .visitor-detail-backdrop.show{display:block}
@@ -376,9 +401,10 @@
           <div class="global-filter-field"><label for="globalDateFrom">من تاريخ</label><input id="globalDateFrom" type="date" aria-label="من تاريخ"></div>
           <div class="global-filter-field"><label for="globalDateTo">إلى تاريخ</label><input id="globalDateTo" type="date" aria-label="إلى تاريخ"></div>
           <div class="global-filter-field campaign"><label for="globalCampaignFilter">الحملة الإعلانية</label><select id="globalCampaignFilter"><option value="all">كل الحملات</option></select></div>
+          <div class="global-filter-field source"><label for="globalTrafficFilter">مصدر الزيارة</label><select id="globalTrafficFilter"><option value="all">كل مصادر الزيارات</option><option value="campaigns">زيارات مرتبطة بحملات / إعلانات</option><option value="non_campaign">زيارات غير إعلانية / بدون حملة</option></select></div>
           <div class="global-filter-actions"><button id="applyGlobalFilters" class="btn primary" type="button">تطبيق الفلاتر</button><button id="resetGlobalFilters" class="btn" type="button">إلغاء الفلاتر</button></div>
         </div>
-        <div class="global-filter-state"><span id="globalPeriodLabel" class="global-period-chip">آخر 30 يومًا</span><span id="globalAdsConnectionBadge" class="global-ads-connection"><i></i><span>Google Ads: جارٍ التحقق</span></span></div>
+        <div class="global-filter-state"><span id="globalPeriodLabel" class="global-period-chip">آخر 30 يومًا</span><span id="globalCampaignSelection" class="global-period-chip">كل الحملات</span><span id="globalAdsConnectionBadge" class="global-ads-connection"><i></i><span>Google Ads: جارٍ التحقق</span></span></div>
         <div id="globalFilterError" class="global-filter-error" role="alert"></div>
       </section>
       <div id="status" class="status" role="status" aria-live="polite"></div>
@@ -409,6 +435,7 @@
 
       <section class="dashboard-page" id="page-google-ads" data-page="google-ads">
         <div class="page-intro"><div><span class="eyebrow">الاستحواذ</span><h3>Google Ads</h3><p>الحساب المرتبط وأداء الحملات.</p></div><span class="page-context-pill">الحساب الأساسي · 6726380315</span></div>
+        <div class="google-ads-top-grid">
         <section class="panel gads-panel" id="googleAdsPanel">
       <div class="gads-head">
         <div>
@@ -456,6 +483,7 @@
         </table>
       </div>
     </section>
+        </div>
         <section class="panel search-insights-panel" id="googleAdsInsightsPanel">
           <div class="panel-head ads-insights-head">
             <div><h2>الكلمات وعبارات البحث</h2><span class="count">اختار حملة من الجدول أو استخدم الفلاتر لعرض بياناتها فقط.</span></div>
@@ -486,12 +514,12 @@
         <div class="page-intro"><div><span class="eyebrow">الجمهور</span><h3>ملفات الزوار</h3><p>استكشف الزوار وافتح تفاصيل كل ملف.</p></div><span class="page-context-pill" id="visitorPageCount">الزوار المسجلون</span></div>
         <div class="toolbar">
       <input id="search" class="search" placeholder="ابحث بالـ Visitor ID أو IP أو الجهاز أو المتصفح...">
-      <select id="filter" class="filter"><option value="all">كل الزوار</option><option value="returning">زوار متكررون</option><option value="ads">زيارات بها معرّف إعلان</option><option value="multiip">أكثر من عنوان IP</option><option value="phone">ضغطوا اتصال</option><option value="whatsapp">ضغطوا واتساب</option><option value="active">نشطون الآن</option><option value="risk">تحتاج مراجعة</option></select>
+      <select id="filter" class="filter"><option value="all">كل الزوار</option><option value="returning">زوار متكررون</option><option value="ads">زيارات مرتبطة بحملة / إعلان</option><option value="multiip">أكثر من عنوان IP</option><option value="phone">ضغطوا اتصال</option><option value="whatsapp">ضغطوا واتساب</option><option value="active">نشطون الآن</option><option value="risk">تحتاج مراجعة</option></select>
       <button id="resetFilters" class="btn">مسح الفلاتر</button><span id="updatedAt" class="tagline">لم يتم التحديث بعد</span>
     </div>
         <section class="panel">
       <div class="panel-head"><h2>ملفات الزوار</h2><span id="rowsCount" class="count">—</span></div>
-      <div class="table-wrap"><table><thead><tr><th>معرف الزائر</th><th>الزيارات</th><th>الجلسات</th><th>الجهاز</th><th>الدولة / المدينة</th><th>عناوين IP</th><th>زيارات إعلانية</th><th>اتصال</th><th>واتساب</th><th>الاشتباه</th><th>الحضور</th><th>آخر ظهور</th></tr></thead><tbody id="visitorRows"><tr><td colspan="12" class="empty">جارٍ التحميل...</td></tr></tbody></table></div>
+      <div class="table-wrap"><table><thead><tr><th>معرف الزائر</th><th>الزيارات</th><th>الجلسات</th><th>الجهاز</th><th>الدولة / المدينة</th><th>عناوين IP</th><th>زيارات مرتبطة بحملة</th><th>اتصال</th><th>واتساب</th><th>الاشتباه</th><th>الحضور</th><th>آخر ظهور</th></tr></thead><tbody id="visitorRows"><tr><td colspan="12" class="empty">جارٍ التحميل...</td></tr></tbody></table></div>
     </section>
         <button type="button" id="visitorDetailBackdrop" class="visitor-detail-backdrop" aria-label="إغلاق تفاصيل الزائر"></button>
         <section id="detail" class="visitor-detail-drawer hide" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
@@ -563,7 +591,7 @@
         <div class="page-intro"><div><span class="eyebrow">جودة الزيارات</span><h3>مراجعة عناوين IP</h3><p>مؤشرات الزيارات حسب عنوان IP.</p></div><span class="page-context-pill" id="ipPageCount">— عنوان</span></div>
         <section class="panel">
       <div class="panel-head"><h2>ملخص عناوين IP للمراجعة</h2><div class="row-actions"><button id="exportIps" class="btn small">تصدير CSV</button><span id="ipRowsCount" class="count">—</span></div></div>
-      <div class="table-wrap"><table style="min-width:900px"><thead><tr><th>IP</th><th>الزيارات</th><th>زوار مختلفون</th><th>جلسات</th><th>زيارات إعلانية</th><th>ضغطات اتصال</th><th>ضغطات واتساب</th><th>الدولة / المدينة</th><th>آخر ظهور</th><th>المراجعة</th><th>Google Ads</th></tr></thead><tbody id="ipRows"><tr><td colspan="11" class="empty">جارٍ تحميل ملخص العناوين...</td></tr></tbody></table></div>
+      <div class="table-wrap"><table style="min-width:900px"><thead><tr><th>IP</th><th>الزيارات</th><th>زوار مختلفون</th><th>جلسات</th><th>زيارات مرتبطة بحملة</th><th>ضغطات اتصال</th><th>ضغطات واتساب</th><th>الدولة / المدينة</th><th>آخر ظهور</th><th>المراجعة</th><th>Google Ads</th></tr></thead><tbody id="ipRows"><tr><td colspan="11" class="empty">جارٍ تحميل ملخص العناوين...</td></tr></tbody></table></div>
     </section>
         <section class="panel ip-audit-panel">
           <div class="panel-head"><h2>سجل استبعادات Google Ads</h2><div class="row-actions"><button id="refreshIpExclusions" class="btn small" type="button">مزامنة الحالة</button><span id="ipExclusionSyncStatus" class="count">—</span><span id="ipAuditCount" class="count">—</span></div></div>
@@ -598,6 +626,13 @@
   <div class="nexora-modal-card session-detail-card">
     <div class="panel-head"><div><h2 id="sessionDetailTitle">تفاصيل الجلسة</h2><span id="sessionDetailMeta" class="count">—</span></div><button type="button" class="btn small" data-close-session-modal>إغلاق</button></div>
     <div class="modal-body"><div id="sessionDetailSummary" class="session-detail-summary"></div><section class="session-replay-placeholder"><div class="session-replay-head"><strong>مشاهدة الجلسة</strong><span class="session-replay-tag">تسجيل الجلسة مع حماية الخصوصية</span></div><div id="sessionReplayList" class="session-replay-list"><div class="empty">جارٍ البحث عن تسجيلات الجلسة...</div></div><div id="sessionReplayViewer" class="session-replay-viewer hide"><div class="session-replay-viewer-head"><strong id="sessionReplayViewerTitle">إعادة مشاهدة الصفحة</strong><button class="btn small" id="closeSessionReplay" type="button">إغلاق المشاهدة</button></div><div id="sessionReplayPlayer"></div></div></section><div class="session-detail-section"><div class="subhead"><h3>خط سير الجلسة</h3><span class="count">مرتب زمنيًا</span></div><div id="sessionDetailRows" class="session-timeline-list"><div class="empty">جارٍ تحميل تفاصيل الجلسة...</div></div></div></div>
+  </div>
+</div>
+<div id="ipVisitorPicker" class="nexora-modal hide" role="dialog" aria-modal="true" aria-labelledby="ipVisitorPickerTitle">
+  <div class="nexora-modal-backdrop" data-close-ip-visitor-picker></div>
+  <div class="nexora-modal-card ip-visitor-picker-card">
+    <div class="panel-head"><div><h2 id="ipVisitorPickerTitle">زوار عنوان IP</h2><span id="ipVisitorPickerMeta" class="count">اختر ملف الزائر المطلوب فتحه</span></div><button type="button" class="btn small" data-close-ip-visitor-picker>إغلاق</button></div>
+    <div class="modal-body"><div id="ipVisitorPickerRows" class="ip-visitor-picker-list"></div><div class="row-actions modal-actions"><button class="btn" type="button" data-close-ip-visitor-picker>إغلاق</button></div></div>
   </div>
 </div>
 <script>
@@ -676,6 +711,29 @@
   }
   function campaignOptionName(row){return String(row?.name||row?.campaign_name||row?.campaign_id||'').trim();}
   function campaignIdOf(row){return String(row?.campaign_id||'').trim();}
+  function isCampaignAttributedVisit(visit){
+    if(!visit)return false;
+    const clickIds=[visit.gclid,visit.gbraid,visit.wbraid].some(value=>String(value||'').trim()!=='');
+    const campaignTags=[visit.campaign_id,visit.utm_campaign].some(value=>String(value||'').trim()!=='');
+    const adSource=String(visit.ad_source||'').trim().toLowerCase();
+    const trafficSource=String(visit.traffic_source||'').trim().toLowerCase().replace(/[\s-]+/g,'_');
+    const medium=String(visit.utm_medium||'').trim().toLowerCase().replace(/[\s-]+/g,'_');
+    const paidMarkers=new Set(['google_ads','googleadwords','paid','paid_search','paid_social','cpc','ppc','display_ads','paid_display','retargeting','advertising']);
+    return clickIds||campaignTags||!!adSource||paidMarkers.has(trafficSource)||paidMarkers.has(medium)||trafficSource.includes('google_ads')||trafficSource.includes('paid_');
+  }
+  function renderCampaignSelection(){
+    const id=String(selectedAdsCampaignId||'all');
+    const label=id==='all'?'كل الحملات':(selectedAdsCampaignName||id);
+    const badge=$('globalCampaignSelection');
+    if(badge)badge.textContent=id==='all'?'كل الحملات':`الحملة: ${label}`;
+    if($('globalCampaignFilter')&&[...$('globalCampaignFilter').options].some(option=>option.value===id))$('globalCampaignFilter').value=id;
+    if($('adsCampaignFilter')&&[...$('adsCampaignFilter').options].some(option=>option.value===id))$('adsCampaignFilter').value=id;
+    document.querySelectorAll('#gadsCampaignRows tr.campaign-row[data-campaign-id]').forEach(row=>{
+      const active=id!=='all'&&String(row.dataset.campaignId||'')===id;
+      row.classList.toggle('selected',active);
+      row.setAttribute('aria-pressed',String(active));
+    });
+  }
   function campaignMatchesId(value){
     if(selectedAdsCampaignId==='all')return true;
     let values=[];
@@ -728,7 +786,7 @@
       if(visit.campaign_id)row._campaigns.add(String(visit.campaign_id));
       if(visit.ad_keyword)row._keywords.add(String(visit.ad_keyword));
       if(visit.ad_source)row._adSources.add(String(visit.ad_source));
-      if(visit.gclid||visit.gbraid||visit.wbraid||visit.traffic_source==='google_ads'||visit.ad_source==='google_ads')row.ad_click_visits++;
+      if(isCampaignAttributedVisit(visit))row.ad_click_visits++;
       const stamp=visit.created_at?new Date(visit.created_at).getTime():NaN;
       if(Number.isFinite(stamp)){
         if(!row.first_visit_at||stamp<new Date(row.first_visit_at).getTime())row.first_visit_at=visit.created_at;
@@ -739,7 +797,7 @@
     const liveByVisitor=new Map();
     for(const presence of liveRows){
       const sid=String(presence.session_id||'');
-      if(selectedAdsCampaignId!=='all'&&!scopedSessionIds.has(sid))continue;
+      if((selectedAdsCampaignId!=='all'||selectedTrafficFilter!=='all')&&!scopedSessionIds.has(sid))continue;
       const key=String(presence.visitor_id||'');if(!key)continue;
       liveByVisitor.set(key,(liveByVisitor.get(key)||0)+1);
     }
@@ -759,16 +817,16 @@
     for(const visit of visitRows||[]){
       const ip=normalizedIp(visit.ip_address);if(!ip)continue;
       let row=grouped.get(ip);
-      if(!row){row={...(baseMap.get(ip)||{}),ip_address:ip,visit_count:0,visitor_count:0,session_count:0,ad_visit_count:0,countries:[],cities:[],last_seen_at:null};row._visitors=new Set();row._sessions=new Set();row._countries=new Set();row._cities=new Set();grouped.set(ip,row);}
+      if(!row){row={...(baseMap.get(ip)||{}),ip_address:ip,visit_count:0,visitor_count:0,visitor_ids:[],session_count:0,ad_visit_count:0,countries:[],cities:[],last_seen_at:null};row._visitors=new Set();row._sessions=new Set();row._countries=new Set();row._cities=new Set();grouped.set(ip,row);}
       row.visit_count++;
       if(visit.visitor_id)row._visitors.add(String(visit.visitor_id));
       if(visit.session_id)row._sessions.add(String(visit.session_id));
       if(visit.country)row._countries.add(visit.country);
       if(visit.city)row._cities.add(visit.city);
-      if(visit.gclid||visit.gbraid||visit.wbraid||visit.traffic_source==='google_ads'||visit.ad_source==='google_ads')row.ad_visit_count++;
+      if(isCampaignAttributedVisit(visit))row.ad_visit_count++;
       if(visit.created_at&&(!row.last_seen_at||new Date(visit.created_at)>new Date(row.last_seen_at)))row.last_seen_at=visit.created_at;
     }
-    return [...grouped.values()].map(row=>{row.visitor_count=row._visitors.size;row.session_count=row._sessions.size;row.countries=[...row._countries];row.cities=[...row._cities];delete row._visitors;delete row._sessions;delete row._countries;delete row._cities;return row;}).sort((a,b)=>Number(b.visit_count||0)-Number(a.visit_count||0));
+    return [...grouped.values()].map(row=>{row.visitor_ids=[...row._visitors];row.visitor_count=row._visitors.size;row.session_count=row._sessions.size;row.countries=[...row._countries];row.cities=[...row._cities];delete row._visitors;delete row._sessions;delete row._countries;delete row._cities;return row;}).sort((a,b)=>Number(b.visit_count||0)-Number(a.visit_count||0));
   }
   const VISIT_PAGE_SIZE = 10, TIMELINE_PAGE_SIZE = 50;
   let profiles = [], selectedVisitorId = null, visitsOffset = 0, timelineOffset = 0, visitsTotal = null, timelineTotal = null;
@@ -777,6 +835,7 @@
   let sessionSummaries = [], sessionSummaryError = null, ipAuditRows = [], currentExclusionIp = null;
   let activeIpExclusions = [], ipExclusionsSynced = false, ipExclusionsLastSyncedAt = null;
   let selectedAdsCampaignId = 'all', selectedAdsCampaignName = '', activeAdsInsightsTab = 'terms';
+  let selectedTrafficFilter = 'all';
   let scopedVisitRows = [], allProfileRows = [], allIpSummaryRows = [];
   let scopedSessionIds = new Set();
   let globalFilterApplied = { from: '', to: '' };
@@ -830,7 +889,8 @@
     let rawError=null;
     try{
       const rows=await fetchPagedRows('visit_events','visitor_id,session_id,ip_address,event_name,target_type,target_path,target_label,target_key,page_path,created_at,engagement_ms',query=>addGlobalDateFilter(query,'created_at'));
-      const scoped=selectedAdsCampaignId==='all'?rows:rows.filter(row=>scopedSessionIds.has(String(row.session_id||'')));
+      const needsSessionScope=selectedAdsCampaignId!=='all'||selectedTrafficFilter!=='all';
+      const scoped=needsSessionScope?rows.filter(row=>scopedSessionIds.has(String(row.session_id||''))):rows;
       if(scoped.length||!rows.length){rebuildEventAggregates(scoped);return;}
       rawError=new Error('لا توجد أحداث للحملة والفترة المحددتين.');
     }catch(error){rawError=error;}
@@ -838,7 +898,7 @@
       const timelineRows=await fetchPagedRows('visitor_activity_timeline','*',query=>addGlobalDateFilter(query,'created_at'));
       const allowed=new Set(['page_view','phone_click','whatsapp_click','section_navigation','internal_link_click','external_link_click','lead_form_submit_attempt','scroll_depth','page_engagement','button_click']);
       const eventRows=timelineRows.filter(row=>row.activity_type!=='visit'&&allowed.has(row.event_name)&&(
-        selectedAdsCampaignId==='all'||campaignMatchesId(row.details?.campaign_id||row.campaign_id)
+        (selectedAdsCampaignId==='all'&&selectedTrafficFilter==='all')||scopedSessionIds.has(String(row.session_id||''))||(!row.session_id&&profiles.some(profile=>String(profile.visitor_id)===String(row.visitor_id)))
       )).map(row=>({...row,target_label:row.target_label||row.details?.target_label||null,target_key:row.target_key||row.details?.target_key||null,engagement_ms:row.engagement_ms||row.details?.engagement_ms||null}));
       rebuildEventAggregates(eventRows);
     }catch(timelineError){
@@ -856,7 +916,7 @@
     if(error){sessionSummaries=[];sessionSummaryError=error.message;}
     else{
       const rows=data||[];
-      sessionSummaries=selectedAdsCampaignId==='all'?rows:rows.filter(row=>scopedSessionIds.has(String(row.session_id||'')));
+      sessionSummaries=(selectedAdsCampaignId==='all'&&selectedTrafficFilter==='all')?rows:rows.filter(row=>scopedSessionIds.has(String(row.session_id||'')));
     }
     renderSessionRows();
   }
@@ -1406,7 +1466,7 @@
   async function loadProfiles(){
     $('refresh').classList.add('loading');
     setStatus('جارٍ تحميل البيانات للفترة المحددة...');
-    const visitColumns='visitor_id,session_id,ip_address,device_type,operating_system,browser,country,city,isp,traffic_source,ad_source,ad_keyword,gclid,gbraid,wbraid,campaign_id,created_at';
+    const visitColumns='visitor_id,session_id,ip_address,device_type,operating_system,browser,country,city,isp,traffic_source,ad_source,ad_keyword,utm_source,utm_medium,utm_campaign,gclid,gbraid,wbraid,campaign_id,created_at';
     const [profileResult,presenceResult,ipResult,visitsResult] = await Promise.all([
       client.from('visitor_profiles').select('*').order('last_seen_at',{ascending:false}).limit(1000),
       client.from('visitor_presence').select('visitor_id,session_id,last_seen_at').gte('last_seen_at',new Date(Date.now()-120000).toISOString()).limit(2000),
@@ -1431,7 +1491,12 @@
     allProfileRows=profileResult?.data||[];
     allIpSummaryRows=ipResult?.data||[];
     livePresence=presenceResult?.error?[]:(presenceResult?.data||[]);
-    scopedVisitRows=visitsResult||[];
+    scopedVisitRows=(visitsResult||[]).filter(visit=>{
+      const attributed=isCampaignAttributedVisit(visit);
+      if(selectedTrafficFilter==='campaigns'&&!attributed)return false;
+      if(selectedTrafficFilter==='non_campaign'&&attributed)return false;
+      return true;
+    });
     scopedSessionIds=new Set(scopedVisitRows.map(row=>String(row.session_id||'')).filter(Boolean));
     profiles=buildScopedProfiles(allProfileRows,scopedVisitRows,livePresence);
     ipRows=buildScopedIpRows(scopedVisitRows,allIpSummaryRows);
@@ -1480,7 +1545,7 @@
     $('eventTotal').textContent=fmt(trackingEventsLoaded ? trackingEvents.length : profiles.reduce((s,p)=>s+Number(p.event_count||0),0));
     $('leadFormAttempts').textContent=fmt(trackingEventsLoaded ? trackingEvents.filter(e=>e.event_name==='lead_form_submit_attempt').length : profiles.reduce((s,p)=>s+Number(p.lead_form_attempt_count||0),0));
     const nowInRange=dateMatchesGlobal(new Date().toISOString());
-    const activeIds=new Set(livePresence.filter(row=>nowInRange&&(selectedAdsCampaignId==='all'||scopedSessionIds.has(String(row.session_id||'')))).map(row=>row.visitor_id));
+    const activeIds=new Set(livePresence.filter(row=>nowInRange&&((selectedAdsCampaignId==='all'&&selectedTrafficFilter==='all')||scopedSessionIds.has(String(row.session_id||'')))).map(row=>row.visitor_id));
     $('activeVisitors').textContent=fmt(activeIds.size);
     if($('navVisitorCount'))$('navVisitorCount').textContent=fmt(profiles.length);
     if($('visitorPageCount'))$('visitorPageCount').textContent=`${fmt(profiles.length)} ملف زائر`;
@@ -1520,11 +1585,24 @@
       const exclusion=ipExclusionState(x.ip_address);
       const stateClass=exclusion.unknown?'gray':(exclusion.account||exclusion.campaigns.length)?'green':'gray';
       const actionLabel=exclusion.unknown?'إعادة التحقق':(exclusion.account||exclusion.campaigns.length)?'إدارة الاستبعاد':'استبعاد';
-      return `<tr><td class="id">${esc(x.ip_address)}</td><td>${fmt(x.visit_count)}</td><td>${fmt(x.visitor_count)}</td><td>${fmt(x.session_count)}</td><td>${fmt(x.ad_visit_count)}</td><td>${fmt(ipPhoneCountFor(x))}</td><td>${fmt(ipWhatsappCountFor(x))}</td><td>${esc(geo)}</td><td>${esc(dateFmt(x.last_seen_at))}</td><td><span class="pill ${stateClass}">${esc(exclusion.label)}</span><button class="btn small" data-copy-ip-summary="${esc(x.ip_address)}">نسخ</button></td><td><button class="btn small ip-action-btn" type="button" data-manage-ip-exclusion="${esc(x.ip_address)}">${actionLabel}</button></td></tr>`;
+      return `<tr><td><button type="button" class="ip-table-link" data-ip-visitor-picker="${esc(x.ip_address)}" title="فتح ملفات الزوار المرتبطة بهذا العنوان">${esc(x.ip_address)}</button></td><td>${fmt(x.visit_count)}</td><td><button type="button" class="ip-table-link visitor-count" data-ip-visitor-picker="${esc(x.ip_address)}" title="عرض ملفات الزوار المرتبطة بهذا العنوان">${fmt(x.visitor_count)} زائر</button></td><td>${fmt(x.session_count)}</td><td>${fmt(x.ad_visit_count)}</td><td>${fmt(ipPhoneCountFor(x))}</td><td>${fmt(ipWhatsappCountFor(x))}</td><td>${esc(geo)}</td><td>${esc(dateFmt(x.last_seen_at))}</td><td><span class="pill ${stateClass}">${esc(exclusion.label)}</span><button class="btn small" data-copy-ip-summary="${esc(x.ip_address)}">نسخ</button></td><td><button class="btn small ip-action-btn" type="button" data-manage-ip-exclusion="${esc(x.ip_address)}">${actionLabel}</button></td></tr>`;
     }).join('');
     document.querySelectorAll('[data-copy-ip-summary]').forEach(btn=>btn.addEventListener('click',()=>clip(btn.dataset.copyIpSummary)));
+    document.querySelectorAll('#ipRows [data-ip-visitor-picker]').forEach(btn=>btn.addEventListener('click',event=>{
+      event.stopPropagation();const ip=btn.dataset.ipVisitorPicker;const row=ipRows.find(item=>String(item.ip_address)===String(ip));openIpVisitorPicker(ip,row?.visitor_ids||[]);
+    }));
   }
-  function exportIpCsv(){
+  function openIpVisitorPicker(ip,visitorIds=[]){
+     const candidates=(visitorIds||[]).map(id=>profiles.find(profile=>String(profile.visitor_id)===String(id))).filter(Boolean).sort((a,b)=>new Date(b.last_seen_at||0)-new Date(a.last_seen_at||0));
+     if(!candidates.length){setStatus(`لم يتم العثور على ملف زائر مرتبط بعنوان ${ip} ضمن الفلاتر الحالية.`,true);return;}
+     if(candidates.length===1){void openVisitor(candidates[0].visitor_id);return;}
+     $('ipVisitorPickerTitle').textContent=`زوار عنوان IP: ${ip}`;
+     $('ipVisitorPickerMeta').textContent=`${fmt(candidates.length)} ملفات زوار مرتبطة بهذا العنوان — اختر الملف المطلوب`;
+     $('ipVisitorPickerRows').innerHTML=candidates.map(profile=>`<button type="button" class="ip-visitor-choice" data-open-ip-visitor="${esc(profile.visitor_id)}"><span><strong>${esc(profile.visitor_id)}</strong><small>${fmt(profile.visit_count)} زيارة · ${fmt(profile.session_count)} جلسة · آخر ظهور ${esc(dateFmt(profile.last_seen_at))}</small></span><span class="btn small primary">فتح ملف الزائر</span></button>`).join('');
+     $('ipVisitorPicker').classList.remove('hide');
+   }
+   function closeIpVisitorPicker(){$('ipVisitorPicker')?.classList.add('hide');}
+   function exportIpCsv(){
     const headers=['ip_address','visit_count','visitor_count','session_count','ad_visit_count','phone_click_count','whatsapp_click_count','countries','cities','last_seen_at','needs_manual_review'];
     const rows=ipRows.map(x=>headers.map(k=>k==='phone_click_count'?ipPhoneCountFor(x):k==='whatsapp_click_count'?ipWhatsappCountFor(x):Array.isArray(x[k])?x[k].join(' | '):(x[k]??'')));
     const csv='\uFEFF'+[headers,...rows].map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');
@@ -1554,7 +1632,7 @@
         ['الأجهزة',arr(p.device_types)],['أنظمة التشغيل',arr(p.operating_systems)],['المتصفحات',arr(p.browsers)],['الدول',arr(p.countries)],['المدن',arr(p.cities)],['مزودو الإنترنت',arr(p.isps)],['عدد عناوين IP',fmt(p.ip_count)]
       ]},
       {title:'مصدر الزيارة والإعلانات',icon:'↗',items:[
-        ['أول زيارة',dateFmt(p.first_visit_at)],['زيارات بمعرّف إعلان',fmt(p.ad_click_visits)],['مصادر الإعلان',arr(p.ad_sources)],['الحملات',arr(p.campaign_ids)],['الكلمات',arr(p.ad_keywords)]
+        ['أول زيارة',dateFmt(p.first_visit_at)],['زيارات مرتبطة بحملة / إعلان',fmt(p.ad_click_visits)],['مصادر الإعلان',arr(p.ad_sources)],['الحملات',arr(p.campaign_ids)],['الكلمات',arr(p.ad_keywords)]
       ]},
       {title:'التفاعل والتحويلات',icon:'⌁',items:[
         ['محاولات إرسال النماذج',fmt(leadFormsFor(p))],['أحداث التمرير',fmt(scrollEventsFor(p))],['جلسات نشطة الآن',fmt(p.active_session_count)]
@@ -1630,10 +1708,19 @@
     const {data,error,count}=await timelineQuery.range(from,to);
 
     if(error){if(reset)$('timeline').innerHTML=`<div class="empty">تعذر تحميل السجل: ${esc(error.message)}</div>`;$('moreTimeline').disabled=true;$('timelineCount').textContent='';return;}
-    let rows=data||[];if(selectedAdsCampaignId!=='all')rows=rows.filter(item=>{const sid=String(item.session_id||item.details?.session_id||'');const cid=String(item.campaign_id||item.details?.campaign_id||'');return (sid&&scopedSessionIds.has(sid))||cid===String(selectedAdsCampaignId);});currentTimeline=reset?rows:currentTimeline.concat(rows);timelineTotal=selectedAdsCampaignId==='all'?(count??(timelineTotal??currentTimeline.length)):(reset?rows.length:currentTimeline.length);timelineOffset+= (data||[]).length;
-    $('timelineCount').textContent=`${fmt(timelineTotal)} سجل نشاط`;
-    $('timelinePageStatus').textContent=`تم عرض ${fmt(currentTimeline.length)} من ${fmt(timelineTotal)}`;
-    $('moreTimeline').disabled=(data||[]).length<TIMELINE_PAGE_SIZE||(selectedAdsCampaignId==='all'&&currentTimeline.length>=timelineTotal);
+    let rows=data||[];
+    const needsSessionScope=selectedAdsCampaignId!=='all'||selectedTrafficFilter!=='all';
+    if(needsSessionScope)rows=rows.filter(item=>{
+      const sid=String(item.session_id||item.details?.session_id||'');
+      if(sid)return scopedSessionIds.has(sid);
+      return profiles.some(profile=>String(profile.visitor_id)===String(item.visitor_id));
+    });
+    currentTimeline=reset?rows:currentTimeline.concat(rows);
+    timelineTotal=needsSessionScope?currentTimeline.length:(count??(timelineTotal??currentTimeline.length));
+    timelineOffset+=(data||[]).length;
+    $('timelineCount').textContent=needsSessionScope?`${fmt(currentTimeline.length)} سجل ضمن الفلاتر`:`${fmt(timelineTotal)} سجل نشاط`;
+    $('timelinePageStatus').textContent=needsSessionScope?`تم تحميل ${fmt(currentTimeline.length)} سجل ضمن الفلاتر`:`تم عرض ${fmt(currentTimeline.length)} من ${fmt(timelineTotal)}`;
+    $('moreTimeline').disabled=(data||[]).length<TIMELINE_PAGE_SIZE||(!needsSessionScope&&currentTimeline.length>=timelineTotal);
     renderTimeline();
   }
   function renderTimeline(){
@@ -1813,6 +1900,7 @@
   function selectAdsCampaign(campaignId,campaignName){
     selectedAdsCampaignId=String(campaignId||'all');
     selectedAdsCampaignName=String(campaignName||'');
+    if(selectedAdsCampaignId!=='all'){selectedTrafficFilter='campaigns';if($('globalTrafficFilter'))$('globalTrafficFilter').value='campaigns';}
     if($('globalCampaignFilter'))$('globalCampaignFilter').value=selectedAdsCampaignId;
     if($('adsCampaignFilter'))$('adsCampaignFilter').value=selectedAdsCampaignId;
     renderCampaignSelection();
@@ -1920,7 +2008,12 @@
     if(from>to){setGlobalFilterError('تاريخ البداية يجب أن يكون قبل تاريخ النهاية أو مساويًا له.');return;}
     if((new Date(`${to}T12:00:00`).getTime()-new Date(`${from}T12:00:00`).getTime())>1826*86400000){setGlobalFilterError('اختر فترة لا تتجاوز خمس سنوات.');return;}
     setGlobalFilterError('');
-    globalFilterApplied={from,to};selectedAdsCampaignId=$('globalCampaignFilter')?.value||'all';
+    globalFilterApplied={from,to};selectedAdsCampaignId=$('globalCampaignFilter')?.value||'all';selectedTrafficFilter=$('globalTrafficFilter')?.value||'all';
+    if(selectedTrafficFilter==='non_campaign'&&selectedAdsCampaignId!=='all'){
+      selectedAdsCampaignId='all';$('globalCampaignFilter').value='all';if($('adsCampaignFilter'))$('adsCampaignFilter').value='all';
+    }else if(selectedAdsCampaignId!=='all'&&selectedTrafficFilter==='all'){
+      selectedTrafficFilter='campaigns';$('globalTrafficFilter').value='campaigns';
+    }
     const chosen=[...(lastGoogleAdsReport?.campaigns||[]),...(lastGoogleAdsInsights?.search_terms||[]),...(lastGoogleAdsInsights?.keywords||[])].find(row=>String(row.campaign_id||'')===String(selectedAdsCampaignId));
     selectedAdsCampaignName=selectedAdsCampaignId==='all'?'':campaignOptionName(chosen);
     if($('adsCampaignFilter'))$('adsCampaignFilter').value=selectedAdsCampaignId;
@@ -1933,7 +2026,7 @@
   async function resetGlobalFilters(){
     const range=defaultDateRange();
     $('globalDateFrom').value=range.from;$('globalDateTo').value=range.to;
-    $('globalCampaignFilter').value='all';selectedAdsCampaignId='all';selectedAdsCampaignName='';
+    $('globalCampaignFilter').value='all';$('globalTrafficFilter').value='all';selectedAdsCampaignId='all';selectedAdsCampaignName='';selectedTrafficFilter='all';
     await applyGlobalFilters();
   }
   $('connectGoogleAds').addEventListener('click',connectGoogleAds);
@@ -1982,6 +2075,7 @@
   $('resetGlobalFilters').addEventListener('click',resetGlobalFilters);
   $('globalCampaignFilter').addEventListener('change',()=>{
     selectedAdsCampaignId=$('globalCampaignFilter').value||'all';
+    $('globalTrafficFilter').value='campaigns';selectedTrafficFilter='campaigns';
     const chosen=(lastGoogleAdsReport?.campaigns||[]).find(c=>String(c.campaign_id||'')===String(selectedAdsCampaignId));
     selectedAdsCampaignName=chosen?.name||(selectedAdsCampaignId==='all'?'':selectedAdsCampaignId);
     if($('adsCampaignFilter'))$('adsCampaignFilter').value=selectedAdsCampaignId;
@@ -1990,8 +2084,22 @@
     renderFilteredGoogleAdsInsights();
     void loadProfiles();
   });
+  $('globalTrafficFilter').addEventListener('change',()=>{
+    selectedTrafficFilter=$('globalTrafficFilter').value||'all';
+    if(selectedTrafficFilter==='non_campaign'){
+      selectedAdsCampaignId='all';selectedAdsCampaignName='';$('globalCampaignFilter').value='all';if($('adsCampaignFilter'))$('adsCampaignFilter').value='all';
+      renderCampaignSelection();if(lastGoogleAdsReport)renderGoogleAdsReport(lastGoogleAdsReport);renderFilteredGoogleAdsInsights();
+    }
+    void loadProfiles();
+  });
   $('adsInsightsSearch').addEventListener('input',renderFilteredGoogleAdsInsights);
   document.querySelectorAll('[data-ads-tab]').forEach(button=>button.addEventListener('click',()=>setAdsInsightsTab(button.dataset.adsTab)));
+  $('ipVisitorPickerRows').addEventListener('click',event=>{
+    const button=event.target instanceof Element?event.target.closest('[data-open-ip-visitor]'):null;
+    if(!button)return;const visitorId=button.dataset.openIpVisitor;closeIpVisitorPicker();void openVisitor(visitorId);
+  });
+  document.querySelectorAll('[data-close-ip-visitor-picker]').forEach(button=>button.addEventListener('click',closeIpVisitorPicker));
+  $('ipVisitorPicker').addEventListener('click',event=>{if(event.target===$('ipVisitorPicker'))closeIpVisitorPicker();});
   $('sessionSearch').addEventListener('input',renderSessionRows);
   $('sessionSourceFilter').addEventListener('change',renderSessionRows);
   $('refreshSessions').addEventListener('click',loadSessionSummaries);
@@ -2050,7 +2158,7 @@
   window.addEventListener('keydown',event=>{
     if(event.key!=='Escape')return;
     if(!$('detail').classList.contains('hide'))closeVisitorDetail();
-    destroySessionReplayPlayer();$('sessionDetailModal').classList.add('hide');$('ipExclusionModal').classList.add('hide');
+    destroySessionReplayPlayer();$('sessionDetailModal').classList.add('hide');$('ipExclusionModal').classList.add('hide');closeIpVisitorPicker();
   });
   $('copyVisitor').addEventListener('click',()=>selectedVisitorId&&clip(selectedVisitorId));
   $('moreVisits').addEventListener('click',()=>loadVisits(false));
