@@ -1841,35 +1841,7 @@
   document.querySelectorAll('[data-close-ip-modal]').forEach(node=>node.addEventListener('click',()=>{$('ipExclusionModal').classList.add('hide');currentExclusionIp=null;}));
 
 
-    $('loginForm').addEventListener('submit',async e=>{
-      e.preventDefault();
-      $('loginError').textContent='';
-      let authResult;
-      try {
-        authResult = await client.auth.signInWithPassword({
-          email: $('email').value.trim(),
-          password: $('password').value
-        });
-      } catch (authRequestError) {
-        console.error('[NEXORA Auth] Sign-in request failed:', authRequestError);
-        const message = authRequestError instanceof Error
-          ? authRequestError.message
-          : String(authRequestError || 'Unknown error');
-        $('loginError').textContent = /fetch|network|load failed|timeout/i.test(message)
-          ? 'تعذر الاتصال بخدمة تسجيل الدخول. تحقق من الإنترنت ثم حاول مرة أخرى.'
-          : 'تعذر تنفيذ تسجيل الدخول: ' + message;
-        return;
-      }
-
-      const { data, error } = authResult;
-      if (error) {
-        $('loginError').textContent = error.message;
-        return;
-      }
-
-      // Keep the known-working dashboard session flow unchanged.
-      await showSession(data.session);
-    });
+    $('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginError').textContent='';const {data,error}=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){$('loginError').textContent=error.message;return;}await showSession(data.session);});
   $('togglePassword').addEventListener('click',()=>{const input=$('password');const visible=input.type==='password';input.type=visible?'text':'password';$('togglePassword').textContent=visible?'إخفاء':'إظهار';$('togglePassword').setAttribute('aria-pressed',String(visible));$('togglePassword').setAttribute('aria-label',visible?'إخفاء كلمة المرور':'إظهار كلمة المرور');});
   $('sidebarCollapse').addEventListener('click',()=>{const shell=document.querySelector('.dashboard-shell');const collapsed=shell.classList.toggle('sidebar-mini');$('sidebarCollapse').setAttribute('aria-label',collapsed?'توسيع القائمة':'طي القائمة');$('sidebarCollapse').title=collapsed?'توسيع القائمة':'طي القائمة';});
   $('signOut').addEventListener('click',async()=>{await client.auth.signOut();await showSession(null);});
