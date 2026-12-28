@@ -60,7 +60,7 @@ const NEXORA_REPLAY = (() => {
     const status = noticeNode.querySelector("[data-nx-replay-status]");
     const toggle = noticeNode.querySelector("[data-nx-replay-toggle]");
     const active = started || starting;
-    if (status) status.textContent = active ? "تسجيل التفاعلات نشط" : "تسجيل التفاعلات متوقف";
+    if (status) status.textContent = active ? "نستخدم بيانات التصفح لتحسين الموقع" : "جمع بيانات الاستخدام متوقف";
     if (toggle) toggle.textContent = active ? "إيقاف" : "تشغيل";
     noticeNode.dataset.active = active ? "true" : "false";
   }
@@ -98,7 +98,7 @@ const NEXORA_REPLAY = (() => {
     node.setAttribute("aria-live", "polite");
     node.innerHTML = `
       <span class="nx-dot" aria-hidden="true"></span>
-      <span data-nx-replay-status>تسجيل التفاعلات نشط</span>
+      <span data-nx-replay-status>نستخدم بيانات التصفح لتحسين الموقع</span>
       <a href="${PRIVACY_POLICY_URL}">سياسة الخصوصية</a>
       <button type="button" data-nx-replay-toggle>إيقاف</button>
     `;
