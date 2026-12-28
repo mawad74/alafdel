@@ -142,10 +142,19 @@
   #ipExclusionStatus:not(.error):not(.success){font-size:0;padding:0;margin:0;border:0}
   #ipExclusionSyncStatus{font-size:10px;white-space:nowrap}
   .session-replay-placeholder{margin:0 0 16px;padding:14px;border:1px solid #263a55;border-radius:14px;background:#081321}
-  .session-replay-screen{display:grid;place-items:center;min-height:190px;border:1px dashed #334b68;border-radius:11px;background:radial-gradient(circle at center,#172a42,#091321 70%);text-align:center;padding:20px}
-  .session-replay-screen strong{display:block;font-size:13px;margin:8px 0}
-  .session-replay-screen small{display:block;font-size:10px;line-height:1.8;color:#91a6bf;max-width:480px}
+  .session-replay-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .session-replay-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:9px}
+  .session-replay-recording{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;padding:11px;border:1px solid #29415d;background:#101e31;border-radius:11px}
+  .session-replay-recording>div{display:grid;gap:5px;min-width:0}
+  .session-replay-recording strong{font-size:11px;overflow-wrap:anywhere}
+  .session-replay-recording small{font-size:10px;color:#91a6bf;line-height:1.6}
+  .session-replay-viewer{margin-top:12px;border:1px solid #29415d;border-radius:12px;overflow:hidden;background:#fff}
+  .session-replay-viewer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:#101e31;color:#eaf2fd}
+  #sessionReplayPlayer{width:100%;min-height:280px;max-height:620px;overflow:hidden;direction:ltr;background:#fff}
+  #sessionReplayPlayer .rr-player{width:100%!important}
+  #sessionReplayPlayer .rr-player__frame{max-width:100%}
   .session-replay-tag{display:inline-flex;align-items:center;gap:6px;font-size:10px;color:#9cc9ef;background:#102841;border:1px solid #294b6d;padding:5px 9px;border-radius:99px}
+  @media(max-width:720px){.session-replay-recording{align-items:flex-start;flex-direction:column}.session-replay-recording .btn{width:100%}#sessionReplayPlayer{min-height:230px}}
   @media(max-width:720px){
     #googleAdsPanel{max-width:100%;margin:0}
     .visitor-detail-drawer{top:50%;left:50%;right:auto;bottom:auto;width:calc(100vw - 16px);height:calc(100dvh - 24px);max-height:calc(100dvh - 24px);border-radius:17px;transform:translate(-50%,-50%)}
@@ -443,7 +452,7 @@
   <div class="nexora-modal-backdrop" data-close-session-modal></div>
   <div class="nexora-modal-card session-detail-card">
     <div class="panel-head"><div><h2 id="sessionDetailTitle">تفاصيل الجلسة</h2><span id="sessionDetailMeta" class="count">—</span></div><button type="button" class="btn small" data-close-session-modal>إغلاق</button></div>
-    <div class="modal-body"><div id="sessionDetailSummary" class="session-detail-summary"></div><section class="session-replay-placeholder"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:10px"><strong>إعادة مشاهدة الجلسة</strong><span class="session-replay-tag">ميزة التسجيل المرئي قيد التجهيز</span></div><div class="session-replay-screen"><div><span class="icon" aria-hidden="true">▶</span><strong>لا يوجد تسجيل مرئي لهذه الجلسة</strong><small>البيانات الحالية تحفظ النقرات والتنقل والتمرير كسجل أحداث. إعادة بناء الصفحة مثل Clarity تحتاج تفعيل مسجل الجلسات قبل الزيارة.</small></div></div></section><div class="session-detail-section"><div class="subhead"><h3>خط سير الجلسة</h3><span class="count">مرتب زمنيًا</span></div><div id="sessionDetailRows" class="session-timeline-list"><div class="empty">جارٍ تحميل تفاصيل الجلسة...</div></div></div></div>
+    <div class="modal-body"><div id="sessionDetailSummary" class="session-detail-summary"></div><section class="session-replay-placeholder"><div class="session-replay-head"><strong>مشاهدة الجلسة</strong><span class="session-replay-tag">تسجيل مرئي بموافقة الزائر</span></div><div id="sessionReplayList" class="session-replay-list"><div class="empty">جارٍ البحث عن تسجيلات الجلسة...</div></div><div id="sessionReplayViewer" class="session-replay-viewer hide"><div class="session-replay-viewer-head"><strong id="sessionReplayViewerTitle">إعادة مشاهدة الصفحة</strong><button class="btn small" id="closeSessionReplay" type="button">إغلاق المشاهدة</button></div><div id="sessionReplayPlayer"></div></div></section><div class="session-detail-section"><div class="subhead"><h3>خط سير الجلسة</h3><span class="count">مرتب زمنيًا</span></div><div id="sessionDetailRows" class="session-timeline-list"><div class="empty">جارٍ تحميل تفاصيل الجلسة...</div></div></div></div>
   </div>
 </div>
 <script>
@@ -823,20 +832,71 @@
     }catch(error){setIpExclusionStatus(error instanceof Error?error.message:'تعذر إلغاء الاستبعاد.','error');if(ruleButton)ruleButton.disabled=false;}
   }
 
+  let sessionReplayPlayer = null;
+  let sessionReplayPlayerModule = null;
+  function destroySessionReplayPlayer(){
+    try{if(sessionReplayPlayer&&typeof sessionReplayPlayer.$destroy==='function')sessionReplayPlayer.$destroy();}catch(_){}
+    sessionReplayPlayer=null;
+    if($('sessionReplayPlayer'))$('sessionReplayPlayer').innerHTML='';
+    $('sessionReplayViewer')?.classList.add('hide');
+  }
+  async function getSessionReplayPlayerModule(){
+    if(!document.getElementById('rrwebPlayerStyles')){
+      const link=document.createElement('link');link.id='rrwebPlayerStyles';link.rel='stylesheet';link.href='https://cdn.rrweb.com/rrweb-player/2.4.2/style.css';document.head.appendChild(link);
+    }
+    if(!sessionReplayPlayerModule)sessionReplayPlayerModule=import('https://cdn.rrweb.com/rrweb-player/2.4.2/rrweb-player.js').catch(error=>{sessionReplayPlayerModule=null;throw error;});
+    return sessionReplayPlayerModule;
+  }
+  function renderSessionReplayRecordings(rows,error){
+    const node=$('sessionReplayList');if(!node)return;
+    destroySessionReplayPlayer();
+    if(error){node.innerHTML=`<div class="empty">تعذر تحميل تسجيلات الجلسة. تأكد من تنفيذ Migration الخاصة بـ Session Replay وسياسات القراءة.</div>`;return;}
+    if(!rows.length){node.innerHTML='<div class="empty">لا يوجد تسجيل مرئي لهذه الجلسة بعد. يبدأ التسجيل للجلسات الجديدة بعد موافقة الزائر.</div>';return;}
+    node.innerHTML=rows.map((row,index)=>{
+      const duration=durationLabel(Math.round(Number(row.duration_ms||0)/1000));
+      const status=row.recording_status==='completed'?'مكتمل':'تسجيل جزئي';
+      return `<article class="session-replay-recording"><div><strong>${esc(row.page_path||`صفحة ${index+1}`)}</strong><small>${esc(dateFmt(row.started_at))} · ${esc(duration)} · ${fmt(row.event_count||0)} حدث · ${esc(status)}</small></div><button class="btn small primary" type="button" data-open-session-replay="${esc(row.id)}" data-replay-path="${esc(row.page_path||'/')}">مشاهدة</button></article>`;
+    }).join('');
+  }
+  async function openSessionReplayRecording(recordingId,pagePath){
+    const viewer=$('sessionReplayViewer'),target=$('sessionReplayPlayer');
+    if(!recordingId||!viewer||!target)return;
+    destroySessionReplayPlayer();
+    viewer.classList.remove('hide');
+    $('sessionReplayViewerTitle').textContent=`مشاهدة الصفحة ${pagePath||''}`;
+    target.innerHTML='<div class="empty" style="color:#526176">جارٍ تحميل التسجيل...</div>';
+    try{
+      const {data,error}=await client.from('session_replay_chunks').select('chunk_index,events').eq('recording_id',recordingId).order('chunk_index',{ascending:true}).limit(5000);
+      if(error)throw error;
+      const events=(data||[]).flatMap(row=>Array.isArray(row.events)?row.events:[]);
+      if(!events.length){target.innerHTML='<div class="empty" style="color:#526176">لا توجد أحداث كافية لإعادة مشاهدة هذه الصفحة.</div>';return;}
+      const module=await getSessionReplayPlayerModule();
+      const Player=module.default||module.rrwebPlayer;
+      if(typeof Player!=='function')throw new Error('تعذر تحميل مشغل الجلسات.');
+      target.innerHTML='';
+      const width=Math.max(320,Math.min(1200,target.clientWidth||900));
+      sessionReplayPlayer=new Player({target,props:{events,width,height:560,autoPlay:false,showController:true,speed:1,maxScale:1}});
+    }catch(error){target.innerHTML=`<div class="empty" style="color:#526176">تعذر تشغيل التسجيل: ${esc(error.message||'خطأ غير معروف')}</div>`;}
+  }
+
   async function openSessionDetail(visitorId,sessionId){
     if(!visitorId||!sessionId)return;
+    destroySessionReplayPlayer();
+    $('sessionReplayList').innerHTML='<div class="empty">جارٍ البحث عن تسجيلات الجلسة...</div>';
     $('sessionDetailTitle').textContent='تفاصيل الجلسة';
     $('sessionDetailMeta').textContent=`${shortId(visitorId)} · ${shortId(sessionId)}`;
     $('sessionDetailSummary').innerHTML='';
     $('sessionDetailRows').innerHTML='<div class="empty">جارٍ تحميل تفاصيل الجلسة...</div>';
     $('sessionDetailModal').classList.remove('hide');
     try{
-      const [eventResult,visitResult]=await Promise.all([
+      const [eventResult,visitResult,replayResult]=await Promise.all([
         client.from('visit_events').select('created_at,event_name,page_path,target_type,target_path,target_label,target_key,scroll_percent,engagement_ms,ip_address').eq('visitor_id',visitorId).eq('session_id',sessionId).order('created_at',{ascending:true}).limit(500),
-        client.from('visits').select('created_at,page_url,landing_path,traffic_source,campaign_id,ad_group_id,ad_keyword,ad_match_type,device_type,browser,operating_system,country,city').eq('visitor_id',visitorId).eq('session_id',sessionId).order('created_at',{ascending:true}).limit(500)
+        client.from('visits').select('created_at,page_url,landing_path,traffic_source,campaign_id,ad_group_id,ad_keyword,ad_match_type,device_type,browser,operating_system,country,city').eq('visitor_id',visitorId).eq('session_id',sessionId).order('created_at',{ascending:true}).limit(500),
+        client.from('session_replay_recordings').select('id,page_path,started_at,ended_at,duration_ms,event_count,chunk_count,recording_status').eq('visitor_id',visitorId).eq('session_id',sessionId).order('started_at',{ascending:true}).limit(100)
       ]);
       if(eventResult.error)throw eventResult.error;
       if(visitResult.error)throw visitResult.error;
+      renderSessionReplayRecordings(replayResult.data||[],replayResult.error);
       const events=(eventResult.data||[]).map(row=>({...row,record_type:'event'}));
       const visits=(visitResult.data||[]).map(row=>({...row,record_type:'visit',event_name:'page_visit',page_path:row.landing_path||pathOnly(row.page_url),target_label:'دخول صفحة'}));
       const rows=[...visits,...events].sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
@@ -1377,7 +1437,12 @@
     const button=event.target instanceof Element?event.target.closest('[data-open-session-visitor]'):null;
     if(button && button.dataset.openSessionVisitor)openVisitor(button.dataset.openSessionVisitor);
   });
-  document.querySelectorAll('[data-close-session-modal]').forEach(node=>node.addEventListener('click',()=>$('sessionDetailModal').classList.add('hide')));
+  $('sessionReplayList').addEventListener('click',event=>{
+    const button=event.target instanceof Element?event.target.closest('[data-open-session-replay]'):null;
+    if(button)openSessionReplayRecording(button.dataset.openSessionReplay,button.dataset.replayPath||'/');
+  });
+  $('closeSessionReplay').addEventListener('click',destroySessionReplayPlayer);
+  document.querySelectorAll('[data-close-session-modal]').forEach(node=>node.addEventListener('click',()=>{destroySessionReplayPlayer();$('sessionDetailModal').classList.add('hide');}));
   $('ipRows').addEventListener('click',event=>{
     const button=event.target instanceof Element?event.target.closest('[data-manage-ip-exclusion]'):null;
     if(button)openIpExclusionModal(button.getAttribute('data-manage-ip-exclusion'));
@@ -1421,7 +1486,7 @@
   window.addEventListener('keydown',event=>{
     if(event.key!=='Escape')return;
     if(!$('detail').classList.contains('hide'))closeVisitorDetail();
-    $('sessionDetailModal').classList.add('hide');$('ipExclusionModal').classList.add('hide');
+    destroySessionReplayPlayer();$('sessionDetailModal').classList.add('hide');$('ipExclusionModal').classList.add('hide');
   });
   $('copyVisitor').addEventListener('click',()=>selectedVisitorId&&clip(selectedVisitorId));
   $('moreVisits').addEventListener('click',()=>loadVisits(false));
