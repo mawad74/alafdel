@@ -1265,21 +1265,26 @@
     document.body.classList.toggle('is-authenticated', !!session);
     if(!session){
       $('login').classList.remove('hide');$('app').classList.add('hide');$('refresh').classList.add('hide');$('signOut').classList.add('hide');$('adminLabel').textContent="";
-      if (googleAdsOAuthResult) {
-        const loginMessages = {
-          connected: 'تمت موافقة Google والعودة بنجاح. سجّل دخول لوحة الإدارة لعرض الاتصال.',
-          state_expired: 'انتهت مهلة الربط. سجّل دخول لوحة الإدارة وابدأ الربط من جديد.',
-          state_used: 'رابط الربط مستخدم سابقًا. سجّل دخول لوحة الإدارة وابدأ محاولة جديدة.'
-        };
-        $('loginError').textContent = loginMessages[googleAdsOAuthResult] || 'تم الرجوع من Google. سجّل دخول لوحة الإدارة لمتابعة حالة الربط.';
-      }
       return;
     }
+
     $('login').classList.add('hide');$('app').classList.remove('hide');$('refresh').classList.remove('hide');$('signOut').classList.remove('hide');$('adminLabel').textContent=session.user.email||"حساب الإدارة";
     setGlobalDateDefaults();
-    await Promise.all([loadProfiles(), loadGoogleAdsConnections(), loadGoogleAdsCampaignReport()]);
+
+    // A failed report must not make a valid sign-in appear to have failed.
+    const results = await Promise.allSettled([
+      loadProfiles(),
+      loadGoogleAdsConnections(),
+      loadGoogleAdsCampaignReport()
+    ]);
+    const failed = results.filter(result => result.status === 'rejected');
     switchDashboardPage(location.hash.slice(1)||'overview',false);
     showGoogleAdsOAuthResult();
+
+    if(failed.length){
+      console.error('[NEXORA] Dashboard data load errors after successful sign-in:', failed.map(item=>item.reason));
+      setStatus('تم تسجيل الدخول بنجاح، لكن تعذر تحميل بعض البيانات. راجع حالة الاتصال أو أعد تحديث البيانات.',true);
+    }
   }
   async function loadProfiles(){
     $('refresh').classList.add('loading');
@@ -1841,7 +1846,49 @@
   document.querySelectorAll('[data-close-ip-modal]').forEach(node=>node.addEventListener('click',()=>{$('ipExclusionModal').classList.add('hide');currentExclusionIp=null;}));
 
 
-    $('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginError').textContent='';const {data,error}=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){$('loginError').textContent=error.message;return;}await showSession(data.session);});
+    $('loginForm').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const errorNode=$('loginError');
+    const submitButton=$('loginForm').querySelector('button[type="submit"]');
+    const originalButtonHtml=submitButton?.innerHTML||'';
+    errorNode.textContent='';
+
+    const email=$('email').value.trim();
+    const password=$('password').value;
+    if(!email||!password){errorNode.textContent='اكتب البريد الإلكتروني وكلمة المرور.';return;}
+
+    if(submitButton){submitButton.disabled=true;submitButton.innerHTML='<span>جارٍ التحقق من بيانات الدخول...</span>';}
+    try{
+      const {data,error}=await client.auth.signInWithPassword({email,password});
+      if(error){
+        const code=String(error.code||'').toLowerCase();
+        const message=String(error.message||'').toLowerCase();
+        if(code==='invalid_credentials'||message.includes('invalid login credentials')){
+          errorNode.textContent='البريد الإلكتروني أو كلمة المرور غير صحيحة.';
+        }else if(code==='email_not_confirmed'||message.includes('email not confirmed')){
+          errorNode.textContent='البريد الإلكتروني غير مؤكّد في Supabase.';
+        }else if(code==='too_many_requests'||message.includes('rate limit')){
+          errorNode.textContent='محاولات تسجيل الدخول كثيرة. انتظر قليلًا ثم حاول مرة أخرى.';
+        }else{
+          errorNode.textContent='تعذر تسجيل الدخول: '+(error.message||'خطأ غير معروف');
+        }
+        return;
+      }
+      if(!data?.session){
+        errorNode.textContent='لم يتم إنشاء جلسة دخول. تحقق من إعدادات المصادقة في Supabase.';
+        return;
+      }
+      await showSession(data.session);
+    }catch(error){
+      console.error('[NEXORA Auth] Sign-in failed:',error);
+      const message=error instanceof Error?error.message:String(error||'Unknown error');
+      errorNode.textContent=/fetch|network|load failed|timeout/i.test(message)
+        ?'تعذر الاتصال بخدمة تسجيل الدخول. تحقق من الإنترنت أو إعدادات Supabase ثم حاول مرة أخرى.'
+        :'حدث خطأ أثناء تسجيل الدخول: '+message;
+    }finally{
+      if(submitButton){submitButton.disabled=false;submitButton.innerHTML=originalButtonHtml;}
+    }
+  });
   $('togglePassword').addEventListener('click',()=>{const input=$('password');const visible=input.type==='password';input.type=visible?'text':'password';$('togglePassword').textContent=visible?'إخفاء':'إظهار';$('togglePassword').setAttribute('aria-pressed',String(visible));$('togglePassword').setAttribute('aria-label',visible?'إخفاء كلمة المرور':'إظهار كلمة المرور');});
   $('sidebarCollapse').addEventListener('click',()=>{const shell=document.querySelector('.dashboard-shell');const collapsed=shell.classList.toggle('sidebar-mini');$('sidebarCollapse').setAttribute('aria-label',collapsed?'توسيع القائمة':'طي القائمة');$('sidebarCollapse').title=collapsed?'توسيع القائمة':'طي القائمة';});
   $('signOut').addEventListener('click',async()=>{await client.auth.signOut();await showSession(null);});
@@ -1870,7 +1917,16 @@
   $('exportIps').addEventListener('click',exportIpCsv);
   document.querySelectorAll('[data-tab]').forEach(btn=>btn.addEventListener('click',()=>setPageTab(btn.dataset.tab)));
   setGlobalDateDefaults();
-  client.auth.getSession().then(({data,error})=>{if(error)setStatus(error.message,true);showSession(data?.session||null);});
+  client.auth.getSession().then(({data,error})=>{
+    if(error){
+      console.error('[NEXORA Auth] Could not restore session:',error);
+      $('loginError').textContent='تعذر استعادة جلسة الدخول السابقة. سجّل الدخول مرة أخرى.';
+    }
+    return showSession(data?.session||null);
+  }).catch(error=>{
+    console.error('[NEXORA Auth] Session initialization failed:',error);
+    $('loginError').textContent='تعذر الاتصال بخدمة تسجيل الدخول. حدّث الصفحة وحاول مرة أخرى.';
+  });
   client.auth.onAuthStateChange((_event,session)=>{if(!session)showSession(null);});
   window.setInterval(()=>{if(document.visibilityState==='visible' && !$('app').classList.contains('hide')) loadProfiles();},60000);
 })();
