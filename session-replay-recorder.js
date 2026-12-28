@@ -9,7 +9,6 @@ const NEXORA_REPLAY = (() => {
   const SESSION_KEY = "alafdal_tracking_session_v2";
   const PREFERENCE_KEY = "alafdal_session_replay_consent_v1";
   const RECORD_MODULE = "https://cdn.rrweb.com/record/current/dist/record.js";
-  const PRIVACY_POLICY_URL = "/privacy-policy.html";
   const MAX_CHUNK_BYTES = 420 * 1024;
   const FLUSH_INTERVAL_MS = 3000;
   const MAX_RECORDING_MS = 30 * 60 * 1000;
@@ -34,7 +33,6 @@ const NEXORA_REPLAY = (() => {
   let starting = false;
   let ending = false;
   let serverRecordingCreated = false;
-  let noticeNode = null;
 
   const banner = document.getElementById("sessionReplayConsent");
   const acceptButton = document.getElementById("sessionReplayAccept");
@@ -55,66 +53,22 @@ const NEXORA_REPLAY = (() => {
     return AUTO_RECORD_BY_DEFAULT;
   }
 
-  function updateNotice() {
-    if (!noticeNode) return;
-    const status = noticeNode.querySelector("[data-nx-replay-status]");
-    const toggle = noticeNode.querySelector("[data-nx-replay-toggle]");
-    const active = started || starting;
-    if (status) status.textContent = active ? "نستخدم بيانات التصفح لتحسين الموقع" : "جمع بيانات الاستخدام متوقف";
-    if (toggle) toggle.textContent = active ? "إيقاف" : "تشغيل";
-    noticeNode.dataset.active = active ? "true" : "false";
+  function hideSettings() {
+    if (!banner) return;
+    banner.hidden = true;
+    banner.setAttribute("aria-hidden", "true");
   }
 
-  function mountNotice() {
-    if (!document.body) {
-      document.addEventListener("DOMContentLoaded", mountNotice, { once: true });
-      return;
-    }
-    if (noticeNode || document.getElementById("nexoraReplayNotice")) return;
-
-    // Keep the existing modal hidden: a compact, non-blocking status chip replaces it.
-    if (banner) {
-      banner.hidden = true;
-      banner.setAttribute("aria-hidden", "true");
-      banner.style.setProperty("display", "none", "important");
-    }
-
-    const style = document.createElement("style");
-    style.id = "nexoraReplayNoticeStyles";
-    style.textContent = `
-      #nexoraReplayNotice{position:fixed;right:12px;bottom:12px;z-index:99999;display:flex;align-items:center;gap:9px;max-width:min(440px,calc(100vw - 24px));padding:9px 11px;border:1px solid rgba(50,82,119,.28);border-radius:12px;background:rgba(12,27,45,.94);box-shadow:0 8px 28px rgba(0,0,0,.2);color:#eaf2fb;font:11px/1.4 Tahoma,Arial,sans-serif;direction:rtl;backdrop-filter:blur(10px)}
-      #nexoraReplayNotice .nx-dot{width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:#3ed6a1;box-shadow:0 0 0 3px rgba(62,214,161,.13)}
-      #nexoraReplayNotice[data-active="false"] .nx-dot{background:#9aa8b8;box-shadow:none}
-      #nexoraReplayNotice [data-nx-replay-status]{white-space:nowrap}
-      #nexoraReplayNotice a{color:#a9d5ff;text-decoration:underline;white-space:nowrap}
-      #nexoraReplayNotice button{border:1px solid #3b5879;border-radius:8px;background:#172f4d;color:#fff;padding:5px 9px;font:600 10px Tahoma,Arial,sans-serif;cursor:pointer;white-space:nowrap}
-      @media(max-width:480px){#nexoraReplayNotice{right:8px;bottom:8px;gap:7px;padding:8px 9px;font-size:10px}#nexoraReplayNotice a{display:none}}
-    `;
-    document.head.appendChild(style);
-
-    const node = document.createElement("aside");
-    node.id = "nexoraReplayNotice";
-    node.setAttribute("role", "status");
-    node.setAttribute("aria-live", "polite");
-    node.innerHTML = `
-      <span class="nx-dot" aria-hidden="true"></span>
-      <span data-nx-replay-status>نستخدم بيانات التصفح لتحسين الموقع</span>
-      <a href="${PRIVACY_POLICY_URL}">سياسة الخصوصية</a>
-      <button type="button" data-nx-replay-toggle>إيقاف</button>
-    `;
-    node.querySelector("[data-nx-replay-toggle]").addEventListener("click", async () => {
-      if (recordingAllowed()) {
-        try { localStorage.setItem(PREFERENCE_KEY, "denied"); } catch (_) {}
-        await stop();
-      } else {
-        try { localStorage.setItem(PREFERENCE_KEY, "granted"); } catch (_) {}
-        await start();
-      }
-      updateNotice();
-    });
-    document.body.appendChild(node);
-    noticeNode = node;
-    updateNotice();
+  function showSettings() {
+    if (!banner) return;
+    const enableButton = banner.querySelector("#sessionReplayAccept");
+    const disableButton = banner.querySelector("#sessionReplayDecline");
+    const enabled = recordingAllowed();
+    if (enableButton) enableButton.disabled = enabled;
+    if (disableButton) disableButton.disabled = !enabled;
+    banner.hidden = false;
+    banner.setAttribute("aria-hidden", "false");
+    enableButton?.focus?.();
   }
 
   function getIdentity() {
@@ -217,7 +171,6 @@ const NEXORA_REPLAY = (() => {
     if (!identity) return;
 
     starting = true;
-    updateNotice();
     visitorId = identity.visitor_id;
     sessionId = identity.session_id;
     recordingId = crypto.randomUUID();
@@ -268,8 +221,7 @@ const NEXORA_REPLAY = (() => {
       }
       started = true;
       recordingTimer = window.setTimeout(() => { void stop(); }, MAX_RECORDING_MS);
-      updateNotice();
-      console.info("[NEXORA Replay] Automatic recording started with privacy masking.");
+        console.info("[NEXORA Replay] Automatic recording started with privacy masking.");
     } catch (error) {
       console.warn("[NEXORA Replay] Recording could not start.", error?.message || error);
       if (typeof stopRecording === "function") {
@@ -287,8 +239,7 @@ const NEXORA_REPLAY = (() => {
       chunkIndex = 0;
     } finally {
       starting = false;
-      updateNotice();
-    }
+      }
   }
 
   async function stop() {
@@ -314,38 +265,25 @@ const NEXORA_REPLAY = (() => {
     sessionId = null;
     pendingEvents = [];
     chunkIndex = 0;
-    updateNotice();
   }
 
-  function showSettings() {
-    mountNotice();
-    noticeNode?.scrollIntoView?.({ behavior: "smooth", block: "nearest" });
-  }
-
-  function hideSettings() {
-    if (banner) {
-      banner.hidden = true;
-      banner.style.setProperty("display", "none", "important");
-    }
-  }
-
-  // Retain compatibility with any existing page buttons, but no modal is shown.
+  // No floating badge or automatic banner. The visitor can manage this setting
+  // only from the privacy settings control in the footer.
   acceptButton?.addEventListener("click", async () => {
     try { localStorage.setItem(PREFERENCE_KEY, "granted"); } catch (_) {}
     hideSettings();
     await start();
-    updateNotice();
   });
+
   declineButton?.addEventListener("click", async () => {
     try { localStorage.setItem(PREFERENCE_KEY, "denied"); } catch (_) {}
     hideSettings();
     await stop();
-    updateNotice();
   });
-  settingsButton?.addEventListener("click", showSettings);
 
+  document.getElementById("sessionReplayCloseSettings")?.addEventListener("click", hideSettings);
+  settingsButton?.addEventListener("click", showSettings);
   hideSettings();
-  mountNotice();
 
   if (recordingAllowed()) {
     void start();
