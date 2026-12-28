@@ -1793,6 +1793,20 @@
     }, details || {});
   }
 
+
+  function safeTargetLabel(element) {
+    if (!element) return null;
+    const raw = element.getAttribute("data-analytics-label") || element.getAttribute("aria-label") || element.getAttribute("title") || element.innerText || element.textContent || "";
+    const cleaned = String(raw).replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "[email]")
+      .replace(/\+?\d[\d\s().-]{6,}\d/g, "[number]").replace(/\s+/g, " ").trim().slice(0, 100);
+    return cleaned || null;
+  }
+  function safeTargetKey(element) {
+    if (!element) return null;
+    const value = element.getAttribute("data-analytics-id") || element.id || "";
+    return /^[A-Za-z0-9][A-Za-z0-9:_-]{0,79}$/.test(value) ? value : null;
+  }
+
   async function flush(keepalive) {
     if (flushing || queue.length === 0) return;
     const identity = readIdentity();
@@ -1909,7 +1923,7 @@
   // Conversion-intent clicks are sent immediately. Capture at window level so
   // page scripts that handle bubbling clicks cannot swallow the analytics event.
   function sendCriticalClick(event, anchor, eventName, targetType) {
-    const record = createEvent(eventName, { target_type: targetType });
+    const record = createEvent(eventName, { target_type: targetType, target_label: safeTargetLabel(anchor), target_key: safeTargetKey(anchor) });
     if (!record) {
       console.warn("[Visitor tracking] No visitor/session identity; click was not queued.");
       return false;
@@ -1990,17 +2004,34 @@
       if (destination.hash) {
         enqueue("section_navigation", {
           target_type: "section",
-          target_path: destination.hash
+          target_path: destination.hash,
+          target_label: safeTargetLabel(anchor),
+          target_key: safeTargetKey(anchor)
         });
       } else if (destination.pathname !== window.location.pathname) {
         enqueue("internal_link_click", {
           target_type: "internal",
-          target_path: destination.pathname
+          target_path: destination.pathname,
+          target_label: safeTargetLabel(anchor),
+          target_key: safeTargetKey(anchor)
         });
       }
     } else if (destination.protocol === "http:" || destination.protocol === "https:") {
-      enqueue("external_link_click", { target_type: "external" });
+      enqueue("external_link_click", { target_type: "external", target_label: safeTargetLabel(anchor), target_key: safeTargetKey(anchor) });
     }
+  }, true);
+
+  // Record non-submit button actions by their safe visible/accessibility label only.
+  // Never collect form values, typed text, email addresses, or phone numbers.
+  window.addEventListener("click", function (event) {
+    const target = event.target instanceof Element ? event.target : event.target && event.target.parentElement;
+    const control = target && target.closest ? target.closest("button, [role=button], input[type=button]") : null;
+    if (!control || control.closest("a[href]") || control.matches("button[type=submit], input[type=submit]")) return;
+    enqueue("button_click", {
+      target_type: "button",
+      target_label: safeTargetLabel(control),
+      target_key: safeTargetKey(control)
+    });
   }, true);
 
   // Count a valid form submission attempt only; no form field values are collected.
@@ -2008,7 +2039,11 @@
   if (leadForm) {
     leadForm.addEventListener("submit", function (event) {
       if (!event.defaultPrevented) {
-        enqueue("lead_form_submit_attempt", { target_type: "form" });
+        enqueue("lead_form_submit_attempt", {
+          target_type: "form",
+          target_label: safeTargetLabel(event.submitter),
+          target_key: safeTargetKey(event.submitter)
+        });
       }
     });
   }
