@@ -451,6 +451,26 @@
   @media(max-width:820px){.google-ads-top-grid{grid-template-columns:1fr!important}.google-ads-top-grid>#googleAdsPanel,.google-ads-top-grid>#googleAdsAccountOverview{width:100%!important}.gads-overview-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}}
   @media(max-width:640px){#googleAdsPanel .gads-head{align-items:flex-start;flex-direction:column}.gads-overview-foot{align-items:stretch;flex-direction:column}.gads-overview-foot p{max-width:none}.gads-overview-foot .btn{width:100%}#googleAdsReportPanel>.gads-report-heading{align-items:flex-start;flex-direction:column}#googleAdsReportPanel .gads-report-heading .row-actions,#googleAdsReportPanel .gads-report-heading .btn{width:100%}#googleAdsReportPanel .gads-report-stats{grid-template-columns:repeat(2,minmax(0,1fr));margin-inline:11px}.gads-selected-campaign{align-items:flex-start;flex-direction:column}.gads-selected-campaign-main{width:100%}.gads-selected-campaign-budget{width:100%;padding:10px 0 0;border-inline-start:0;border-top:1px solid #35516f}}
   @media(max-width:390px){.gads-overview-metrics{grid-template-columns:1fr}.gads-overview-metric{min-height:58px}.gads-overview-head{flex-direction:column}.gads-overview-account-id{align-self:flex-start}}
+
+  /* NEXORA AI Traffic Intelligence v1 — transparent shadow-mode scoring */
+  .ai-mode-notice{display:flex;gap:13px;align-items:flex-start;padding:15px 17px;margin:14px 0;border:1px solid rgba(97,154,218,.28);border-radius:15px;background:linear-gradient(110deg,rgba(28,64,103,.43),rgba(17,30,50,.78));}
+  .ai-mode-icon{display:grid;place-items:center;width:38px;height:38px;flex:none;border-radius:12px;background:#1a3b60;color:#a8d1ff;font-size:23px}
+  .ai-mode-notice strong{display:block;font-size:12px;color:#e5f1ff}.ai-mode-notice p{margin:6px 0 0;color:#a8bad0;font-size:11px;line-height:1.8}
+  .ai-stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:13px 0 16px}
+  .ai-stat-card{min-width:0;padding:15px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(155deg,#152541,#101a2d)}
+  .ai-stat-card small,.ai-stat-card span{display:block;color:#91a6c0;font-size:10px}.ai-stat-card strong{display:block;font-size:27px;margin:8px 0 5px;color:#e6f0ff;font-variant-numeric:tabular-nums}
+  .ai-stat-card.risk{border-color:#69434b}.ai-stat-card.risk strong{color:#ffb2b8}.ai-stat-card.lead{border-color:#28594f}.ai-stat-card.lead strong{color:#8ce5c8}.ai-stat-card.data strong{color:#f2d18d}
+  .ai-panel-head{align-items:flex-start}.ai-list-controls{display:flex;gap:7px;min-width:min(100%,440px)}.ai-list-controls input{flex:1;min-width:120px}.ai-list-controls select{width:190px;min-width:0}
+  .ai-score-legend{display:flex;gap:10px 18px;flex-wrap:wrap;padding:11px 15px;border-bottom:1px solid var(--line);color:#94a8c1;font-size:10px}.ai-score-legend span{display:inline-flex;align-items:center;gap:7px}.ai-score-legend i{width:8px;height:8px;border-radius:50%;display:inline-block}.risk-dot{background:#ff828a}.lead-dot{background:#4bd3a4}.data-dot{background:#d8b56b}
+  .ai-visitor-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:13px}.ai-visitor-card{min-width:0;padding:14px;border:1px solid #293c56;border-radius:14px;background:linear-gradient(145deg,#122139,#0d1829);transition:border-color .15s,transform .15s}.ai-visitor-card:hover{border-color:#527ba7;transform:translateY(-1px)}
+  .ai-visitor-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.ai-visitor-id{font:11px ui-monospace,Consolas,monospace;color:#c5dcfb;direction:ltr;overflow-wrap:anywhere}.ai-visitor-date{display:block;margin-top:5px;color:#8298b3;font-size:9px}.ai-visitor-badges{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}.ai-badge{display:inline-flex;align-items:center;border:1px solid #344b66;border-radius:99px;padding:4px 8px;font-size:9px;white-space:nowrap}.ai-badge.risk-high{color:#ffb2b8;border-color:#75444b;background:#3b222a}.ai-badge.risk-medium{color:#f0d28e;border-color:#68552e;background:#352d1d}.ai-badge.risk-low{color:#a9c0da;background:#1b2c42}.ai-badge.lead-high{color:#8ce5c8;border-color:#28614f;background:#143a32}.ai-badge.lead-medium{color:#b8d7ff;border-color:#365d87;background:#1a3450}.ai-badge.lead-low{color:#9aabc0;background:#202c3d}
+  .ai-score-pair{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:13px 0 10px}.ai-score-block{padding:9px 10px;background:#0a1627;border:1px solid #233850;border-radius:10px;min-width:0}.ai-score-top{display:flex;justify-content:space-between;align-items:center;gap:8px}.ai-score-top small{font-size:9px;color:#92a8c1}.ai-score-top strong{font-size:14px;font-variant-numeric:tabular-nums}.ai-score-track{height:6px;border-radius:99px;background:#25354b;overflow:hidden;margin-top:8px}.ai-score-fill{height:100%;border-radius:99px}.ai-score-fill.risk{background:linear-gradient(90deg,#d5a65d,#ff7d88)}.ai-score-fill.lead{background:linear-gradient(90deg,#3b9fd1,#48d5a2)}
+  .ai-card-meta{display:flex;gap:7px 13px;flex-wrap:wrap;color:#91a6c0;font-size:9px;margin:8px 0}.ai-reasons{min-height:34px;padding:8px 9px;border-radius:9px;background:#0a1626;color:#aebed2;font-size:10px;line-height:1.7}.ai-card-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}.ai-confidence{font-size:9px;color:#8ca3bd}.ai-panel-foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 15px;border-top:1px solid var(--line);color:#8197b1}
+  .ai-method-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:13px}.ai-method-grid article{padding:12px;border:1px solid #263a55;background:#0c182a;border-radius:11px}.ai-method-grid b{font-size:11px;color:#d6e5f6}.ai-method-grid p{margin:7px 0 0;font-size:10px;line-height:1.8;color:#8fa5bf}
+  .detail-ai-assessment{display:grid;grid-template-columns:1fr 1fr;gap:10px}.detail-ai-score{padding:12px;background:#0b1728;border:1px solid #273c56;border-radius:12px}.detail-ai-score header{display:flex;justify-content:space-between;gap:8px;align-items:center}.detail-ai-score header span{font-size:10px;color:#9db1c8}.detail-ai-score header strong{font-size:20px;font-variant-numeric:tabular-nums}.detail-ai-score p{margin:7px 0 0;color:#91a7c0;font-size:9px;line-height:1.6}.detail-ai-reasons{grid-column:1/-1;padding:12px;background:#0b1728;border:1px solid #273c56;border-radius:12px}.detail-ai-reasons b{font-size:10px;color:#d6e5f6}.detail-ai-reasons ul{margin:8px 0 0;padding:0 17px 0 0;color:#9eb3cb;font-size:10px;line-height:1.9}.detail-ai-coverage{grid-column:1/-1;color:#839ab5;font-size:9px;line-height:1.7}
+  @media(max-width:1000px){.ai-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ai-visitor-grid{grid-template-columns:1fr}.ai-method-grid{grid-template-columns:1fr}}
+  @media(max-width:700px){.ai-panel-head{display:grid}.ai-list-controls{display:grid;grid-template-columns:1fr;width:100%;min-width:0}.ai-list-controls select{width:100%}.ai-mode-notice{padding:12px}.ai-score-pair{gap:6px}.detail-ai-assessment{grid-template-columns:1fr}.detail-ai-reasons,.detail-ai-coverage{grid-column:auto}}
+  @media(max-width:420px){.ai-stat-grid{gap:7px}.ai-stat-card{padding:11px}.ai-stat-card strong{font-size:22px}.ai-visitor-card{padding:11px}.ai-visitor-head{display:grid}.ai-visitor-badges{justify-content:flex-start}}
 </style>
   <link rel="stylesheet" href="/nexora-theme.css">
 </head>
@@ -519,6 +539,7 @@
       <div class="nav-caption">الجمهور والسلوك</div>
       <nav class="side-nav">
         <button class="nav-item" type="button" data-page-link="visitors"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.3"/><path d="M3.5 20v-1.2a5.5 5.5 0 0 1 11 0V20M16 5.2a3 3 0 0 1 0 5.8M17 14.5a4.5 4.5 0 0 1 3.5 4.4V20"/></svg></span><span class="nav-copy"><b>ملفات الزوار</b><small>الأشخاص والزيارات</small></span><span class="nav-badge" id="navVisitorCount">—</span></button>
+        <button class="nav-item" type="button" data-page-link="ai-intelligence"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 6v5.5c0 4.8-3.1 7.8-8 9.5-4.9-1.7-8-4.7-8-9.5V6l8-3Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg></span><span class="nav-copy"><b>ذكاء الزيارات</b><small>خطورة النشاط واهتمام العميل</small></span><span class="nav-badge" id="navAiRiskCount">—</span></button>
         <button class="nav-item" type="button" data-page-link="sessions"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.2"/><path d="M12 7v5l3.2 2"/></svg></span><span class="nav-copy"><b>الجلسات</b><small>المدة ومسار التصفح</small></span><span class="nav-badge" id="navSessionCount">—</span></button>
         <button class="nav-item" type="button" data-page-link="activity"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h3l2.2-6 4.1 12 2.4-7 1.3 3H21"/></svg></span><span class="nav-copy"><b>النشاط والأحداث</b><small>التفاعلات والتحركات</small></span><span class="nav-badge" id="navEventCount">—</span></button>
       </nav>
@@ -579,6 +600,7 @@
           <button class="quick-card" type="button" data-page-go="visitors"><span class="quick-icon violet">◎</span><span><b>ملفات الزوار</b><small>الأشخاص والجلسات والمصادر</small></span><i>←</i></button>
           <button class="quick-card" type="button" data-page-go="activity"><span class="quick-icon green">≋</span><span><b>النشاط والأحداث</b><small>الاتصال والواتساب والنماذج</small></span><i>←</i></button>
           <button class="quick-card" type="button" data-page-go="ip-review"><span class="quick-icon amber">⌕</span><span><b>جودة الزيارات</b><small>مراجعة عناوين IP</small></span><i>←</i></button>
+          <button class="quick-card" type="button" data-page-go="ai-intelligence"><span class="quick-icon violet">✧</span><span><b>ذكاء الزيارات</b><small>خطورة النشاط واهتمام العملاء</small></span><i>←</i></button>
         </div>
       </section>
 
@@ -701,6 +723,10 @@
               <div class="visitor-section-heading"><div><span class="visitor-section-kicker">OVERVIEW</span><h3>ملخص سريع</h3></div><span class="visitor-section-caption">أهم مؤشرات هذا الزائر</span></div>
               <div id="detailMetrics" class="visitor-metrics-grid"></div>
             </section>
+            <section class="visitor-detail-section-block ai-detail-section">
+              <div class="visitor-section-heading"><div><span class="visitor-section-kicker">BEHAVIOR INTELLIGENCE</span><h3>تحليل سلوك الزائر</h3></div><span class="visitor-section-caption">تقييم تجريبي · لا ينفذ حظرًا</span></div>
+              <div id="detailAiAssessment" class="detail-ai-assessment"><div class="empty">جارٍ تحليل السلوك...</div></div>
+            </section>
             <section class="visitor-detail-section-block">
               <div class="visitor-section-heading"><div><span class="visitor-section-kicker">VISITOR DETAILS</span><h3>بيانات الزائر</h3></div><span class="visitor-section-caption">الجهاز والموقع ومصدر الزيارة والسلوك</span></div>
               <div id="detailGrid" class="visitor-detail-info-grid"></div>
@@ -728,6 +754,24 @@
             </section>
           </div>
         </section>
+      </section>
+
+      <section class="dashboard-page" id="page-ai-intelligence" data-page="ai-intelligence">
+        <div class="page-intro"><div><span class="eyebrow">NEXORA INTELLIGENCE</span><h3>ذكاء الزيارات</h3><p>تقييم سلوكي أولي يفصل بين مؤشرات الخطورة واحتمالية اهتمام الزائر بالخدمة.</p></div><span class="page-context-pill">وضع المراقبة · لا يوجد حظر تلقائي</span></div>
+        <div class="ai-mode-notice"><span class="ai-mode-icon">◎</span><div><strong>النسخة التجريبية · تحليل سلوكي قابل للتفسير</strong><p>الدرجات الحالية مبنية على قواعد وإشارات من الزيارات والأحداث المسجلة، وليست نموذج ذكاء اصطناعي مدرّبًا بعد. لا يتم وصف أي شخص بأنه محتال، ولا يتم حظره بناءً على الدرجة وحدها.</p></div></div>
+        <section class="ai-stat-grid">
+          <article class="ai-stat-card"><small>الزوار محل التحليل</small><strong id="aiAnalyzedCount">—</strong><span>ضمن الفلاتر الحالية</span></article>
+          <article class="ai-stat-card risk"><small>أولوية مراجعة مرتفعة</small><strong id="aiHighRiskCount">—</strong><span>إشارات سلوكية تستحق المراجعة</span></article>
+          <article class="ai-stat-card lead"><small>اهتمام محتمل مرتفع</small><strong id="aiHighIntentCount">—</strong><span>تفاعل يدل على اهتمام بالخدمة</span></article>
+          <article class="ai-stat-card data"><small>بيانات غير كافية</small><strong id="aiLimitedDataCount">—</strong><span>نحتاج أحداثًا أكثر قبل التقييم</span></article>
+        </section>
+        <section class="panel ai-visitors-panel">
+          <div class="panel-head ai-panel-head"><div><h2>تقييم الزوار</h2><span class="count">كل درجة مرتبطة بأسباب يمكن مراجعتها</span></div><div class="ai-list-controls"><input id="aiVisitorSearch" class="filter" placeholder="ابحث بمعرف الزائر..." aria-label="البحث في تقييمات الزوار"><select id="aiVisitorFilter" class="filter" aria-label="تصفية تقييمات الزوار"><option value="all">كل الزوار</option><option value="risk">أولوية خطورة مرتفعة</option><option value="monitor">تحت المراقبة</option><option value="lead">اهتمام محتمل مرتفع</option><option value="limited">بيانات غير كافية</option></select></div></div>
+          <div class="ai-score-legend"><span><i class="risk-dot"></i> درجة الخطورة: 0–100</span><span><i class="lead-dot"></i> اهتمام العميل: 0–100</span><span><i class="data-dot"></i> كفاية البيانات: منخفضة / متوسطة / جيدة</span></div>
+          <div id="aiVisitorCards" class="ai-visitor-grid"><div class="empty">جارٍ تجهيز التحليل السلوكي...</div></div>
+          <div class="ai-panel-foot"><span id="aiResultsCount" class="count">—</span><span class="count">تكرار الزيارة أو مشاركة IP لا يرفع الخطورة وحده.</span></div>
+        </section>
+        <section class="panel ai-method-panel"><div class="panel-head"><h2>كيف نقرأ النتائج؟</h2><span class="count">قواعد الإصدار الأول</span></div><div class="ai-method-grid"><article><b>درجة الخطورة</b><p>ترتفع عند وجود أنماط متكررة وسريعة، مثل تكرار نفس الإجراء خلال وقت قصير أو محاولات نماذج متتابعة. كثرة الزيارات وحدها ليست دليل احتيال.</p></article><article><b>اهتمام العميل</b><p>يرتفع مع ضغطات الاتصال وواتساب ومحاولات النماذج ووقت التفاعل ومشاهدة صفحات متعددة. هذه مؤشرات اهتمام وليست إثباتًا لعميل أو عملية بيع.</p></article><article><b>كفاية البيانات</b><p>توضح هل لدينا أحداث وجلسات كافية لإصدار تقدير مبدئي. الدرجة المنخفضة مع بيانات قليلة لا تعني أن الزائر آمن أو غير مهتم.</p></article></div></section>
       </section>
 
       <section class="dashboard-page" id="page-sessions" data-page="sessions">
@@ -1006,6 +1050,8 @@
   let profiles = [], selectedVisitorId = null, visitsOffset = 0, timelineOffset = 0, visitsTotal = null, timelineTotal = null;
   let currentVisits = [], currentTimeline = [], ipRows = [], livePresence = [];
   let trackingEvents = [], trackingEventsLoaded = false, trackingEventsError = null;
+  let aiVisitorFilterMode = 'all';
+  const eventsByVisitor = new Map();
   let sessionSummaries = [], sessionSummaryError = null, ipAuditRows = [], currentExclusionIp = null;
   let activeIpExclusions = [], ipExclusionsSynced = false, ipExclusionsLastSyncedAt = null;
   let selectedAdsCampaignId = 'all', selectedAdsCampaignName = '', activeAdsInsightsTab = 'terms';
@@ -1037,13 +1083,17 @@
     map.set(key,summary);
   }
   function rebuildEventAggregates(rows){
-    trackingEvents=rows||[];eventCountsByVisitor.clear();eventCountsByIp.clear();
+    trackingEvents=rows||[];eventCountsByVisitor.clear();eventCountsByIp.clear();eventsByVisitor.clear();
     for(const event of trackingEvents){
       addEventToMap(eventCountsByVisitor,event.visitor_id,event);
       addEventToMap(eventCountsByIp,normalizedIp(event.ip_address),event);
+      const visitorKey=String(event.visitor_id||'');
+      if(visitorKey){const list=eventsByVisitor.get(visitorKey)||[];list.push(event);eventsByVisitor.set(visitorKey,list);}
     }
+    for(const list of eventsByVisitor.values())list.sort((a,b)=>new Date(a.created_at||0)-new Date(b.created_at||0));
     trackingEventsLoaded=true;
     renderActivityEvents();
+    renderTrafficIntelligence();
   }
   async function fetchPagedRows(table,select,filter){
     const result=[];const pageSize=1000;let offset=0;
@@ -1188,6 +1238,7 @@
     overview: ['نظرة عامة','ملخص أداء مساحة العمل.'],
     'google-ads': ['Google Ads','الحساب المرتبط وأداء الحملات وعبارات البحث.'],
     visitors: ['ملفات الزوار','استكشف الزوار والزيارات والبيانات التقريبية.'],
+    'ai-intelligence': ['ذكاء الزيارات','الخطورة السلوكية واهتمام العميل المحتمل.'],
     sessions: ['الجلسات','توقيت الجلسات ووقت التفاعل ومسار التصفح.'],
     activity: ['النشاط والأحداث','الأزرار والتفاعلات المسجلة بالترتيب الزمني.'],
     'ip-review': ['جودة الزيارات','مراجعة IP وإدارة الاستبعادات يدويًا.']
@@ -1205,6 +1256,7 @@
     $('dashboardSidebar').classList.remove('open');$('sidebarBackdrop').classList.remove('show');
     if(updateUrl && location.hash !== '#'+page) history.pushState({},'',location.pathname+location.search+'#'+page);
     if(page==='activity') renderActivityEvents();
+    if(page==='ai-intelligence') renderTrafficIntelligence();
     if(page==='sessions') renderSessionRows();
     if(page==='ip-review') renderIpAuditRows();
     if(page==='google-ads'&&!lastGoogleAdsInsights)void loadGoogleAdsSearchInsights();
@@ -1677,7 +1729,7 @@
     ipRows=buildScopedIpRows(scopedVisitRows,allIpSummaryRows);
     await Promise.all([loadTrackingEvents(),loadSessionSummaries(),loadIpExclusionAudit(),syncGoogleAdsIpExclusions()]);
     $('refresh').classList.remove('loading');
-    renderStats();renderProfiles();renderIpRows();
+    renderStats();renderProfiles();renderIpRows();renderTrafficIntelligence();
     if(presenceResult?.error)console.warn('Presence query unavailable:',presenceResult.error.message);
     if(ipResult?.error)console.warn('IP summary metadata unavailable:',ipResult.error.message);
     setStatus(trackingEventsError?`تعذرت قراءة أحداث التفاعل: ${trackingEventsError}`:'',!!trackingEventsError);
@@ -1709,6 +1761,128 @@
   }
   function ipWhatsappCountFor(row){
     return Math.max(0, trackingEventsLoaded ? eventCountsForIp(row?.ip_address).whatsapp : Number(row?.whatsapp_click_count || 0));
+  }
+
+  function behaviorEventsFor(profile){return eventsByVisitor.get(String(profile?.visitor_id||''))||[];}
+  function behaviorAssessment(profile){
+    const events=behaviorEventsFor(profile);
+    const phone=phoneCountFor(profile),whatsapp=whatsappCountFor(profile),forms=leadFormsFor(profile);
+    const engagement=engagementMsFor(profile),visits=Number(profile?.visit_count||0),sessions=Number(profile?.session_count||0);
+    const pageViews=events.filter(e=>e.event_name==='page_view').length;
+    const scrolls=scrollEventsFor(profile);
+    const riskReasons=[],leadReasons=[];
+    let risk=0,lead=0;
+    if(trackingEventsLoaded){
+      const actionEvents=events.filter(e=>['button_click','phone_click','whatsapp_click','lead_form_submit_attempt'].includes(e.event_name));
+      const bySession=new Map();
+      for(const event of actionEvents){const sid=String(event.session_id||'no-session');const list=bySession.get(sid)||[];list.push(event);bySession.set(sid,list);}
+      let maxBurst=0,maxBurstSession='';
+      for(const [sid,list] of bySession){
+        const sorted=list.slice().sort((a,b)=>new Date(a.created_at||0)-new Date(b.created_at||0));
+        let left=0;
+        for(let right=0;right<sorted.length;right++){
+          while(left<right && (new Date(sorted[right].created_at||0)-new Date(sorted[left].created_at||0))>10000)left++;
+          if(right-left+1>maxBurst){maxBurst=right-left+1;maxBurstSession=sid;}
+        }
+      }
+      if(maxBurst>=12){risk+=30;riskReasons.push(`كثافة مرتفعة جدًا: ${maxBurst} إجراءات مسجلة خلال 10 ثوانٍ في جلسة واحدة`);}
+      else if(maxBurst>=8){risk+=20;riskReasons.push(`تتابع سريع: ${maxBurst} إجراءات خلال 10 ثوانٍ`);}
+
+      const repeatedTargets=new Map();
+      for(const event of actionEvents){
+        const target=String(event.target_key||event.target_path||event.target_label||'').trim();
+        if(!target)continue;
+        const key=`${event.session_id||'no-session'}|${event.event_name}|${target}`;
+        const list=repeatedTargets.get(key)||[];list.push(new Date(event.created_at||0).getTime());repeatedTargets.set(key,list);
+      }
+      let strongestRepeat=0;
+      for(const times of repeatedTargets.values()){
+        times.sort((a,b)=>a-b);
+        let left=0;
+        for(let right=0;right<times.length;right++){
+          while(left<right && times[right]-times[left]>90000)left++;
+          strongestRepeat=Math.max(strongestRepeat,right-left+1);
+        }
+      }
+      if(strongestRepeat>=5){risk+=28;riskReasons.push(`تكرار نفس الإجراء أو الهدف ${strongestRepeat} مرات خلال 90 ثانية`);}
+      else if(strongestRepeat>=4){risk+=18;riskReasons.push(`تكرار نفس الإجراء ${strongestRepeat} مرات خلال وقت قصير`);}
+
+      const formTimes=events.filter(e=>e.event_name==='lead_form_submit_attempt').map(e=>new Date(e.created_at||0).getTime()).filter(Number.isFinite).sort((a,b)=>a-b);
+      let maxForms=0,leftForm=0;
+      for(let right=0;right<formTimes.length;right++){
+        while(leftForm<right&&formTimes[right]-formTimes[leftForm]>120000)leftForm++;
+        maxForms=Math.max(maxForms,right-leftForm+1);
+      }
+      if(maxForms>=4){risk+=28;riskReasons.push(`${maxForms} محاولات إرسال نموذج خلال دقيقتين`);}
+      else if(maxForms>=3){risk+=15;riskReasons.push(`${maxForms} محاولات إرسال نموذج خلال دقيقتين`);}
+    }
+    risk=Math.min(100,risk);
+
+    if(phone>0){lead+=Math.min(2,phone)*22;leadReasons.push(`${phone} ضغطات على الاتصال`);}
+    if(whatsapp>0){lead+=Math.min(2,whatsapp)*25;leadReasons.push(`${whatsapp} ضغطات على واتساب`);}
+    if(forms>0){lead+=Math.min(2,forms)*18;leadReasons.push(`${forms} محاولات إرسال نموذج — لم يتم تأكيد استلام طلب`);}
+    if(engagement>=300000){lead+=18;leadReasons.push('وقت تفاعل مسجل يتجاوز 5 دقائق');}
+    else if(engagement>=120000){lead+=12;leadReasons.push('وقت تفاعل مسجل يتجاوز دقيقتين');}
+    else if(engagement>=45000){lead+=7;leadReasons.push('وقت تفاعل مسجل يتجاوز 45 ثانية');}
+    if(visits>=4){lead+=14;leadReasons.push('عودة متكررة للموقع');}
+    else if(visits>=2){lead+=8;leadReasons.push('عاد لزيارة الموقع مرة أخرى');}
+    if(pageViews>=5){lead+=10;leadReasons.push('استكشف عدة صفحات');}
+    else if(pageViews>=3){lead+=6;leadReasons.push('شاهد أكثر من صفحة');}
+    if(scrolls>=3){lead+=5;leadReasons.push('تفاعل مع تمرير الصفحة أكثر من مرة');}
+    lead=Math.min(100,Math.round(lead));
+
+    const eventCount=events.length;
+    const coverageScore=Math.min(100,Math.round((Math.min(visits,5)*8)+(Math.min(sessions,4)*8)+(Math.min(eventCount,20)*3)));
+    const coverage=coverageScore>=65?'جيدة':coverageScore>=30?'متوسطة':'منخفضة';
+    const riskLabel=!trackingEventsLoaded?'غير متاح':risk>=80?'أولوية مراجعة عاجلة':risk>=65?'مراجعة مرتفعة':risk>=35?'تحت المراقبة':'لا توجد إشارات قوية';
+    const leadLabel=lead>=65?'اهتمام محتمل مرتفع':lead>=35?'اهتمام متوسط':'اهتمام غير واضح';
+    return {risk,lead,coverage,coverageScore,riskLabel,leadLabel,riskReasons,leadReasons,eventCount,trackingAvailable:trackingEventsLoaded};
+  }
+  function scoreBar(value,type){return `<div class="ai-score-track"><div class="ai-score-fill ${type}" style="width:${Math.max(0,Math.min(100,Number(value)||0))}%"></div></div>`;}
+  function renderTrafficIntelligence(){
+    if(!$('aiVisitorCards'))return;
+    const assessed=profiles.map(profile=>({profile,assessment:behaviorAssessment(profile)}));
+    const highRisk=assessed.filter(x=>x.assessment.trackingAvailable&&x.assessment.risk>=65).length;
+    const highIntent=assessed.filter(x=>x.assessment.lead>=65).length;
+    const limited=assessed.filter(x=>x.assessment.coverage==='منخفضة').length;
+    $('aiAnalyzedCount').textContent=fmt(assessed.length);
+    $('aiHighRiskCount').textContent=fmt(highRisk);
+    $('aiHighIntentCount').textContent=fmt(highIntent);
+    $('aiLimitedDataCount').textContent=fmt(limited);
+    if($('navAiRiskCount'))$('navAiRiskCount').textContent=fmt(highRisk);
+    const query=($('aiVisitorSearch')?.value||'').trim().toLowerCase();
+    const mode=$('aiVisitorFilter')?.value||aiVisitorFilterMode;
+    aiVisitorFilterMode=mode;
+    const filtered=assessed.filter(({profile,assessment})=>{
+      if(query&&!String(profile.visitor_id||'').toLowerCase().includes(query))return false;
+      if(mode==='risk'&&!(assessment.trackingAvailable&&assessment.risk>=65))return false;
+      if(mode==='monitor'&&!(assessment.trackingAvailable&&assessment.risk>=35&&assessment.risk<65))return false;
+      if(mode==='lead'&&assessment.lead<65)return false;
+      if(mode==='limited'&&assessment.coverage!=='منخفضة')return false;
+      return true;
+    }).sort((a,b)=>{
+      const ar=a.assessment.trackingAvailable?a.assessment.risk:-1,br=b.assessment.trackingAvailable?b.assessment.risk:-1;
+      return br-ar||b.assessment.lead-a.assessment.lead||new Date(b.profile.last_seen_at||0)-new Date(a.profile.last_seen_at||0);
+    });
+    $('aiResultsCount').textContent=`عرض ${fmt(filtered.length)} من ${fmt(assessed.length)} زائر`;
+    if(!trackingEventsLoaded){$('aiVisitorCards').innerHTML=`<div class="empty">مصدر أحداث التفاعل غير متاح حاليًا؛ لا يمكن حساب درجة الخطورة السلوكية. ${esc(trackingEventsError||'تحقق من صلاحية تحميل الأحداث ثم حدّث البيانات.')}</div>`;return;}
+    if(!filtered.length){$('aiVisitorCards').innerHTML='<div class="empty">لا توجد نتائج مطابقة لهذا الفلتر.</div>';return;}
+    $('aiVisitorCards').innerHTML=filtered.map(({profile:p,assessment:a})=>{
+      const riskClass=a.risk>=65?'risk-high':a.risk>=35?'risk-medium':'risk-low';
+      const leadClass=a.lead>=65?'lead-high':a.lead>=35?'lead-medium':'lead-low';
+      const reasons=a.riskReasons.length?a.riskReasons.slice(0,2):['لا توجد إشارات احتيال سلوكية قوية في البيانات المتاحة.'];
+      const intent=a.leadReasons.length?a.leadReasons.slice(0,2):['لا توجد بعد إشارات كافية على اهتمام واضح.'];
+      return `<article class="ai-visitor-card"><div class="ai-visitor-head"><div><span class="ai-visitor-id">${esc(p.visitor_id||'—')}</span><small class="ai-visitor-date">آخر ظهور: ${esc(dateFmt(p.last_seen_at))}</small></div><div class="ai-visitor-badges"><span class="ai-badge ${riskClass}">${esc(a.riskLabel)} · ${a.risk}</span><span class="ai-badge ${leadClass}">${esc(a.leadLabel)} · ${a.lead}</span></div></div><div class="ai-score-pair"><div class="ai-score-block"><div class="ai-score-top"><small>درجة الخطورة</small><strong>${a.risk}%</strong></div>${scoreBar(a.risk,'risk')}</div><div class="ai-score-block"><div class="ai-score-top"><small>اهتمام العميل</small><strong>${a.lead}%</strong></div>${scoreBar(a.lead,'lead')}</div></div><div class="ai-card-meta"><span>${fmt(p.visit_count)} زيارة</span><span>${fmt(p.session_count)} جلسة</span><span>${fmt(a.eventCount)} حدث</span><span>${fmt(Math.round(engagementMsFor(p)/1000))} ثانية تفاعل</span></div><div class="ai-reasons"><b>إشارات الخطورة:</b> ${esc(reasons.join(' · '))}<br><b>إشارات الاهتمام:</b> ${esc(intent.join(' · '))}</div><div class="ai-card-actions"><span class="ai-confidence">كفاية البيانات: ${esc(a.coverage)}</span><button class="btn small primary" type="button" data-open-ai-visitor="${esc(p.visitor_id)}">فتح ملف الزائر</button></div></article>`;
+    }).join('');
+  }
+  function renderDetailBehaviorAssessment(profile){
+    const host=$('detailAiAssessment');if(!host)return;
+    const a=behaviorAssessment(profile);
+    const riskText=a.trackingAvailable?`${a.risk}%`:'غير متاح';
+    const riskDescription=a.trackingAvailable?a.riskLabel:'لم يتم تحميل سجل الأحداث؛ لا نستنتج أن الزائر آمن.';
+    const riskReasons=a.riskReasons.length?a.riskReasons:['لا توجد مؤشرات قوية مرصودة أو أن حجم البيانات لا يكفي.'];
+    const leadReasons=a.leadReasons.length?a.leadReasons:['لم تظهر بعد إشارات اهتمام واضحة.'];
+    host.innerHTML=`<article class="detail-ai-score"><header><span>درجة الخطورة</span><strong>${riskText}</strong></header>${a.trackingAvailable?scoreBar(a.risk,'risk'):''}<p>${esc(riskDescription)}</p></article><article class="detail-ai-score"><header><span>اهتمام العميل المحتمل</span><strong>${a.lead}%</strong></header>${scoreBar(a.lead,'lead')}<p>${esc(a.leadLabel)}</p></article><div class="detail-ai-reasons"><b>لماذا ظهرت هذه النتيجة؟</b><ul>${riskReasons.map(x=>`<li>${esc(x)}</li>`).join('')}${leadReasons.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><div class="detail-ai-coverage">كفاية البيانات: ${esc(a.coverage)} · ${fmt(a.eventCount)} حدث متاح. هذا تقدير تجريبي للمساعدة في المراجعة وليس إثباتًا للاحتيال أو لكون الزائر عميلًا فعليًا. لا يتم الحظر تلقائيًا.</div>`;
   }
 
   function renderStats(){
@@ -1744,13 +1918,14 @@
       return true;
     });
     $('rowsCount').textContent=`${fmt(filtered.length)} من ${fmt(profiles.length)} زائر`;
-    if(!filtered.length){$('visitorRows').innerHTML='<tr><td colspan="12" class="empty">لا توجد نتائج مطابقة للفلاتر.</td></tr>';return;}
+    if(!filtered.length){$('visitorRows').innerHTML='<tr><td colspan="12" class="empty">لا توجد نتائج مطابقة للفلاتر.</td></tr>';renderTrafficIntelligence();return;}
     $('visitorRows').innerHTML=filtered.map(p=>{
       const risk=Number(p.risk_score||0),riskLabel=risk>=60?'مرتفع':risk>=30?'مراجعة':'منخفض';
       const active=profileIsActive(p);
       return `<tr data-visitor="${esc(p.visitor_id)}"><td class="id">${esc(p.visitor_id)}</td><td>${fmt(p.visit_count)}</td><td>${fmt(p.session_count)}</td><td>${esc(arr(p.device_types))}</td><td>${esc(arr([...(p.countries||[]),...(p.cities||[])]))}</td><td><span class="pill">${fmt(p.ip_count)}</span></td><td><span class="pill green">${fmt(p.ad_click_visits)}</span></td><td>${fmt(phoneCountFor(p))}</td><td>${fmt(whatsappCountFor(p))}</td><td><span class="pill ${risk>=60?'gold':risk>=30?'gray':'green'}">${riskLabel} · ${fmt(risk)}</span></td><td><span class="pill ${active?'green':'gray'}">${active?'نشط':'غير نشط'}</span></td><td>${esc(dateFmt(p.last_seen_at))}</td></tr>`;
     }).join('');
     document.querySelectorAll('tr[data-visitor]').forEach(row=>row.addEventListener('click',()=>openVisitor(row.dataset.visitor)));
+    renderTrafficIntelligence();
   }
   function renderIpRows(){
     $('ipRowsCount').textContent=`${fmt(ipRows.length)} عنوان`;
@@ -1785,6 +1960,7 @@
     const a=document.createElement('a');a.href=url;a.download='visitor-ip-review.csv';a.click();URL.revokeObjectURL(url);
   }
   function renderDetail(p){
+    renderDetailBehaviorAssessment(p);
     const visitorId=String(p.visitor_id||'');
     const risk=Number(p.risk_score||0);
     const riskLabel=risk>=60?'مراجعة مرتفعة':risk>=30?'تحتاج مراجعة':'حالة عادية';
@@ -2314,6 +2490,9 @@
   $('sidebarBackdrop').addEventListener('click',()=>{$('dashboardSidebar').classList.remove('open');$('sidebarBackdrop').classList.remove('show');$('sidebarToggle').setAttribute('aria-expanded','false');});
   window.addEventListener('hashchange',()=>switchDashboardPage(location.hash.slice(1),false));
   $('eventSearch').addEventListener('input',renderActivityEvents);
+  $('aiVisitorSearch').addEventListener('input',renderTrafficIntelligence);
+  $('aiVisitorFilter').addEventListener('change',renderTrafficIntelligence);
+  $('aiVisitorCards').addEventListener('click',event=>{const button=event.target instanceof Element?event.target.closest('[data-open-ai-visitor]'):null;if(button)openVisitor(button.getAttribute('data-open-ai-visitor'));});
   $('eventTypeFilter').addEventListener('change',renderActivityEvents);
   $('activityRows').addEventListener('click',event=>{
     const button=event.target instanceof Element?event.target.closest('[data-open-event-visitor]'):null;
