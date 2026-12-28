@@ -111,6 +111,53 @@
   .activity-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:12px 14px}.activity-card{min-width:0;padding:12px;border:1px solid var(--line);border-radius:12px;background:#0d192b}.activity-card-head,.activity-card-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.activity-card-head time{font-size:9px;color:#8fa6bf}.activity-card-target{display:block;font-size:12px;line-height:1.7;margin-top:9px;overflow-wrap:anywhere}.activity-card-meta{display:flex;gap:6px 12px;flex-wrap:wrap;margin:7px 0;color:#91a4ba;font-size:9px}.activity-card-foot{border-top:1px solid #20334b;padding-top:8px;margin-top:8px}
   @media(max-width:850px){.activity-cards{grid-template-columns:1fr}}
 
+
+
+  /* NEXORA UX follow-up: centered visitor profile, compact account card, live IP state */
+  #googleAdsPanel{max-width:560px;margin-inline-start:auto;padding:13px 15px}
+  #googleAdsPanel .gads-head{align-items:center}
+  #googleAdsPanel .gads-head>div:first-child .tagline{display:none}
+  #googleAdsPanel .gads-connections{grid-template-columns:1fr;margin-top:9px}
+  #googleAdsPanel .gads-card{padding:10px 12px}
+  #googleAdsPanel .gads-card p{margin:4px 0;font-size:10px}
+  #googleAdsPanel .gads-note{display:none}
+  #googleAdsStatus{display:inline-flex;align-items:center;gap:7px;width:auto;min-height:12px;margin:7px 0 0;padding:0;border:0;background:transparent;border-radius:0;font-size:10px;line-height:1.5;white-space:normal}
+  #googleAdsStatus:not(.error){font-size:0}
+  #googleAdsStatus:not(.error) .sync-dot{display:inline-block}
+  #googleAdsStatus.error{padding:6px 9px;border:1px solid rgba(255,130,145,.25);border-radius:9px;font-size:10px;white-space:normal}
+  .visitor-detail-drawer{top:50%;left:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);width:min(1080px,calc(100vw - 36px));height:min(90vh,930px);max-height:calc(100dvh - 30px);margin:0;border-radius:20px;animation:nxCenteredIn .2s ease}
+  @keyframes nxCenteredIn{from{opacity:0;transform:translate(-50%,-48%)}to{opacity:1;transform:translate(-50%,-50%)}}
+  .visitor-detail-drawer>.panel-head{border-radius:20px 20px 0 0}
+  .visitor-detail-drawer .detail-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .ip-chip{gap:6px;flex-wrap:wrap;max-width:100%}
+  .ip-chip .ip-chip-value{overflow-wrap:anywhere}
+  .ip-chip .btn{font-family:Tahoma,Arial,sans-serif;direction:rtl}
+  .ip-active-rules{display:grid;gap:8px;margin:12px 0}
+  .ip-active-rule{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 11px;border:1px solid rgba(69,214,165,.2);background:rgba(24,82,67,.12);border-radius:11px;min-width:0}
+  .ip-active-rule>div{min-width:0;display:grid;gap:4px}
+  .ip-active-rule strong{font-size:11px}
+  .ip-active-rule small{font-size:10px;color:var(--muted);overflow-wrap:anywhere}
+  .ip-active-rule .btn{flex:none}
+  #ipExclusionStatus{min-height:0}
+  #ipExclusionStatus:not(.error):not(.success){font-size:0;padding:0;margin:0;border:0}
+  #ipExclusionSyncStatus{font-size:10px;white-space:nowrap}
+  .session-replay-placeholder{margin:0 0 16px;padding:14px;border:1px solid #263a55;border-radius:14px;background:#081321}
+  .session-replay-screen{display:grid;place-items:center;min-height:190px;border:1px dashed #334b68;border-radius:11px;background:radial-gradient(circle at center,#172a42,#091321 70%);text-align:center;padding:20px}
+  .session-replay-screen strong{display:block;font-size:13px;margin:8px 0}
+  .session-replay-screen small{display:block;font-size:10px;line-height:1.8;color:#91a6bf;max-width:480px}
+  .session-replay-tag{display:inline-flex;align-items:center;gap:6px;font-size:10px;color:#9cc9ef;background:#102841;border:1px solid #294b6d;padding:5px 9px;border-radius:99px}
+  @media(max-width:720px){
+    #googleAdsPanel{max-width:100%;margin:0}
+    .visitor-detail-drawer{top:50%;left:50%;right:auto;bottom:auto;width:calc(100vw - 16px);height:calc(100dvh - 24px);max-height:calc(100dvh - 24px);border-radius:17px;transform:translate(-50%,-50%)}
+    .visitor-detail-drawer .detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .ip-active-rule{align-items:flex-start;flex-direction:column}
+    .ip-active-rule .btn{width:100%}
+  }
+  @media(max-width:390px){.visitor-detail-drawer .detail-grid{grid-template-columns:1fr}}
+
+
+
+
 </style>
   <link rel="stylesheet" href="/nexora-theme.css">
 </head>
@@ -200,7 +247,6 @@
           <div><div class="breadcrumb">NEXORA <span>/</span> شركة الأفضل <span>/</span> <span id="currentBreadcrumb">نظرة عامة</span></div><h2 id="currentPageTitle">نظرة عامة</h2><p id="currentPageSubtitle">ملخص أداء مساحة العمل.</p></div>
         </div>
         <div class="workspace-meta">
-          <span class="workspace-env"><i class="secure-dot"></i> بيئة اختبار</span>
           <span id="adminLabel" class="admin-email"></span>
           <button id="refresh" class="btn top-action-btn hide" title="تحديث البيانات"><span aria-hidden="true">↻</span> تحديث</button>
           <button id="signOut" class="btn top-action-btn signout-btn hide"><span aria-hidden="true">↪</span> خروج</button>
@@ -230,7 +276,6 @@
           <button class="quick-card" type="button" data-page-go="activity"><span class="quick-icon green">≋</span><span><b>النشاط والأحداث</b><small>الاتصال والواتساب والنماذج</small></span><i>←</i></button>
           <button class="quick-card" type="button" data-page-go="ip-review"><span class="quick-icon amber">⌕</span><span><b>جودة الزيارات</b><small>مراجعة عناوين IP</small></span><i>←</i></button>
         </div>
-        <div class="overview-note"><span>i</span><p><b>وضع الاختبار:</b> التفاعلات الحالية من أجهزتك، وليست نتائج عملاء أو حملة منشورة.</p></div>
       </section>
 
       <section class="dashboard-page" id="page-google-ads" data-page="google-ads">
@@ -246,9 +291,8 @@
           <button id="refreshGoogleAds" class="btn">تحديث الاتصالات</button>
         </div>
       </div>
-      <div id="googleAdsStatus" class="gads-status" aria-live="polite">جارٍ التحقق من اتصالات Google Ads...</div>
+      <div id="googleAdsStatus" class="gads-status" aria-live="polite" title="حالة اتصال Google Ads"></div>
       <div id="googleAdsConnections" class="gads-connections"></div>
-      <div class="gads-note">الاتصال محفوظ بشكل آمن.</div>
     </section>
         <section class="panel" id="googleAdsReportPanel">
       <div class="panel-head">
@@ -366,12 +410,10 @@
         <section class="panel">
       <div class="panel-head"><h2>ملخص عناوين IP للمراجعة</h2><div class="row-actions"><button id="exportIps" class="btn small">تصدير CSV</button><span id="ipRowsCount" class="count">—</span></div></div>
       <div class="table-wrap"><table style="min-width:900px"><thead><tr><th>IP</th><th>الزيارات</th><th>زوار مختلفون</th><th>جلسات</th><th>زيارات إعلانية</th><th>ضغطات اتصال</th><th>ضغطات واتساب</th><th>الدولة / المدينة</th><th>آخر ظهور</th><th>المراجعة</th><th>Google Ads</th></tr></thead><tbody id="ipRows"><tr><td colspan="11" class="empty">جارٍ تحميل ملخص العناوين...</td></tr></tbody></table></div>
-      <div class="empty" style="padding:10px 14px">الموقع الجغرافي تقديري من عنوان IP وقد يتأثر بشبكات الهاتف وVPN. مشاركة IP بين عدة زوار لا تعني تلقائيًا وجود إساءة استخدام.</div>
     </section>
         <section class="panel ip-audit-panel">
-          <div class="panel-head"><h2>سجل استبعادات Google Ads</h2><span id="ipAuditCount" class="count">—</span></div>
-          <div class="table-wrap"><table style="min-width:800px"><thead><tr><th>التاريخ</th><th>عنوان IP</th><th>النطاق</th><th>الحملة</th><th>السبب</th><th>المسؤول</th></tr></thead><tbody id="ipAuditRows"><tr><td colspan="6" class="empty">لم يتم تحميل سجل الاستبعادات.</td></tr></tbody></table></div>
-          <div class="empty" style="padding:10px 14px">الاستبعاد يتطلب مراجعة وتأكيدًا يدويًا. قد يؤدي استبعاد IP مشترك إلى منع إعلاناتك عن أشخاص آخرين على نفس الشبكة.</div>
+          <div class="panel-head"><h2>سجل استبعادات Google Ads</h2><div class="row-actions"><button id="refreshIpExclusions" class="btn small" type="button">مزامنة الحالة</button><span id="ipExclusionSyncStatus" class="count">—</span><span id="ipAuditCount" class="count">—</span></div></div>
+          <div class="table-wrap"><table style="min-width:820px"><thead><tr><th>التاريخ</th><th>عنوان IP</th><th>الإجراء</th><th>النطاق</th><th>الحملة</th><th>المسؤول</th></tr></thead><tbody id="ipAuditRows"><tr><td colspan="6" class="empty">لم يتم تحميل سجل الاستبعادات.</td></tr></tbody></table></div>
         </section>
       </section>
       <div class="workspace-footer">NEXORA <span>·</span> GROWTH INTELLIGENCE</div>
@@ -383,13 +425,17 @@
 <div id="ipExclusionModal" class="nexora-modal hide" role="dialog" aria-modal="true" aria-labelledby="ipExclusionTitle">
   <div class="nexora-modal-backdrop" data-close-ip-modal></div>
   <div class="nexora-modal-card">
-    <div class="panel-head"><div><h2 id="ipExclusionTitle">استبعاد عنوان IP من Google Ads</h2><span class="count">إجراء يدوي · الحساب الأساسي فقط</span></div><button type="button" class="btn small" data-close-ip-modal>إغلاق</button></div>
+    <div class="panel-head"><div><h2 id="ipExclusionTitle">استبعاد عنوان IP من Google Ads</h2><span class="count">إدارة حالة الاستبعاد</span></div><button type="button" class="btn small" data-close-ip-modal>إغلاق</button></div>
     <div class="modal-body">
       <div class="mini"><span>عنوان IP المحدد</span><b id="ipExclusionAddress" class="id-value">—</b></div>
-      <div class="field"><label for="ipExclusionScope">نطاق الاستبعاد</label><select id="ipExclusionScope" class="filter"><option value="CAMPAIGN">حملة واحدة فقط (الأكثر تحديدًا)</option><option value="ACCOUNT">كل حملات الحساب الإعلاني</option></select></div>
-      <div class="field" id="ipCampaignWrap"><label for="ipExclusionCampaign">الحملة المستهدفة</label><select id="ipExclusionCampaign" class="filter"><option value="">حمّل تقرير الحملات أولًا</option></select></div>
+      <div id="ipActiveExclusions" class="ip-active-rules"></div>
+      <div id="ipAddExclusionPanel">
+        <div class="field"><label for="ipExclusionScope">نطاق الاستبعاد</label><select id="ipExclusionScope" class="filter"><option value="CAMPAIGN">حملة واحدة فقط</option><option value="ACCOUNT">كل حملات الحساب الإعلاني</option></select></div>
+        <div class="field" id="ipCampaignWrap"><label for="ipExclusionCampaign">الحملة المستهدفة</label><select id="ipExclusionCampaign" class="filter"><option value="">اختر الحملة</option></select></div>
+        <div class="row-actions modal-actions"><button id="applyIpExclusion" class="btn primary" type="button" disabled>تأكيد الاستبعاد</button></div>
+      </div>
       <div id="ipExclusionStatus" class="gads-status" aria-live="polite"></div>
-      <div class="row-actions modal-actions"><button id="applyIpExclusion" class="btn primary" type="button" disabled>تأكيد الاستبعاد</button><button class="btn" type="button" data-close-ip-modal>إلغاء</button></div>
+      <div class="row-actions modal-actions"><button class="btn" type="button" data-close-ip-modal>إغلاق</button></div>
     </div>
   </div>
 </div>
@@ -397,7 +443,7 @@
   <div class="nexora-modal-backdrop" data-close-session-modal></div>
   <div class="nexora-modal-card session-detail-card">
     <div class="panel-head"><div><h2 id="sessionDetailTitle">تفاصيل الجلسة</h2><span id="sessionDetailMeta" class="count">—</span></div><button type="button" class="btn small" data-close-session-modal>إغلاق</button></div>
-    <div class="modal-body"><div id="sessionDetailSummary" class="session-detail-summary"></div><div class="session-detail-section"><div class="subhead"><h3>خط سير الجلسة</h3><span class="count">مرتب زمنيًا</span></div><div id="sessionDetailRows" class="session-timeline-list"><div class="empty">جارٍ تحميل تفاصيل الجلسة...</div></div></div></div>
+    <div class="modal-body"><div id="sessionDetailSummary" class="session-detail-summary"></div><section class="session-replay-placeholder"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:10px"><strong>إعادة مشاهدة الجلسة</strong><span class="session-replay-tag">ميزة التسجيل المرئي قيد التجهيز</span></div><div class="session-replay-screen"><div><span class="icon" aria-hidden="true">▶</span><strong>لا يوجد تسجيل مرئي لهذه الجلسة</strong><small>البيانات الحالية تحفظ النقرات والتنقل والتمرير كسجل أحداث. إعادة بناء الصفحة مثل Clarity تحتاج تفعيل مسجل الجلسات قبل الزيارة.</small></div></div></section><div class="session-detail-section"><div class="subhead"><h3>خط سير الجلسة</h3><span class="count">مرتب زمنيًا</span></div><div id="sessionDetailRows" class="session-timeline-list"><div class="empty">جارٍ تحميل تفاصيل الجلسة...</div></div></div></div>
   </div>
 </div>
 <script>
@@ -413,6 +459,7 @@
   let currentVisits = [], currentTimeline = [], ipRows = [], livePresence = [];
   let trackingEvents = [], trackingEventsLoaded = false, trackingEventsError = null;
   let sessionSummaries = [], sessionSummaryError = null, ipAuditRows = [], currentExclusionIp = null;
+  let activeIpExclusions = [], ipExclusionsSynced = false, ipExclusionsLastSyncedAt = null;
   let selectedAdsCampaignId = 'all', selectedAdsCampaignName = '', activeAdsInsightsTab = 'terms';
   const eventCountsByVisitor = new Map(), eventCountsByIp = new Map();
   const blankEventCounts = () => ({ total:0, phone:0, whatsapp:0, forms:0, pageViews:0, scroll:0, engagement:0, engagementMs:0, buttons:0 });
@@ -492,7 +539,7 @@
     renderSessionRows();
   }
   async function loadIpExclusionAudit(){
-    const {data,error}=await client.from('google_ads_ip_exclusion_audit').select('id,customer_id,scope_type,campaign_id,campaign_name,ip_address,reason,actor_user_id,created_at').eq('site_id',SITE_ID).order('created_at',{ascending:false}).limit(50);
+    const {data,error}=await client.from('google_ads_ip_exclusion_audit').select('id,customer_id,scope_type,campaign_id,campaign_name,ip_address,reason,actor_user_id,action_type,created_at').eq('site_id',SITE_ID).order('created_at',{ascending:false}).limit(50);
     if(error){ipAuditRows=[];if($('ipAuditRows'))$('ipAuditRows').innerHTML=`<tr><td colspan="6" class="empty">تعذر تحميل السجل: ${esc(error.message)}</td></tr>`;return;}
     ipAuditRows=data||[];renderIpAuditRows();
   }
@@ -662,59 +709,118 @@
   function renderIpAuditRows(){
     if(!$('ipAuditRows'))return;
     $('ipAuditCount').textContent=`${fmt(ipAuditRows.length)} عملية`;
-    if(!ipAuditRows.length){$('ipAuditRows').innerHTML='<tr><td colspan="6" class="empty">لا توجد استبعادات مسجلة لهذا الموقع.</td></tr>';return;}
-    $('ipAuditRows').innerHTML=ipAuditRows.map(row=>`<tr><td>${esc(dateFmt(row.created_at))}</td><td class="id">${esc(row.ip_address)}</td><td><span class="pill ${row.scope_type==='ACCOUNT'?'gold':'gray'}">${row.scope_type==='ACCOUNT'?'كل الحساب':'حملة محددة'}</span></td><td>${esc(row.campaign_name||row.campaign_id||'—')}</td><td>${esc(row.reason||'—')}</td><td class="id">${esc(shortId(row.actor_user_id||''))}</td></tr>`).join('');
+    if(!ipAuditRows.length){$('ipAuditRows').innerHTML='<tr><td colspan="6" class="empty">لا توجد عمليات مسجلة.</td></tr>';return;}
+    $('ipAuditRows').innerHTML=ipAuditRows.map(row=>{
+      const removed=(row.action_type||'EXCLUDE')==='REMOVE';
+      return `<tr><td>${esc(dateFmt(row.created_at))}</td><td class="id">${esc(row.ip_address)}</td><td><span class="pill ${removed?'gray':'green'}">${removed?'إلغاء الاستبعاد':'استبعاد'}</span></td><td><span class="pill ${row.scope_type==='ACCOUNT'?'gold':'gray'}">${row.scope_type==='ACCOUNT'?'كل الحساب':'حملة محددة'}</span></td><td>${esc(row.campaign_name||row.campaign_id||'—')}</td><td class="id">${esc(shortId(row.actor_user_id||''))}</td></tr>`;
+    }).join('');
+    if($('ipExclusionSyncStatus'))$('ipExclusionSyncStatus').textContent=ipExclusionsLastSyncedAt?`آخر تحقق ${dateFmt(ipExclusionsLastSyncedAt)}`:'لم تتم المزامنة';
   }
   function setIpExclusionStatus(message,kind=''){
     const node=$('ipExclusionStatus');if(!node)return;node.textContent=message||'';node.classList.toggle('error',kind==='error');node.classList.toggle('success',kind==='success');
   }
-  function auditForIp(ip){return ipAuditRows.filter(row=>normalizedIp(row.ip_address)===normalizedIp(ip));}
+  function activeExclusionsForIp(ip){return activeIpExclusions.filter(row=>normalizedIp(row.ip_address)===normalizedIp(ip));}
   function ipExclusionState(ip){
-    const rows=auditForIp(ip);
+    const rows=activeExclusionsForIp(ip);
+    if(!ipExclusionsSynced)return {label:'تعذر التحقق',account:false,campaigns:[],unknown:true};
     if(rows.some(row=>row.scope_type==='ACCOUNT'))return {label:'مستبعد من الحساب',account:true,campaigns:rows};
-    if(rows.length)return {label:'مستبعد من حملة',account:false,campaigns:rows};
+    if(rows.length)return {label:`مستبعد من ${fmt(rows.length)} حملة`,account:false,campaigns:rows};
     return {label:'غير مستبعد',account:false,campaigns:[]};
   }
+  async function syncGoogleAdsIpExclusions(){
+    ipExclusionsSynced=false;
+    if($('ipExclusionSyncStatus'))$('ipExclusionSyncStatus').textContent='جارٍ التحقق';
+    try{
+      const {data,error}=await client.functions.invoke('google-ads-ip-exclusion',{body:{action:'sync',site_id:SITE_ID}});
+      if(error)throw new Error(await functionErrorMessage(error));
+      if(!data?.success||!Array.isArray(data.exclusions))throw new Error(data?.error||'تعذر قراءة الاستبعادات الفعلية من Google Ads.');
+      activeIpExclusions=data.exclusions;
+      ipExclusionsSynced=true;ipExclusionsLastSyncedAt=new Date().toISOString();
+      if($('ipExclusionSyncStatus'))$('ipExclusionSyncStatus').textContent=`تم التحقق ${dateFmt(ipExclusionsLastSyncedAt)}`;
+      renderIpRows();
+      return true;
+    }catch(error){
+      activeIpExclusions=[];ipExclusionsSynced=false;
+      if($('ipExclusionSyncStatus'))$('ipExclusionSyncStatus').textContent='فشل التحقق';
+      console.warn('Google Ads IP exclusion sync failed:',error);
+      renderIpRows();
+      return false;
+    }
+  }
   function eligibleIpCampaigns(){
-    const existing=auditForIp(currentExclusionIp);
+    const existing=activeExclusionsForIp(currentExclusionIp);
     if(existing.some(row=>row.scope_type==='ACCOUNT'))return [];
     const excluded=new Set(existing.filter(row=>row.scope_type==='CAMPAIGN').map(row=>String(row.campaign_id||'')));
     return (lastGoogleAdsReport?.campaigns||[]).filter(c=>['SEARCH','DISPLAY'].includes(c.channel_type)&&c.channel_sub_type!=='SMART_DISPLAY'&&c.status!=='REMOVED'&&!excluded.has(String(c.campaign_id||'')));
+  }
+  function renderIpExclusionManager(){
+    if(!currentExclusionIp)return;
+    const rules=activeExclusionsForIp(currentExclusionIp);
+    const accountRule=rules.find(row=>row.scope_type==='ACCOUNT');
+    $('ipActiveExclusions').innerHTML=rules.length?rules.map(rule=>{
+      const account=rule.scope_type==='ACCOUNT';
+      const scope=account?'كل حساب Google Ads':`حملة: ${esc(rule.campaign_name||rule.campaign_id||'—')}`;
+      return `<article class="ip-active-rule"><div><strong><span class="pill green">مستبعد حاليًا</span> ${account?'استبعاد على مستوى الحساب':'استبعاد على مستوى الحملة'}</strong><small>${scope}</small></div><button class="btn small" type="button" data-remove-ip-exclusion data-scope="${esc(rule.scope_type)}" data-campaign-id="${esc(rule.campaign_id||'')}">إلغاء الاستبعاد</button></article>`;
+    }).join(''):'<div class="empty" style="padding:8px">هذا العنوان غير مستبعد حاليًا في Google Ads.</div>';
+    $('ipAddExclusionPanel').classList.toggle('hide',!!accountRule);
+    if(accountRule){$('applyIpExclusion').disabled=true;return;}
+    if($('ipExclusionScope').value==='ACCOUNT')$('ipExclusionScope').value='CAMPAIGN';
+    $('ipCampaignWrap').classList.remove('hide');
+    $('applyIpExclusion').disabled=!ipExclusionsSynced||!$('ipExclusionCampaign').value;
   }
   async function populateIpCampaigns(){
     const select=$('ipExclusionCampaign');
     if(!lastGoogleAdsReport){await loadGoogleAdsCampaignReport();}
     const campaigns=eligibleIpCampaigns();
-    select.innerHTML=campaigns.length?campaigns.map(c=>`<option value="${esc(c.campaign_id)}">${esc(c.name)} · ${esc(reportChannelLabel(c.channel_type))} · ${esc(c.status==='ENABLED'?'مفعّلة':'متوقفة')}</option>`).join(''):'<option value="">لا توجد حملات متاحة للاستبعاد</option>';
+    select.innerHTML=campaigns.length?campaigns.map(c=>`<option value="${esc(c.campaign_id)}">${esc(c.name)} · ${esc(reportChannelLabel(c.channel_type))}</option>`).join(''):'<option value="">لا توجد حملات متاحة</option>';
     const accountScope=$('ipExclusionScope').value==='ACCOUNT';
-    $('applyIpExclusion').disabled=accountScope?auditForIp(currentExclusionIp).some(row=>row.scope_type==='ACCOUNT'):!campaigns.length;
+    const accountAlready=activeExclusionsForIp(currentExclusionIp).some(row=>row.scope_type==='ACCOUNT');
+    $('applyIpExclusion').disabled=!ipExclusionsSynced||accountAlready||(accountScope?false:!campaigns.length);
+    renderIpExclusionManager();
   }
   async function openIpExclusionModal(ip){
     currentExclusionIp=String(ip||'').replace(/\/(32|128)$/,'');
     $('ipExclusionAddress').textContent=currentExclusionIp;
     $('ipExclusionScope').value='CAMPAIGN';$('ipCampaignWrap').classList.remove('hide');
-    setIpExclusionStatus('');$('applyIpExclusion').disabled=true;
     $('ipExclusionModal').classList.remove('hide');
+    $('ipActiveExclusions').innerHTML='<div class="empty">جارٍ التحقق من Google Ads...</div>';
+    $('applyIpExclusion').disabled=true;setIpExclusionStatus('');
+    const synced=await syncGoogleAdsIpExclusions();
+    if(!synced){$('ipActiveExclusions').innerHTML='<div class="empty">تعذر التحقق من الحالة الحالية. حدّث الاتصال ثم أعد المحاولة.</div>';setIpExclusionStatus('تعذر الاتصال بـ Google Ads للتحقق من الحالة.','error');return;}
     await populateIpCampaigns();
   }
   async function applyIpExclusion(){
     const button=$('applyIpExclusion');
-    if(!currentExclusionIp)return;
+    if(!currentExclusionIp||!ipExclusionsSynced)return;
     const scope=$('ipExclusionScope').value;
     const campaignId=$('ipExclusionCampaign').value;
     if(scope==='CAMPAIGN'&&!campaignId){setIpExclusionStatus('اختر حملة أولًا.','error');return;}
-    if(scope==='ACCOUNT'&&auditForIp(currentExclusionIp).some(row=>row.scope_type==='ACCOUNT')){setIpExclusionStatus('هذا العنوان مستبعد بالفعل من الحساب.','error');return;}
+    if(activeExclusionsForIp(currentExclusionIp).some(row=>row.scope_type==='ACCOUNT')){setIpExclusionStatus('العنوان مستبعد على مستوى الحساب بالفعل.','error');return;}
     button.disabled=true;setIpExclusionStatus('جارٍ تنفيذ الاستبعاد...');
     try{
-      const body={site_id:SITE_ID,ip_address:currentExclusionIp,scope_type:scope,confirmation:true,reason:null};
+      const body={action:'exclude',site_id:SITE_ID,ip_address:currentExclusionIp,scope_type:scope,confirmation:true,reason:null};
       if(scope==='CAMPAIGN')body.campaign_id=campaignId;
       const {data,error}=await client.functions.invoke('google-ads-ip-exclusion',{body});
       if(error)throw new Error(await functionErrorMessage(error));
       if(!data?.success)throw new Error(data?.error||'لم يؤكد Google Ads تنفيذ الاستبعاد.');
-      setIpExclusionStatus('تم الاستبعاد بنجاح.','success');
-      await loadIpExclusionAudit();renderIpRows();
-      setTimeout(()=>{$('ipExclusionModal').classList.add('hide');currentExclusionIp=null;},850);
+      setIpExclusionStatus('تم الاستبعاد.','success');
+      await Promise.all([syncGoogleAdsIpExclusions(),loadIpExclusionAudit()]);
+      renderIpRows();await populateIpCampaigns();
     }catch(error){setIpExclusionStatus(error instanceof Error?error.message:'تعذر تنفيذ الاستبعاد.','error');button.disabled=false;}
+  }
+  async function removeIpExclusion(scopeType,campaignId){
+    if(!currentExclusionIp)return;
+    setIpExclusionStatus('جارٍ إلغاء الاستبعاد...');
+    const ruleButton=$('ipActiveExclusions').querySelector(`[data-remove-ip-exclusion][data-scope="${scopeType}"][data-campaign-id="${campaignId||''}"]`);
+    if(ruleButton)ruleButton.disabled=true;
+    try{
+      const {data,error}=await client.functions.invoke('google-ads-ip-exclusion',{body:{action:'remove',site_id:SITE_ID,ip_address:currentExclusionIp,scope_type:scopeType,campaign_id:campaignId||null,confirmation:true}});
+      if(error)throw new Error(await functionErrorMessage(error));
+      if(!data?.success)throw new Error(data?.error||'لم يؤكد Google Ads إلغاء الاستبعاد.');
+      setIpExclusionStatus('تم إلغاء الاستبعاد.','success');
+      await Promise.all([syncGoogleAdsIpExclusions(),loadIpExclusionAudit()]);
+      renderIpRows();await populateIpCampaigns();
+    }catch(error){setIpExclusionStatus(error instanceof Error?error.message:'تعذر إلغاء الاستبعاد.','error');if(ruleButton)ruleButton.disabled=false;}
   }
 
   async function openSessionDetail(visitorId,sessionId){
@@ -786,7 +892,8 @@
       client.from('ip_activity_summary').select('*').order('visit_count',{ascending:false}).limit(500),
       loadTrackingEvents(),
       loadSessionSummaries(),
-      loadIpExclusionAudit()
+      loadIpExclusionAudit(),
+      syncGoogleAdsIpExclusions()
     ]);
     $('refresh').classList.remove('loading');
     if(profileResult.error){
@@ -877,9 +984,9 @@
     $('ipRows').innerHTML=ipRows.map(x=>{
       const geo=[...(x.countries||[]),...(x.cities||[])].filter(Boolean).join(' / ')||'غير متاح';
       const exclusion=ipExclusionState(x.ip_address);
-      const stateClass=exclusion.account?'green':exclusion.campaigns.length?'gold':'gray';
-      const actionLabel=exclusion.account?'مستبعد':exclusion.campaigns.length?'استبعاد من حملة أخرى':'استبعاد';
-      return `<tr><td class="id">${esc(x.ip_address)}</td><td>${fmt(x.visit_count)}</td><td>${fmt(x.visitor_count)}</td><td>${fmt(x.session_count)}</td><td>${fmt(x.ad_visit_count)}</td><td>${fmt(ipPhoneCountFor(x))}</td><td>${fmt(ipWhatsappCountFor(x))}</td><td>${esc(geo)}</td><td>${esc(dateFmt(x.last_seen_at))}</td><td><span class="pill ${stateClass}">${esc(exclusion.label)}</span><button class="btn small" data-copy-ip-summary="${esc(x.ip_address)}">نسخ</button></td><td>${exclusion.account?'<span class="count">تم الاستبعاد</span>':`<button class="btn small ip-action-btn" type="button" data-open-ip-exclusion="${esc(x.ip_address)}">${actionLabel}</button>`}</td></tr>`;
+      const stateClass=exclusion.unknown?'gray':(exclusion.account||exclusion.campaigns.length)?'green':'gray';
+      const actionLabel=exclusion.unknown?'إعادة التحقق':(exclusion.account||exclusion.campaigns.length)?'إدارة الاستبعاد':'استبعاد';
+      return `<tr><td class="id">${esc(x.ip_address)}</td><td>${fmt(x.visit_count)}</td><td>${fmt(x.visitor_count)}</td><td>${fmt(x.session_count)}</td><td>${fmt(x.ad_visit_count)}</td><td>${fmt(ipPhoneCountFor(x))}</td><td>${fmt(ipWhatsappCountFor(x))}</td><td>${esc(geo)}</td><td>${esc(dateFmt(x.last_seen_at))}</td><td><span class="pill ${stateClass}">${esc(exclusion.label)}</span><button class="btn small" data-copy-ip-summary="${esc(x.ip_address)}">نسخ</button></td><td><button class="btn small ip-action-btn" type="button" data-manage-ip-exclusion="${esc(x.ip_address)}">${actionLabel}</button></td></tr>`;
     }).join('');
     document.querySelectorAll('[data-copy-ip-summary]').forEach(btn=>btn.addEventListener('click',()=>clip(btn.dataset.copyIpSummary)));
   }
@@ -897,14 +1004,20 @@
     const reasons=Array.isArray(p.risk_reasons)?p.risk_reasons:[];
     $('detailGrid').insertAdjacentHTML('beforeend',`<div class="mini" style="grid-column:1/-1"><span>أسباب المراجعة الآلية (مؤشرات وليست إثباتًا)</span><b>${esc(reasons.length?reasons.join(' · '):'لا توجد مؤشرات مراجعة حالية')}</b></div>`);
     const ips=Array.isArray(p.ip_addresses)?p.ip_addresses:[];
-    $('ipList').innerHTML=ips.length?ips.map(ip=>`<span class="ip-chip">${esc(ip)} <button class="btn small" data-copy-ip="${esc(ip)}">نسخ</button></span>`).join(''):'<div class="empty">لا توجد عناوين IP مسجلة.</div>';
+    $('ipList').innerHTML=ips.length?ips.map(ip=>{
+      const state=ipExclusionState(ip),excluded=state.account||state.campaigns.length;
+      const label=state.unknown?'إعادة التحقق':excluded?'إلغاء الاستبعاد':'استبعاد';
+      return `<span class="ip-chip"><span class="ip-chip-value">${esc(ip)}</span><button class="btn small" data-copy-ip="${esc(ip)}">نسخ</button><button class="btn small ${excluded?'':'primary'}" data-manage-ip-exclusion="${esc(ip)}">${label}</button></span>`;
+    }).join(''):'<div class="empty">لا توجد عناوين IP مسجلة.</div>';
     document.querySelectorAll('[data-copy-ip]').forEach(btn=>btn.addEventListener('click',e=>{e.stopPropagation();clip(btn.dataset.copyIp);}));
+    $('ipList').querySelectorAll('[data-manage-ip-exclusion]').forEach(btn=>btn.addEventListener('click',e=>{e.stopPropagation();openIpExclusionModal(btn.dataset.manageIpExclusion);}));
   }
   async function openVisitor(visitorId){
     const p=profiles.find(x=>x.visitor_id===visitorId);if(!p)return;
     switchDashboardPage('visitors');selectedVisitorId=visitorId;
     $('detail').classList.remove('hide');$('visitorDetailBackdrop').classList.add('show');
     document.body.classList.add('visitor-drawer-open');
+    await syncGoogleAdsIpExclusions();
     renderDetail(p);setPageTab('visitsPane');
     visitsOffset=0;timelineOffset=0;visitsTotal=null;timelineTotal=null;currentVisits=[];currentTimeline=[];
     $('visitList').innerHTML='<div class="empty">جارٍ تحميل الزيارات...</div>';
@@ -960,11 +1073,12 @@
   }
   function setGoogleAdsStatus(message, kind=''){
     const node=$('googleAdsStatus');
-    node.textContent=kind==='error'?(message||'تعذر الاتصال بحساب Google Ads'):kind==='loading'?'جارٍ التحديث':kind==='success'?'متصل':' ';
-    node.title=message||'';
     node.classList.toggle('error',kind==='error');
     node.classList.toggle('success',kind==='success');
     node.classList.toggle('loading',kind==='loading');
+    node.title=message||'';
+    node.innerHTML=kind==='error'?`<span class="sync-dot"></span><span>${esc(message||'تعذر الاتصال بحساب Google Ads')}</span>`:kind?'<span class="sync-dot"></span>':'';
+    node.setAttribute('aria-label',message||'حالة اتصال Google Ads');
   }
   async function functionErrorMessage(error){
     let message=error?.message||'تعذر تنفيذ طلب Google Ads.';
@@ -1214,7 +1328,7 @@
   }
 
   $('connectGoogleAds').addEventListener('click',connectGoogleAds);
-  $('refreshGoogleAds').addEventListener('click',loadGoogleAdsConnections);
+  $('refreshGoogleAds').addEventListener('click',async()=>{await loadGoogleAdsConnections();await syncGoogleAdsIpExclusions();});
   $('refreshGoogleAdsReport').addEventListener('click',loadGoogleAdsCampaignReport);
   $('gadsCampaignSearch').addEventListener('input',filterCampaignRows);
   $('gadsCampaignStatusFilter').addEventListener('change',filterCampaignRows);
@@ -1265,17 +1379,22 @@
   });
   document.querySelectorAll('[data-close-session-modal]').forEach(node=>node.addEventListener('click',()=>$('sessionDetailModal').classList.add('hide')));
   $('ipRows').addEventListener('click',event=>{
-    const button=event.target instanceof Element?event.target.closest('[data-open-ip-exclusion]'):null;
-    if(button)openIpExclusionModal(button.getAttribute('data-open-ip-exclusion'));
+    const button=event.target instanceof Element?event.target.closest('[data-manage-ip-exclusion]'):null;
+    if(button)openIpExclusionModal(button.getAttribute('data-manage-ip-exclusion'));
   });
+  $('ipActiveExclusions').addEventListener('click',event=>{
+    const button=event.target instanceof Element?event.target.closest('[data-remove-ip-exclusion]'):null;
+    if(button)removeIpExclusion(button.dataset.scope,button.dataset.campaignId||null);
+  });
+  $('refreshIpExclusions').addEventListener('click',async()=>{await syncGoogleAdsIpExclusions();await loadIpExclusionAudit();});
   $('ipExclusionScope').addEventListener('change',()=>{
     const account=$('ipExclusionScope').value==='ACCOUNT';
     $('ipCampaignWrap').classList.toggle('hide',account);
-    const alreadyExcluded=account&&auditForIp(currentExclusionIp).some(row=>row.scope_type==='ACCOUNT');
-    $('applyIpExclusion').disabled=alreadyExcluded||(!account&&!$('ipExclusionCampaign').value);
+    const alreadyExcluded=activeExclusionsForIp(currentExclusionIp).some(row=>row.scope_type==='ACCOUNT');
+    $('applyIpExclusion').disabled=!ipExclusionsSynced||alreadyExcluded||(!account&&!$('ipExclusionCampaign').value);
   });
   $('ipExclusionCampaign').addEventListener('change',()=>{
-    $('applyIpExclusion').disabled=!$('ipExclusionCampaign').value;
+    $('applyIpExclusion').disabled=!ipExclusionsSynced||activeExclusionsForIp(currentExclusionIp).some(row=>row.scope_type==='ACCOUNT')||!$('ipExclusionCampaign').value;
   });
   $('applyIpExclusion').addEventListener('click',applyIpExclusion);
   document.querySelectorAll('[data-close-ip-modal]').forEach(node=>node.addEventListener('click',()=>{$('ipExclusionModal').classList.add('hide');currentExclusionIp=null;}));
