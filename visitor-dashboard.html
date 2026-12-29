@@ -479,6 +479,38 @@
   @media(max-width:1000px){.ai-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ai-visitor-grid{grid-template-columns:1fr}.ai-method-grid{grid-template-columns:1fr}}
   @media(max-width:700px){.ai-panel-head{display:grid}.ai-list-controls{display:grid;grid-template-columns:1fr;width:100%;min-width:0}.ai-list-controls select{width:100%}.ai-mode-notice{padding:12px}.ai-score-pair{gap:6px}.detail-ai-assessment{grid-template-columns:1fr}.detail-ai-reasons,.detail-ai-coverage{grid-column:auto}.visitor-review-form{grid-template-columns:1fr}.visitor-review-actions{grid-column:auto}}
   @media(max-width:420px){.ai-stat-grid{gap:7px}.ai-stat-card{padding:11px}.ai-stat-card strong{font-size:22px}.ai-visitor-card{padding:11px}.ai-visitor-head{display:grid}.ai-visitor-badges{justify-content:flex-start}}
+
+/* NEXORA Conversion Intelligence V1 */
+.conversion-stat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin:14px 0 16px}
+.conversion-stat{position:relative;min-width:0;padding:16px;border:1px solid #2a405e;border-radius:14px;background:linear-gradient(145deg,#13243a,#0d192b);overflow:hidden}
+.conversion-stat:after{content:"";position:absolute;inset:0 0 auto;height:2px;background:var(--conversion-accent,#4d9bd5);opacity:.9}
+.conversion-stat small{display:block;color:#96acc6;font-size:10px;line-height:1.5}
+.conversion-stat strong{display:block;margin-top:7px;font-size:25px;line-height:1.25;color:#f2f7ff;font-variant-numeric:tabular-nums}
+.conversion-stat span{display:block;margin-top:5px;color:#849ab5;font-size:9px;line-height:1.6}
+.conversion-layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.85fr);gap:13px;margin-bottom:14px}
+.conversion-panel{min-width:0}
+.conversion-panel .panel-head{align-items:center}
+.conversion-event-list,.conversion-lead-list{display:grid;gap:9px;padding:12px}
+.conversion-event-card,.conversion-lead-card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px;border:1px solid #293f5d;border-radius:12px;background:#0d192a;min-width:0}
+.conversion-event-main,.conversion-lead-main{min-width:0;display:grid;gap:5px}
+.conversion-event-top{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.conversion-event-top strong,.conversion-lead-main strong{font-size:11px;line-height:1.5;color:#e8f1fc;overflow-wrap:anywhere}
+.conversion-event-main small,.conversion-lead-main small{font-size:9px;color:#8299b6;line-height:1.6;overflow-wrap:anywhere}
+.conversion-event-meta{display:flex;gap:7px;align-items:center;flex-wrap:wrap;color:#9bb0ca;font-size:9px}
+.conversion-event-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+.conversion-source-pill{display:inline-flex;align-items:center;gap:5px;border:1px solid #2b4764;border-radius:999px;padding:4px 7px;background:#11243a;color:#a9c7e7;font-size:8px;max-width:100%;overflow-wrap:anywhere}
+.conversion-legend{display:flex;gap:8px;flex-wrap:wrap;padding:0 13px 12px;color:#859bb6;font-size:9px;line-height:1.6}
+.conversion-empty{padding:23px 14px;text-align:center;color:#8ca2bd;font-size:10px;line-height:1.8}
+.conversion-disclaimer{margin:0 13px 13px;padding:10px 12px;border:1px solid #344c69;border-radius:10px;background:#101e31;color:#a8bad0;font-size:9px;line-height:1.8}
+.conversion-progress{display:flex;align-items:center;gap:8px;color:#a8bad0;font-size:9px}
+.conversion-progress i{display:block;width:7px;height:7px;border-radius:50%;background:#43c89b;box-shadow:0 0 0 3px #43c89b20}
+.conversion-counts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px}
+.conversion-count-item{padding:11px;border:1px solid #273d59;border-radius:10px;background:#0c1829;min-width:0}
+.conversion-count-item small{display:block;color:#8ca3bd;font-size:9px}
+.conversion-count-item b{display:block;color:#e4effb;font-size:18px;margin-top:5px;font-variant-numeric:tabular-nums}
+@media(max-width:980px){.conversion-layout{grid-template-columns:1fr}}
+@media(max-width:680px){.conversion-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.conversion-stat{padding:12px}.conversion-stat strong{font-size:21px}.conversion-event-card,.conversion-lead-card{grid-template-columns:1fr}.conversion-event-actions{justify-content:flex-start}.conversion-counts{grid-template-columns:1fr 1fr}}
+
 </style>
   <link rel="stylesheet" href="/nexora-theme.css">
 </head>
@@ -550,6 +582,7 @@
         <button class="nav-item" type="button" data-page-link="ai-intelligence"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 6v5.5c0 4.8-3.1 7.8-8 9.5-4.9-1.7-8-4.7-8-9.5V6l8-3Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg></span><span class="nav-copy"><b>ذكاء الزيارات</b><small>خطورة النشاط واهتمام العميل</small></span><span class="nav-badge" id="navAiRiskCount">—</span></button>
         <button class="nav-item" type="button" data-page-link="sessions"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.2"/><path d="M12 7v5l3.2 2"/></svg></span><span class="nav-copy"><b>الجلسات</b><small>المدة ومسار التصفح</small></span><span class="nav-badge" id="navSessionCount">—</span></button>
         <button class="nav-item" type="button" data-page-link="activity"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h3l2.2-6 4.1 12 2.4-7 1.3 3H21"/></svg></span><span class="nav-copy"><b>النشاط والأحداث</b><small>التفاعلات والتحركات</small></span><span class="nav-badge" id="navEventCount">—</span></button>
+        <button class="nav-item" type="button" data-page-link="conversions"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18V9m8 9V5m8 13v-6"/><path d="m3 6 5-3 5 4 7-5"/></svg></span><span class="nav-copy"><b>التحويلات والعملاء</b><small>إشارات التواصل وجودة العملاء</small></span><span class="nav-badge" id="navConversionCount">—</span></button>
       </nav>
       <div class="nav-caption">جودة الزيارات</div>
       <nav class="side-nav">
@@ -609,6 +642,7 @@
           <button class="quick-card" type="button" data-page-go="activity"><span class="quick-icon green">≋</span><span><b>النشاط والأحداث</b><small>الاتصال والواتساب والنماذج</small></span><i>←</i></button>
           <button class="quick-card" type="button" data-page-go="ip-review"><span class="quick-icon amber">⌕</span><span><b>جودة الزيارات</b><small>مراجعة عناوين IP</small></span><i>←</i></button>
           <button class="quick-card" type="button" data-page-go="ai-intelligence"><span class="quick-icon violet">✧</span><span><b>ذكاء الزيارات</b><small>خطورة النشاط واهتمام العملاء</small></span><i>←</i></button>
+          <button class="quick-card" type="button" data-page-go="conversions"><span class="quick-icon green">↗</span><span><b>التحويلات والعملاء</b><small>إشارات التواصل ونتائج العملاء</small></span><i>←</i></button>
         </div>
       </section>
 
@@ -816,11 +850,28 @@
       <section class="dashboard-page" id="page-activity" data-page="activity">
         <div class="page-intro"><div><span class="eyebrow">السلوك</span><h3>النشاط والأحداث</h3><p>كل التفاعلات المسجلة على الموقع.</p></div><span class="page-context-pill" id="activityPageCount">— حدث</span></div>
         <section class="panel activity-panel">
-          <div class="panel-head activity-head"><div><h2>سجل التفاعلات</h2><span class="count">المصدر: visit_events وسجل النشاط</span></div><div class="activity-controls"><input id="eventSearch" class="filter" placeholder="ابحث بالزائر أو IP..." aria-label="البحث في الأحداث"><select id="eventTypeFilter" class="filter" aria-label="نوع الحدث"><option value="all">كل الأحداث</option><option value="phone_click">ضغطات الاتصال</option><option value="whatsapp_click">ضغطات واتساب</option><option value="lead_form_submit_attempt">محاولات النماذج</option><option value="page_view">مشاهدات الصفحات</option><option value="scroll_depth">عمق التمرير</option><option value="page_engagement">مدة التفاعل</option><option value="button_click">ضغطات الأزرار</option><option value="other">أحداث أخرى</option></select></div></div>
+          <div class="panel-head activity-head"><div><h2>سجل التفاعلات</h2><span class="count">المصدر: visit_events وسجل النشاط</span></div><div class="activity-controls"><input id="eventSearch" class="filter" placeholder="ابحث بالزائر أو IP..." aria-label="البحث في الأحداث"><select id="eventTypeFilter" class="filter" aria-label="نوع الحدث"><option value="all">كل الأحداث</option><option value="phone_click">ضغطات الاتصال</option><option value="whatsapp_click">ضغطات واتساب</option><option value="lead_form_submit_attempt">محاولات النماذج</option><option value="lead_form_response_received">استجابات النماذج</option><option value="page_view">مشاهدات الصفحات</option><option value="scroll_depth">عمق التمرير</option><option value="page_engagement">مدة التفاعل</option><option value="button_click">ضغطات الأزرار</option><option value="other">أحداث أخرى</option></select></div></div>
           <div class="activity-summary" id="activitySummary"></div>
           <div id="activityRows" class="activity-cards"><div class="empty">جارٍ تحميل الأحداث...</div></div>
           <div class="activity-foot"><span id="activityRowsCount" class="count">—</span><span class="count">الضغطات لا تعني مكالمات أو رسائل مؤكدة.</span></div>
         </section>
+      </section>
+
+      <section class="dashboard-page" id="page-conversions" data-page="conversions">
+        <div class="page-intro"><div><span class="eyebrow">NEXORA CONVERSION INTELLIGENCE</span><h3>التحويلات والعملاء</h3><p>قياس إشارات التواصل وربطها بملف الزائر ومصدر الزيارة ونتائج المراجعة البشرية.</p></div><span class="page-context-pill">البيانات حسب الفلاتر العامة</span></div>
+        <div class="ai-mode-notice"><span class="ai-mode-icon">↗</span><div><strong>فرّق بين إشارة التواصل والتحويل المؤكد</strong><p>ضغط الاتصال لا يثبت حدوث مكالمة، وضغط واتساب لا يثبت إرسال رسالة. استجابة النموذج تعني وصول رد إلى إطار النموذج، وليست وحدها إثباتًا أن الطلب أصبح عميلًا. العميل الفعلي يُحسب من التصنيف البشري المؤكد داخل ملف الزائر.</p></div></div>
+        <section class="conversion-stat-grid">
+          <article class="conversion-stat" style="--conversion-accent:#6ba9ee"><small>ضغطات اتصال</small><strong id="convPhoneCount">—</strong><span id="convPhoneVisitors">— زائرًا مميزًا</span></article>
+          <article class="conversion-stat" style="--conversion-accent:#45c9a0"><small>ضغطات واتساب</small><strong id="convWhatsappCount">—</strong><span id="convWhatsappVisitors">— زائرًا مميزًا</span></article>
+          <article class="conversion-stat" style="--conversion-accent:#e7b95f"><small>محاولات إرسال النموذج</small><strong id="convFormAttempts">—</strong><span>محاولات إرسال مسجلة</span></article>
+          <article class="conversion-stat" style="--conversion-accent:#7b9df5"><small>استجابات النموذج</small><strong id="convFormResponses">—</strong><span>رد وصل إلى إطار النموذج</span></article>
+          <article class="conversion-stat" style="--conversion-accent:#b18bea"><small>عملاء محتملون مؤكدون</small><strong id="convQualifiedLeads">—</strong><span>آخر تصنيف بشري للزائر</span></article>
+          <article class="conversion-stat" style="--conversion-accent:#43c89b"><small>عملاء فعليون مؤكدون</small><strong id="convConvertedCustomers">—</strong><span>تم تأكيد إتمام الخدمة يدويًا</span></article>
+        </section>
+        <div class="conversion-layout">
+          <section class="panel conversion-panel"><div class="panel-head"><div><h2>أحدث إشارات التواصل</h2><span class="count">اضغط على ملف الزائر لمراجعة الرحلة كاملة</span></div><span class="count" id="conversionEventCount">—</span></div><div id="conversionEvents" class="conversion-event-list"><div class="conversion-empty">جارٍ تحميل إشارات التواصل...</div></div><div class="conversion-disclaimer">مهم: هذه أحداث نية تواصل أو إرسال نموذج. لا نعتبرها مكالمة ناجحة أو محادثة واتساب أو عقد خدمة إلا بعد التحقق البشري.</div></section>
+          <section class="panel conversion-panel"><div class="panel-head"><div><h2>نتائج العملاء المؤكدة</h2><span class="count">من آخر مراجعة بشرية لكل زائر</span></div><span class="count" id="conversionLeadCount">—</span></div><div id="conversionLeadCounts" class="conversion-counts"></div><div id="conversionLeadRows" class="conversion-lead-list"><div class="conversion-empty">جارٍ تحميل نتائج المراجعة...</div></div></section>
+        </div>
       </section>
 
       <section class="dashboard-page" id="page-ip-review" data-page="ip-review">
@@ -1136,6 +1187,7 @@
     trackingEventsLoaded=true;
     renderActivityEvents();
     renderTrafficIntelligence();
+    renderConversionIntelligence();
   }
   async function fetchPagedRows(table,select,filter){
     const result=[];const pageSize=1000;let offset=0;
@@ -1162,7 +1214,7 @@
     }catch(error){rawError=error;}
     try{
       const timelineRows=await fetchPagedRows('visitor_activity_timeline','*',query=>addGlobalDateFilter(query,'created_at'));
-      const allowed=new Set(['page_view','phone_click','whatsapp_click','section_navigation','internal_link_click','external_link_click','lead_form_submit_attempt','scroll_depth','page_engagement','button_click']);
+      const allowed=new Set(['page_view','phone_click','whatsapp_click','section_navigation','internal_link_click','external_link_click','lead_form_submit_attempt','lead_form_response_received','scroll_depth','page_engagement','button_click']);
       const eventRows=timelineRows.filter(row=>row.activity_type!=='visit'&&allowed.has(row.event_name)&&(
         (selectedAdsCampaignId==='all'&&selectedTrafficFilter==='all')||!!row.session_id&&scopedSessionIds.has(String(row.session_id))
       )).map(row=>({...row,target_label:row.target_label||row.details?.target_label||null,target_key:row.target_key||row.details?.target_key||null,engagement_ms:row.engagement_ms||row.details?.engagement_ms||null}));
@@ -1274,7 +1326,7 @@
       utmContent:v.utm_content||null
     };
   }
-  function eventLabel(name){return ({page_visit:"زيارة صفحة",page_view:"مشاهدة صفحة",phone_click:"ضغط اتصال",whatsapp_click:"ضغط واتساب",section_navigation:"تنقل لقسم",internal_link_click:"ضغط رابط داخلي",external_link_click:"ضغط رابط خارجي",lead_form_submit_attempt:"محاولة إرسال نموذج",scroll_depth:"عمق التمرير",page_engagement:"وقت التفاعل",button_click:"ضغط زر"})[name]||name||"نشاط";}
+  function eventLabel(name){return ({page_visit:"زيارة صفحة",page_view:"مشاهدة صفحة",phone_click:"ضغط اتصال",whatsapp_click:"ضغط واتساب",section_navigation:"تنقل لقسم",internal_link_click:"ضغط رابط داخلي",external_link_click:"ضغط رابط خارجي",lead_form_submit_attempt:"محاولة إرسال نموذج",lead_form_response_received:"استجابة نموذج",scroll_depth:"عمق التمرير",page_engagement:"وقت التفاعل",button_click:"ضغط زر"})[name]||name||"نشاط";}
 
   const DASHBOARD_PAGES = {
     overview: ['نظرة عامة','ملخص أداء مساحة العمل.'],
@@ -1283,6 +1335,7 @@
     'ai-intelligence': ['ذكاء الزيارات','الخطورة السلوكية واهتمام العميل المحتمل.'],
     sessions: ['الجلسات','توقيت الجلسات ووقت التفاعل ومسار التصفح.'],
     activity: ['النشاط والأحداث','الأزرار والتفاعلات المسجلة بالترتيب الزمني.'],
+    conversions: ['التحويلات والعملاء','إشارات التواصل ونتائج العملاء المؤكدة ومصدر الزيارة.'],
     'ip-review': ['جودة الزيارات','مراجعة IP وإدارة الاستبعادات يدويًا.']
   };
   function switchDashboardPage(page, updateUrl=true){
@@ -1299,6 +1352,7 @@
     if(updateUrl && location.hash !== '#'+page) history.pushState({},'',location.pathname+location.search+'#'+page);
     if(page==='activity') renderActivityEvents();
     if(page==='ai-intelligence') renderTrafficIntelligence();
+    if(page==='conversions') renderConversionIntelligence();
     if(page==='sessions') renderSessionRows();
     if(page==='ip-review') renderIpAuditRows();
     if(page==='google-ads'&&!lastGoogleAdsInsights)void loadGoogleAdsSearchInsights();
@@ -1309,7 +1363,7 @@
   function eventGroupLabel(name){
     if(name==='phone_click')return 'اتصال';
     if(name==='whatsapp_click')return 'واتساب';
-    if(name==='lead_form_submit_attempt')return 'نموذج';
+    if(name==='lead_form_submit_attempt'||name==='lead_form_response_received')return 'نموذج';
     if(name==='page_view')return 'مشاهدة';
     if(name==='scroll_depth')return 'تمرير';
     if(name==='page_engagement')return 'تفاعل';
@@ -1320,7 +1374,7 @@
     if(!$('activityRows'))return;
     const q=($('eventSearch')?.value||'').trim().toLowerCase();
     const type=$('eventTypeFilter')?.value||'all';
-    const allowed=['phone_click','whatsapp_click','lead_form_submit_attempt','page_view','scroll_depth','page_engagement','button_click'];
+    const allowed=['phone_click','whatsapp_click','lead_form_submit_attempt','lead_form_response_received','page_view','scroll_depth','page_engagement','button_click'];
     const filtered=trackingEvents.filter(event=>{
       const matchesType=type==='all'||(type==='other'?!allowed.includes(event.event_name):event.event_name===type);
       const haystack=[event.visitor_id,event.ip_address,event.event_name,event.target_type,event.target_label,event.target_key,event.activity_type].join(' ').toLowerCase();
@@ -1329,13 +1383,13 @@
     $('activityRowsCount').textContent=`عرض ${fmt(filtered.length)} من ${fmt(trackingEvents.length)} حدث`;
     $('activityPageCount').textContent=`${fmt(trackingEvents.length)} حدث`;
     $('navEventCount').textContent=fmt(trackingEvents.length);
-    const counts={phone:trackingEvents.filter(e=>e.event_name==='phone_click').length,whatsapp:trackingEvents.filter(e=>e.event_name==='whatsapp_click').length,forms:trackingEvents.filter(e=>e.event_name==='lead_form_submit_attempt').length};
-    $('activitySummary').innerHTML=`<span class="pill">${fmt(trackingEvents.length)} إجمالي الأحداث</span><span class="pill green">${fmt(counts.phone)} ضغطات اتصال</span><span class="pill green">${fmt(counts.whatsapp)} ضغطات واتساب</span><span class="pill gold">${fmt(counts.forms)} محاولات نماذج</span>`;
+    const counts={phone:trackingEvents.filter(e=>e.event_name==='phone_click').length,whatsapp:trackingEvents.filter(e=>e.event_name==='whatsapp_click').length,forms:trackingEvents.filter(e=>e.event_name==='lead_form_submit_attempt').length,responses:trackingEvents.filter(e=>e.event_name==='lead_form_response_received').length};
+    $('activitySummary').innerHTML=`<span class="pill">${fmt(trackingEvents.length)} إجمالي الأحداث</span><span class="pill green">${fmt(counts.phone)} ضغطات اتصال</span><span class="pill green">${fmt(counts.whatsapp)} ضغطات واتساب</span><span class="pill gold">${fmt(counts.forms)} محاولات نماذج</span><span class="pill">${fmt(counts.responses)} استجابات نماذج</span>`;
     if(!trackingEventsLoaded && trackingEventsError){$('activityRows').innerHTML=`<div class="empty">${esc(trackingEventsError)}</div>`;return;}
     if(!filtered.length){$('activityRows').innerHTML='<div class="empty">لا توجد أحداث مطابقة للبحث أو الفلتر.</div>';return;}
     $('activityRows').innerHTML=filtered.map(event=>{
       const visitor=event.visitor_id||'';
-      const typeClass=event.event_name==='phone_click'||event.event_name==='whatsapp_click'?'green':event.event_name==='lead_form_submit_attempt'?'gold':'gray';
+      const typeClass=event.event_name==='phone_click'||event.event_name==='whatsapp_click'?'green':(['lead_form_submit_attempt','lead_form_response_received'].includes(event.event_name))?'gold':'gray';
       const target=event.target_label||event.target_path||event.target_key||'—';
       return `<article class="activity-card"><div class="activity-card-head"><span class="pill ${typeClass}">${esc(eventLabel(event.event_name))}</span><time>${esc(dateFmt(event.created_at))}</time></div><strong class="activity-card-target">${esc(target)}</strong><div class="activity-card-meta"><span>${esc(targetTypeLabel(event.target_type))}</span><span>${esc(eventGroupLabel(event.event_name))}</span>${event.ip_address?`<span class="id">${esc(event.ip_address)}</span>`:''}</div><div class="activity-card-foot"><span class="id">${esc(shortId(visitor||''))}</span>${visitor?`<button class="btn small" type="button" data-open-event-visitor="${esc(visitor)}">ملف الزائر</button>`:''}</div></article>`;
     }).join('');
@@ -1771,7 +1825,7 @@
     ipRows=buildScopedIpRows(scopedVisitRows,allIpSummaryRows);
     await Promise.all([loadTrackingEvents(),loadSessionSummaries(),loadIpExclusionAudit(),syncGoogleAdsIpExclusions(),loadAiVisitorReviews()]);
     $('refresh').classList.remove('loading');
-    renderStats();renderProfiles();renderIpRows();renderTrafficIntelligence();
+    renderStats();renderProfiles();renderIpRows();renderTrafficIntelligence();renderConversionIntelligence();
     if(presenceResult?.error)console.warn('Presence query unavailable:',presenceResult.error.message);
     if(ipResult?.error)console.warn('IP summary metadata unavailable:',ipResult.error.message);
     setStatus(trackingEventsError?`تعذرت قراءة أحداث التفاعل: ${trackingEventsError}`:'',!!trackingEventsError);
@@ -1954,7 +2008,7 @@
       aiVisitorReviews.unshift(data);rebuildAiVisitorReviewIndex();
       status.textContent='تم حفظ المراجعة وسجل درجات التقييم بنجاح.';
       $('detailReviewNotes').value='';
-      renderTrafficIntelligence();renderDetailReviewPanel(profile);
+      renderTrafficIntelligence();renderConversionIntelligence();renderDetailReviewPanel(profile);
       $('detailReviewStatus').textContent='تم حفظ المراجعة وسجل درجات التقييم بنجاح.';
     }catch(error){
       status.textContent=`تعذر الحفظ: ${error?.message||error}`;status.classList.add('error');
@@ -2013,6 +2067,64 @@
     const riskReasons=a.riskReasons.length?a.riskReasons:['لا توجد مؤشرات قوية مرصودة أو أن حجم البيانات لا يكفي.'];
     const leadReasons=a.leadReasons.length?a.leadReasons:['لم تظهر بعد إشارات اهتمام واضحة.'];
     host.innerHTML=`<article class="detail-ai-score"><header><span>درجة الخطورة</span><strong>${riskText}</strong></header>${a.trackingAvailable?scoreBar(a.risk,'risk'):''}<p>${esc(riskDescription)}</p></article><article class="detail-ai-score"><header><span>اهتمام العميل المحتمل</span><strong>${a.lead}%</strong></header>${scoreBar(a.lead,'lead')}<p>${esc(a.leadLabel)}</p></article><div class="detail-ai-reasons"><b>لماذا ظهرت هذه النتيجة؟</b><ul>${riskReasons.map(x=>`<li>${esc(x)}</li>`).join('')}${leadReasons.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><div class="detail-ai-coverage">كفاية البيانات: ${esc(a.coverage)} · ${fmt(a.eventCount)} حدث متاح. هذا تقدير تجريبي للمساعدة في المراجعة وليس إثباتًا للاحتيال أو لكون الزائر عميلًا فعليًا. لا يتم الحظر تلقائيًا.</div>`;
+  }
+
+  const CONVERSION_EVENT_NAMES = new Set(['phone_click','whatsapp_click','lead_form_submit_attempt','lead_form_response_received']);
+  function latestScopedReviews(){
+    const visible=new Set(profiles.map(profile=>String(profile.visitor_id||'')));
+    const latest=new Map();
+    for(const review of aiVisitorReviews){
+      const key=String(review.visitor_id||'');
+      if(key&&visible.has(key)&&!latest.has(key))latest.set(key,review);
+    }
+    return latest;
+  }
+  function conversionAttributionBySession(){
+    const map=new Map();
+    const rows=[...(scopedVisitRows||[])].sort((a,b)=>new Date(a.created_at||0)-new Date(b.created_at||0));
+    for(const visit of rows){if(visit.session_id)map.set(String(visit.session_id),visit);}
+    return map;
+  }
+  function renderConversionIntelligence(){
+    if(!$('conversionEvents'))return;
+    const events=(trackingEvents||[]).filter(event=>CONVERSION_EVENT_NAMES.has(event.event_name));
+    const count=name=>events.filter(event=>event.event_name===name).length;
+    const visitors=name=>new Set(events.filter(event=>event.event_name===name).map(event=>String(event.visitor_id||'')).filter(Boolean)).size;
+    const phone=count('phone_click'),wa=count('whatsapp_click'),forms=count('lead_form_submit_attempt'),responses=count('lead_form_response_received');
+    $('convPhoneCount').textContent=fmt(phone);$('convPhoneVisitors').textContent=`${fmt(visitors('phone_click'))} زائرًا مميزًا`;
+    $('convWhatsappCount').textContent=fmt(wa);$('convWhatsappVisitors').textContent=`${fmt(visitors('whatsapp_click'))} زائرًا مميزًا`;
+    $('convFormAttempts').textContent=fmt(forms);$('convFormResponses').textContent=fmt(responses);
+    const latest=latestScopedReviews();
+    const outcomeCounts={qualified_lead:0,contacted:0,converted_customer:0,not_interested:0,suspicious_activity:0,confirmed_spam:0,confirmed_automation:0,unknown:0};
+    for(const review of latest.values())if(Object.prototype.hasOwnProperty.call(outcomeCounts,review.review_outcome))outcomeCounts[review.review_outcome]++;
+    $('convQualifiedLeads').textContent=fmt(outcomeCounts.qualified_lead);
+    $('convConvertedCustomers').textContent=fmt(outcomeCounts.converted_customer);
+    const sessionMap=conversionAttributionBySession();
+    const ordered=[...events].sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
+    $('conversionEventCount').textContent=`${fmt(ordered.length)} إشارة`;
+    $('navConversionCount').textContent=fmt(ordered.length);
+    if(!trackingEventsLoaded&&trackingEventsError){$('conversionEvents').innerHTML=`<div class="conversion-empty">تعذر تحميل الأحداث: ${esc(trackingEventsError)}</div>`;}
+    else if(!ordered.length){$('conversionEvents').innerHTML='<div class="conversion-empty">لا توجد إشارات تواصل في الفترة والفلاتر الحالية.</div>';}
+    else $('conversionEvents').innerHTML=ordered.slice(0,45).map(event=>{
+      const visit=sessionMap.get(String(event.session_id||''));
+      const source=visit?.traffic_source||visit?.utm_source||visit?.ad_source||'مصدر غير محدد';
+      const campaign=visit?.campaign_id||visit?.utm_campaign||'';
+      const sourceLabel=String(source).replaceAll('google_ads','Google Ads').replaceAll('direct_or_unknown','مباشر / غير محدد');
+      const state=aiReviewForVisitor(event.visitor_id);
+      const eventName=eventLabel(event.event_name);
+      const target=event.target_label||event.target_key||event.page_path||'تفاعل مسجل';
+      return `<article class="conversion-event-card"><div class="conversion-event-main"><div class="conversion-event-top"><strong>${esc(eventName)}</strong><span class="conversion-source-pill">${esc(sourceLabel)}</span>${campaign?`<span class="conversion-source-pill">حملة: ${esc(campaign)}</span>`:''}</div><small>${esc(target)} · ${esc(dateFmt(event.created_at))}</small><div class="conversion-event-meta"><span>الزائر: <b class="id">${esc(shortId(event.visitor_id||''))}</b></span><span>المراجعة: ${esc(state?reviewOutcomeLabel(state.review_outcome):'لم تتم المراجعة')}</span></div></div><div class="conversion-event-actions">${event.visitor_id?`<button class="btn small" type="button" data-open-conversion-visitor="${esc(event.visitor_id)}">فتح ملف الزائر</button>`:''}</div></article>`;
+    }).join('');
+    const reviewList=[...latest.entries()].map(([visitorId,review])=>({visitorId,review})).filter(item=>['qualified_lead','contacted','converted_customer','not_interested','suspicious_activity','confirmed_spam','confirmed_automation'].includes(item.review.review_outcome)).sort((a,b)=>new Date(b.review.created_at||0)-new Date(a.review.created_at||0));
+    $('conversionLeadCount').textContent=`${fmt(reviewList.length)} نتيجة بشرية`;
+    $('conversionLeadCounts').innerHTML=[
+      ['عميل محتمل',outcomeCounts.qualified_lead],['تم التواصل',outcomeCounts.contacted],['عميل فعلي',outcomeCounts.converted_customer],['غير مهتم',outcomeCounts.not_interested]
+    ].map(([label,value])=>`<div class="conversion-count-item"><small>${esc(label)}</small><b>${fmt(value)}</b></div>`).join('');
+    $('conversionLeadRows').innerHTML=reviewList.length?reviewList.slice(0,18).map(({visitorId,review})=>{
+      const profile=profiles.find(item=>String(item.visitor_id)===visitorId);
+      const assessment=profile?behaviorAssessment(profile):null;
+      return `<article class="conversion-lead-card"><div class="conversion-lead-main"><strong>${esc(reviewOutcomeLabel(review.review_outcome))}</strong><small>${esc(shortId(visitorId))} · ${esc(dateFmt(review.created_at))}${assessment?` · اهتمام ${fmt(assessment.lead)}%` : ''}</small>${review.review_notes?`<small>${esc(review.review_notes)}</small>`:''}</div><button class="btn small" type="button" data-open-conversion-visitor="${esc(visitorId)}">ملف الزائر</button></article>`;
+    }).join(''):'<div class="conversion-empty">لا توجد نتائج مراجعة بشرية ضمن الزوار الحاليين. راجع الزوار من قسم ذكاء الزيارات.</div>';
   }
 
   function renderStats(){
@@ -2626,6 +2738,8 @@
   $('saveVisitorReview').addEventListener('click',saveCurrentVisitorReview);
   $('aiVisitorCards').addEventListener('click',event=>{const button=event.target instanceof Element?event.target.closest('[data-open-ai-visitor]'):null;if(button)openVisitor(button.getAttribute('data-open-ai-visitor'));});
   $('eventTypeFilter').addEventListener('change',renderActivityEvents);
+  $('conversionEvents').addEventListener('click',event=>{const button=event.target instanceof Element?event.target.closest('[data-open-conversion-visitor]'):null;if(button)openVisitor(button.getAttribute('data-open-conversion-visitor'));});
+  $('conversionLeadRows').addEventListener('click',event=>{const button=event.target instanceof Element?event.target.closest('[data-open-conversion-visitor]'):null;if(button)openVisitor(button.getAttribute('data-open-conversion-visitor'));});
   $('activityRows').addEventListener('click',event=>{
     const button=event.target instanceof Element?event.target.closest('[data-open-event-visitor]'):null;
     if(button)openVisitor(button.getAttribute('data-open-event-visitor'));
