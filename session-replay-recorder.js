@@ -1,4 +1,4 @@
-/* NEXORA Session Replay v2 — automatic start, discreet notice, privacy-first masking. */
+/* NEXORA Session Replay v2.2 — automatic start with privacy-first masking and visitor opt-out. */
 const NEXORA_REPLAY = (() => {
   "use strict";
 
@@ -14,8 +14,8 @@ const NEXORA_REPLAY = (() => {
   const MAX_RECORDING_MS = 30 * 60 * 1000;
   const IDENTITY_RETRY_MS = 1200;
 
-  // Enable this only after the site's documented lawful-basis assessment is complete.
-  // Where local law requires prior consent, connect the consent manager before this script.
+  // Automatic start is enabled on public pages. A saved opt-out always takes priority.
+  // Confirm and document the lawful basis for each applicable jurisdiction before deployment.
   const AUTO_RECORD_BY_DEFAULT = true;
 
   let stopRecording = null;
@@ -48,8 +48,8 @@ const NEXORA_REPLAY = (() => {
 
   function recordingAllowed() {
     const preference = getPreference();
-    if (preference === "denied") return false;
     if (preference === "granted") return true;
+    if (preference === "denied") return false;
     return AUTO_RECORD_BY_DEFAULT;
   }
 
@@ -64,8 +64,14 @@ const NEXORA_REPLAY = (() => {
     const enableButton = banner.querySelector("#sessionReplayAccept");
     const disableButton = banner.querySelector("#sessionReplayDecline");
     const enabled = recordingAllowed();
-    if (enableButton) enableButton.disabled = enabled;
-    if (disableButton) disableButton.disabled = !enabled;
+    if (enableButton) {
+      enableButton.disabled = enabled;
+      enableButton.textContent = enabled ? "التسجيل يعمل تلقائيًا" : "تشغيل تسجيل الجلسات";
+    }
+    if (disableButton) {
+      disableButton.disabled = !enabled;
+      disableButton.textContent = "إيقاف تسجيل الجلسات";
+    }
     banner.hidden = false;
     banner.setAttribute("aria-hidden", "false");
     enableButton?.focus?.();
@@ -118,9 +124,9 @@ const NEXORA_REPLAY = (() => {
       const candidate = [...batch, pendingEvents[0]];
       const candidateBytes = bytesOf(candidate);
       if (batch.length && candidateBytes > MAX_CHUNK_BYTES) break;
-      if (!batch.length && candidateBytes > 900 * 1024) {
+      if (!batch.length && candidateBytes > MAX_CHUNK_BYTES) {
         pendingEvents.shift();
-        console.warn("[NEXORA Replay] An oversized replay event was skipped.");
+        console.warn("[NEXORA Replay] A replay event larger than the upload limit was skipped.");
         continue;
       }
       batch.push(pendingEvents.shift());
@@ -180,10 +186,12 @@ const NEXORA_REPLAY = (() => {
       const module = await import(RECORD_MODULE);
       const record = module.record;
       if (typeof record !== "function") throw new Error("rrweb record() is unavailable.");
-      if (!recordingAllowed()) throw new Error("Replay has been disabled by the visitor.");
+      if (!recordingAllowed()) throw new Error("Session replay has been disabled in privacy settings.");
 
       await request({
         action: "start",
+        processing_basis: "legitimate_interest",
+        privacy_notice_version: 2,
         page_path: window.location.pathname || "/",
         viewport_width: window.innerWidth,
         viewport_height: window.innerHeight
@@ -221,7 +229,7 @@ const NEXORA_REPLAY = (() => {
       }
       started = true;
       recordingTimer = window.setTimeout(() => { void stop(); }, MAX_RECORDING_MS);
-        console.info("[NEXORA Replay] Automatic recording started with privacy masking.");
+      console.info("[NEXORA Replay] Automatic recording started with privacy masking.");
     } catch (error) {
       console.warn("[NEXORA Replay] Recording could not start.", error?.message || error);
       if (typeof stopRecording === "function") {
@@ -267,8 +275,8 @@ const NEXORA_REPLAY = (() => {
     chunkIndex = 0;
   }
 
-  // No floating badge or automatic banner. The visitor can manage this setting
-  // only from the privacy settings control in the footer.
+  // No floating badge or consent banner. Recording starts automatically on public pages;
+  // visitors can stop future recording at any time from the footer privacy settings.
   acceptButton?.addEventListener("click", async () => {
     try { localStorage.setItem(PREFERENCE_KEY, "granted"); } catch (_) {}
     hideSettings();
