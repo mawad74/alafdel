@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#091321">
+  <title>NEXORA | بوابة العملاء</title>
+  <link rel="icon" href="nexora-favicon.ico">
+  <link rel="stylesheet" href="nexora-portal.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="nexora-portal.js"></script>
+</head>
+<body>
+  <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
+  <header class="topbar">
+    <a class="brand" href="nexora-portal.html" aria-label="NEXORA home">
+      <img src="nexora-mark.webp" alt="NEXORA"><span>NEXORA</span>
+    </a>
+    <div class="topbar-actions">
+      <span id="connectionStatus" class="connection"><i></i> جاري الاتصال</span>
+      <button id="signOutBtn" class="btn btn-ghost hidden" type="button">تسجيل الخروج</button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section id="authView" class="auth-layout">
+      <div class="auth-intro">
+        <span class="eyebrow"><span class="pulse"></span> GROWTH INTELLIGENCE PLATFORM</span>
+        <h1>كل مواقعك.<br><em>رؤية واحدة.</em></h1>
+        <p>إدارة المواقع، تحليل الزيارات، فهم جودة العملاء، ومتابعة الحملات من مساحة عمل واحدة.</p>
+        <div class="intro-points">
+          <span><b>01</b> مساحة مستقلة لكل شركة</span>
+          <span><b>02</b> باقات حسب عدد المواقع</span>
+          <span><b>03</b> تحليلات وذكاء قابل للتوسع</span>
+        </div>
+      </div>
+      <div class="auth-card">
+        <div class="auth-tabs">
+          <button class="auth-tab active" data-auth-tab="login" type="button">تسجيل الدخول</button>
+          <button class="auth-tab" data-auth-tab="signup" type="button">إنشاء حساب</button>
+        </div>
+        <form id="loginForm" class="auth-form">
+          <div class="form-heading"><span class="mini-label">WELCOME BACK</span><h2>سجّل دخولك</h2><p>ادخل إلى مساحة عملك في NEXORA.</p></div>
+          <label>البريد الإلكتروني<input id="loginEmail" type="email" autocomplete="email" required placeholder="name@company.com"></label>
+          <label>كلمة المرور<input id="loginPassword" type="password" autocomplete="current-password" minlength="8" required placeholder="••••••••"></label>
+          <button class="btn btn-primary full" type="submit">دخول إلى المنصة <span>←</span></button>
+          <button id="resetPasswordBtn" class="text-button" type="button">نسيت كلمة المرور؟</button>
+        </form>
+        <form id="signupForm" class="auth-form hidden">
+          <div class="form-heading"><span class="mini-label">START WITH NEXORA</span><h2>أنشئ حسابك</h2><p>هنجهز لك مساحة عمل مستقلة تلقائيًا.</p></div>
+          <label>اسمك<input id="signupName" type="text" autocomplete="name" required maxlength="100" placeholder="الاسم الكامل"></label>
+          <label>اسم الشركة / مساحة العمل<input id="signupWorkspace" type="text" required minlength="2" maxlength="120" placeholder="مثال: شركة النمو للتسويق"></label>
+          <label>البريد الإلكتروني<input id="signupEmail" type="email" autocomplete="email" required placeholder="name@company.com"></label>
+          <label>كلمة المرور<input id="signupPassword" type="password" autocomplete="new-password" minlength="8" required placeholder="8 أحرف على الأقل"></label>
+          <button class="btn btn-primary full" type="submit">إنشاء الحساب <span>←</span></button>
+          <p class="fine-print">بإنشاء الحساب، توافق على شروط استخدام المنصة وسياسة الخصوصية.</p>
+        </form>
+        <form id="recoveryForm" class="auth-form hidden">
+          <div class="form-heading"><span class="mini-label">ACCOUNT SECURITY</span><h2>تعيين كلمة مرور جديدة</h2><p>اكتب كلمة المرور الجديدة لحسابك.</p></div>
+          <label>كلمة المرور الجديدة<input id="recoveryPassword" type="password" autocomplete="new-password" minlength="8" required placeholder="8 أحرف على الأقل"></label>
+          <button class="btn btn-primary full" type="submit">حفظ كلمة المرور</button>
+        </form>
+        <div id="authMessage" class="message hidden" role="status"></div>
+      </div>
+    </section>
+
+    <section id="appView" class="app-view hidden">
+      <div class="welcome-row">
+        <div><span class="eyebrow">YOUR WORKSPACE</span><h1>أهلًا <strong id="welcomeName">بك</strong> 👋</h1><p>دي مساحة التحكم الخاصة بشركتك على NEXORA.</p></div>
+        <div class="workspace-switch"><span class="tiny-label">مساحة العمل</span><strong id="workspaceName">—</strong><span id="workspaceRole" class="role-pill">—</span></div>
+      </div>
+
+      <div id="workspaceNotice" class="notice hidden"></div>
+      <section class="stats-grid" aria-label="ملخص الحساب">
+        <article class="stat-card"><span>حالة الاشتراك</span><strong id="subscriptionStatus">—</strong><small id="subscriptionDates">—</small></article>
+        <article class="stat-card"><span>المواقع المستخدمة</span><strong id="siteUsage">0 / 0</strong><small>حسب الحد المسموح في باقتك</small></article>
+        <article class="stat-card"><span>أعضاء مساحة العمل</span><strong id="memberUsage">1</strong><small>إدارة أعضاء الفريق قادمة</small></article>
+      </section>
+
+      <section id="subscriptionPanel" class="panel">
+        <div class="section-title"><div><span class="eyebrow">SUBSCRIPTION</span><h2>اختار الباقة المناسبة</h2><p>بعد إرسال الطلب، هنراجعه ونفعّل الاشتراك بعد تأكيد الدفع معاك.</p></div><span class="section-icon">✦</span></div>
+        <div id="planGrid" class="plan-grid"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
+        <div id="requestStatus" class="request-status hidden"></div>
+      </section>
+
+      <section id="sitesPanel" class="panel">
+        <div class="section-title"><div><span class="eyebrow">WEBSITE MANAGEMENT</span><h2>مواقعك</h2><p>كل موقع هيكون له إعداداته وبياناته وتقاريره بشكل مستقل.</p></div><button id="addSiteBtn" class="btn btn-secondary" type="button" disabled title="يتم تفعيل إضافة المواقع بعد نشر محرك التتبع الموحد">+ إضافة موقع</button></div>
+        <div id="sitesList" class="sites-list"><div class="empty-state">جارٍ تحميل المواقع...</div></div>
+        <div class="roadmap-note"><span>قيد التجهيز</span><p>إضافة المواقع وإصدار كود التتبع الموحد هي المرحلة التالية. لن نعرض كودًا غير جاهز أو نطلب منك تركيبه قبل اكتمال ربطه بخدمات التتبع.</p></div>
+      </section>
+
+      <section id="integrationsPanel" class="panel integrations-panel">
+        <div class="section-title"><div><span class="eyebrow">CONNECTED WORKFLOW</span><h2>التكاملات</h2><p>الخدمات التي سيتم ربطها بكل موقع على حدة.</p></div></div>
+        <div class="integration-grid">
+          <article class="integration-card"><span class="integration-mark google">G</span><div><strong>Google Ads</strong><small>ربط الحسابات الإعلانية لكل مساحة عمل</small></div><span class="coming">المرحلة القادمة</span></article>
+          <article class="integration-card"><span class="integration-mark ai">✦</span><div><strong>AI Growth Intelligence</strong><small>تحليل جودة الزيارات والعملاء</small></div><span class="coming">يتبع الباقة</span></article>
+          <article class="integration-card"><span class="integration-mark replay">◉</span><div><strong>Session Replay</strong><small>إعادة مشاهدة الجلسات مع ضوابط الخصوصية</small></div><span class="coming">يتبع الباقة</span></article>
+        </div>
+      </section>
+
+      <section id="adminPanel" class="panel admin-panel hidden">
+        <div class="section-title"><div><span class="eyebrow">PLATFORM CONTROL</span><h2>إدارة NEXORA</h2><p>الطلبات والعملاء والاشتراكات من مكان واحد.</p></div><span class="admin-badge">SUPER ADMIN</span></div>
+        <div class="admin-stats" id="adminStats"></div>
+        <div class="admin-section"><div class="admin-section-head"><h3>طلبات الاشتراك</h3><span id="pendingCount" class="count-pill">0 معلّق</span></div><div id="adminRequests" class="admin-table-wrap"><div class="empty-state">جارٍ تحميل الطلبات...</div></div></div>
+        <div class="admin-section"><div class="admin-section-head"><h3>مساحات العمل</h3><span class="tiny-label">TENANTS</span></div><div id="adminWorkspaces" class="admin-table-wrap"><div class="empty-state">جارٍ تحميل العملاء...</div></div></div>
+      </section>
+      <footer class="app-footer"><span>© <span id="currentYear"></span> NEXORA</span><span>Built for better decisions.</span></footer>
+    </section>
+  </main>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
