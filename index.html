@@ -1428,6 +1428,10 @@
 
         status.className = "lead-status";
 
+        // The existing form handler treats the iframe load as its acknowledgement.
+        // Record only that the response frame loaded; this is not proof of a completed sale.
+        window.dispatchEvent(new CustomEvent("nexora:lead-form-response-received"));
+
         // Display the designed confirmation message.
         status.innerHTML = `
           <div class="success-message">
@@ -1886,6 +1890,17 @@
       presenceInFlight = false;
     }
   }
+
+  // Acknowledge the existing cross-origin lead-form response callback.
+  // The recorded event means the response iframe loaded; it is not a verified sale.
+  window.addEventListener("nexora:lead-form-response-received", function () {
+    enqueue("lead_form_response_received", {
+      target_type: "form",
+      target_label: "استجابة نموذج طلب الخدمة",
+      target_key: "leadForm"
+    });
+    flush(true);
+  });
 
   // Page view detail complements the visit row stored by track-visitor.
   enqueue("page_view");
