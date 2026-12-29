@@ -4,12 +4,13 @@
   // Browser-safe Supabase configuration. Never put a Supabase secret/service-role key here.
   const SUPABASE_URL = 'https://pdyrubccrwjgybhjdtzn.supabase.co';
   const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_xzD3ZUaJ5Z_GKi1ukMZA1g_TeLynxAC';
+  const NEXORA_TRACKER_BASE = window.location.origin;
   const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
   });
 
   const $ = (id) => document.getElementById(id);
-  const state = { user: null, workspace: null, role: null, isPlatformAdmin: false, plans: [], activePlan: null, sites: [], requests: [], memberCount: 1 };
+  const state = { user: null, workspace: null, role: null, isPlatformAdmin: false, plans: [], adminPlans: [], activePlan: null, sites: [], requests: [], memberCount: 1, adminSubscriptions: [], selectedSubscription: null };
   state.supportWhatsapp = '';
 
   function escapeHtml(value) {
@@ -71,12 +72,21 @@
   function statusText(status) {
     return ({ active:'نشط', pending:'قيد المراجعة', past_due:'متأخر', cancelled:'ملغي', expired:'منتهي', rejected:'مرفوض', approved:'تمت الموافقة' })[status] || status || '—';
   }
+  function normalizeWhatsappPhone(value) {
+    let phone = String(value || '').replace(/\D/g, '');
+    if (phone.startsWith('00')) phone = phone.slice(2);
+    if (/^01[0-9]{9}$/.test(phone)) phone = '20' + phone.slice(1);
+    return phone;
+  }
+
   function friendlyError(error) {
     const message = String(error?.message || error || 'حدث خطأ غير متوقع');
     if (/already has an active subscription/i.test(message)) return 'مساحة العمل لديها اشتراك نشط بالفعل.';
     if (/already a pending subscription request/i.test(message)) return 'لديك طلب اشتراك قيد المراجعة بالفعل.';
     if (/active subscription is required/i.test(message)) return 'لازم يكون عندك اشتراك نشط قبل إضافة موقع.';
     if (/website limit has been reached/i.test(message)) return 'وصلت للحد الأقصى لعدد المواقع في باقتك.';
+    if (/monthly site event limit reached/i.test(message)) return 'وصل الموقع إلى حد الأحداث الشهري في الباقة.';
+    if (/site key, subscription or verified domain is invalid/i.test(message)) return 'مفتاح الموقع أو الاشتراك أو الدومين غير صالح. راجع إعدادات الموقع.';
     if (/Invalid login credentials/i.test(message)) return 'البريد الإلكتروني أو كلمة المرور غير صحيحة.';
     if (/Email not confirmed/i.test(message)) return 'أكد بريدك الإلكتروني أولًا ثم سجّل الدخول.';
     if (/duplicate key|already exists/i.test(message)) return 'هذا السجل موجود بالفعل.';
@@ -97,18 +107,26 @@
   async function loadPlatformSettings() {
     const { data, error } = await client.from('platform_settings').select('setting_value').eq('setting_key', 'support_whatsapp').maybeSingle();
     if (error) throw error;
-    state.supportWhatsapp = String(data?.setting_value || '').replace(/[^0-9]/g, '');
+    state.supportWhatsapp = normalizeWhatsappPhone(data?.setting_value || '');
+    const supportLink = $('supportLink');
+    if (state.supportWhatsapp) {
+      supportLink.href = `https://wa.me/${state.supportWhatsapp}?text=${encodeURIComponent('مرحبًا، أحتاج مساعدة بخصوص NEXORA.')}`;
+      supportLink.classList.remove('hidden');
+    } else supportLink.classList.add('hidden');
   }
 
   async function saveSupportWhatsapp() {
     const current = state.supportWhatsapp || '';
-    const entered = window.prompt('رقم واتساب دعم NEXORA بالصيغة الدولية، أرقام فقط (مثال: 9665XXXXXXXX):', current);
+    const entered = window.prompt('رقم واتساب دعم NEXORA بالصيغة الدولية (مثال مصر: +201206198973، السعودية: +9665XXXXXXXX):', current);
     if (entered === null) return;
-    const phone = entered.replace(/[^0-9]/g, '');
-    if (phone && (phone.length < 8 || phone.length > 15)) { toast('رقم واتساب غير صحيح.'); return; }
+    const phone = normalizeWhatsappPhone(entered);
+    if (phone && (phone.length < 8 || phone.length > 15)) { toast('رقم واتساب غير صحيح. استخدم الصيغة الدولية مثل +201206198973.'); return; }
     const { error } = await client.from('platform_settings').upsert({ setting_key: 'support_whatsapp', setting_value: phone || null, updated_by: state.user.id, updated_at: new Date().toISOString() }, { onConflict: 'setting_key' });
     if (error) throw error;
     state.supportWhatsapp = phone;
+    const supportLink = $('supportLink');
+    if (phone) { supportLink.href = `https://wa.me/${phone}?text=${encodeURIComponent('مرحبًا، أحتاج مساعدة بخصوص NEXORA.')}`; supportLink.classList.remove('hidden'); }
+    else supportLink.classList.add('hidden');
     toast(phone ? 'تم حفظ رقم واتساب الدعم.' : 'تم حذف رقم واتساب الدعم.');
   }
 
@@ -121,8 +139,8 @@
   async function loadWorkspaceData() {
     const wid = state.workspace.workspace_id;
     const [subResult, sitesResult, requestResult, memberResult] = await Promise.all([
-      client.from('subscriptions').select('id,plan_id,status,starts_at,ends_at,created_at,plan:plans(id,code,name,max_sites,max_members,max_monthly_events,replay_enabled,google_ads_enabled,ai_enabled,features)').eq('workspace_id', wid).order('created_at', { ascending: false }).limit(5),
-      client.from('sites').select('id,name,domain,is_active,tracking_status,created_at').eq('workspace_id', wid).order('created_at', { ascending: false }),
+      client.from('subscriptions').select('id,plan_id,status,starts_at,ends_at,created_at,limits_override,features_override,plan:plans(id,code,name,max_sites,max_members,max_monthly_events,replay_enabled,google_ads_enabled,ai_enabled,features)').eq('workspace_id', wid).order('created_at', { ascending: false }).limit(5),
+      client.from('sites').select('id,name,domain,is_active,tracking_status,domain_verified_at,tracking_key_issued,session_replay_enabled,created_at').eq('workspace_id', wid).order('created_at', { ascending: false }),
       client.from('subscription_requests').select('id,plan_id,status,created_at,contact_phone,admin_note').eq('workspace_id', wid).order('created_at', { ascending: false }).limit(5),
       client.from('workspace_members').select('id', { count: 'exact', head: true }).eq('workspace_id', wid)
     ]);
@@ -162,8 +180,11 @@
     $('subscriptionStatus').textContent = active ? 'نشط' : 'غير مشترك';
     $('subscriptionStatus').style.color = active ? 'var(--green)' : 'var(--gold)';
     $('subscriptionDates').textContent = active ? `ينتهي: ${formatDate(state.activePlan.ends_at)}` : 'اختر باقة لبدء الاستخدام';
-    $('siteUsage').textContent = `${state.sites.length} / ${active ? (plan?.max_sites ?? '—') : 0}`;
-    $('memberUsage').textContent = `${state.memberCount}${active && plan?.max_members ? ` / ${plan.max_members}` : ''}`;
+    const limits = state.activePlan?.limits_override || {};
+    const maxSites = limits.max_sites ?? plan?.max_sites ?? 0;
+    const maxMembers = limits.max_members ?? plan?.max_members ?? 0;
+    $('siteUsage').textContent = `${state.sites.length} / ${active ? maxSites : 0}`;
+    $('memberUsage').textContent = `${state.memberCount}${active && maxMembers ? ` / ${maxMembers}` : ''}`;
     $('subscriptionPanel').classList.toggle('hidden', active);
     $('sitesPanel').classList.remove('hidden');
     $('integrationsPanel').classList.toggle('hidden', !active);
@@ -172,8 +193,9 @@
       $('workspaceNotice').className = 'notice warning';
       $('workspaceNotice').textContent = 'حسابك جاهز، لكن لا يوجد اشتراك نشط حتى الآن. اختر الباقة المناسبة وأرسل طلبك عبر واتساب. لن تتمكن من إضافة مواقع قبل تفعيل الاشتراك.';
     }
+    $('addSiteBtn').disabled = !active || !['owner','admin'].includes(state.role);
     $('sitesList').innerHTML = state.sites.length ? state.sites.map((site) => `
-      <article class="site-row"><div class="site-info"><span class="site-symbol">⌘</span><div><strong>${escapeHtml(site.name)}</strong><small>${escapeHtml(site.domain)}</small></div></div><span class="site-status ${site.tracking_status === 'active' ? '' : 'pending'}">${site.tracking_status === 'active' ? 'مسجل' : 'بانتظار إعداد التتبع'}</span></article>`).join('') : '<div class="empty-state">لا توجد مواقع مضافة حتى الآن. بعد تفعيل الاشتراك وإطلاق محرك التتبع، ستقدر تضيف أول موقع من هنا.</div>';
+      <article class="site-row site-row-expanded"><div class="site-info"><span class="site-symbol">⌘</span><div><strong>${escapeHtml(site.name)}</strong><small>${escapeHtml(site.domain)}</small><small class="site-meta">${site.domain_verified_at ? 'تم استقبال اتصال من الدومين المسجل' : 'بانتظار أول اتصال من الموقع بعد تركيب الكود'}</small></div></div><div class="site-row-actions"><span class="site-status ${site.tracking_status === 'active' ? '' : 'pending'}">${site.tracking_status === 'active' ? 'التتبع نشط' : 'بانتظار أول اتصال'}</span><button class="table-btn" type="button" data-rotate-site-key="${site.id}">${site.tracking_key_issued ? 'إعادة إصدار الكود' : 'إصدار كود التتبع'}</button><button class="table-btn verify" type="button" data-verify-site="${site.id}">تحديث الحالة</button></div></article>`).join('') : '<div class="empty-state">لا توجد مواقع مضافة. أضف موقعك بعد تفعيل الاشتراك، ثم ركّب كود التتبع لاستقبال أول اتصال.</div>';
     renderRequestStatus();
     renderPlans();
   }
@@ -224,21 +246,168 @@
 
   async function loadAdminPanel() {
     $('adminPanel').classList.remove('hidden');
-    const [requestResult, workspaceResult, subscriptionResult] = await Promise.all([
+    const [requestResult, workspaceResult, subscriptionResult, planResult, auditResult] = await Promise.all([
       client.from('subscription_requests').select('id,workspace_id,plan_id,requested_by,contact_phone,status,created_at,payment_reference,workspaces(name,owner_user_id),plans(name,code)').eq('status', 'pending').order('created_at', { ascending: true }),
       client.from('workspaces').select('id,name,slug,status,created_at,owner_user_id').order('created_at', { ascending: false }).limit(500),
-      client.from('subscriptions').select('id,workspace_id,status,ends_at').eq('status', 'active')
+      client.from('subscriptions').select('id,workspace_id,plan_id,status,starts_at,ends_at,admin_notes,limits_override,features_override,created_at,workspaces(name,slug),plan:plans(id,name,code,max_sites,max_members,max_monthly_events,replay_enabled,google_ads_enabled,ai_enabled)').order('created_at', { ascending: false }).limit(500),
+      client.from('plans').select('id,code,name,max_sites,max_members,max_monthly_events,replay_enabled,google_ads_enabled,ai_enabled,is_active,is_public').order('sort_order'),
+      client.from('subscription_admin_audit').select('id,subscription_id,workspace_id,action,old_values,new_values,changed_by,created_at,workspaces(name)').order('created_at', { ascending: false }).limit(50)
     ]);
     if (requestResult.error) throw requestResult.error;
     if (workspaceResult.error) throw workspaceResult.error;
     if (subscriptionResult.error) throw subscriptionResult.error;
+    if (planResult.error) throw planResult.error;
+    if (auditResult.error) throw auditResult.error;
     const requests = requestResult.data || [];
     const workspaces = workspaceResult.data || [];
-    const activeCount = (subscriptionResult.data || []).filter((s) => !s.ends_at || new Date(s.ends_at).getTime() > Date.now()).length;
-    $('adminStats').innerHTML = `<div class="admin-stat"><span>كل مساحات العمل</span><strong>${workspaces.length}</strong></div><div class="admin-stat"><span>اشتراكات نشطة</span><strong>${activeCount}</strong></div><div class="admin-stat"><span>طلبات معلّقة</span><strong>${requests.length}</strong></div><div class="admin-stat admin-setting"><span>واتساب الدعم</span><strong>${state.supportWhatsapp ? '+' + state.supportWhatsapp : 'غير مضبوط'}</strong><button id="supportWhatsappBtn" class="table-btn" type="button">إعداد الرقم</button></div>`;
+    state.adminSubscriptions = subscriptionResult.data || [];
+    state.adminPlans = planResult.data || [];
+    const activeCount = state.adminSubscriptions.filter((sub) => sub.status === 'active' && (!sub.ends_at || new Date(sub.ends_at).getTime() > Date.now()) && new Date(sub.starts_at || 0).getTime() <= Date.now()).length;
+    $('adminStats').innerHTML = `<div class="admin-stat"><span>كل مساحات العمل</span><strong>${workspaces.length}</strong></div><div class="admin-stat"><span>اشتراكات نشطة</span><strong>${activeCount}</strong></div><div class="admin-stat"><span>طلبات معلّقة</span><strong>${requests.length}</strong></div><div class="admin-stat admin-setting"><span>واتساب الدعم</span><strong>${state.supportWhatsapp ? '+' + state.supportWhatsapp : 'غير مضبوط'}</strong><button id="supportWhatsappBtn" class="table-btn" type="button">تعديل الرقم</button></div>`;
     $('pendingCount').textContent = `${requests.length} معلّق`;
     $('adminRequests').innerHTML = requests.length ? `<table class="data-table"><thead><tr><th>الشركة</th><th>الباقة</th><th>رقم التواصل</th><th>تاريخ الطلب</th><th>الإجراء</th></tr></thead><tbody>${requests.map((r) => `<tr><td>${escapeHtml(r.workspaces?.name || '—')}</td><td>${escapeHtml(r.plans?.name || r.plans?.code || '—')}</td><td>${escapeHtml(r.contact_phone || '—')}</td><td>${formatDate(r.created_at)}</td><td><div class="table-actions"><button class="table-btn" data-approve="${r.id}">تفعيل</button><button class="table-btn reject" data-reject="${r.id}">رفض</button></div></td></tr>`).join('')}</tbody></table>` : '<div class="empty-state">لا توجد طلبات اشتراك معلّقة.</div>';
     $('adminWorkspaces').innerHTML = workspaces.length ? `<table class="data-table"><thead><tr><th>اسم مساحة العمل</th><th>الرابط المختصر</th><th>الحالة</th><th>تاريخ الإنشاء</th></tr></thead><tbody>${workspaces.map((w) => `<tr><td>${escapeHtml(w.name)}</td><td>${escapeHtml(w.slug)}</td><td>${escapeHtml(w.status)}</td><td>${formatDate(w.created_at)}</td></tr>`).join('')}</tbody></table>` : '<div class="empty-state">لا توجد مساحات عمل.</div>';
+    $('adminSubscriptions').innerHTML = state.adminSubscriptions.length ? `<table class="data-table"><thead><tr><th>العميل</th><th>الباقة</th><th>الحالة</th><th>تاريخ البداية</th><th>تاريخ الانتهاء</th><th>الحدود الخاصة</th><th>الإدارة</th></tr></thead><tbody>${state.adminSubscriptions.map((sub) => {
+      const overrides = sub.limits_override || {};
+      const overText = Object.keys(overrides).length ? Object.entries(overrides).map(([key,value]) => `${key}:${value}`).join(' · ') : 'حسب الباقة';
+      return `<tr><td>${escapeHtml(sub.workspaces?.name || '—')}</td><td>${escapeHtml(sub.plan?.name || '—')}</td><td><span class="sub-status sub-${escapeHtml(sub.status)}">${escapeHtml(statusText(sub.status))}</span></td><td>${formatDate(sub.starts_at)}</td><td>${formatDate(sub.ends_at)}</td><td>${escapeHtml(overText)}</td><td><button class="table-btn" type="button" data-edit-subscription="${sub.id}">تعديل الاشتراك</button></td></tr>`;
+    }).join('')}</tbody></table>` : '<div class="empty-state">لا توجد اشتراكات مسجلة حتى الآن.</div>';
+    const auditRows = auditResult.data || [];
+    $('adminSubscriptionAudit').innerHTML = auditRows.length ? `<table class="data-table"><thead><tr><th>العميل</th><th>نوع العملية</th><th>الوقت</th><th>تفاصيل التعديل</th></tr></thead><tbody>${auditRows.map((row) => {
+      const actionLabel = ({created:'إنشاء',updated:'تعديل',activated:'تفعيل',cancelled:'إلغاء',expired:'إنهاء',plan_changed:'تغيير الباقة'})[row.action] || row.action;
+      const oldPlan = row.old_values?.plan_id || '';
+      const newPlan = row.new_values?.plan_id || '';
+      const details = oldPlan && newPlan && oldPlan !== newPlan ? 'تغيير الباقة' : Object.keys(row.new_values || {}).filter((key) => JSON.stringify(row.old_values?.[key]) !== JSON.stringify(row.new_values?.[key])).join('، ') || 'تحديث بيانات';
+      return `<tr><td>${escapeHtml(row.workspaces?.name || '—')}</td><td>${escapeHtml(actionLabel)}</td><td>${formatDate(row.created_at)}</td><td>${escapeHtml(details)}</td></tr>`;
+    }).join('')}</tbody></table>` : '<div class="empty-state">لا توجد تعديلات مسجلة حتى الآن.</div>';
+  }
+
+  function toLocalDateTime(value) {
+    if (!value) return '';
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return '';
+    return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0,16);
+  }
+
+  function openSubscriptionEditor(subscriptionId) {
+    const sub = state.adminSubscriptions.find((item) => item.id === subscriptionId);
+    if (!sub) return;
+    state.selectedSubscription = sub;
+    $('editSubscriptionId').value = sub.id;
+    $('editSubscriptionPlan').innerHTML = state.adminPlans.map((plan) => `<option value="${plan.id}">${escapeHtml(plan.name)} · ${escapeHtml(plan.code)}</option>`).join('');
+    $('editSubscriptionPlan').value = sub.plan_id;
+    $('editSubscriptionStatus').value = sub.status;
+    $('editSubscriptionStart').value = toLocalDateTime(sub.starts_at);
+    $('editSubscriptionEnd').value = toLocalDateTime(sub.ends_at);
+    const limits = sub.limits_override || {};
+    $('editMaxSites').value = limits.max_sites ?? '';
+    $('editMaxMembers').value = limits.max_members ?? '';
+    $('editMaxEvents').value = limits.max_monthly_events ?? '';
+    const featureOverrides = sub.features_override || {};
+    $('editReplay').value = Object.prototype.hasOwnProperty.call(featureOverrides, 'replay_enabled') ? String(featureOverrides.replay_enabled) : '';
+    $('editGoogleAds').value = Object.prototype.hasOwnProperty.call(featureOverrides, 'google_ads_enabled') ? String(featureOverrides.google_ads_enabled) : '';
+    $('editAi').value = Object.prototype.hasOwnProperty.call(featureOverrides, 'ai_enabled') ? String(featureOverrides.ai_enabled) : '';
+    $('editSubscriptionNotes').value = sub.admin_notes || '';
+    $('subscriptionEditDialog').showModal();
+  }
+
+  async function saveSubscriptionEdit(event) {
+    event.preventDefault();
+    const sub = state.selectedSubscription;
+    if (!sub) return;
+    const numberValue = (id) => $(id).value.trim() === '' ? null : Number($(id).value);
+    const limits = {};
+    const maxSites = numberValue('editMaxSites');
+    const maxMembers = numberValue('editMaxMembers');
+    const maxEvents = numberValue('editMaxEvents');
+    if (maxSites !== null) limits.max_sites = maxSites;
+    if (maxMembers !== null) limits.max_members = maxMembers;
+    if (maxEvents !== null) limits.max_monthly_events = maxEvents;
+    const features = {};
+    [['editReplay','replay_enabled'],['editGoogleAds','google_ads_enabled'],['editAi','ai_enabled']].forEach(([id,key]) => {
+      if ($(id).value !== '') features[key] = $(id).value === 'true';
+    });
+    const startValue = $('editSubscriptionStart').value;
+    const endValue = $('editSubscriptionEnd').value;
+    if (!startValue) { toast('حدد تاريخ بداية الاشتراك.'); return; }
+    const startsAt = new Date(startValue);
+    const endsAt = endValue ? new Date(endValue) : null;
+    if (Number.isNaN(startsAt.getTime()) || (endsAt && (Number.isNaN(endsAt.getTime()) || endsAt <= startsAt))) { toast('راجع تاريخ بداية ونهاية الاشتراك.'); return; }
+    const saveButton = $('saveSubscriptionEditBtn');
+    saveButton.disabled = true;
+    try {
+      const { error } = await client.rpc('admin_update_subscription', {
+        p_subscription_id: sub.id,
+        p_plan_id: $('editSubscriptionPlan').value,
+        p_status: $('editSubscriptionStatus').value,
+        p_starts_at: startsAt.toISOString(),
+        p_ends_at: endsAt ? endsAt.toISOString() : null,
+        p_limits_override: limits,
+        p_features_override: features,
+        p_admin_notes: $('editSubscriptionNotes').value.trim() || null
+      });
+      if (error) throw error;
+      $('subscriptionEditDialog').close();
+      state.selectedSubscription = null;
+      toast('تم تحديث الاشتراك وحفظ سجل التعديل.');
+      await Promise.all([loadAdminPanel(), loadWorkspaceData()]);
+    } catch (error) { toast(friendlyError(error)); }
+    finally { saveButton.disabled = false; }
+  }
+
+  function showSiteCredentials(result) {
+    const domain = result.domain || '';
+    $('siteSetupTitle').textContent = `تم تجهيز ${result.site_name || domain}`;
+    $('siteSetupDomain').textContent = domain;
+    $('siteSetupCode').value = `<script async src="${NEXORA_TRACKER_BASE}/nexora-tracker.js" data-site-key="${result.site_key}"></script>`;
+    $('siteSetupDialog').showModal();
+  }
+
+  async function createSite(event) {
+    event.preventDefault();
+    const rawDomain = $('newSiteDomain').value.trim().toLowerCase().replace(/^https?:\/\//, '').split('/')[0].replace(/:443$/, '');
+    if (!/^(?=.{4,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(rawDomain)) { toast('اكتب دومينًا صحيحًا مثل example.com أو project.vercel.app.'); return; }
+    $('newSiteDomain').value = rawDomain;
+    const button = $('createSiteBtn');
+    button.disabled = true;
+    try {
+      const { data, error } = await client.rpc('create_workspace_site_secure', {
+        p_workspace_id: state.workspace.workspace_id,
+        p_name: $('newSiteName').value.trim(),
+        p_domain: $('newSiteDomain').value.trim()
+      });
+      if (error) throw error;
+      $('siteCreateDialog').close();
+      showSiteCredentials(data);
+      await loadWorkspaceData();
+    } catch (error) { toast(friendlyError(error)); }
+    finally { button.disabled = false; }
+  }
+
+  async function rotateSiteKey(siteId) {
+    const site = state.sites.find((item) => item.id === siteId);
+    if (!site) return;
+    if (!window.confirm(`إصدار مفتاح جديد للموقع ${site.domain}؟ المفتاح القديم سيتوقف فورًا.`)) return;
+    const { data, error } = await client.rpc('rotate_workspace_site_key', { p_site_id: siteId });
+    if (error) throw error;
+    data.site_name = site.name;
+    showSiteCredentials(data);
+    await loadWorkspaceData();
+  }
+
+  async function verifySite(siteId) {
+    const site = state.sites.find((item) => item.id === siteId);
+    await loadWorkspaceData();
+    const refreshed = state.sites.find((item) => item.id === siteId);
+    if (refreshed?.tracking_status === 'active') toast('الموقع متصل والتتبع نشط.');
+    else toast(`لم يصل اتصال من ${site?.domain || 'الموقع'} بعد. افتح الموقع بعد تركيب الكود ثم حدّث الحالة.`);
+  }
+
+  async function copyFrom(id) {
+    const field = $(id);
+    field.focus(); field.select();
+    try { await navigator.clipboard.writeText(field.value); toast('تم النسخ.'); }
+    catch { toast('حدد النص وانسخه يدويًا.'); }
   }
 
   async function approveRequest(requestId) {
@@ -353,6 +522,33 @@
     if (!event.target.closest('#supportWhatsappBtn')) return;
     try { await saveSupportWhatsapp(); await loadAdminPanel(); } catch (error) { toast(friendlyError(error)); }
   });
+  $('adminSubscriptions').addEventListener('click', (event) => {
+    const edit = event.target.closest('[data-edit-subscription]');
+    if (edit) openSubscriptionEditor(edit.dataset.editSubscription);
+  });
+  $('subscriptionEditForm').addEventListener('submit', saveSubscriptionEdit);
+  $('closeSubscriptionEditBtn').addEventListener('click', () => $('subscriptionEditDialog').close());
+  $('closeSubscriptionEditBtn2').addEventListener('click', () => $('subscriptionEditDialog').close());
+  $('siteCreateForm').addEventListener('submit', createSite);
+  $('closeSiteCreateBtn').addEventListener('click', () => $('siteCreateDialog').close());
+  $('closeSiteCreateBtn2').addEventListener('click', () => $('siteCreateDialog').close());
+  $('closeSiteSetupBtn').addEventListener('click', () => $('siteSetupDialog').close());
+  $('closeSiteSetupBtn2').addEventListener('click', () => $('siteSetupDialog').close());
+  $('copySiteSetupCodeBtn').addEventListener('click', () => copyFrom('siteSetupCode'));
+  $('sitesList').addEventListener('click', async (event) => {
+    const rotate = event.target.closest('[data-rotate-site-key]');
+    const verify = event.target.closest('[data-verify-site]');
+    try {
+      if (rotate) await rotateSiteKey(rotate.dataset.rotateSiteKey);
+      if (verify) await verifySite(verify.dataset.verifySite);
+    } catch (error) { toast(friendlyError(error)); }
+  });
+  $('addSiteBtn').addEventListener('click', () => {
+    if (!state.activePlan) { toast('فعّل اشتراكك أولًا لإضافة موقع.'); return; }
+    if (!['owner','admin'].includes(state.role)) { toast('إضافة المواقع متاحة لمالك المساحة والمدير فقط.'); return; }
+    $('siteCreateForm').reset();
+    $('siteCreateDialog').showModal();
+  });
   $('adminRequests').addEventListener('click', async (event) => {
     const approve = event.target.closest('[data-approve]');
     const reject = event.target.closest('[data-reject]');
@@ -361,7 +557,6 @@
       if (reject) await rejectRequest(reject.dataset.reject);
     } catch (error) { toast(friendlyError(error)); }
   });
-  $('addSiteBtn').addEventListener('click', () => toast('إضافة المواقع ستُفتح بعد نشر محرك التتبع الموحد وربطه بمفاتيح المواقع.'));
 
   $('currentYear').textContent = new Date().getFullYear();
   setConnection(false, 'جارٍ الاتصال');
