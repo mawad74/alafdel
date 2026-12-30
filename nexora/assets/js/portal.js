@@ -21,7 +21,7 @@
     element.addEventListener(eventName, handler);
     return true;
   }
-  const state = { user: null, workspace: null, role: null, isPlatformAdmin: false, plans: [], adminPlans: [], activePlan: null, sites: [], requests: [], memberCount: 1, adminSubscriptions: [], selectedSubscription: null, adminWorkspaces: [], adminAuditRows: [] };
+  const state = { user: null, workspace: null, role: null, isPlatformAdmin: false, plans: [], adminPlans: [], activePlan: null, sites: [], requests: [], memberCount: 1, adminSubscriptions: [], selectedSubscription: null, selectedUpgradePlanCode: '', adminWorkspaces: [], adminAuditRows: [], adminRequestsChannel: null };
   state.supportWhatsapp = '';
 
   function escapeHtml(value) {
@@ -100,6 +100,32 @@
     return phone;
   }
 
+  function updateSupportWhatsappSummary() {
+    const button = $('supportWhatsappBtn');
+    const value = button?.closest('.admin-setting')?.querySelector('strong');
+    if (value) value.textContent = state.supportWhatsapp ? '+' + state.supportWhatsapp : 'غير مضبوط';
+  }
+
+  function updateSupportWhatsappLink() {
+    const supportLink = $('supportLink');
+    if (!supportLink) return;
+    if (state.supportWhatsapp) {
+      supportLink.href = `https://wa.me/${state.supportWhatsapp}?text=${encodeURIComponent('مرحبًا، أحتاج مساعدة بخصوص NEXORA.')}`;
+      supportLink.classList.remove('hidden');
+    } else {
+      supportLink.classList.add('hidden');
+      supportLink.removeAttribute('href');
+    }
+  }
+
+  function formatPlanPrice(plan) {
+    const price = Number(plan?.price_monthly || 0);
+    if (!Number.isFinite(price) || price <= 0) return 'حسب الاتفاق';
+    const currency = String(plan.currency || 'SAR').toUpperCase();
+    try { return `${new Intl.NumberFormat('ar-EG', { maximumFractionDigits: 0 }).format(price)} ${currency} / شهر`; }
+    catch (_) { return `${price} ${currency} / شهر`; }
+  }
+
   function friendlyError(error) {
     const message = String(error?.message || error || 'حدث خطأ غير متوقع');
     if (/already has an active subscription/i.test(message)) return 'مساحة العمل لديها اشتراك نشط بالفعل.';
@@ -133,11 +159,8 @@
     const { data, error } = await client.rpc('get_platform_support_whatsapp');
     if (error) throw error;
     state.supportWhatsapp = normalizeWhatsappPhone(data || DEFAULT_SUPPORT_WHATSAPP);
-    const supportLink = $('supportLink');
-    if (state.supportWhatsapp) {
-      supportLink.href = `https://wa.me/${state.supportWhatsapp}?text=${encodeURIComponent('مرحبًا، أحتاج مساعدة بخصوص NEXORA.')}`;
-      supportLink.classList.remove('hidden');
-    } else supportLink.classList.add('hidden');
+    updateSupportWhatsappSummary();
+    updateSupportWhatsappLink();
   }
 
   async function saveSupportWhatsapp() {
@@ -149,9 +172,8 @@
     const { error } = await client.rpc('admin_set_platform_setting', { p_setting_key: 'support_whatsapp', p_setting_value: phone || null });
     if (error) throw error;
     state.supportWhatsapp = phone;
-    const supportLink = $('supportLink');
-    if (phone) { supportLink.href = `https://wa.me/${phone}?text=${encodeURIComponent('مرحبًا، أحتاج مساعدة بخصوص NEXORA.')}`; supportLink.classList.remove('hidden'); }
-    else supportLink.classList.add('hidden');
+    updateSupportWhatsappSummary();
+    updateSupportWhatsappLink();
     toast(phone ? 'تم حفظ رقم واتساب الدعم.' : 'تم حذف رقم واتساب الدعم.');
   }
 
@@ -166,7 +188,7 @@
     const [subResult, sitesResult, requestResult, memberResult] = await Promise.all([
       client.from('subscriptions').select('id,plan_id,status,starts_at,ends_at,created_at,limits_override,features_override,plan:plans(id,code,name,max_sites,max_members,max_monthly_events,replay_enabled,google_ads_enabled,ai_enabled,features)').eq('workspace_id', wid).order('created_at', { ascending: false }).limit(5),
       client.from('sites').select('id,name,domain,is_active,tracking_status,domain_verified_at,tracking_key_issued,session_replay_enabled,created_at').eq('workspace_id', wid).order('created_at', { ascending: false }),
-      client.from('subscription_requests').select('id,plan_id,status,created_at,contact_phone,admin_note').eq('workspace_id', wid).order('created_at', { ascending: false }).limit(5),
+      client.from('subscription_requests').select('id,plan_id,status,created_at,contact_phone,admin_note,request_type').eq('workspace_id', wid).order('created_at', { ascending: false }).limit(5),
       client.from('workspace_members').select('id', { count: 'exact', head: true }).eq('workspace_id', wid)
     ]);
     if (subResult.error) throw subResult.error;
@@ -199,6 +221,94 @@
       </article>`).join('');
   }
 
+  function renderUpgradePlans() {
+    const grid = $('upgradePlanGrid');
+    const selected = $('upgradeSelectedPlanCode');
+    if (!grid || !selected) return;
+    const currentPlanId = state.activePlan?.plan_id || state.activePlan?.plan?.id;
+    const available = state.plans.filter((plan) => plan.id !== currentPlanId);
+    if (!available.length) {
+      grid.innerHTML = '<div class="empty-state">لا توجد باقات أخرى متاحة حاليًا. تواصل مع إدارة NEXORA.</div>';
+      selected.value = '';
+      state.selectedUpgradePlanCode = '';
+      $('submitUpgradePlanBtn').disabled = true;
+      return;
+    }
+    grid.innerHTML = available.map((plan) => `
+      <article class="upgrade-plan-card ${state.selectedUpgradePlanCode === plan.code ? 'selected' : ''}">
+        <div class="upgrade-plan-card-head"><span class="mini-label">${escapeHtml(plan.code.toUpperCase())}</span><span class="upgrade-plan-price">${escapeHtml(formatPlanPrice(plan))}</span></div>
+        <h3>${escapeHtml(plan.name)}</h3>
+        <p>${escapeHtml(plan.description || 'باقة NEXORA لخدمات التحليل والنمو.')}</p>
+        <div class="upgrade-plan-features"><span>${Number(plan.max_sites || 0)} مواقع</span><span>${Number(plan.max_members || 0)} أعضاء</span><span>${plan.google_ads_enabled ? 'Google Ads' : 'بدون Google Ads'}</span><span>${plan.replay_enabled ? 'Session Replay' : 'بدون Replay'}</span><span>${plan.ai_enabled ? 'AI Insights' : 'بدون AI Insights'}</span></div>
+        <button class="btn ${state.selectedUpgradePlanCode === plan.code ? 'btn-primary' : 'btn-secondary'}" type="button" data-select-upgrade-plan="${escapeHtml(plan.code)}">${state.selectedUpgradePlanCode === plan.code ? 'تم اختيار الباقة' : 'اختيار هذه الباقة'}</button>
+      </article>`).join('');
+    selected.value = state.selectedUpgradePlanCode;
+    $('submitUpgradePlanBtn').disabled = !state.selectedUpgradePlanCode;
+  }
+
+  function openUpgradePlanDialog() {
+    if (!state.activePlan || !state.workspace) { toast('لا يوجد اشتراك نشط يمكن ترقيته.'); return; }
+    if (!['owner','admin'].includes(state.role)) { toast('طلب ترقية الباقة متاح لمالك مساحة العمل والمدير فقط.'); return; }
+    const pending = state.requests.find((request) => request.status === 'pending');
+    if (pending) { toast(`لديك ${pending.request_type === 'upgrade' ? 'طلب ترقية' : 'طلب اشتراك'} قيد المراجعة بالفعل.`); return; }
+    state.selectedUpgradePlanCode = '';
+    $('upgradeSelectedPlanCode').value = '';
+    $('upgradeContactPhone').value = '';
+    $('upgradeCustomerNote').value = '';
+    $('upgradeCurrentPlan').textContent = `باقتك الحالية: ${state.activePlan.plan?.name || '—'} · اختر باقة مختلفة لطلب الترقية.`;
+    $('upgradeRequestNotice').classList.add('hidden');
+    renderUpgradePlans();
+    $('upgradePlanDialog').showModal();
+  }
+
+  async function submitUpgradeRequest(event) {
+    event.preventDefault();
+    const code = $('upgradeSelectedPlanCode').value || state.selectedUpgradePlanCode;
+    const plan = state.plans.find((item) => item.code === code);
+    if (!plan) { toast('اختار الباقة المطلوبة أولًا.'); return; }
+    if (!state.activePlan || !state.workspace) { toast('تعذر تحديد اشتراك مساحة العمل الحالي.'); return; }
+    const phoneRaw = $('upgradeContactPhone').value.trim();
+    const contactPhone = normalizeWhatsappPhone(phoneRaw);
+    if (phoneRaw && (contactPhone.length < 8 || contactPhone.length > 15)) {
+      toast('رقم التواصل غير صحيح. اكتبه بالصيغة الدولية مع كود الدولة.');
+      return;
+    }
+    const note = $('upgradeCustomerNote').value.trim();
+    const supportPhone = normalizeWhatsappPhone(state.supportWhatsapp || DEFAULT_SUPPORT_WHATSAPP);
+    // Open a tab during the user gesture; set its URL only after the request has been safely saved.
+    const whatsappWindow = supportPhone ? window.open('about:blank', '_blank') : null;
+    const submitButton = $('submitUpgradePlanBtn');
+    submitButton.disabled = true;
+    submitButton.textContent = 'جارٍ إرسال الطلب...';
+    try {
+      const { data: requestId, error } = await client.rpc('request_workspace_plan_upgrade', {
+        p_workspace_id: state.workspace.workspace_id,
+        p_plan_code: code,
+        p_contact_phone: contactPhone || null,
+        p_customer_note: note || null
+      });
+      if (error) throw error;
+      const currentName = state.activePlan.plan?.name || 'الباقة الحالية';
+      const message = `مرحبًا NEXORA، أطلب ترقية اشتراكي.\nالباقة الحالية: ${currentName}\nالباقة المطلوبة: ${plan.name}\nمساحة العمل: ${state.workspace.workspace_name}\nرقم الطلب: ${requestId}\nرقم التواصل: ${contactPhone || 'سأرسله لاحقًا'}${note ? `\nملاحظات: ${note}` : ''}`;
+      loadWorkspaceData().catch((refreshError) => console.warn('NEXORA upgrade request saved; workspace refresh skipped:', refreshError));
+      if (state.isPlatformAdmin) loadAdminPanel().catch((err) => console.warn('Admin refresh after upgrade request failed:', err));
+      $('upgradePlanDialog').close();
+      toast('تم تسجيل طلب الترقية في NEXORA وإظهاره للإدارة.');
+      const whatsappUrl = supportPhone ? `https://wa.me/${supportPhone}?text=${encodeURIComponent(message)}` : '';
+      if (whatsappWindow && whatsappUrl) whatsappWindow.location.href = whatsappUrl;
+      else if (whatsappUrl) {
+        try { await navigator.clipboard.writeText(message); } catch (_) { /* Optional clipboard fallback. */ }
+        toast('تم حفظ طلب الترقية. تعذر فتح واتساب تلقائيًا؛ تم تجهيز نص الرسالة للنسخ.');
+      } else toast('تم حفظ طلب الترقية، لكن رقم واتساب الدعم غير مضبوط.');
+    } catch (error) {
+      if (whatsappWindow) whatsappWindow.close();
+      throw error;
+    } finally {
+      submitButton.disabled = !state.selectedUpgradePlanCode;
+      submitButton.textContent = 'إرسال طلب الترقية';
+    }
+  }
+
   function renderWorkspace() {
     const plan = state.activePlan?.plan;
     const active = !!state.activePlan;
@@ -217,6 +327,13 @@
       $('currentSubscriptionName').textContent = plan?.name || 'اشتراكك الحالي';
       $('currentSubscriptionMeta').textContent = `${endLabel} · ${Number(maxSites || 0)} مواقع كحد أقصى · ${Number(maxMembers || 0)} أعضاء كحد أقصى`;
       $('currentSubscriptionStatus').textContent = 'اشتراك نشط';
+      const pendingUpgrade = state.requests.find((request) => request.status === 'pending');
+      const upgradeButton = $('upgradePlanBtn');
+      if (upgradeButton) {
+        upgradeButton.disabled = !!pendingUpgrade;
+        upgradeButton.innerHTML = pendingUpgrade ? 'طلب الترقية قيد المراجعة' : 'طلب ترقية الباقة <span aria-hidden="true">↗</span>';
+        upgradeButton.title = pendingUpgrade ? 'يوجد طلب اشتراك أو ترقية قيد المراجعة' : 'استعراض الباقات المتاحة وطلب الترقية';
+      }
     }
     $('sitesPanel').classList.remove('hidden');
     $('integrationsPanel').classList.toggle('hidden', !active);
@@ -237,7 +354,8 @@
     const request = state.requests[0];
     if (!request) { el.classList.add('hidden'); return; }
     el.classList.remove('hidden');
-    const message = `آخر طلب: ${request.plan?.name || 'باقة'} — ${statusText(request.status)} — ${formatDate(request.created_at)}${request.admin_note ? ` — ملاحظة الإدارة: ${request.admin_note}` : ''}`;
+    const requestLabel = request.request_type === 'upgrade' ? 'طلب ترقية' : 'طلب اشتراك';
+    const message = `${requestLabel}: ${request.plan?.name || 'باقة'} — ${statusText(request.status)} — ${formatDate(request.created_at)}${request.admin_note ? ` — ملاحظة الإدارة: ${request.admin_note}` : ''}`;
     el.textContent = message;
   }
 
@@ -383,7 +501,7 @@
   async function loadAdminPanel() {
     $('adminPanel').classList.remove('hidden');
     const [requestResult, workspaceResult, subscriptionResult, planResult, auditResult] = await Promise.all([
-      client.from('subscription_requests').select('id,workspace_id,plan_id,requested_by,contact_phone,status,created_at,payment_reference,workspaces(name,owner_user_id),plans(name,code)').eq('status', 'pending').order('created_at', { ascending: true }),
+      client.from('subscription_requests').select('id,workspace_id,plan_id,requested_by,contact_phone,status,created_at,payment_reference,request_type,workspaces(name,owner_user_id),plans(name,code)').eq('status', 'pending').order('created_at', { ascending: true }),
       client.from('workspaces').select('id,name,slug,status,created_at,owner_user_id').order('created_at', { ascending: false }).limit(1000),
       client.from('subscriptions').select('id,workspace_id,plan_id,status,starts_at,ends_at,admin_notes,limits_override,features_override,created_at,workspaces(name,slug),plan:plans(id,name,code,max_sites,max_members,max_monthly_events,replay_enabled,google_ads_enabled,ai_enabled)').order('created_at', { ascending: false }).limit(500),
       client.from('plans').select('id,code,name,max_sites,max_members,max_monthly_events,replay_enabled,google_ads_enabled,ai_enabled,is_active,is_public').order('sort_order'),
@@ -402,7 +520,7 @@
     const activeCount = state.adminSubscriptions.filter((sub) => sub.status === 'active' && (!sub.ends_at || new Date(sub.ends_at).getTime() > Date.now()) && new Date(sub.starts_at || 0).getTime() <= Date.now()).length;
     $('adminStats').innerHTML = `<div class="admin-stat"><span>كل مساحات العمل</span><strong>${state.adminWorkspaces.length}</strong></div><div class="admin-stat"><span>اشتراكات نشطة</span><strong>${activeCount}</strong></div><div class="admin-stat"><span>طلبات معلّقة</span><strong>${requests.length}</strong></div><div class="admin-stat admin-setting"><span>واتساب الدعم</span><strong>${state.supportWhatsapp ? '+' + state.supportWhatsapp : 'غير مضبوط'}</strong><button id="supportWhatsappBtn" class="table-btn" type="button">تعديل الرقم</button></div>`;
     $('pendingCount').textContent = `${requests.length} معلّق`;
-    $('adminRequests').innerHTML = requests.length ? `<table class="data-table"><thead><tr><th>الشركة</th><th>الباقة</th><th>رقم التواصل</th><th>تاريخ الطلب</th><th>الإجراء</th></tr></thead><tbody>${requests.map((r) => `<tr><td>${escapeHtml(r.workspaces?.name || '—')}</td><td>${escapeHtml(r.plans?.name || r.plans?.code || '—')}</td><td>${escapeHtml(r.contact_phone || '—')}</td><td>${formatDate(r.created_at)}</td><td><div class="table-actions"><button class="table-btn" data-approve="${r.id}">تفعيل</button><button class="table-btn reject" data-reject="${r.id}">رفض</button></div></td></tr>`).join('')}</tbody></table>` : '<div class="empty-state">لا توجد طلبات اشتراك معلّقة.</div>';
+    $('adminRequests').innerHTML = requests.length ? `<table class="data-table"><thead><tr><th>الشركة</th><th>نوع الطلب</th><th>الباقة المطلوبة</th><th>رقم التواصل</th><th>تاريخ الطلب</th><th>الإجراء</th></tr></thead><tbody>${requests.map((r) => `<tr><td>${escapeHtml(r.workspaces?.name || '—')}</td><td><span class="request-type-pill ${r.request_type === 'upgrade' ? 'upgrade' : 'new'}">${r.request_type === 'upgrade' ? 'ترقية باقة' : 'اشتراك جديد'}</span></td><td>${escapeHtml(r.plans?.name || r.plans?.code || '—')}</td><td>${escapeHtml(r.contact_phone || '—')}</td><td>${formatDate(r.created_at)}</td><td><div class="table-actions"><button class="table-btn" data-approve="${r.id}">${r.request_type === 'upgrade' ? 'اعتماد الترقية' : 'تفعيل'}</button><button class="table-btn reject" data-reject="${r.id}">رفض</button></div></td></tr>`).join('')}</tbody></table>` : '<div class="empty-state">لا توجد طلبات اشتراك أو ترقية معلّقة.</div>';
     $('adminSubscriptions').innerHTML = state.adminSubscriptions.length ? `<table class="data-table"><thead><tr><th>العميل</th><th>الباقة</th><th>الحالة</th><th>تاريخ البداية</th><th>تاريخ الانتهاء</th><th>الحدود الخاصة</th><th>الإدارة</th></tr></thead><tbody>${state.adminSubscriptions.map((sub) => {
       const overrides = sub.limits_override || {};
       const overText = Object.keys(overrides).length ? Object.entries(overrides).map(([key,value]) => `${key}:${value}`).join(' · ') : 'حسب الباقة';
@@ -653,6 +771,19 @@
     await loadAdminPanel();
   }
 
+  function subscribeAdminRequestNotifications() {
+    if (!state.isPlatformAdmin || state.adminRequestsChannel) return;
+    state.adminRequestsChannel = client.channel('nexora-admin-subscription-requests')
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'subscription_requests' }, (payload) => {
+        const type = payload.new?.request_type === 'upgrade' ? 'ترقية باقة' : 'اشتراك جديد';
+        toast(`وصل طلب ${type} جديد إلى NEXORA.`);
+        loadAdminPanel().catch((error) => console.warn('[NEXORA] Failed to refresh admin request list:', error));
+      })
+      .subscribe((status) => {
+        if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') console.warn('[NEXORA] Admin request notifications are unavailable:', status);
+      });
+  }
+
   async function enterApp(user) {
     if (state.entryPromise && state.entryUserId === user.id) return state.entryPromise;
     state.entryUserId = user.id;
@@ -679,6 +810,7 @@
         if (adminNotice) adminNotice.classList.add('hidden');
         try {
           await loadAdminPanel();
+          subscribeAdminRequestNotifications();
         } catch (error) {
           hasWarning = true;
           console.error('[NEXORA] Super Admin data could not be loaded:', error);
@@ -688,18 +820,22 @@
         $('adminPanel')?.classList.add('hidden');
       }
 
+      // Load platform settings independently: Super Admin accounts may not have a customer workspace.
+      const supportSettingsPromise = loadPlatformSettings().catch((error) => {
+        hasWarning = true;
+        state.supportWhatsapp = DEFAULT_SUPPORT_WHATSAPP;
+        updateSupportWhatsappSummary();
+        updateSupportWhatsappLink();
+        console.warn('[NEXORA] Platform support settings could not be loaded; using the configured fallback.', error);
+      });
+
       // Customer workspace data is loaded separately. Errors here no longer stop admin listeners or admin data.
       try {
         await loadWorkspace();
-        const [plansResult, settingsResult] = await Promise.allSettled([loadPlans(), loadPlatformSettings()]);
+        const plansResult = await Promise.allSettled([loadPlans()]).then((results) => results[0]);
         if (plansResult.status === 'rejected') {
           hasWarning = true;
           console.error('[NEXORA] Plans could not be loaded:', plansResult.reason);
-        }
-        if (settingsResult.status === 'rejected') {
-          hasWarning = true;
-          state.supportWhatsapp = DEFAULT_SUPPORT_WHATSAPP;
-          console.warn('[NEXORA] Platform support settings could not be loaded; using the configured fallback.', settingsResult.reason);
         }
         await loadWorkspaceData();
         document.querySelector('.workspace-switch')?.classList.remove('hidden');
@@ -721,6 +857,7 @@
         }
       }
 
+      await supportSettingsPromise;
       setConnection(true, hasWarning ? 'متصل — يوجد تنبيه في بعض البيانات' : 'متصل بحسابك');
       const accessHint = new URLSearchParams(window.location.search).get('access');
       const accessMessages = {
@@ -813,20 +950,34 @@
   });
 
   document.querySelectorAll('[data-auth-tab]').forEach((button) => button.addEventListener('click', () => switchAuthTab(button.dataset.authTab)));
-  bind('signOutBtn', 'click', async () => { await client.auth.signOut(); state.user = null; showAuth('login'); setConnection(true, 'تم تسجيل الخروج'); });
+  bind('signOutBtn', 'click', async () => {
+    if (state.adminRequestsChannel) {
+      await client.removeChannel(state.adminRequestsChannel).catch(() => {});
+      state.adminRequestsChannel = null;
+    }
+    await client.auth.signOut();
+    state.user = null;
+    showAuth('login');
+    setConnection(true, 'تم تسجيل الخروج');
+  });
   bind('planGrid', 'click', async (event) => {
     const button = event.target.closest('[data-plan-code]'); if (!button) return;
     button.disabled = true;
     try { await requestPlan(button.dataset.planCode); } catch (error) { toast(friendlyError(error)); }
     finally { button.disabled = false; }
   });
-  bind('upgradePlanBtn', 'click', () => {
-    const phone = normalizeWhatsappPhone(state.supportWhatsapp || DEFAULT_SUPPORT_WHATSAPP);
-    const currentName = state.activePlan?.plan?.name || 'الباقة الحالية';
-    const message = `مرحبًا، أنا مشترك في NEXORA بباقة ${currentName} وأرغب في معرفة خيارات ترقية الاشتراك. اسم مساحة العمل: ${state.workspace?.workspace_name || ''}.`;
-    if (phone) window.open(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`, '_blank', 'noopener');
-    else toast('رقم دعم NEXORA غير مضبوط حاليًا. تواصل مع الإدارة لطلب الترقية.');
+  bind('upgradePlanBtn', 'click', openUpgradePlanDialog);
+  bind('upgradePlanGrid', 'click', (event) => {
+    const button = event.target.closest('[data-select-upgrade-plan]');
+    if (!button) return;
+    state.selectedUpgradePlanCode = button.dataset.selectUpgradePlan;
+    renderUpgradePlans();
   });
+  bind('upgradePlanForm', 'submit', async (event) => {
+    try { await submitUpgradeRequest(event); } catch (error) { toast(friendlyError(error)); }
+  });
+  bind('closeUpgradePlanBtn', 'click', () => $('upgradePlanDialog').close());
+  bind('cancelUpgradePlanBtn', 'click', () => $('upgradePlanDialog').close());
   bind('adminGoogleAdsChangeRequests', 'click', async (event) => {
     const button = event.target.closest('[data-review-ads-change]');
     if (!button) return;
@@ -859,13 +1010,13 @@
   });
   ['workspaceAdminSearch','workspaceAdminStatus','workspaceAdminFrom','workspaceAdminTo'].forEach((id) => bind(id, id === 'workspaceAdminSearch' ? 'input' : 'change', renderAdminWorkspaces));
   bind('clearWorkspaceAdminFilters', 'click', () => {
-    $('workspaceAdminSearch').value = ''; $('workspaceAdminStatus').value = 'all'; $('workspaceAdminFrom').value = ''; $('workspaceAdminTo').value = ''; renderAdminWorkspaces();
+    $('workspaceAdminSearch').value = ''; $('workspaceAdminStatus').value = 'all'; $('workspaceAdminFrom').value = ''; $('workspaceAdminTo').value = ''; $('workspaceAdminFrom').dispatchEvent(new Event('change',{bubbles:true})); $('workspaceAdminTo').dispatchEvent(new Event('change',{bubbles:true})); renderAdminWorkspaces();
   });
   bind('archiveFilteredWorkspacesBtn', 'click', async () => { try { await setFilteredWorkspacesStatus('closed'); } catch (error) { toast(friendlyError(error)); } });
   bind('restoreFilteredWorkspacesBtn', 'click', async () => { try { await setFilteredWorkspacesStatus('active'); } catch (error) { toast(friendlyError(error)); } });
   ['auditAdminSearch','auditAdminAction','auditAdminFrom','auditAdminTo','auditAdminIncludeArchived'].forEach((id) => bind(id, id === 'auditAdminSearch' ? 'input' : 'change', renderAdminAudit));
   bind('clearAuditAdminFilters', 'click', () => {
-    $('auditAdminSearch').value = ''; $('auditAdminAction').value = 'all'; $('auditAdminFrom').value = ''; $('auditAdminTo').value = ''; $('auditAdminIncludeArchived').checked = false; renderAdminAudit();
+    $('auditAdminSearch').value = ''; $('auditAdminAction').value = 'all'; $('auditAdminFrom').value = ''; $('auditAdminTo').value = ''; $('auditAdminFrom').dispatchEvent(new Event('change',{bubbles:true})); $('auditAdminTo').dispatchEvent(new Event('change',{bubbles:true})); $('auditAdminIncludeArchived').checked = false; renderAdminAudit();
   });
   bind('archiveFilteredAuditBtn', 'click', async () => {
     const query = ($('auditAdminSearch').value || '').trim().toLowerCase();

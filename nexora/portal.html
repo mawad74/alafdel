@@ -3,20 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#091321">
+  <meta name="theme-color" content="#e9eeeb">
   <title>NEXORA | بوابة العملاء</title>
   <link rel="icon" href="assets/images/nexora-favicon.ico">
-  <link rel="stylesheet" href="assets/css/portal.css?v=20261231-theme-refactor">
-  <link rel="stylesheet" href="assets/css/theme.css?v=20261231-theme-refactor">
+  <link rel="stylesheet" href="assets/css/portal.css?v=20261231-quality-v5">
+  <link rel="stylesheet" href="assets/css/theme.css?v=20261231-quality-v5">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="assets/js/theme.js?v=20261231-theme-refactor"></script>
-  <script defer src="assets/js/portal.js?v=20261231-theme-refactor"></script>
+  <script src="assets/js/theme.js?v=20261231-quality-v5"></script>
+  <script defer src="assets/js/portal.js?v=20261231-quality-v5"></script>
 </head>
 <body class="nexora-portal">
   <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
   <header class="topbar">
     <a class="brand" href="portal.html" aria-label="NEXORA home">
-      <img src="assets/images/nexora-mark.webp" alt="NEXORA"><span>NEXORA</span>
+      <img src="assets/images/nexora-mark.webp" data-theme-logo-dark="assets/images/nexora-mark.webp" data-theme-logo-light="assets/images/nexora-mark-light.webp" alt="NEXORA"><span>NEXORA</span>
     </a>
     <div class="topbar-actions">
       <button class="theme-toggle" type="button" data-theme-toggle aria-label="التبديل إلى الوضع النهاري" title="التبديل إلى الوضع النهاري"><span class="theme-toggle-symbol" aria-hidden="true">☀</span><span class="theme-toggle-label">الوضع النهاري</span></button>
@@ -161,6 +161,22 @@
       <footer class="app-footer"><span>© <span id="currentYear"></span> NEXORA</span><span>Built for better decisions.</span><a id="supportLink" class="footer-support hidden" href="#" target="_blank" rel="noopener noreferrer">تواصل مع دعم NEXORA عبر واتساب</a></footer>
     </section>
   </main>
+
+  <dialog id="upgradePlanDialog" class="nexora-dialog upgrade-plan-dialog" aria-labelledby="upgradePlanHeading">
+    <form id="upgradePlanForm" class="dialog-card upgrade-plan-form">
+      <div class="dialog-heading">
+        <div><span class="eyebrow">PLAN UPGRADE</span><h2 id="upgradePlanHeading">اختار الباقة اللي تناسبك</h2><p>اختار الباقة الجديدة، وبعد إرسال الطلب هيوصل لإدارة NEXORA للمراجعة.</p></div>
+        <button id="closeUpgradePlanBtn" class="dialog-x" type="button" aria-label="إغلاق">×</button>
+      </div>
+      <div id="upgradeCurrentPlan" class="upgrade-current-plan"></div>
+      <input id="upgradeSelectedPlanCode" type="hidden" required>
+      <div id="upgradePlanGrid" class="upgrade-plan-grid"><div class="empty-state">جارٍ تحميل الباقات المتاحة...</div></div>
+      <label>رقم واتساب للتواصل معك (اختياري)<input id="upgradeContactPhone" type="tel" inputmode="tel" maxlength="24" placeholder="مثال: +9665XXXXXXXX أو +2012XXXXXXXX"></label>
+      <label>ملاحظات أو تفاصيل إضافية (اختياري)<textarea id="upgradeCustomerNote" rows="3" maxlength="1000" placeholder="اكتب أي تفاصيل تريد أن تصل للإدارة"></textarea></label>
+      <div id="upgradeRequestNotice" class="upgrade-request-notice hidden" role="status"></div>
+      <div class="dialog-actions"><button id="cancelUpgradePlanBtn" class="btn btn-ghost" type="button">إلغاء</button><button id="submitUpgradePlanBtn" class="btn btn-primary" type="submit" disabled>إرسال طلب الترقية</button></div>
+    </form>
+  </dialog>
 
   <dialog id="subscriptionEditDialog" class="nexora-dialog">
     <form id="subscriptionEditForm" class="dialog-card">
