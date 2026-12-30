@@ -710,6 +710,7 @@ body.nexora-dashboard .nx-date-range-global .nx-date-range-caption{font-size:9px
 body.nexora-portal .admin-filterbar .nx-date-range-caption{display:block!important;gap:0!important;font-size:10px;line-height:1.3}
 @media(max-width:1100px) and (min-width:761px){body.nexora-dashboard .global-filter-controls{grid-template-columns:minmax(185px,.95fr) minmax(145px,1.1fr) minmax(145px,1.05fr) auto!important}}
 @media(max-width:760px){body.nexora-dashboard .global-filter-controls{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+<<<<<<< HEAD
 
 
 /* NEXORA Light Mode v3 — low-glare surfaces and consistent component contrast */
@@ -1639,3 +1640,5 @@ html[data-theme="light"] body.nexora-dashboard .gads-report-status { color: #496
 html[data-theme="light"] body.nexora-dashboard .visitor-detail-drawer > .panel-head,
 html[data-theme="light"] body.nexora-dashboard .session-detail-card > .panel-head,
 html[data-theme="light"] body.nexora-dashboard #ipExclusionModal .panel-head { color: #355043 !important; }
+=======
+>>>>>>> a1e974b89ff0cf5e41d5de6d6d70e2a7f9ce0d08
