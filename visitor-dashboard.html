@@ -3,6 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    /* Critical first-paint state: never flash the retired standalone login screen. */
+    #login[hidden], #login.hide { display: none !important; }
+    #dashboardBoot { position: fixed; inset: 0; z-index: 99999; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 24px; text-align: center; background: #08111f; color: #eef5ff; }
+    #dashboardBoot.hide { display: none !important; }
+  </style>
   <meta name="robots" content="noindex,nofollow">
   <title>NEXORA | Growth Intelligence</title>
   <meta name="theme-color" content="#08111f">
@@ -511,8 +517,10 @@
 @media(max-width:980px){.conversion-layout{grid-template-columns:1fr}}
 @media(max-width:680px){.conversion-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.conversion-stat{padding:12px}.conversion-stat strong{font-size:21px}.conversion-event-card,.conversion-lead-card{grid-template-columns:1fr}.conversion-event-actions{justify-content:flex-start}.conversion-counts{grid-template-columns:1fr 1fr}}
 
+
+    .dashboard-boot{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center;background:radial-gradient(circle at 50% 28%,#1b3c67 0,transparent 42%),#08111f;color:#eef5ff}.dashboard-boot.hide{display:none!important}.dashboard-boot-mark{width:54px;height:54px;display:grid;place-items:center;border-radius:17px;background:linear-gradient(135deg,#4d9cff,#765be8);font-size:26px;font-weight:800;box-shadow:0 14px 35px #0007}.dashboard-boot strong{font-size:15px}.dashboard-boot p{margin:0;color:#9cb1ca;font-size:11px;line-height:1.7}.boot-spinner{width:25px;height:25px;margin-top:6px;border:3px solid #29415f;border-top-color:#72b7ff;border-radius:50%;animation:nexoraBootSpin .8s linear infinite}@keyframes nexoraBootSpin{to{transform:rotate(360deg)}}
 </style>
-  <link rel="stylesheet" href="/nexora-theme.css">
+  <link rel="stylesheet" href="/nexora-theme.css?v=20261230-05">
 </head>
 <body>
 <div class="wrap">
@@ -524,7 +532,8 @@
     <div class="login-top-note"><span class="secure-dot"></span><span>مساحة عمل آمنة</span></div>
   </header>
 
-  <section id="login" class="login-shell" aria-labelledby="loginHeading">
+  <section id="dashboardBoot" class="dashboard-boot" role="status" aria-live="polite"><div class="dashboard-boot-mark">N</div><strong>جارٍ فتح مساحة التحليلات</strong><p>نتحقق من حسابك وصلاحية الوصول للموقع المحدد.</p><div class="boot-spinner" aria-hidden="true"></div></section>
+  <section id="login" class="login-shell hide" hidden aria-labelledby="loginHeading">
     <div class="login-layout">
       <section class="login-story" aria-label="NEXORA Growth Intelligence">
         <div class="login-story-brand"><span class="story-mark"><img src="/nexora-app-icon.webp" alt=""></span><div><strong>NEXORA</strong><small>GROWTH INTELLIGENCE</small></div></div>
@@ -664,7 +673,7 @@
       </section>
 
       <section class="dashboard-page" id="page-google-ads" data-page="google-ads">
-        <div class="page-intro"><div><span class="eyebrow">الاستحواذ</span><h3>Google Ads</h3><p>إدارة الربط ومتابعة الحساب واختيار الحملة التي تريد تحليلها.</p></div><span class="page-context-pill">الحساب الأساسي · 6726380315</span></div>
+        <div class="page-intro"><div><span class="eyebrow">الاستحواذ</span><h3>Google Ads</h3><p>إدارة الربط ومتابعة الحساب واختيار الحملة التي تريد تحليلها.</p></div><span class="page-context-pill">الحساب الأساسي · </span></div>
         <div class="google-ads-top-grid">
           <section class="panel gads-panel" id="googleAdsPanel">
             <div class="gads-head">
@@ -685,7 +694,7 @@
           <section class="panel gads-overview-panel" id="googleAdsAccountOverview" aria-labelledby="gadsOverviewHeading">
             <div class="gads-overview-head">
               <div><span class="eyebrow">نظرة سريعة</span><h2 id="gadsOverviewHeading">ملخص الحساب الأساسي</h2><p>مؤشرات تساعدك تتابع حالة الربط والحملات قبل فتح التقرير التفصيلي.</p></div>
-              <span class="gads-overview-account-id">6726380315</span>
+              <span class="gads-overview-account-id" id="gadsOverviewAccountId">لم يتم ربط حساب</span>
             </div>
             <div class="gads-overview-connection"><span class="gads-overview-live-dot" id="gadsOverviewLiveDot"></span><div><small>حالة الاتصال</small><strong id="gadsOverviewConnectionStatus">جارٍ التحقق</strong></div><span class="gads-overview-site" id="gadsOverviewSiteName">الموقع</span></div>
             <div class="gads-overview-metrics">
@@ -947,6 +956,7 @@
   const SITE_ID_IS_VALID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(SITE_ID);
   const PORTAL_URL = '/nexora-portal.html';
   let activeSiteContext = null;
+  let selectedGoogleAdsAccount = null;
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_xzD3ZUaJ5Z_GKi1ukMZA1g_TeLynxAC";
   const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
   const $ = id => document.getElementById(id);
@@ -1022,6 +1032,7 @@
     const statusText=googleAdsConnectionState==='connected'?'متصل':googleAdsConnectionState==='disconnected'?'غير متصل':googleAdsConnectionState==='error'?'تعذر التحقق':'جارٍ التحقق';
     const statusNode=$('gadsOverviewConnectionStatus');
     if(statusNode)statusNode.textContent=statusText;
+    const accountNode=$('gadsOverviewAccountId');if(accountNode)accountNode.textContent=selectedGoogleAdsAccount?.customer_id||'لم يتم ربط حساب';
     const dot=$('gadsOverviewLiveDot');
     if(dot){dot.classList.toggle('connected',googleAdsConnectionState==='connected');dot.classList.toggle('disconnected',googleAdsConnectionState==='disconnected'||googleAdsConnectionState==='error');}
     if($('gadsOverviewCampaignCount'))$('gadsOverviewCampaignCount').textContent=lastGoogleAdsReport?reportNumber(rows.length):'—';
@@ -1311,6 +1322,7 @@
       connected: ['تم ربط حساب Google بنجاح، وتم الرجوع إلى لوحة التحكم. يمكنك الآن مزامنة الحسابات الإعلانية.', 'success'],
       state_expired: ['انتهت مهلة عملية الربط. اضغط «ربط حساب Google Ads» لبدء محاولة جديدة؛ لا تستخدم رابط الرجوع القديم.', 'error'],
       state_used: ['تم استخدام رابط الربط من قبل. اضغط «ربط حساب Google Ads» لبدء محاولة جديدة.', 'error'],
+      access_changed: ['تغيّرت صلاحيات المستخدم أو حالة الاشتراك أثناء ربط Google. افتح الموقع من البوابة وتأكد من الاشتراك ثم أعد المحاولة.', 'error'],
       state_not_found: ['تعذر العثور على حالة عملية الربط. ابدأ الربط من جديد من هذه اللوحة.', 'error'],
       invalid_return: ['بيانات الرجوع من Google غير مكتملة. ابدأ الربط من جديد من هذه اللوحة.', 'error'],
       cancelled: ['تم إلغاء عملية الربط من Google. يمكنك المحاولة مرة أخرى من اللوحة.', 'error'],
@@ -1475,6 +1487,12 @@
     return {label:'غير مستبعد',account:false,campaigns:[]};
   }
   async function syncGoogleAdsIpExclusions(force=false){
+    if(!selectedGoogleAdsAccount){
+      activeIpExclusions=[];ipExclusionsSynced=false;
+      if($('ipExclusionSyncStatus'))$('ipExclusionSyncStatus').textContent='اربط حساب Google Ads بهذا الموقع أولًا';
+      renderIpRows();
+      return false;
+    }
     const lastSyncMs=ipExclusionsLastSyncedAt?new Date(ipExclusionsLastSyncedAt).getTime():0;
     if(!force&&ipExclusionsSynced&&lastSyncMs&&Date.now()-lastSyncMs<5*60*1000)return true;
     if(ipExclusionsSyncInFlight)return ipExclusionsSyncInFlight;
@@ -1814,14 +1832,20 @@
 
     // A site id in the URL is only a selector, never authorization. Supabase checks
     // membership, active workspace/site and active subscription on every entry.
-    const {data:allowed,error:accessError}=await client.rpc('can_access_site_dashboard',{p_site_id:SITE_ID});
+    // Resolve membership/subscription permission and site metadata in parallel.
+    // The site row is still protected by RLS; the RPC remains the authoritative gate.
+    const [accessResult, siteResult] = await Promise.all([
+      client.rpc('can_access_site_dashboard',{p_site_id:SITE_ID}),
+      client.from('sites').select('id,name,domain,is_active,workspace_id').eq('id',SITE_ID).maybeSingle()
+    ]);
+    const allowed = accessResult.data;
+    const accessError = accessResult.error;
+    const site = siteResult.data;
+    const siteError = siteResult.error;
     if(accessError || allowed !== true){
       window.location.replace(PORTAL_URL + '?access=denied');
       return;
     }
-    const {data:site,error:siteError}=await client.from('sites')
-      .select('id,name,domain,is_active,workspace_id')
-      .eq('id',SITE_ID).maybeSingle();
     if(siteError || !site || site.is_active !== true){
       window.location.replace(PORTAL_URL + '?access=site_unavailable');
       return;
@@ -1837,7 +1861,7 @@
     if($('overviewSiteDomain'))$('overviewSiteDomain').textContent=siteDomain;
     if($('gadsOverviewSiteName'))$('gadsOverviewSiteName').textContent=siteName;
 
-    $('login').classList.add('hide');$('app').classList.remove('hide');$('refresh').classList.remove('hide');$('signOut').classList.remove('hide');$('adminLabel').textContent=session.user.email||"حساب NEXORA";
+    $('dashboardBoot')?.classList.add('hide');$('login').classList.add('hide');$('app').classList.remove('hide');$('refresh').classList.remove('hide');$('signOut').classList.remove('hide');$('adminLabel').textContent=session.user.email||"حساب NEXORA";
     // Each portal entry starts from the Overview page with unfiltered traffic.
     selectedAdsCampaignId='all';selectedAdsCampaignName='';selectedTrafficFilter='all';
     if($('globalCampaignFilter'))$('globalCampaignFilter').value='all';
@@ -1846,7 +1870,17 @@
     switchDashboardPage('overview',false);
     setGlobalDateDefaults();
     updateGoogleAdsScopeUI();
-    await Promise.all([loadProfiles(), loadGoogleAdsConnections(), loadGoogleAdsCampaignReport()]);
+    await Promise.all([loadProfiles(), loadGoogleAdsConnections()]);
+    if (selectedGoogleAdsAccount) {
+      await syncGoogleAdsIpExclusions();
+      await loadGoogleAdsCampaignReport();
+    } else {
+      lastGoogleAdsReport = null;
+      setGoogleAdsReportStatus('اربط حساب Google Ads بهذا الموقع لعرض بيانات الحملات.');
+      if ($('gadsCampaignCount')) $('gadsCampaignCount').textContent = 'لا يوجد حساب مرتبط';
+      if ($('gadsCampaignRows')) $('gadsCampaignRows').innerHTML = '<div class="gads-report-empty">لم يتم اختيار حساب Google Ads لهذا الموقع بعد.</div>';
+      updateGoogleAdsOverview();
+    }
     showGoogleAdsOAuthResult();
   }
 
@@ -2497,41 +2531,66 @@
     const host=$('googleAdsConnections');
     if(!host)return;
     host.innerHTML='';
-    setGoogleAdsStatus('جارٍ تحميل حسابات Google Ads...','loading');
-    const {data:connections,error}=await client
-      .from('google_ads_oauth_connections')
-      .select('id,google_email,connection_status');
-    if(error){
-      setGoogleAdsStatus('تعذر قراءة اتصالات Google Ads: '+error.message+'\\nتحقق من سياسة RLS الخاصة بجدول google_ads_oauth_connections.', 'error');
+    selectedGoogleAdsAccount=null;
+    if(!activeSiteContext?.workspace_id || !SITE_ID_IS_VALID){
+      updateGoogleAdsConnectionBadge('disconnected');
+      setGoogleAdsStatus('تعذر تحديد مساحة العمل أو الموقع الحالي. ارجع إلى بوابة NEXORA وافتح الموقع من هناك.');
+      updateGoogleAdsOverview();
+      return;
+    }
+    setGoogleAdsStatus('جارٍ تحميل اتصالات Google Ads الخاصة بمساحة العمل الحالية...','loading');
+    const [connectionsResult, mappingResult] = await Promise.all([
+      client.from('google_ads_oauth_connections')
+        .select('id,workspace_id,google_email,connection_status,created_at')
+        .eq('workspace_id',activeSiteContext.workspace_id)
+        .order('created_at',{ascending:false}),
+      client.from('site_google_ads_accounts')
+        .select('id,site_id,google_ads_customer_id,is_primary')
+        .eq('site_id',SITE_ID)
+    ]);
+    if(connectionsResult.error || mappingResult.error){
+      const message=connectionsResult.error?.message||mappingResult.error?.message||'تعذر قراءة ربط الحسابات.';
+      setGoogleAdsStatus('تعذر قراءة حسابات Google Ads الخاصة بهذا الموقع: '+message,'error');
       updateGoogleAdsConnectionBadge('error');
       updateGoogleAdsOverview();
       return;
     }
-    if(!Array.isArray(connections)||connections.length===0){
-      updateGoogleAdsConnectionBadge('disconnected');
-      setGoogleAdsStatus('لا يوجد حساب Google Ads مربوط حتى الآن. اضغط «ربط حساب Google Ads» للبدء.');
+    const connections=connectionsResult.data||[];
+    const mappings=mappingResult.data||[];
+    const primaryMapping=mappings.find(row=>row.is_primary)||null;
+    const customerResults=await Promise.all(connections.map(async connection=>{
+      const result=await client.from('google_ads_customers')
+        .select('id,connection_id,customer_id,descriptive_name,is_manager,last_synced_at')
+        .eq('connection_id',connection.id)
+        .order('customer_id');
+      return {connection,customers:result.data||[],error:result.error};
+    }));
+    const allCustomers=customerResults.flatMap(item=>item.customers);
+    selectedGoogleAdsAccount=primaryMapping ? allCustomers.find(customer=>customer.id===primaryMapping.google_ads_customer_id)||null : null;
+    updateGoogleAdsConnectionBadge(connections.some(connection=>connection.connection_status==='connected')?'connected':'disconnected');
+    if(!connections.length){
+      host.innerHTML='<div class="gads-status">لا يوجد حساب Google Ads مربوط بمساحة العمل الحالية. اربط حساب العميل من هنا.</div>';
+      setGoogleAdsStatus('لا يوجد اتصال Google Ads في مساحة العمل الحالية.');
       updateGoogleAdsOverview();
       return;
     }
-    updateGoogleAdsConnectionBadge(connections.some(connection=>connection.connection_status==='connected')?'connected':'disconnected');
-    const PRIMARY_GOOGLE_ADS_CUSTOMER_ID='6726380315';
-    const customerResults=await Promise.all(connections.map(async connection=>{
-      const result=await client.from('google_ads_customers')
-        .select('connection_id,customer_id,is_manager,last_synced_at')
-        .eq('connection_id',connection.id);
-      return {connection,customers:result.data||[],error:result.error};
-    }));
     host.innerHTML=customerResults.map(({connection,customers,error:customerError})=>{
       const status=connection.connection_status==='connected'?'متصل':(connection.connection_status||'غير معروف');
       const accountHtml=customerError
         ? `<p class="gads-status error">تعذر قراءة الحسابات: ${esc(customerError.message)}</p>`
         : customers.length
-          ? `<div class="gads-accounts">${customers.map(customer=>{const isPrimary=customer.customer_id===PRIMARY_GOOGLE_ADS_CUSTOMER_ID;return `<span class="gads-account-wrap"><span class="gads-account ${isPrimary?'primary-account':''}">${esc(customer.customer_id)}</span>${isPrimary?'<small class="primary-account-label">حساب الموقع</small>':''}</span>`;}).join('')}</div>`
+          ? `<div class="gads-accounts">${customers.map(customer=>{
+              const isPrimary=customer.id===primaryMapping?.google_ads_customer_id;
+              const label=customer.descriptive_name||customer.customer_id;
+              return `<div class="gads-account-wrap"><span class="gads-account ${isPrimary?'primary-account':''}">${esc(customer.customer_id)}</span><small>${esc(label)}</small>${isPrimary?'<small class="primary-account-label">الحساب المرتبط بهذا الموقع</small>':'<button class="btn small" type="button" data-select-google-customer="'+esc(customer.id)+'">استخدام هذا الحساب للموقع</button>'}</div>`;
+            }).join('')}</div>`
           : '<p>لم تتم مزامنة الحسابات الإعلانية بعد.</p>';
       const synced=customers.map(x=>x.last_synced_at).filter(Boolean).sort().pop();
-      return `<article class="gads-card"><h3>${esc(connection.google_email||'حساب Google')}</h3><p>الحالة: ${esc(status)}</p><p>الحسابات الإعلانية المتاحة: ${fmt(customers.length)}</p>${accountHtml}${synced?`<p>آخر مزامنة: ${esc(dateFmt(synced))}</p>`:''}<button class="btn small primary" type="button" data-sync-google-connection="${esc(connection.id)}">مزامنة الحسابات</button></article>`;
+      return `<article class="gads-card"><h3>${esc(connection.google_email||'حساب Google')}</h3><p>الحالة: ${esc(status)}</p><p>الحسابات الإعلانية المتاحة في هذه المساحة: ${fmt(customers.length)}</p>${accountHtml}${synced?`<p>آخر مزامنة: ${esc(dateFmt(synced))}</p>`:''}<button class="btn small primary" type="button" data-sync-google-connection="${esc(connection.id)}">مزامنة الحسابات</button></article>`;
     }).join('');
-    setGoogleAdsStatus(`تم العثور على ${fmt(connections.length)} اتصال Google.`, 'success');
+    setGoogleAdsStatus(selectedGoogleAdsAccount
+      ? `الحساب المرتبط بهذا الموقع: ${selectedGoogleAdsAccount.customer_id}. بقية الحسابات تخص مساحة العمل نفسها ولم تُربط بهذا الموقع.`
+      : 'اختر حساب Google Ads من حسابات مساحة العمل لربطه بهذا الموقع. لن نستخدم أي حساب من مساحة عمل أخرى.');
     updateGoogleAdsOverview();
   }
   async function connectGoogleAds(){
@@ -2539,10 +2598,11 @@
     button.disabled=true;
     setGoogleAdsStatus('جارٍ تجهيز رابط الربط الآمن مع Google...');
     try{
-      const {data,error}=await client.functions.invoke('google-ads-oauth-start',{body:{}});
+      if(!SITE_ID_IS_VALID)throw new Error('افتح لوحة التحليلات من بوابة NEXORA أولًا.');
+      const {data,error}=await client.functions.invoke('google-ads-oauth-start',{body:{site_id:SITE_ID}});
       if(error) throw new Error(await functionErrorMessage(error));
       if(!data?.auth_url || typeof data.auth_url!=='string') throw new Error(data?.error||'لم يرجع الخادم رابط Google OAuth.');
-      setGoogleAdsStatus('تم تجهيز الرابط. سيتم تحويلك إلى Google لاختيار الحساب والموافقة.', 'success');
+      setGoogleAdsStatus('تم تجهيز الرابط. سجّل الدخول بحساب Google الذي يملك أو يدير حساب الإعلانات الخاص بهذا الموقع.', 'success');
       window.location.assign(data.auth_url);
     }catch(error){
       setGoogleAdsStatus(error instanceof Error?error.message:'حدث خطأ غير متوقع أثناء بدء الربط.', 'error');
@@ -2554,16 +2614,33 @@
     if(button)button.disabled=true;
     setGoogleAdsStatus('جارٍ جلب الحسابات الإعلانية من Google...');
     try{
-      const {data,error}=await client.functions.invoke('google-ads-list-customers',{body:{connection_id:connectionId}});
+      const {data,error}=await client.functions.invoke('google-ads-list-customers',{body:{connection_id:connectionId,site_id:SITE_ID}});
       if(error) throw new Error(await functionErrorMessage(error));
       if(!data || data.error) throw new Error(data?.error||'لم ترجع الدالة نتيجة صالحة.');
       await loadGoogleAdsConnections();
-      setGoogleAdsStatus(`اكتملت المزامنة. تم العثور على ${fmt(data.count||0)} حساب إعلاني.`, 'success');
+      setGoogleAdsStatus(`اكتملت المزامنة. تم العثور على ${fmt(data.count||0)} حساب إعلاني في مساحة العمل الحالية.`, 'success');
     }catch(error){
       setGoogleAdsStatus(error instanceof Error?error.message:'حدث خطأ أثناء مزامنة الحسابات.', 'error');
     }finally{
       if(button)button.disabled=false;
     }
+  }
+  async function selectGoogleAdsCustomer(customerId,button){
+    if(!customerId || !SITE_ID_IS_VALID)return;
+    if(button)button.disabled=true;
+    setGoogleAdsStatus('جارٍ ربط حساب Google Ads بالموقع الحالي...','loading');
+    try{
+      const {data,error}=await client.rpc('set_site_google_ads_primary_account',{
+        p_site_id:SITE_ID,
+        p_google_ads_customer_id:customerId
+      });
+      if(error)throw error;
+      await loadGoogleAdsConnections();
+      await loadGoogleAdsCampaignReport();
+      setGoogleAdsStatus('تم ربط الحساب بهذا الموقع فقط.','success');
+    }catch(error){
+      setGoogleAdsStatus(error?.message||'تعذر ربط الحساب بهذا الموقع.','error');
+    }finally{if(button)button.disabled=false;}
   }
   let lastGoogleAdsReport=null;
   function setGoogleAdsReportStatus(message,kind=''){
@@ -2654,7 +2731,7 @@
     $('gadsConversionValue').textContent=reportMoney(totals.conversions_value,currency);
     $('gadsCampaignCount').textContent='حملة واحدة محددة';
     const customer=report.customer||{};
-    $('googleAdsReportMeta').textContent=`الحساب الأساسي: ${customer.customer_id||'6726380315'} · العملة: ${currency}${customer.time_zone?' · المنطقة الزمنية: '+customer.time_zone:''} · الفترة: ${globalRangeLabel()} · آخر تحديث: ${dateFmt(report.synced_at)}`;
+    $('googleAdsReportMeta').textContent=`الحساب الأساسي: ${customer.customer_id||''} · العملة: ${currency}${customer.time_zone?' · المنطقة الزمنية: '+customer.time_zone:''} · الفترة: ${globalRangeLabel()} · آخر تحديث: ${dateFmt(report.synced_at)}`;
     const statusClass=selectedCampaign.status==='ENABLED'?'green':selectedCampaign.status==='PAUSED'?'gold':'gray';
     const budget=Number(selectedCampaign.budget_micros||0)/1000000;
     $('gadsCampaignRows').innerHTML=`<article class="gads-selected-campaign"><div class="gads-selected-campaign-main"><div><small>اسم الحملة</small><strong>${esc(selectedCampaign.name||'حملة بدون اسم')}</strong><span class="gads-selected-campaign-id">${esc(selectedCampaign.campaign_id||selectedId)} · ${esc(reportChannelLabel(selectedCampaign.channel_type))}</span></div><span class="pill ${statusClass}">${esc(reportStatusLabel(selectedCampaign.status))}</span></div><div class="gads-selected-campaign-budget"><span>الميزانية اليومية</span><strong>${budget?esc(reportMoney(budget,currency)):'غير محددة'}</strong></div></article>`;
@@ -2709,6 +2786,14 @@
 
   async function loadGoogleAdsCampaignReport(){
     if(selectedTrafficFilter==='non_campaign'){updateGoogleAdsScopeUI();return;}
+    if(!selectedGoogleAdsAccount){
+      lastGoogleAdsReport=null;
+      setGoogleAdsReportStatus('اربط حساب Google Ads بهذا الموقع أولًا.');
+      if($('gadsCampaignCount'))$('gadsCampaignCount').textContent='لا يوجد حساب مرتبط';
+      if($('gadsCampaignRows'))$('gadsCampaignRows').innerHTML='<div class="gads-report-empty">اختر حسابًا إعلانيًا من قسم ربط Google Ads لعرض الحملات.</div>';
+      updateGoogleAdsOverview();
+      return;
+    }
     const button=$('refreshGoogleAdsReport');button.disabled=true;
     const {from:start_date,to:end_date}=globalFilterApplied;
     setGoogleAdsReportStatus('جارٍ تحديث تقرير الحملات من Google Ads للفترة المحددة...','loading');
@@ -2795,6 +2880,11 @@
   }
   async function loadGoogleAdsSearchInsights(){
     if(selectedTrafficFilter!=='campaigns'){updateGoogleAdsScopeUI();return;}
+    if(!selectedGoogleAdsAccount){
+      const insightStatus=$('googleAdsInsightsStatus'),copy=insightStatus?.querySelector('.sync-copy');
+      if(copy)copy.textContent='اربط حساب Google Ads أولًا';
+      return;
+    }
     const button=$('refreshGoogleAdsInsights');button.disabled=true;
     const insightStatus=$('googleAdsInsightsStatus'),insightCopy=insightStatus.querySelector('.sync-copy');
     if(insightCopy)insightCopy.textContent='جارٍ التحديث';
@@ -2860,8 +2950,10 @@
     if(row){event.preventDefault();selectAdsCampaign(row.dataset.campaignId,row.dataset.campaignName);}
   });
   $('googleAdsConnections').addEventListener('click',event=>{
-    const button=event.target instanceof Element?event.target.closest('[data-sync-google-connection]'):null;
-    if(button)syncGoogleAdsConnection(button.getAttribute('data-sync-google-connection'),button);
+    const syncButton=event.target instanceof Element?event.target.closest('[data-sync-google-connection]'):null;
+    const selectButton=event.target instanceof Element?event.target.closest('[data-select-google-customer]'):null;
+    if(syncButton)syncGoogleAdsConnection(syncButton.getAttribute('data-sync-google-connection'),syncButton);
+    else if(selectButton)selectGoogleAdsCustomer(selectButton.getAttribute('data-select-google-customer'),selectButton);
   });
 
 
@@ -2998,7 +3090,7 @@
   $('exportIps').addEventListener('click',exportIpCsv);
   document.querySelectorAll('[data-tab]').forEach(btn=>btn.addEventListener('click',()=>setPageTab(btn.dataset.tab)));
   setGlobalDateDefaults();
-  client.auth.getSession().then(({data,error})=>{if(error)setStatus(error.message,true);showSession(data?.session||null);});
+  client.auth.getSession().then(({data,error})=>{if(error){window.location.replace(PORTAL_URL+'?access=session_error');return null;}return showSession(data?.session||null);}).catch(()=>window.location.replace(PORTAL_URL+'?access=session_error'));
   client.auth.onAuthStateChange((_event,session)=>{if(!session && SITE_ID_IS_VALID)window.location.replace(PORTAL_URL);});
   window.setInterval(()=>{if(document.visibilityState==='visible' && !$('app').classList.contains('hide')) loadProfiles();},60000);
 })();
