@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="assets/js/theme.js?v=20261231-theme-refactor"></script>
+  
+  <meta name="robots" content="noindex,nofollow">
+  <title>NEXORA | Growth Intelligence</title>
+  <meta name="theme-color" content="#08111f">
+  <meta name="description" content="NEXORA — منصة ذكاء النمو وتحليل أداء الحملات وسلوك الزوار.">
+  <link rel="icon" type="image/x-icon" href="assets/images/nexora-favicon.ico">
+  <link rel="icon" type="image/png" sizes="512x512" href="assets/images/nexora-app-icon.png">
+  <link rel="apple-touch-icon" href="assets/images/nexora-app-icon.png">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  
+  <link rel="stylesheet" href="assets/css/dashboard.css?v=20261231-theme-refactor">
+  <link rel="stylesheet" href="assets/css/theme.css?v=20261231-theme-refactor">
+</head>
+<body class="nexora-dashboard">
+<div class="wrap">
+  <header class="top login-topbar">
+    <a class="brand" href="portal.html" aria-label="العودة إلى بوابة NEXORA">
+      <span class="brand-mark"><img src="assets/images/nexora-app-icon.webp" alt=""></span>
+      <span class="brand-copy"><strong>NEXORA</strong><small>GROWTH INTELLIGENCE</small></span>
+    </a>
+    <div class="top-actions">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="التبديل إلى الوضع النهاري" title="التبديل إلى الوضع النهاري"><span class="theme-toggle-symbol" aria-hidden="true">☀</span><span class="theme-toggle-label">الوضع النهاري</span></button>
+      <div class="login-top-note"><span class="secure-dot"></span><span>مساحة عمل آمنة</span></div>
+    </div>
+  </header>
+
+  <section id="dashboardBoot" class="dashboard-boot" role="status" aria-live="polite"><div class="dashboard-boot-mark">N</div><strong>جارٍ فتح مساحة التحليلات</strong><p>نتحقق من حسابك وصلاحية الوصول للموقع المحدد.</p><div class="boot-spinner" aria-hidden="true"></div></section>
+  <section id="login" class="login-shell hide" hidden aria-labelledby="loginHeading">
+    <div class="login-layout">
+      <section class="login-story" aria-label="NEXORA Growth Intelligence">
+        <div class="login-story-brand"><span class="story-mark"><img src="assets/images/nexora-app-icon.webp" alt=""></span><div><strong>NEXORA</strong><small>GROWTH INTELLIGENCE</small></div></div>
+        <div class="login-story-copy">
+          <span class="story-kicker"><i></i> PLATFORM ACCESS</span>
+          <h1>كل إشارات النمو،<br><em>في رؤية واحدة.</em></h1>
+          <p>منصة واحدة تجمع أداء الإعلانات، حركة الزوار، وتفاعلات العملاء لتمنحك صورة أوضح وقرارات أسرع.</p>
+        </div>
+        <div class="login-art" aria-hidden="true">
+          <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
+          <div class="art-core"><img src="assets/images/nexora-mark.webp" alt=""></div>
+          <div class="art-node node-a"></div><div class="art-node node-b"></div><div class="art-node node-c"></div>
+          <div class="art-grid"></div>
+        </div>
+        <div class="login-story-foot"><span>وضوح في البيانات</span><b></b><span>ثقة في القرار</span><b></b><span>جاهزة للنمو</span></div>
+      </section>
+      <section class="login-card-side">
+        <div class="login-card">
+          <div class="login-card-heading">
+            <span class="login-eyebrow">مرحبًا بعودتك</span>
+            <h2 id="loginHeading">تسجيل الدخول</h2>
+            <p>ادخل إلى مساحة عمل NEXORA.</p>
+          </div>
+          <form id="loginForm">
+            <div class="field"><label for="email">البريد الإلكتروني</label><div class="input-wrap"><span class="input-icon" aria-hidden="true">@</span><input id="email" type="email" autocomplete="username" placeholder="name@company.com" required></div></div>
+            <div class="field"><label for="password">كلمة المرور</label><div class="input-wrap"><span class="input-icon" aria-hidden="true">⌑</span><input id="password" type="password" autocomplete="current-password" placeholder="أدخل كلمة المرور" required><button id="togglePassword" class="password-toggle" type="button" aria-label="إظهار كلمة المرور" aria-pressed="false">إظهار</button></div></div>
+            <button class="btn primary login-submit" type="submit"><span>دخول إلى مساحة العمل</span><span aria-hidden="true">←</span></button>
+            <div id="loginError" class="error" role="alert" aria-live="polite"></div>
+          </form>
+          <div class="login-card-foot"><span class="lock-icon" aria-hidden="true">◆</span><span>الدخول متاح لحسابات الإدارة المصرّح لها فقط.</span></div>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <main id="app" class="hide">
+  <div class="dashboard-shell">
+    <aside class="sidebar" id="dashboardSidebar" aria-label="التنقل الرئيسي">
+      <div class="sidebar-brand">
+        <span class="sidebar-logo"><img src="assets/images/nexora-app-icon.webp" alt=""></span>
+        <div class="sidebar-brand-copy"><strong>NEXORA</strong><span>GROWTH INTELLIGENCE</span></div>
+      </div>
+      <div class="sidebar-site"><span class="site-live-dot"></span><div><small>مساحة العمل الحالية</small><strong id="currentSiteName">جارٍ تحميل الموقع...</strong><em id="currentSiteDomain">—</em></div></div>
+      <div class="nav-caption">مساحة العمل</div>
+      <nav class="side-nav">
+        <button class="nav-item active" type="button" data-page-link="overview"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3.5 10 8.5-7 8.5 7v10a1 1 0 0 1-1 1h-5.2v-6.5h-4.6V21H4.5a1 1 0 0 1-1-1z"/></svg></span><span class="nav-copy"><b>نظرة عامة</b><small>ملخص الأداء</small></span><span class="nav-arrow">‹</span></button>
+      </nav>
+      <div class="nav-caption">الاستحواذ</div>
+      <nav class="side-nav">
+        <button class="nav-item" type="button" data-page-link="google-ads"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7.5 7H17v9.5"/></svg></span><span class="nav-copy"><b>Google Ads</b><small>الحسابات والحملات</small></span><span class="nav-badge" id="navAdsBadge">3</span></button>
+      </nav>
+      <div class="nav-caption">الجمهور والسلوك</div>
+      <nav class="side-nav">
+        <button class="nav-item" type="button" data-page-link="visitors"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.3"/><path d="M3.5 20v-1.2a5.5 5.5 0 0 1 11 0V20M16 5.2a3 3 0 0 1 0 5.8M17 14.5a4.5 4.5 0 0 1 3.5 4.4V20"/></svg></span><span class="nav-copy"><b>ملفات الزوار</b><small>الأشخاص والزيارات</small></span><span class="nav-badge" id="navVisitorCount">—</span></button>
+        <button class="nav-item" type="button" data-page-link="ai-intelligence"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 6v5.5c0 4.8-3.1 7.8-8 9.5-4.9-1.7-8-4.7-8-9.5V6l8-3Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg></span><span class="nav-copy"><b>ذكاء الزيارات</b><small>خطورة النشاط واهتمام العميل</small></span><span class="nav-badge" id="navAiRiskCount">—</span></button>
+        <button class="nav-item" type="button" data-page-link="sessions"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.2"/><path d="M12 7v5l3.2 2"/></svg></span><span class="nav-copy"><b>الجلسات</b><small>المدة ومسار التصفح</small></span><span class="nav-badge" id="navSessionCount">—</span></button>
+        <button class="nav-item" type="button" data-page-link="activity"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h3l2.2-6 4.1 12 2.4-7 1.3 3H21"/></svg></span><span class="nav-copy"><b>النشاط والأحداث</b><small>التفاعلات والتحركات</small></span><span class="nav-badge" id="navEventCount">—</span></button>
+        <button class="nav-item" type="button" data-page-link="conversions"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18V9m8 9V5m8 13v-6"/><path d="m3 6 5-3 5 4 7-5"/></svg></span><span class="nav-copy"><b>التحويلات والعملاء</b><small>إشارات التواصل وجودة العملاء</small></span><span class="nav-badge" id="navConversionCount">—</span></button>
+      </nav>
+      <div class="nav-caption">جودة الزيارات</div>
+      <nav class="side-nav">
+        <button class="nav-item" type="button" data-page-link="ip-review"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5M10.8 7.5v3.8M10.8 14.5h.01"/></svg></span><span class="nav-copy"><b>مراجعة عناوين IP</b><small>تحليل مصادر الزيارات</small></span><span class="nav-badge" id="navIpCount">—</span></button>
+      </nav>
+      <div class="sidebar-spacer"></div>
+      <div class="sidebar-foot-card"><span class="foot-icon">●</span><div><b>بيئة اختبار</b><small>البيانات الحالية من اختباراتك.</small></div></div>
+      <div class="sidebar-version"><span>NEXORA · PRIVATE WORKSPACE</span><b>01</b></div>
+    </aside>
+    <button type="button" class="sidebar-backdrop" id="sidebarBackdrop" aria-label="إغلاق القائمة"></button>
+
+    <div class="workspace">
+      <div class="workspace-topbar">
+        <div class="workspace-title-wrap">
+          <button type="button" class="mobile-menu-btn" id="sidebarToggle" aria-label="فتح القائمة" aria-expanded="false">☰</button>
+          <button type="button" class="sidebar-collapse" id="sidebarCollapse" aria-label="طي القائمة" title="طي القائمة">⇥</button>
+          <div><div class="breadcrumb">NEXORA <span>/</span> <span id="currentSiteBreadcrumb">الموقع</span> <span>/</span> <span id="currentBreadcrumb">نظرة عامة</span></div><h2 id="currentPageTitle">نظرة عامة</h2><p id="currentPageSubtitle">ملخص أداء مساحة العمل.</p></div>
+        </div>
+        <div class="workspace-actions">
+          <button class="theme-toggle" type="button" data-theme-toggle aria-label="التبديل إلى الوضع النهاري" title="التبديل إلى الوضع النهاري"><span class="theme-toggle-symbol" aria-hidden="true">☀</span><span class="theme-toggle-label">الوضع النهاري</span></button>
+          <div class="workspace-meta">
+          <span id="adminLabel" class="admin-email"></span>
+          <button id="backToPortal" class="btn top-action-btn hide" type="button" title="الرجوع إلى جميع المواقع"><span aria-hidden="true">⌂</span> بوابة NEXORA</button>
+          <button id="refresh" class="btn top-action-btn hide" title="تحديث البيانات"><span aria-hidden="true">↻</span> تحديث</button>
+          <button id="signOut" class="btn top-action-btn signout-btn hide"><span aria-hidden="true">↪</span> خروج</button>
+          </div>
+        </div>
+      </div>
+      <section id="globalFilterBar" class="global-filterbar" aria-label="فلاتر مساحة العمل العامة">
+        <div class="global-filter-controls">
+          <div class="global-filter-field"><label for="globalDateFrom">من تاريخ</label><input id="globalDateFrom" type="date" aria-label="من تاريخ"></div>
+          <div class="global-filter-field"><label for="globalDateTo">إلى تاريخ</label><input id="globalDateTo" type="date" aria-label="إلى تاريخ"></div>
+          <div class="global-filter-field campaign"><label for="globalCampaignFilter">الحملة الإعلانية</label><select id="globalCampaignFilter"><option value="all">كل الحملات</option></select></div>
+          <div class="global-filter-field source"><label for="globalTrafficFilter">مصدر الزيارة</label><select id="globalTrafficFilter"><option value="all">كل مصادر الزيارات</option><option value="campaigns">زيارات الإعلانات والحملات فقط</option><option value="non_campaign">زيارات غير إعلانية / بدون حملة</option></select></div>
+          <div class="global-filter-actions"><button id="applyGlobalFilters" class="btn primary" type="button">تطبيق الفلاتر</button><button id="resetGlobalFilters" class="btn" type="button">إلغاء الفلاتر</button></div>
+        </div>
+        <div class="global-filter-state"><span id="globalPeriodLabel" class="global-period-chip">آخر 30 يومًا</span><span id="globalCampaignSelection" class="global-period-chip">كل الحملات</span><span id="globalAdsConnectionBadge" class="global-ads-connection"><i></i><span>Google Ads: جارٍ التحقق</span></span></div>
+        <div id="globalFilterError" class="global-filter-error" role="alert"></div>
+      </section>
+      <div id="status" class="status" role="status" aria-live="polite"></div>
+
+      <section class="dashboard-page active" id="page-overview" data-page="overview">
+        <div class="overview-hero">
+          <div><span class="eyebrow">NEXORA · SITE ANALYTICS</span><h1>مرحبًا بعودتك.</h1><p>صورة واضحة لحركة الموقع وأداء الإعلانات.</p></div>
+          <div class="overview-site-chip"><span class="site-live-dot"></span><div><b id="overviewSiteName">الموقع</b><small id="overviewSiteDomain">—</small></div></div>
+        </div>
+        <div class="section-heading"><div><h3>مؤشرات الأداء</h3><p>ملخص النشاط المسجل على الموقع.</p></div><span class="section-period" id="overviewPeriodLabel">آخر 30 يومًا</span></div>
+        <section class="stats">
+      <div class="stat"><div class="label">ملفات الزوار</div><strong id="totalVisitors">—</strong><div class="hint">معرفات متصفح مميزة</div></div>
+      <div class="stat"><div class="label">إجمالي الزيارات</div><strong id="totalVisits">—</strong><div class="hint">من جدول الزيارات</div></div>
+      <div class="stat"><div class="label">الجلسات</div><strong id="totalSessions">—</strong><div class="hint">جلسات مميزة</div></div>
+      <div class="stat"><div class="label">ضغطات الاتصال</div><strong id="phoneClicks">—</strong><div class="hint">ضغطات وليست مكالمات مؤكدة</div></div>
+      <div class="stat"><div class="label">ضغطات واتساب</div><strong id="waClicks">—</strong><div class="hint">ضغطات وليست رسائل مؤكدة</div></div>
+      <div class="stat"><div class="label">محاولات إرسال النماذج</div><strong id="leadFormAttempts">—</strong><div class="hint">محاولات وليست طلبات مؤكدة</div></div>
+      <div class="stat"><div class="label">أحداث مسجلة</div><strong id="eventTotal">—</strong><div class="hint">كل أحداث التفاعل</div></div><div class="stat"><div class="label">زوار نشطون الآن</div><strong id="activeVisitors">—</strong><div class="hint">نبضة حضور خلال آخر دقيقتين</div></div>
+    </section>
+        <section class="growth-center" aria-labelledby="growthCenterHeading">
+          <div class="growth-center-heading">
+            <div><span class="eyebrow">NEXORA GROWTH ADVISOR</span><h2 id="growthCenterHeading">مركز قرارات النمو</h2><p>ملخص عملي لما يستحق المتابعة بناءً على البيانات المتاحة والفلاتر الحالية.</p></div>
+            <span class="growth-data-state" id="growthDataStatus">جارٍ تحليل البيانات</span>
+          </div>
+          <div class="growth-signal-grid" id="journeySignals">
+            <article class="growth-signal"><span>زوار ضغطوا اتصال</span><strong>—</strong><small>زوار مميزون</small></article>
+            <article class="growth-signal"><span>زوار فتحوا واتساب</span><strong>—</strong><small>زوار مميزون</small></article>
+            <article class="growth-signal"><span>محاولات النماذج</span><strong>—</strong><small>إشارات مسجلة</small></article>
+            <article class="growth-signal"><span>استجابات النموذج</span><strong>—</strong><small>ليست تأكيدًا لحفظ الطلب</small></article>
+          </div>
+          <div class="growth-decision-grid">
+            <section class="growth-panel"><div class="growth-panel-heading"><div><span class="growth-kicker">NEXT BEST ACTION</span><h3>ما الذي يستحق اهتمامك الآن؟</h3></div><span class="growth-panel-mark">✦</span></div><div id="growthRecommendations" class="growth-recommendations"><div class="growth-empty">سيظهر التحليل هنا بعد تحميل البيانات.</div></div></section>
+            <section class="growth-panel"><div class="growth-panel-heading"><div><span class="growth-kicker">LEAD PRIORITY</span><h3>قائمة العملاء الأعلى اهتمامًا</h3></div><button class="btn small" type="button" data-page-go="ai-intelligence">فتح التحليل</button></div><div id="growthLeadQueue" class="growth-lead-queue"><div class="growth-empty">جارٍ ترتيب ملفات الزوار.</div></div></section>
+          </div>
+          <p class="growth-center-footnote">الاقتراحات تقديرات تشغيلية وليست قرارات تلقائية. لا يتم حظر الزوار أو تأكيد العملاء دون مراجعة بشرية.</p>
+        </section>
+        <div class="section-heading quick-heading"><div><h3>الوصول السريع</h3><p>الأقسام الأكثر استخدامًا.</p></div></div>
+        <div class="quick-grid">
+          <button class="quick-card" type="button" data-page-go="google-ads"><span class="quick-icon blue">↗</span><span><b>أداء الإعلانات</b><small>الحساب والحملات والتكلفة</small></span><i>←</i></button>
+          <button class="quick-card" type="button" data-page-go="visitors"><span class="quick-icon violet">◎</span><span><b>ملفات الزوار</b><small>الأشخاص والجلسات والمصادر</small></span><i>←</i></button>
+          <button class="quick-card" type="button" data-page-go="activity"><span class="quick-icon green">≋</span><span><b>النشاط والأحداث</b><small>الاتصال والواتساب والنماذج</small></span><i>←</i></button>
+          <button class="quick-card" type="button" data-page-go="ip-review"><span class="quick-icon amber">⌕</span><span><b>جودة الزيارات</b><small>مراجعة عناوين IP</small></span><i>←</i></button>
+          <button class="quick-card" type="button" data-page-go="ai-intelligence"><span class="quick-icon violet">✧</span><span><b>ذكاء الزيارات</b><small>خطورة النشاط واهتمام العملاء</small></span><i>←</i></button>
+          <button class="quick-card" type="button" data-page-go="conversions"><span class="quick-icon green">↗</span><span><b>التحويلات والعملاء</b><small>إشارات التواصل ونتائج العملاء</small></span><i>←</i></button>
+        </div>
+      </section>
+
+      <section class="dashboard-page" id="page-google-ads" data-page="google-ads">
+        <div class="page-intro"><div><span class="eyebrow">الاستحواذ</span><h3>Google Ads</h3><p>إدارة الربط ومتابعة الحساب واختيار الحملة التي تريد تحليلها.</p></div><span class="page-context-pill google-ads-page-account" id="googleAdsPageAccountPill">لا يوجد حساب مرتبط</span></div>
+        <div class="google-ads-top-grid">
+          <section class="panel gads-panel" id="googleAdsPanel">
+            <div class="gads-head">
+              <div class="gads-heading-copy">
+                <span class="eyebrow">إدارة الربط</span>
+                <h2>حسابات Google Ads</h2>
+                <p class="tagline">الحسابات المتصلة ومزامنة بياناتها.</p>
+              </div>
+              <div class="gads-actions">
+                <button id="connectGoogleAds" class="btn primary">إضافة حساب Google</button>
+                <button id="refreshGoogleAds" class="btn">تحديث الاتصالات</button>
+              </div>
+            </div>
+            <div id="googleAdsStatus" class="gads-status" aria-live="polite" title="حالة اتصال Google Ads"></div>
+            <div id="googleAdsConnections" class="gads-connections"></div>
+          </section>
+
+          <section class="panel gads-overview-panel" id="googleAdsAccountOverview" aria-labelledby="gadsOverviewHeading">
+            <div class="gads-overview-head">
+              <div><span class="eyebrow">نظرة سريعة</span><h2 id="gadsOverviewHeading">ملخص الحساب الأساسي</h2><p>مؤشرات تساعدك تتابع حالة الربط والحملات قبل فتح التقرير التفصيلي.</p></div>
+              <span class="gads-overview-account-id" id="gadsOverviewAccountId">لم يتم ربط حساب</span>
+            </div>
+            <div class="gads-overview-connection"><span class="gads-overview-live-dot" id="gadsOverviewLiveDot"></span><div><small>حالة الاتصال</small><strong id="gadsOverviewConnectionStatus">جارٍ التحقق</strong></div><span class="gads-overview-site" id="gadsOverviewSiteName">الموقع</span></div>
+            <div class="gads-overview-metrics">
+              <div class="gads-overview-metric"><span>الحملات المتاحة</span><strong id="gadsOverviewCampaignCount">—</strong></div>
+              <div class="gads-overview-metric"><span>الحملات المفعّلة</span><strong id="gadsOverviewActiveCount">—</strong></div>
+              <div class="gads-overview-metric"><span>آخر تحديث للتقرير</span><strong id="gadsOverviewLastSync">لم تتم المزامنة</strong></div>
+            </div>
+            <div class="gads-overview-foot"><p id="gadsOverviewSelectionHint">لم يتم اختيار حملة محددة. اختر حملة من الفلتر العام بالأعلى لعرض أدائها فقط.</p><button id="focusGlobalCampaignFilter" class="btn primary" type="button">اختيار حملة للتحليل</button></div>
+          </section>
+        </div>
+
+        <section class="panel gads-selected-report hide" id="googleAdsReportPanel">
+          <div class="panel-head gads-report-heading">
+            <div><span class="eyebrow">تحليل الأداء</span><h2>أداء الحملة المختارة</h2><div class="tagline" style="margin-top:6px">يعرض هذا القسم حملة واحدة فقط حسب اختيارك من الفلتر العام.</div></div>
+            <div class="row-actions"><button id="refreshGoogleAdsReport" class="btn primary">تحديث تقرير الحملة</button></div>
+          </div>
+          <div id="googleAdsReportScopeNotice" class="ads-scope-notice hide" role="status"></div>
+          <div id="googleAdsReportData" class="hide">
+            <div id="googleAdsReportStatus" class="gads-report-status" role="status" aria-live="polite" title="حالة مزامنة تقارير Google Ads"><span class="sync-dot"></span><span class="sync-copy">لم يتم التحديث بعد</span></div>
+            <div id="googleAdsReportMeta" class="gads-report-meta"></div>
+            <div class="campaign-section-head gads-selected-heading"><div><h3>الحملة المحددة</h3><p>تتغير هذه المؤشرات عند اختيار حملة أخرى من الفلتر بالأعلى.</p></div><span id="gadsCampaignCount" class="count">—</span></div>
+            <div id="gadsCampaignRows" class="gads-selected-campaign-host" aria-live="polite"></div>
+            <div class="stats gads-report-stats">
+              <div class="stat"><div class="label">مرات الظهور</div><strong id="gadsImpressions">—</strong><div class="hint">إجمالي ظهور الإعلان</div></div>
+              <div class="stat"><div class="label">النقرات</div><strong id="gadsClicks">—</strong><div class="hint">نقرات الحملة</div></div>
+              <div class="stat"><div class="label">معدل النقر CTR</div><strong id="gadsCtr">—</strong><div class="hint">النقرات ÷ مرات الظهور</div></div>
+              <div class="stat"><div class="label">التكلفة</div><strong id="gadsCost">—</strong><div class="hint">تكلفة الفترة المحددة</div></div>
+              <div class="stat"><div class="label">متوسط تكلفة النقرة</div><strong id="gadsAverageCpc">—</strong><div class="hint">متوسط CPC</div></div>
+              <div class="stat"><div class="label">التحويلات</div><strong id="gadsConversions">—</strong><div class="hint">حسب إعدادات تحويل Google Ads</div></div>
+              <div class="stat"><div class="label">قيمة التحويلات</div><strong id="gadsConversionValue">—</strong><div class="hint">القيمة التي سجلها Google Ads</div></div>
+            </div>
+          </div>
+        </section>
+        <!-- Hidden legacy filters remain in the DOM because existing listeners still reference them. -->
+        <div class="hide" aria-hidden="true"><input id="gadsCampaignSearch" type="search"><select id="gadsCampaignStatusFilter"><option value="all">كل الحالات</option></select></div>
+        <section class="panel search-insights-panel" id="googleAdsInsightsPanel">
+          <div class="panel-head ads-insights-head">
+            <div><h2>الكلمات وعبارات البحث</h2><span class="count">اختر حملة محددة من الفلتر العام بالأعلى لعرض بياناتها فقط.</span></div>
+            <button id="refreshGoogleAdsInsights" class="btn">تحديث البيانات</button>
+          </div>
+          <div id="googleAdsInsightsStatus" class="gads-report-status" role="status" aria-live="polite"><span class="sync-dot"></span><span class="sync-copy">لم يتم التحديث بعد</span></div>
+          <div id="googleAdsInsightsScopeNotice" class="ads-scope-notice" role="status"></div>
+          <div id="adsInsightsContent" class="hide">
+          <div class="ads-insights-toolbar">
+            <select id="adsCampaignFilter" class="filter hide" aria-hidden="true" tabindex="-1"><option value="all">كل الحملات</option></select>
+            <input id="adsInsightsSearch" class="filter" type="search" placeholder="ابحث عن كلمة أو عبارة أو مجموعة إعلانية..." aria-label="البحث في الكلمات وعبارات البحث">
+          </div>
+          <div class="ads-insights-tabs" role="tablist" aria-label="نوع بيانات البحث">
+            <button class="tab active" id="adsTermsTab" type="button" role="tab" aria-selected="true" data-ads-tab="terms">عبارات البحث <span id="searchTermsCount" class="tab-count">—</span></button>
+            <button class="tab" id="adsKeywordsTab" type="button" role="tab" aria-selected="false" data-ads-tab="keywords">الكلمات المستهدفة <span id="targetKeywordsCount" class="tab-count">—</span></button>
+          </div>
+          <div class="subsection ads-insight-pane" id="adsTermsPane" data-ads-pane="terms">
+            <div class="subhead"><h3>عبارات البحث الفعلية</h3><span class="count">Search terms</span></div>
+            <div class="table-wrap"><table class="gads-report-table"><thead><tr><th>عبارة البحث</th><th>الحملة</th><th>نوع الحملة</th><th>المجموعة الإعلانية</th><th>الكلمة المطابقة</th><th>نوع المطابقة</th><th>مصدر المطابقة</th><th>الظهور</th><th>النقرات</th><th>التكلفة</th><th>التحويلات</th></tr></thead><tbody id="searchTermsRows"><tr><td colspan="11" class="gads-report-empty">لم يتم تحميل البيانات بعد.</td></tr></tbody></table></div>
+          </div>
+          <div class="subsection ads-insight-pane hide" id="adsKeywordsPane" data-ads-pane="keywords">
+            <div class="subhead"><h3>الكلمات المفتاحية المستهدفة</h3><span class="count">Target keywords</span></div>
+            <div class="table-wrap"><table class="gads-report-table"><thead><tr><th>الكلمة المستهدفة</th><th>نوع المطابقة</th><th>الحالة</th><th>الحملة</th><th>المجموعة الإعلانية</th><th>الظهور</th><th>النقرات</th><th>التكلفة</th><th>التحويلات</th></tr></thead><tbody id="targetKeywordsRows"><tr><td colspan="9" class="gads-report-empty">لم يتم تحميل البيانات بعد.</td></tr></tbody></table></div>
+          </div>
+          <div class="insights-footnote">عبارات البحث مجمّعة على مستوى المجموعة الإعلانية، ولا يمكن نسب كل عبارة إلى زائر بعينه.</div>
+          </div>
+        </section>
+      </section>
+
+      <section class="dashboard-page" id="page-visitors" data-page="visitors">
+        <div class="page-intro"><div><span class="eyebrow">الجمهور</span><h3>ملفات الزوار</h3><p>استكشف الزوار وافتح تفاصيل كل ملف.</p></div><span class="page-context-pill" id="visitorPageCount">الزوار المسجلون</span></div>
+        <div class="toolbar">
+      <input id="search" class="search" placeholder="ابحث بالـ Visitor ID أو IP أو الجهاز أو المتصفح...">
+      <select id="filter" class="filter"><option value="all">كل الزوار</option><option value="returning">زوار متكررون</option><option value="ads">زيارات مرتبطة بحملة / إعلان</option><option value="multiip">أكثر من عنوان IP</option><option value="phone">ضغطوا اتصال</option><option value="whatsapp">ضغطوا واتساب</option><option value="active">نشطون الآن</option><option value="risk">تحتاج مراجعة</option></select>
+      <button id="resetFilters" class="btn">مسح الفلاتر</button><span id="updatedAt" class="tagline">لم يتم التحديث بعد</span>
+    </div>
+        <section class="panel">
+      <div class="panel-head"><h2>ملفات الزوار</h2><span id="rowsCount" class="count">—</span></div>
+      <div class="table-wrap"><table><thead><tr><th>معرف الزائر</th><th>الزيارات</th><th>الجلسات</th><th>الجهاز</th><th>الدولة / المدينة</th><th>عناوين IP</th><th>زيارات مرتبطة بحملة</th><th>اتصال</th><th>واتساب</th><th>الاشتباه</th><th>الحضور</th><th>آخر ظهور</th></tr></thead><tbody id="visitorRows"><tr><td colspan="12" class="empty">جارٍ التحميل...</td></tr></tbody></table></div>
+    </section>
+        <button type="button" id="visitorDetailBackdrop" class="visitor-detail-backdrop" aria-label="إغلاق تفاصيل الزائر"></button>
+        <section id="detail" class="visitor-detail-drawer hide" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+          <header class="visitor-detail-header">
+            <div class="visitor-detail-heading">
+              <span class="visitor-profile-avatar" aria-hidden="true">V</span>
+              <div class="visitor-detail-heading-copy">
+                <span class="visitor-detail-eyebrow">NEXORA · VISITOR PROFILE</span>
+                <h2 id="detailTitle">ملف الزائر</h2>
+                <p id="detailSubtitle" class="visitor-detail-subtitle">تفاصيل رحلة الزائر داخل الموقع</p>
+              </div>
+            </div>
+            <div class="visitor-detail-header-actions">
+              <button id="viewVisitorSessions" class="btn small primary" type="button">مشاهدة جلسات الزائر</button>
+              <button id="copyVisitor" class="btn small" type="button"><span aria-hidden="true">▢</span> نسخ المعرّف</button>
+              <button id="closeDetail" class="btn small visitor-close-btn" type="button" aria-label="إغلاق التفاصيل">إغلاق <span aria-hidden="true">✕</span></button>
+            </div>
+          </header>
+          <div class="visitor-detail-scroll" id="visitorDetailScroll">
+            <section class="visitor-detail-section-block visitor-metrics-section">
+              <div class="visitor-section-heading"><div><span class="visitor-section-kicker">OVERVIEW</span><h3>ملخص سريع</h3></div><span class="visitor-section-caption">أهم مؤشرات هذا الزائر</span></div>
+              <div id="detailMetrics" class="visitor-metrics-grid"></div>
+            </section>
+            <section class="visitor-detail-section-block ai-detail-section">
+              <div class="visitor-section-heading"><div><span class="visitor-section-kicker">BEHAVIOR INTELLIGENCE</span><h3>تحليل سلوك الزائر</h3></div><span class="visitor-section-caption">تقييم تجريبي · لا ينفذ حظرًا</span></div>
+              <div id="detailAiAssessment" class="detail-ai-assessment"><div class="empty">جارٍ تحليل السلوك...</div></div>
+              <div id="detailReviewPanel" class="visitor-review-panel">
+                <div class="visitor-review-heading"><div><b>نتيجة المراجعة البشرية</b><small>سجّل ما تأكدت منه بعد التواصل أو فحص الزيارة</small></div><span class="review-audit-tag">سجل تدقيقي</span></div>
+                <div class="visitor-review-form">
+                  <label>التصنيف الفعلي
+                    <select id="detailReviewOutcome" class="filter" required>
+                      <option value="">اختر نتيجة المراجعة</option>
+                      <option value="qualified_lead">عميل محتمل مؤهل</option>
+                      <option value="contacted">تم التواصل معه</option>
+                      <option value="converted_customer">عميل فعلي / أتم الخدمة</option>
+                      <option value="not_interested">غير مهتم</option>
+                      <option value="suspicious_activity">نشاط مشبوه — غير مؤكد</option>
+                      <option value="confirmed_spam">سبام مؤكد</option>
+                      <option value="confirmed_automation">أتمتة / بوت مؤكد</option>
+                      <option value="unknown">غير محسوم / معلومات غير كافية</option>
+                    </select>
+                  </label>
+                  <label>ملاحظات المراجع <span class="optional-label">اختياري</span>
+                    <textarea id="detailReviewNotes" class="filter" rows="2" maxlength="1000" placeholder="مثال: تم التواصل، طلب عرض سعر، أو تأكد تكرار إرسال النموذج آليًا..."></textarea>
+                  </label>
+                  <div class="visitor-review-actions"><button id="saveVisitorReview" class="btn primary" type="button">حفظ نتيجة المراجعة</button><span id="detailReviewStatus" class="status" role="status" aria-live="polite"></span></div>
+                </div>
+                <div class="visitor-review-history"><div class="visitor-review-history-head"><b>سجل المراجعات السابقة</b><span id="detailReviewHistoryCount" class="count">—</span></div><div id="detailReviewHistory"><div class="empty">لا توجد مراجعات محفوظة لهذا الزائر.</div></div></div>
+              </div>
+            </section>
+            <section class="visitor-detail-section-block">
+              <div class="visitor-section-heading"><div><span class="visitor-section-kicker">VISITOR DETAILS</span><h3>بيانات الزائر</h3></div><span class="visitor-section-caption">الجهاز والموقع ومصدر الزيارة والسلوك</span></div>
+              <div id="detailGrid" class="visitor-detail-info-grid"></div>
+            </section>
+            <section class="visitor-detail-section-block visitor-ips-section">
+              <div class="visitor-section-heading"><div><span class="visitor-section-kicker">NETWORK</span><h3>عناوين IP المسجلة</h3></div><span class="visitor-section-caption">قد تشترك أجهزة متعددة في عنوان عام واحد</span></div>
+              <div id="ipList" class="visitor-ip-grid"></div>
+            </section>
+            <section class="visitor-detail-section-block visitor-activity-section">
+              <div class="visitor-section-heading"><div><span class="visitor-section-kicker">VISIT JOURNEY</span><h3>رحلة الزائر</h3></div><span class="visitor-section-caption">الزيارات والتفاعلات المسجلة</span></div>
+              <div class="visitor-tabs tabbar" role="tablist" aria-label="تفاصيل رحلة الزائر">
+                <button class="tab active" type="button" data-tab="visitsPane" role="tab" aria-selected="true">الزيارات التفصيلية</button>
+                <button class="tab" type="button" data-tab="timelinePane" role="tab" aria-selected="false">السجل الزمني</button>
+              </div>
+              <div id="visitsPane" class="visitor-tab-panel">
+                <div class="visitor-subhead"><div><h4>كل زيارة على حدة</h4><span id="visitsCount" class="count">—</span></div></div>
+                <div id="visitList" class="visit-list"><div class="empty">جارٍ تحميل الزيارات...</div></div>
+                <div class="visitor-load-more"><button id="moreVisits" class="btn small" type="button">تحميل زيارات أقدم</button><span id="visitsPageStatus" class="count"></span></div>
+              </div>
+              <div id="timelinePane" class="visitor-tab-panel hide">
+                <div class="visitor-subhead"><div><h4>التفاعلات بالترتيب الزمني</h4><span id="timelineCount" class="count">—</span></div></div>
+                <div id="timeline" class="timeline"><div class="empty">جارٍ تحميل السجل...</div></div>
+                <div class="visitor-load-more"><button id="moreTimeline" class="btn small" type="button">تحميل أحداث أقدم</button><span id="timelinePageStatus" class="count"></span></div>
+              </div>
+            </section>
+          </div>
+        </section>
+      </section>
+
+      <section class="dashboard-page" id="page-ai-intelligence" data-page="ai-intelligence">
+        <div class="page-intro"><div><span class="eyebrow">NEXORA INTELLIGENCE</span><h3>ذكاء الزيارات</h3><p>تقييم سلوكي أولي يفصل بين مؤشرات الخطورة واحتمالية اهتمام الزائر بالخدمة.</p></div><span class="page-context-pill">وضع المراقبة · لا يوجد حظر تلقائي</span></div>
+        <div class="ai-mode-notice"><span class="ai-mode-icon">◎</span><div><strong>النسخة التجريبية · تحليل سلوكي قابل للتفسير</strong><p>الدرجات الحالية مبنية على قواعد وإشارات من الزيارات والأحداث المسجلة، وليست نموذج ذكاء اصطناعي مدرّبًا بعد. لا يتم وصف أي شخص بأنه محتال، ولا يتم حظره بناءً على الدرجة وحدها.</p></div></div>
+        <section class="ai-stat-grid">
+          <article class="ai-stat-card"><small>الزوار محل التحليل</small><strong id="aiAnalyzedCount">—</strong><span>ضمن الفلاتر الحالية</span></article>
+          <article class="ai-stat-card risk"><small>أولوية مراجعة مرتفعة</small><strong id="aiHighRiskCount">—</strong><span>إشارات سلوكية تستحق المراجعة</span></article>
+          <article class="ai-stat-card lead"><small>اهتمام محتمل مرتفع</small><strong id="aiHighIntentCount">—</strong><span>تفاعل يدل على اهتمام بالخدمة</span></article>
+          <article class="ai-stat-card data"><small>بيانات غير كافية</small><strong id="aiLimitedDataCount">—</strong><span>نحتاج أحداثًا أكثر قبل التقييم</span></article>
+          <article class="ai-stat-card reviewed"><small>تمت مراجعتهم بشريًا</small><strong id="aiReviewedCount">—</strong><span>تصنيفات مراجعة محفوظة</span></article>
+          <article class="ai-stat-card confirmed"><small>اشتباه مؤكد بعد المراجعة</small><strong id="aiConfirmedCount">—</strong><span>سبام أو أتمتة مؤكدة</span></article>
+        </section>
+        <section class="panel ai-visitors-panel">
+          <div class="panel-head ai-panel-head"><div><h2>تقييم الزوار</h2><span class="count">كل درجة مرتبطة بأسباب يمكن مراجعتها</span></div><div class="ai-list-controls"><input id="aiVisitorSearch" class="filter" placeholder="ابحث بمعرف الزائر..." aria-label="البحث في تقييمات الزوار"><select id="aiVisitorFilter" class="filter" aria-label="تصفية تقييمات الزوار"><option value="all">كل الزوار</option><option value="risk">أولوية خطورة مرتفعة</option><option value="monitor">تحت المراقبة</option><option value="lead">اهتمام محتمل مرتفع</option><option value="limited">بيانات غير كافية</option><optgroup label="حالة المراجعة البشرية"><option value="unreviewed">لم تتم المراجعة</option><option value="qualified_lead">عميل محتمل</option><option value="contacted">تم التواصل معه</option><option value="converted_customer">عميل فعلي</option><option value="not_interested">غير مهتم</option><option value="suspicious_activity">نشاط مشبوه</option><option value="confirmed_spam">سبام مؤكد</option><option value="confirmed_automation">أتمتة مؤكدة</option><option value="unknown">غير محسوم</option></optgroup></select><button id="exportAiReport" class="btn small" type="button">تصدير التحليل CSV</button></div></div>
+          <div class="ai-score-legend"><span><i class="risk-dot"></i> درجة الخطورة: 0–100</span><span><i class="lead-dot"></i> اهتمام العميل: 0–100</span><span><i class="data-dot"></i> كفاية البيانات: منخفضة / متوسطة / جيدة</span></div>
+          <div id="aiVisitorCards" class="ai-visitor-grid"><div class="empty">جارٍ تجهيز التحليل السلوكي...</div></div>
+          <div class="ai-panel-foot"><span id="aiResultsCount" class="count">—</span><span class="count">تكرار الزيارة أو مشاركة IP لا يرفع الخطورة وحده.</span></div>
+        </section>
+        <section class="panel ai-method-panel"><div class="panel-head"><h2>كيف نقرأ النتائج؟</h2><span class="count">قواعد الإصدار الثاني</span></div><div class="ai-method-grid"><article><b>درجة الخطورة</b><p>ترتفع فقط عند وجود أنماط متكررة وسريعة داخل الجلسة، مثل تكرار الأزرار أو محاولات النماذج بصورة غير معتادة. ضغطات الهاتف وواتساب العادية لا ترفع الخطورة وحدها، وكثرة الزيارات ليست دليل احتيال.</p></article><article><b>اهتمام العميل</b><p>يرتفع مع ضغطات الاتصال وواتساب ومحاولات النماذج ووقت التفاعل ومشاهدة صفحات متعددة. هذه مؤشرات اهتمام وليست إثباتًا لعميل أو عملية بيع.</p></article><article><b>كفاية البيانات</b><p>توضح هل لدينا أحداث وجلسات كافية لإصدار تقدير مبدئي. الدرجة المنخفضة مع بيانات قليلة لا تعني أن الزائر آمن أو غير مهتم.</p></article></div></section>
+      </section>
+
+      <section class="dashboard-page" id="page-sessions" data-page="sessions">
+        <div class="page-intro"><div><span class="eyebrow">رحلة الزائر</span><h3>الجلسات</h3><p>توقيت الجلسة، وقت التفاعل المرئي، الصفحات والأفعال المسجلة.</p></div><span class="page-context-pill" id="sessionPageCount">— جلسة</span></div>
+        <div class="toolbar session-toolbar"><input id="sessionSearch" class="search" placeholder="ابحث بالزائر أو الجلسة أو IP أو الحملة..."><select id="sessionSourceFilter" class="filter"><option value="all">كل المصادر</option><option value="google_ads">Google Ads</option><option value="utm">UTM</option><option value="direct_or_unknown">مباشر / غير محدد</option><option value="referral">إحالة</option></select><button id="refreshSessions" class="btn">تحديث</button><span id="sessionUpdatedAt" class="tagline">—</span></div>
+        <section class="panel"><div class="panel-head"><h2>الجلسات المسجلة</h2><span id="sessionRowsCount" class="count">—</span></div><div id="sessionRows" class="session-cards"><div class="empty">جارٍ تحميل الجلسات...</div></div></section>
+      </section>
+
+      <section class="dashboard-page" id="page-activity" data-page="activity">
+        <div class="page-intro"><div><span class="eyebrow">السلوك</span><h3>النشاط والأحداث</h3><p>كل التفاعلات المسجلة على الموقع.</p></div><span class="page-context-pill" id="activityPageCount">— حدث</span></div>
+        <section class="panel activity-panel">
+          <div class="panel-head activity-head"><div><h2>سجل التفاعلات</h2><span class="count">المصدر: visit_events وسجل النشاط</span></div><div class="activity-controls"><input id="eventSearch" class="filter" placeholder="ابحث بالزائر أو IP..." aria-label="البحث في الأحداث"><select id="eventTypeFilter" class="filter" aria-label="نوع الحدث"><option value="all">كل الأحداث</option><option value="phone_click">ضغطات الاتصال</option><option value="whatsapp_click">ضغطات واتساب</option><option value="lead_form_submit_attempt">محاولات النماذج</option><option value="lead_form_response_received">استجابات النماذج</option><option value="page_view">مشاهدات الصفحات</option><option value="scroll_depth">عمق التمرير</option><option value="page_engagement">مدة التفاعل</option><option value="button_click">ضغطات الأزرار</option><option value="other">أحداث أخرى</option></select></div></div>
+          <div class="activity-summary" id="activitySummary"></div>
+          <div id="activityRows" class="activity-cards"><div class="empty">جارٍ تحميل الأحداث...</div></div>
+          <div class="activity-foot"><span id="activityRowsCount" class="count">—</span><span class="count">الضغطات لا تعني مكالمات أو رسائل مؤكدة.</span></div>
+        </section>
+      </section>
+
+      <section class="dashboard-page" id="page-conversions" data-page="conversions">
+        <div class="page-intro"><div><span class="eyebrow">NEXORA CONVERSION INTELLIGENCE</span><h3>التحويلات والعملاء</h3><p>قياس إشارات التواصل وربطها بملف الزائر ومصدر الزيارة ونتائج المراجعة البشرية.</p></div><span class="page-context-pill">البيانات حسب الفلاتر العامة</span></div>
+        <div class="ai-mode-notice"><span class="ai-mode-icon">↗</span><div><strong>فرّق بين إشارة التواصل والتحويل المؤكد</strong><p>ضغط الاتصال لا يثبت حدوث مكالمة، وضغط واتساب لا يثبت إرسال رسالة. استجابة النموذج تعني وصول حدث من إطار النموذج إلى صفحة الموقع؛ ولا تثبت وحدها أن الطلب حُفظ في Google Sheets أو أصبح عميلًا. العميل الفعلي يُحسب من التصنيف البشري المؤكد داخل ملف الزائر.</p></div></div>
+        <section class="conversion-stat-grid">
+          <article class="conversion-stat" style="--conversion-accent:#6ba9ee"><small>ضغطات اتصال</small><strong id="convPhoneCount">—</strong><span id="convPhoneVisitors">— زائرًا مميزًا</span></article>
+          <article class="conversion-stat" style="--conversion-accent:#45c9a0"><small>ضغطات واتساب</small><strong id="convWhatsappCount">—</strong><span id="convWhatsappVisitors">— زائرًا مميزًا</span></article>
+          <article class="conversion-stat" style="--conversion-accent:#e7b95f"><small>محاولات إرسال النموذج</small><strong id="convFormAttempts">—</strong><span>محاولات إرسال مسجلة</span></article>
+          <article class="conversion-stat" style="--conversion-accent:#7b9df5"><small>استجابات النموذج</small><strong id="convFormResponses">—</strong><span>إطار النموذج ردّ؛ ليس تأكيد حفظ الطلب</span></article>
+          <article class="conversion-stat" style="--conversion-accent:#b18bea"><small>عملاء محتملون مؤكدون</small><strong id="convQualifiedLeads">—</strong><span>آخر تصنيف بشري للزائر</span></article>
+          <article class="conversion-stat" style="--conversion-accent:#43c89b"><small>عملاء فعليون مؤكدون</small><strong id="convConvertedCustomers">—</strong><span>تم تأكيد إتمام الخدمة يدويًا</span></article>
+        </section>
+        <div class="conversion-layout">
+          <section class="panel conversion-panel"><div class="panel-head"><div><h2>أحدث إشارات التواصل</h2><span class="count">اضغط على ملف الزائر لمراجعة الرحلة كاملة</span></div><span class="count" id="conversionEventCount">—</span></div><div id="conversionEvents" class="conversion-event-list"><div class="conversion-empty">جارٍ تحميل إشارات التواصل...</div></div><div class="conversion-disclaimer">مهم: هذه أحداث نية تواصل أو إرسال نموذج. لا نعتبرها مكالمة ناجحة أو محادثة واتساب أو عقد خدمة إلا بعد التحقق البشري.</div></section>
+          <section class="panel conversion-panel"><div class="panel-head"><div><h2>نتائج العملاء المؤكدة</h2><span class="count">من آخر مراجعة بشرية لكل زائر</span></div><span class="count" id="conversionLeadCount">—</span></div><div id="conversionLeadCounts" class="conversion-counts"></div><div id="conversionLeadRows" class="conversion-lead-list"><div class="conversion-empty">جارٍ تحميل نتائج المراجعة...</div></div></section>
+        </div>
+      </section>
+
+      <section class="dashboard-page" id="page-ip-review" data-page="ip-review">
+        <div class="page-intro"><div><span class="eyebrow">جودة الزيارات</span><h3>مراجعة عناوين IP</h3><p>مؤشرات الزيارات حسب عنوان IP.</p></div><span class="page-context-pill" id="ipPageCount">— عنوان</span></div>
+        <section class="panel">
+      <div class="panel-head"><h2>ملخص عناوين IP للمراجعة</h2><div class="row-actions"><button id="exportIps" class="btn small">تصدير CSV</button><span id="ipRowsCount" class="count">—</span></div></div>
+      <div class="table-wrap"><table style="min-width:900px"><thead><tr><th>IP</th><th>الزيارات</th><th>زوار مختلفون</th><th>جلسات</th><th>زيارات مرتبطة بحملة</th><th>ضغطات اتصال</th><th>ضغطات واتساب</th><th>الدولة / المدينة</th><th>آخر ظهور</th><th>المراجعة</th><th>Google Ads</th></tr></thead><tbody id="ipRows"><tr><td colspan="11" class="empty">جارٍ تحميل ملخص العناوين...</td></tr></tbody></table></div>
+    </section>
+        <section class="panel ip-audit-panel">
+          <div class="panel-head"><h2>سجل استبعادات Google Ads</h2><div class="row-actions"><button id="refreshIpExclusions" class="btn small" type="button">مزامنة الحالة</button><span id="ipExclusionSyncStatus" class="count">—</span><span id="ipAuditCount" class="count">—</span></div></div>
+          <div class="table-wrap"><table style="min-width:820px"><thead><tr><th>التاريخ</th><th>عنوان IP</th><th>الإجراء</th><th>النطاق</th><th>الحملة</th><th>المسؤول</th></tr></thead><tbody id="ipAuditRows"><tr><td colspan="6" class="empty">لم يتم تحميل سجل الاستبعادات.</td></tr></tbody></table></div>
+        </section>
+      </section>
+      <div class="workspace-footer">NEXORA <span>·</span> GROWTH INTELLIGENCE</div>
+    </div>
+  </div>
+</main>
+  <div class="footer">NEXORA · GROWTH INTELLIGENCE</div>
+</div>
+<div id="ipExclusionModal" class="nexora-modal hide" role="dialog" aria-modal="true" aria-labelledby="ipExclusionTitle">
+  <div class="nexora-modal-backdrop" data-close-ip-modal></div>
+  <div class="nexora-modal-card">
+    <div class="panel-head"><div><h2 id="ipExclusionTitle">استبعاد عنوان IP من Google Ads</h2><span class="count">إدارة حالة الاستبعاد</span></div><button type="button" class="btn small" data-close-ip-modal>إغلاق</button></div>
+    <div class="modal-body">
+      <div class="mini"><span>عنوان IP المحدد</span><b id="ipExclusionAddress" class="id-value">—</b></div>
+      <div id="ipActiveExclusions" class="ip-active-rules"></div>
+      <div id="ipAddExclusionPanel">
+        <div class="field"><label for="ipExclusionScope">نطاق الاستبعاد</label><select id="ipExclusionScope" class="filter"><option value="CAMPAIGN">حملة واحدة فقط</option><option value="ACCOUNT">كل حملات الحساب الإعلاني</option></select></div>
+        <div class="field" id="ipCampaignWrap"><label for="ipExclusionCampaign">الحملة المستهدفة</label><select id="ipExclusionCampaign" class="filter"><option value="">اختر الحملة</option></select></div>
+        <div class="row-actions modal-actions"><button id="applyIpExclusion" class="btn primary" type="button" disabled>تأكيد الاستبعاد</button></div>
+      </div>
+      <div id="ipExclusionStatus" class="gads-status" aria-live="polite"></div>
+      <div class="row-actions modal-actions"><button class="btn" type="button" data-close-ip-modal>إغلاق</button></div>
+    </div>
+  </div>
+</div>
+<div id="sessionDetailModal" class="nexora-modal hide" role="dialog" aria-modal="true" aria-labelledby="sessionDetailTitle">
+  <div class="nexora-modal-backdrop" data-close-session-modal></div>
+  <div class="nexora-modal-card session-detail-card">
+    <div class="panel-head"><div><h2 id="sessionDetailTitle">تفاصيل الجلسة</h2><span id="sessionDetailMeta" class="count">—</span></div><button type="button" class="btn small" data-close-session-modal>إغلاق</button></div>
+    <div class="modal-body"><div id="sessionDetailSummary" class="session-detail-summary"></div><section class="session-replay-placeholder"><div class="session-replay-head"><strong>مشاهدة الجلسة</strong><span class="session-replay-tag">تسجيل الجلسة مع حماية الخصوصية</span></div><div id="sessionReplayList" class="session-replay-list"><div class="empty">جارٍ البحث عن تسجيلات الجلسة...</div></div><div id="sessionReplayViewer" class="session-replay-viewer hide"><div class="session-replay-viewer-head"><strong id="sessionReplayViewerTitle">إعادة مشاهدة الصفحة</strong><button class="btn small" id="closeSessionReplay" type="button">إغلاق المشاهدة</button></div><div id="sessionReplayPlayer"></div></div></section><div class="session-detail-section"><div class="subhead"><h3>خط سير الجلسة</h3><span class="count">مرتب زمنيًا</span></div><div id="sessionDetailRows" class="session-timeline-list"><div class="empty">جارٍ تحميل تفاصيل الجلسة...</div></div></div></div>
+  </div>
+</div>
+<div id="ipVisitorPicker" class="nexora-modal hide" role="dialog" aria-modal="true" aria-labelledby="ipVisitorPickerTitle">
+  <div class="nexora-modal-backdrop" data-close-ip-visitor-picker></div>
+  <div class="nexora-modal-card ip-visitor-picker-card">
+    <div class="panel-head"><div><h2 id="ipVisitorPickerTitle">زوار عنوان IP</h2><span id="ipVisitorPickerMeta" class="count">اختر ملف الزائر المطلوب فتحه</span></div><button type="button" class="btn small" data-close-ip-visitor-picker>إغلاق</button></div>
+    <div class="modal-body"><div id="ipVisitorPickerRows" class="ip-visitor-picker-list"></div><div class="row-actions modal-actions"><button class="btn" type="button" data-close-ip-visitor-picker>إغلاق</button></div></div>
+  </div>
+</div>
+<div id="googleAdsChangeModal" class="nexora-modal hide" role="dialog" aria-modal="true" aria-labelledby="googleAdsChangeTitle">
+  <div class="nexora-modal-backdrop" data-close-google-ads-change></div>
+  <div class="nexora-modal-card google-ads-change-card">
+    <div class="panel-head"><div><h2 id="googleAdsChangeTitle">طلب تغيير الحساب الإعلاني</h2><span class="count">سيظل الحساب الحالي مستخدمًا حتى اعتماد الطلب.</span></div><button type="button" class="btn small" data-close-google-ads-change>إغلاق</button></div>
+    <div class="modal-body">
+      <label class="gads-change-field" for="googleAdsRequestedCustomerId">رقم الحساب الإعلاني الجديد (Customer ID)<input id="googleAdsRequestedCustomerId" class="filter" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="123-456-7890"></label>
+      <p class="gads-change-hint">اكتب رقم حساب إعلاني موجود داخل حساب Google المتصل بمساحة العمل. يمكنك نسخه من أعلى صفحة Google Ads.</p>
+      <label class="gads-change-field" for="googleAdsChangeNote">ملاحظة للإدارة (اختياري)<textarea id="googleAdsChangeNote" class="filter" rows="3" maxlength="500" placeholder="سبب طلب تغيير الحساب..."></textarea></label>
+      <div id="googleAdsChangeStatus" class="gads-status" aria-live="polite"></div>
+      <div class="row-actions modal-actions"><button id="submitGoogleAdsChange" class="btn primary" type="button">إرسال طلب التغيير</button><button class="btn" type="button" data-close-google-ads-change>إلغاء</button></div>
+    </div>
+  </div>
+</div>
+
+<script src="assets/js/dashboard.js?v=20261231-theme-refactor"></script>
+</body>
+</html>

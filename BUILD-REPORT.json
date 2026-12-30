@@ -1,0 +1,107 @@
+{
+  "pages": [
+    {
+      "page": "index.html",
+      "inline_styles": 0,
+      "inline_scripts": 0,
+      "local_assets_resolved": 11
+    },
+    {
+      "page": "privacy-policy.html",
+      "inline_styles": 0,
+      "inline_scripts": 0,
+      "local_assets_resolved": 1
+    },
+    {
+      "page": "nexora/portal.html",
+      "inline_styles": 0,
+      "inline_scripts": 0,
+      "local_assets_resolved": 6
+    },
+    {
+      "page": "nexora/dashboard.html",
+      "inline_styles": 0,
+      "inline_scripts": 0,
+      "local_assets_resolved": 11
+    },
+    {
+      "page": "nexora/index.html",
+      "inline_styles": 0,
+      "inline_scripts": 1,
+      "local_assets_resolved": 0
+    }
+  ],
+  "javascript": [
+    {
+      "file": "assets/alafdel/js/analytics-bootstrap.js",
+      "ok": true
+    },
+    {
+      "file": "assets/alafdel/js/site.js",
+      "ok": true
+    },
+    {
+      "file": "assets/alafdel/js/session-replay-recorder.js",
+      "ok": true
+    },
+    {
+      "file": "nexora/assets/js/theme.js",
+      "ok": true
+    },
+    {
+      "file": "nexora/assets/js/portal.js",
+      "ok": true
+    },
+    {
+      "file": "nexora/assets/js/dashboard.js",
+      "ok": true
+    },
+    {
+      "file": "nexora/assets/js/tracker.js",
+      "ok": true
+    },
+    {
+      "file": "nexora/assets/js/session-replay.js",
+      "ok": true
+    }
+  ],
+  "css": [
+    {
+      "file": "assets/alafdel/css/site.css",
+      "rules": 116,
+      "parse_errors": 0
+    },
+    {
+      "file": "assets/alafdel/css/privacy-policy.css",
+      "rules": 10,
+      "parse_errors": 0
+    },
+    {
+      "file": "nexora/assets/css/portal.css",
+      "rules": 196,
+      "parse_errors": 0
+    },
+    {
+      "file": "nexora/assets/css/dashboard.css",
+      "rules": 1122,
+      "parse_errors": 0
+    },
+    {
+      "file": "nexora/assets/css/theme.css",
+      "rules": 144,
+      "parse_errors": 0
+    }
+  ],
+  "assertions": {
+    "portal_theme_toggle": true,
+    "dashboard_theme_toggle": true,
+    "shared_theme_js": true,
+    "light_palette": true,
+    "nexora_separated_directory": true,
+    "alafdel_separated_directory": true,
+    "dashboard_route_relative": true,
+    "portal_route_relative": true
+  },
+  "errors": [],
+  "file_count": 37
+}
