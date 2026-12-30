@@ -400,3 +400,313 @@ html[data-theme="light"] body.nexora-dashboard .ip-table-link.visitor-count{back
 html[data-theme="light"] body.nexora-dashboard .growth-recommendation-icon{background:#e8f1fc!important;color:#315f99!important}
 html[data-theme="light"] body.nexora-dashboard .growth-recommendation.is-warning .growth-recommendation-icon{background:#fff2d9!important;color:#805c1d!important}
 html[data-theme="light"] body.nexora-dashboard .growth-recommendation.is-positive .growth-recommendation-icon{background:#e5f6ed!important;color:#176e4e!important}
+
+
+/* =====================================================================
+   NEXORA premium Light Mode v2 + unified date-range control
+   ===================================================================== */
+html[data-theme="light"]{color-scheme:light!important;background:#f4f7fc}
+html[data-theme="light"] body.nexora-portal,
+html[data-theme="light"] body.nexora-dashboard{
+  --nx-light-bg:#f4f7fc;--nx-light-surface:#fff;--nx-light-soft:#f7f9fd;
+  --nx-light-soft-2:#eef3f9;--nx-light-border:#dbe4ef;--nx-light-text:#17283e;
+  --nx-light-muted:#61738b;--nx-light-subtle:#8796aa;--nx-light-blue:#2e6dc4;
+  --nx-light-blue-soft:#e9f1fc;--nx-light-teal:#168b91;--nx-light-shadow:0 12px 32px rgba(31,55,84,.075);
+  background:#f4f7fc!important;color:#17283e!important;
+}
+html[data-theme="light"] body.nexora-portal{--bg:#f4f7fc;--surface:#fff;--surface2:#f7f9fd;--line:#dbe4ef;--text:#17283e;--muted:#61738b;--blue:#2e6dc4;--green:#14845f;--red:#c04455;background:radial-gradient(ellipse at 85% -20%,#e4effb 0,transparent 45%),#f4f7fc!important}
+html[data-theme="light"] body.nexora-dashboard{--bg:#f4f7fc;--panel:#fff;--panel2:#f7f9fd;--line:#dbe4ef;--text:#17283e;--muted:#61738b;--accent:#2e6dc4;--green:#14845f;--amber:#a66e19;--red:#bd4553;--shadow:0 12px 32px rgba(31,55,84,.075);background:radial-gradient(ellipse at 85% -20%,#e4effb 0,transparent 42%),#f4f7fc!important}
+
+/* Shared page surfaces */
+html[data-theme="light"] body.nexora-portal .topbar,
+html[data-theme="light"] body.nexora-dashboard .login-topbar{background:rgba(255,255,255,.92)!important;border-color:#dbe4ef!important;box-shadow:0 8px 26px rgba(28,50,78,.055)!important;backdrop-filter:blur(16px)}
+html[data-theme="light"] body.nexora-portal .auth-card,
+html[data-theme="light"] body.nexora-portal .panel,
+html[data-theme="light"] body.nexora-portal .workspace-switch,
+html[data-theme="light"] body.nexora-portal .stat-card,
+html[data-theme="light"] body.nexora-portal .admin-stat,
+html[data-theme="light"] body.nexora-portal .integration-card,
+html[data-theme="light"] body.nexora-portal .site-row,
+html[data-theme="light"] body.nexora-portal .plan-card,
+html[data-theme="light"] body.nexora-portal .current-subscription-panel,
+html[data-theme="light"] body.nexora-portal .nexora-dialog .dialog-card,
+html[data-theme="light"] body.nexora-dashboard .panel,
+html[data-theme="light"] body.nexora-dashboard .stat,
+html[data-theme="light"] body.nexora-dashboard .mini,
+html[data-theme="light"] body.nexora-dashboard .visit-card,
+html[data-theme="light"] body.nexora-dashboard .visit-field,
+html[data-theme="light"] body.nexora-dashboard .gads-card,
+html[data-theme="light"] body.nexora-dashboard .session-card,
+html[data-theme="light"] body.nexora-dashboard .activity-card,
+html[data-theme="light"] body.nexora-dashboard .ai-visitor-card,
+html[data-theme="light"] body.nexora-dashboard .campaign-card,
+html[data-theme="light"] body.nexora-dashboard .growth-panel,
+html[data-theme="light"] body.nexora-dashboard .growth-signal,
+html[data-theme="light"] body.nexora-dashboard .growth-recommendation,
+html[data-theme="light"] body.nexora-dashboard .growth-lead-row,
+html[data-theme="light"] body.nexora-dashboard .visitor-metric-card,
+html[data-theme="light"] body.nexora-dashboard .visitor-info-group,
+html[data-theme="light"] body.nexora-dashboard .visitor-detail-drawer,
+html[data-theme="light"] body.nexora-dashboard .session-detail-card,
+html[data-theme="light"] body.nexora-dashboard .nexora-modal-card,
+html[data-theme="light"] body.nexora-dashboard .ip-visitor-choice,
+html[data-theme="light"] body.nexora-dashboard .session-timeline-item{
+  background:#fff!important;color:#263a52!important;border-color:#dbe4ef!important;box-shadow:var(--nx-light-shadow)!important
+}
+html[data-theme="light"] body.nexora-dashboard .sidebar{background:linear-gradient(180deg,#fff 0%,#f8fafd 100%)!important;border-color:#dbe4ef!important;box-shadow:0 14px 34px rgba(31,55,84,.075)!important}
+html[data-theme="light"] body.nexora-dashboard .sidebar-site,
+html[data-theme="light"] body.nexora-dashboard .sidebar-foot-card,
+html[data-theme="light"] body.nexora-dashboard .sidebar-collapse,
+html[data-theme="light"] body.nexora-dashboard .mobile-menu-btn,
+html[data-theme="light"] body.nexora-dashboard .workspace-meta,
+html[data-theme="light"] body.nexora-dashboard .global-filterbar,
+html[data-theme="light"] body.nexora-dashboard .overview-site-chip,
+html[data-theme="light"] body.nexora-dashboard .overview-note,
+html[data-theme="light"] body.nexora-dashboard .growth-data-state,
+html[data-theme="light"] body.nexora-dashboard .ai-score-block,
+html[data-theme="light"] body.nexora-dashboard .ai-reasons,
+html[data-theme="light"] body.nexora-dashboard .session-card-stats>div,
+html[data-theme="light"] body.nexora-dashboard .ip-chip,
+html[data-theme="light"] body.nexora-dashboard .session-replay-recording,
+html[data-theme="light"] body.nexora-dashboard .session-replay-placeholder,
+html[data-theme="light"] body.nexora-dashboard .activity-foot,
+html[data-theme="light"] body.nexora-portal .admin-filterbar,
+html[data-theme="light"] body.nexora-portal .setup-instructions,
+html[data-theme="light"] body.nexora-portal .roadmap-note{background:#f7f9fd!important;color:#354a63!important;border-color:#dbe4ef!important}
+html[data-theme="light"] body.nexora-dashboard .workspace-topbar{border-bottom-color:#dbe4ef!important}
+html[data-theme="light"] body.nexora-dashboard .overview-hero{background:radial-gradient(ellipse at 12% 5%,rgba(39,148,157,.11),transparent 39%),radial-gradient(ellipse at 100% 90%,rgba(58,119,202,.13),transparent 42%),linear-gradient(112deg,#fff,#f0f6fd 60%,#edf5fb)!important;border-color:#d6e3ef!important;box-shadow:0 12px 30px rgba(31,55,84,.06)!important}
+html[data-theme="light"] body.nexora-dashboard .overview-hero h1{color:#17283e!important}
+html[data-theme="light"] body.nexora-dashboard .overview-hero p{color:#5c7089!important}
+html[data-theme="light"] body.nexora-dashboard .overview-hero:after{color:rgba(43,113,156,.045)!important}
+html[data-theme="light"] body.nexora-dashboard .overview-site-chip{background:rgba(255,255,255,.86)!important}
+
+/* Typography and secondary information */
+html[data-theme="light"] body.nexora-portal h1,
+html[data-theme="light"] body.nexora-portal h2,
+html[data-theme="light"] body.nexora-portal h3,
+html[data-theme="light"] body.nexora-dashboard h1,
+html[data-theme="light"] body.nexora-dashboard h2,
+html[data-theme="light"] body.nexora-dashboard h3,
+html[data-theme="light"] body.nexora-dashboard .stat strong,
+html[data-theme="light"] body.nexora-dashboard .visitor-info-item strong,
+html[data-theme="light"] body.nexora-dashboard .visitor-metric-card strong,
+html[data-theme="light"] body.nexora-dashboard .gads-overview-metric strong,
+html[data-theme="light"] body.nexora-dashboard .campaign-metric strong,
+html[data-theme="light"] body.nexora-dashboard .ai-stat-card strong{color:#17283e!important}
+html[data-theme="light"] body.nexora-portal .auth-intro>p,
+html[data-theme="light"] body.nexora-portal .intro-points,
+html[data-theme="light"] body.nexora-portal .auth-form label,
+html[data-theme="light"] body.nexora-portal .dialog-card label,
+html[data-theme="light"] body.nexora-portal .plan-card p,
+html[data-theme="light"] body.nexora-portal .plan-limit small,
+html[data-theme="light"] body.nexora-portal .plan-features,
+html[data-theme="light"] body.nexora-portal .site-info small,
+html[data-theme="light"] body.nexora-portal .integration-card small,
+html[data-theme="light"] body.nexora-portal .current-subscription-copy p,
+html[data-theme="light"] body.nexora-portal .dialog-hint,
+html[data-theme="light"] body.nexora-portal .admin-filter-note,
+html[data-theme="light"] body.nexora-dashboard .workspace-topbar p,
+html[data-theme="light"] body.nexora-dashboard .breadcrumb,
+html[data-theme="light"] body.nexora-dashboard .brand-copy small,
+html[data-theme="light"] body.nexora-dashboard .sidebar-brand span,
+html[data-theme="light"] body.nexora-dashboard .sidebar-site small,
+html[data-theme="light"] body.nexora-dashboard .sidebar-site em,
+html[data-theme="light"] body.nexora-dashboard .nav-caption,
+html[data-theme="light"] body.nexora-dashboard .nav-copy small,
+html[data-theme="light"] body.nexora-dashboard .sidebar-foot-card small,
+html[data-theme="light"] body.nexora-dashboard .sidebar-version,
+html[data-theme="light"] body.nexora-dashboard .page-intro p,
+html[data-theme="light"] body.nexora-dashboard .section-heading p,
+html[data-theme="light"] body.nexora-dashboard .count,
+html[data-theme="light"] body.nexora-dashboard .stat .hint,
+html[data-theme="light"] body.nexora-dashboard .footer,
+html[data-theme="light"] body.nexora-dashboard .tagline,
+html[data-theme="light"] body.nexora-dashboard .visitor-detail-subtitle,
+html[data-theme="light"] body.nexora-dashboard .visitor-section-caption,
+html[data-theme="light"] body.nexora-dashboard .visitor-info-item span,
+html[data-theme="light"] body.nexora-dashboard .growth-center-heading p,
+html[data-theme="light"] body.nexora-dashboard .growth-recommendation p,
+html[data-theme="light"] body.nexora-dashboard .growth-lead-copy small,
+html[data-theme="light"] body.nexora-dashboard .gads-overview-head p,
+html[data-theme="light"] body.nexora-dashboard .ai-card-meta,
+html[data-theme="light"] body.nexora-dashboard .session-card-meta{color:#61738b!important}
+html[data-theme="light"] body.nexora-portal .form-heading h2,
+html[data-theme="light"] body.nexora-portal .welcome-row h1,
+html[data-theme="light"] body.nexora-portal .current-subscription-copy h2,
+html[data-theme="light"] body.nexora-portal .dialog-heading h2,
+html[data-theme="light"] body.nexora-dashboard .workspace-topbar h2,
+html[data-theme="light"] body.nexora-dashboard .panel-head h2,
+html[data-theme="light"] body.nexora-dashboard .page-intro h3,
+html[data-theme="light"] body.nexora-dashboard .section-heading h3{color:#17283e!important}
+html[data-theme="light"] body.nexora-dashboard .eyebrow{color:#167d86!important}
+
+/* Inputs, selects, search, checkboxes and buttons */
+html[data-theme="light"] body.nexora-portal input:not([type="checkbox"]):not([type="radio"]),
+html[data-theme="light"] body.nexora-portal select,
+html[data-theme="light"] body.nexora-portal textarea,
+html[data-theme="light"] body.nexora-dashboard input:not([type="checkbox"]):not([type="radio"]),
+html[data-theme="light"] body.nexora-dashboard select,
+html[data-theme="light"] body.nexora-dashboard textarea{
+  background:#fff!important;color:#1a2c43!important;border-color:#cfdbe8!important;color-scheme:light!important;box-shadow:inset 0 1px 1px rgba(30,55,82,.025)
+}
+html[data-theme="light"] body.nexora-portal input::placeholder,
+html[data-theme="light"] body.nexora-portal textarea::placeholder,
+html[data-theme="light"] body.nexora-dashboard input::placeholder,
+html[data-theme="light"] body.nexora-dashboard textarea::placeholder{color:#8998aa!important;opacity:1}
+html[data-theme="light"] body.nexora-portal input:focus,
+html[data-theme="light"] body.nexora-portal select:focus,
+html[data-theme="light"] body.nexora-portal textarea:focus,
+html[data-theme="light"] body.nexora-dashboard input:focus,
+html[data-theme="light"] body.nexora-dashboard select:focus,
+html[data-theme="light"] body.nexora-dashboard textarea:focus{outline:none!important;border-color:#78a6df!important;box-shadow:0 0 0 3px rgba(52,116,211,.13)!important}
+html[data-theme="light"] body.nexora-portal .btn-secondary,
+html[data-theme="light"] body.nexora-portal .btn-ghost,
+html[data-theme="light"] body.nexora-dashboard .btn:not(.primary),
+html[data-theme="light"] body.nexora-dashboard .workspace-meta .btn,
+html[data-theme="light"] body.nexora-dashboard .top-actions .btn{background:#fff!important;color:#344a63!important;border-color:#d3deea!important}
+html[data-theme="light"] body.nexora-portal .btn-secondary:hover,
+html[data-theme="light"] body.nexora-dashboard .btn:not(.primary):hover{background:#f1f6fc!important;border-color:#b9cde4!important}
+html[data-theme="light"] body.nexora-portal .btn-primary,
+html[data-theme="light"] body.nexora-dashboard .btn.primary{background:linear-gradient(135deg,#3478cf,#2868b9)!important;color:#fff!important;border-color:#2868b9!important;box-shadow:0 5px 13px rgba(46,109,196,.18)}
+html[data-theme="light"] body.nexora-portal .btn-primary:hover,
+html[data-theme="light"] body.nexora-dashboard .btn.primary:hover{background:linear-gradient(135deg,#286fc5,#1e5ca7)!important}
+html[data-theme="light"] body.nexora-dashboard .nav-item{color:#50637b!important}
+html[data-theme="light"] body.nexora-dashboard .nav-item:hover{background:#edf3fa!important;color:#1b3858!important;border-color:#dbe5ef!important}
+html[data-theme="light"] body.nexora-dashboard .nav-item.active{background:linear-gradient(100deg,#e7f4f5,#eaf1fc)!important;color:#174b69!important;border-color:#c9dfe9!important;box-shadow:inset -3px 0 #21959a}
+html[data-theme="light"] body.nexora-dashboard .nav-icon{background:#eaf1f9!important;color:#4774a9!important}
+html[data-theme="light"] body.nexora-dashboard .nav-item.active .nav-icon{background:#d9eeee!important;color:#176e76!important}
+html[data-theme="light"] body.nexora-portal .data-table th,
+html[data-theme="light"] body.nexora-dashboard table th{background:#f0f4f9!important;color:#50647d!important;border-color:#dbe4ef!important}
+html[data-theme="light"] body.nexora-portal .data-table td,
+html[data-theme="light"] body.nexora-dashboard table td{color:#334960!important;border-color:#e6edf4!important}
+html[data-theme="light"] body.nexora-portal .data-table tbody tr:nth-child(even),
+html[data-theme="light"] body.nexora-dashboard table tbody tr:nth-child(even){background:#fbfcfe!important}
+html[data-theme="light"] body.nexora-portal .data-table tr:hover,
+html[data-theme="light"] body.nexora-dashboard table tbody tr:hover{background:#f0f6fd!important}
+html[data-theme="light"] body.nexora-dashboard .global-period-chip,
+html[data-theme="light"] body.nexora-dashboard .global-ads-connection,
+html[data-theme="light"] body.nexora-dashboard .tab,
+html[data-theme="light"] body.nexora-dashboard .tab-count,
+html[data-theme="light"] body.nexora-dashboard .gads-account,
+html[data-theme="light"] body.nexora-dashboard .gads-overview-account-id,
+html[data-theme="light"] body.nexora-dashboard .session-replay-tag{background:#edf4fb!important;color:#315b88!important;border-color:#d8e4f0!important}
+html[data-theme="light"] body.nexora-dashboard .tab.active{background:#e4efff!important;color:#245c9b!important;border-color:#bcd3f1!important}
+html[data-theme="light"] body.nexora-dashboard .pill{background:#eaf2ff!important;color:#315f99!important;border-color:#d7e5f6!important}
+html[data-theme="light"] body.nexora-dashboard .pill.green,
+html[data-theme="light"] body.nexora-dashboard .site-live-dot{background:#e4f6ed!important;color:#16724f!important}
+html[data-theme="light"] body.nexora-dashboard .pill.gold{background:#fff4df!important;color:#825e1d!important}
+html[data-theme="light"] body.nexora-dashboard .pill.gray{background:#edf1f5!important;color:#5b6878!important}
+html[data-theme="light"] body.nexora-dashboard .notice,
+html[data-theme="light"] body.nexora-dashboard .overview-note,
+html[data-theme="light"] body.nexora-dashboard .ads-scope-notice{background:#fff8eb!important;color:#78571e!important;border-color:#f0dfbd!important}
+html[data-theme="light"] body.nexora-dashboard .id,
+html[data-theme="light"] body.nexora-dashboard .ltr,
+html[data-theme="light"] body.nexora-dashboard .id-value,
+html[data-theme="light"] body.nexora-dashboard .visitor-id-code,
+html[data-theme="light"] body.nexora-dashboard .visitor-ip-value,
+html[data-theme="light"] body.nexora-dashboard .ai-visitor-id{color:#285f9e!important}
+html[data-theme="light"] body.nexora-dashboard .quick-card{background:linear-gradient(145deg,#fff,#f6f9fd)!important;color:#25364b!important;border-color:#dce4ee!important}
+html[data-theme="light"] body.nexora-dashboard .quick-card small{color:#61738b!important}
+html[data-theme="light"] body.nexora-dashboard .quick-card i{color:#25868c!important}
+html[data-theme="light"] body.nexora-dashboard .session-replay-viewer-head{background:#edf3f9!important;color:#25364b!important}
+html[data-theme="light"] body.nexora-dashboard .session-replay-placeholder{background:#f6f8fb!important;color:#65758b!important}
+html[data-theme="light"] body.nexora-dashboard .visitor-close-btn{background:#f0f4f8!important;color:#40536c!important;border-color:#d7e0eb!important}
+html[data-theme="light"] body.nexora-dashboard .ip-table-link{color:#2866a8!important}
+html[data-theme="light"] body.nexora-dashboard .ip-table-link:hover{background:#edf5ff!important;color:#1f548f!important}
+html[data-theme="light"] body.nexora-dashboard .danger-notice{background:#fff4e8!important;color:#805d21!important;border-color:#eed6b7!important}
+html[data-theme="light"] body.nexora-dashboard #status.is-visible{background:#fff0f1!important;color:#a83e4c!important;border-color:#f1cbd0!important}
+html[data-theme="light"] body.nexora-portal .table-btn{background:#e7f5ed!important;color:#176e4e!important;border-color:#c6e7d7!important}
+html[data-theme="light"] body.nexora-portal .table-btn.reject{background:#fdecef!important;color:#a33e4b!important;border-color:#f0cbd1!important}
+html[data-theme="light"] body.nexora-portal .table-btn.verify{background:#eaf2fb!important;color:#315f99!important;border-color:#d3e2f2!important}
+html[data-theme="light"] body.nexora-portal .table-btn.primary{background:#e5efff!important;color:#245b9a!important;border-color:#c8daf4!important}
+html[data-theme="light"] body.nexora-portal .current-subscription-panel{background:linear-gradient(125deg,#eaf7f1,#fff 75%)!important;border-color:#cde7d8!important}
+html[data-theme="light"] body.nexora-portal .current-subscription-badge{background:#e5f6ed!important;color:#176e4e!important;border-color:#c6e7d7!important}
+html[data-theme="light"] body.nexora-portal .ads-customer-id{background:#edf4fb!important;color:#315a86!important;border-color:#d8e4f0!important}
+
+/* Unified date range trigger and calendar. The popup is custom, not browser-native. */
+.nx-date-source-hidden{display:none!important}
+.nx-date-range{position:relative;display:grid;gap:6px;min-width:190px;max-width:100%;z-index:30}
+.nx-date-range-caption{display:block;font-size:10px;font-weight:750;color:#9fb4c9;line-height:1.3;padding-inline:2px}
+.nx-date-range-trigger{width:100%;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 11px;border:1px solid #334b67;border-radius:11px;background:linear-gradient(145deg,#0e1c2e,#12243a);color:#ecf4fb;text-align:right;cursor:pointer;transition:border-color .18s,box-shadow .18s,transform .18s}
+.nx-date-range-trigger:hover{border-color:#6ca6e6;transform:translateY(-1px)}
+.nx-date-range-trigger:focus-visible{outline:2px solid #4a94e7;outline-offset:3px}
+.nx-date-range-copy{display:grid;gap:3px;min-width:0}
+.nx-date-range-kicker{font-size:9px;color:#8ea5bc;font-weight:650}
+.nx-date-range-value{font-size:11px;line-height:1.4;font-weight:750;color:inherit;white-space:normal;direction:rtl}
+.nx-date-range-icon{width:31px;height:31px;display:grid;place-items:center;flex:none;border-radius:9px;background:rgba(82,143,204,.14);color:#9fc7f1}
+.nx-date-range-icon svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.nx-date-range-popover{position:absolute;top:calc(100% + 9px);right:0;width:min(350px,calc(100vw - 34px));padding:14px;border:1px solid #314a66;border-radius:17px;background:#101e30;color:#edf4fb;box-shadow:0 24px 70px rgba(0,0,0,.32);z-index:5000;direction:rtl;animation:nxCalendarIn .16s ease}
+.nx-date-range-popover[hidden]{display:none!important}
+@keyframes nxCalendarIn{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
+.nx-calendar-head{display:grid;grid-template-columns:36px 1fr 36px;align-items:center;gap:8px;margin-bottom:12px}
+.nx-calendar-month{text-align:center;font-size:14px;font-weight:800;color:inherit}
+.nx-calendar-nav{height:34px;width:36px;border:1px solid #324b68;border-radius:10px;background:#172a40;color:#c8d8e8;font-size:22px;line-height:1;cursor:pointer}
+.nx-calendar-nav:hover{background:#203c59;border-color:#5279a1}
+.nx-calendar-weekdays,.nx-calendar-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.nx-calendar-weekdays{margin-bottom:6px}
+.nx-calendar-weekdays span{display:grid;place-items:center;min-height:29px;font-size:9px;font-weight:750;color:#8298af}
+.nx-calendar-day{position:relative;display:grid;place-items:center;min-width:0;min-height:37px;border:1px solid transparent;border-radius:10px;background:transparent;color:#e5edf5;font:inherit;font-size:11px;cursor:pointer;z-index:0}
+.nx-calendar-day:hover{background:#203a55;border-color:#395978}
+.nx-calendar-day.is-outside{color:#60758c}
+.nx-calendar-day.is-today:not(.is-selected){border-color:#6b8eaf;color:#fff}
+.nx-calendar-day.is-in-range{background:#1b3d5c;border-radius:0;color:#dcecff}
+.nx-calendar-day.is-range-start{border-radius:0 10px 10px 0}
+.nx-calendar-day.is-range-end{border-radius:10px 0 0 10px}
+.nx-calendar-day.is-range-start.is-range-end{border-radius:10px}
+.nx-calendar-day.is-selected{background:#397ed0!important;border-color:#397ed0!important;color:#fff!important;font-weight:800}
+.nx-calendar-hint{margin-top:10px;padding:8px 10px;border:1px solid #2b435d;border-radius:9px;background:#14263b;color:#9fb3c8;font-size:9px;line-height:1.5}
+.nx-calendar-presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.nx-calendar-preset{padding:6px 9px;border:1px solid #314963;border-radius:99px;background:#172a40;color:#c8d8e8;font:inherit;font-size:9px;cursor:pointer;transition:.15s}
+.nx-calendar-preset:hover{background:#203d5c;border-color:#5d8ab7;color:#fff}
+.nx-calendar-footer{display:flex;justify-content:space-between;gap:8px;margin-top:12px;padding-top:11px;border-top:1px solid #293e56}
+.nx-calendar-clear,.nx-calendar-close{min-height:34px;padding:7px 12px;border:1px solid #354d67;border-radius:9px;background:#172a40;color:#cbd9e7;font:inherit;font-size:10px;font-weight:700;cursor:pointer}
+.nx-calendar-clear:hover,.nx-calendar-close:hover{background:#203b56}
+.nx-calendar-close{background:#2d70bd;border-color:#2d70bd;color:#fff}
+.nx-calendar-close:hover{background:#2463aa}
+.nx-date-range-global{min-width:205px;max-width:260px}
+.nx-date-range-admin{min-width:205px}
+
+/* Light-mode date picker: bright surface, clear range, readable calendar. */
+html[data-theme="light"] .nx-date-range-caption{color:#536981!important}
+html[data-theme="light"] .nx-date-range-trigger{background:linear-gradient(135deg,#fff,#f6f9fd)!important;border-color:#cfdbe8!important;color:#1d3048!important;box-shadow:0 4px 12px rgba(34,62,94,.045)!important}
+html[data-theme="light"] .nx-date-range-trigger:hover{background:#fff!important;border-color:#75a3d9!important;box-shadow:0 0 0 3px rgba(52,116,211,.09)!important}
+html[data-theme="light"] .nx-date-range-kicker{color:#77889d!important}
+html[data-theme="light"] .nx-date-range-value{color:#1d3048!important}
+html[data-theme="light"] .nx-date-range-icon{background:#e8f1fc!important;color:#3472bd!important}
+html[data-theme="light"] .nx-date-range-popover{background:#fff!important;color:#1a2b42!important;border-color:#d7e1ec!important;box-shadow:0 24px 65px rgba(31,55,84,.19)!important}
+html[data-theme="light"] .nx-calendar-month{color:#192b42!important}
+html[data-theme="light"] .nx-calendar-nav{background:#f2f6fb!important;color:#46617e!important;border-color:#dce5ef!important}
+html[data-theme="light"] .nx-calendar-nav:hover{background:#e7f0fb!important;border-color:#b9cfe8!important}
+html[data-theme="light"] .nx-calendar-weekdays span{color:#74869b!important}
+html[data-theme="light"] .nx-calendar-day{color:#344a63!important}
+html[data-theme="light"] .nx-calendar-day:hover{background:#eaf2fc!important;border-color:#d6e4f4!important}
+html[data-theme="light"] .nx-calendar-day.is-outside{color:#a1adbb!important}
+html[data-theme="light"] .nx-calendar-day.is-today:not(.is-selected){border-color:#6b9bd2!important;color:#22578d!important}
+html[data-theme="light"] .nx-calendar-day.is-in-range{background:#e8f1fc!important;color:#2b5f99!important}
+html[data-theme="light"] .nx-calendar-day.is-selected{background:#3478cf!important;border-color:#3478cf!important;color:#fff!important;box-shadow:0 3px 8px rgba(52,120,207,.2)}
+html[data-theme="light"] .nx-calendar-hint{background:#f5f8fc!important;border-color:#e1e9f2!important;color:#5e7188!important}
+html[data-theme="light"] .nx-calendar-preset{background:#f3f7fc!important;border-color:#dce5ef!important;color:#405a77!important}
+html[data-theme="light"] .nx-calendar-preset:hover{background:#e8f1fc!important;border-color:#bcd2ea!important;color:#245b95!important}
+html[data-theme="light"] .nx-calendar-footer{border-top-color:#e3eaf2!important}
+html[data-theme="light"] .nx-calendar-clear{background:#f3f6fa!important;color:#4c6078!important;border-color:#dbe4ee!important}
+html[data-theme="light"] .nx-calendar-close{background:#3478cf!important;color:#fff!important;border-color:#3478cf!important}
+
+/* Consistent responsive filter layouts. */
+html[data-theme="light"] body.nexora-dashboard .global-filterbar{background:rgba(255,255,255,.94)!important;border-color:#dce5ef!important;box-shadow:0 9px 24px rgba(31,55,84,.07)!important}
+html[data-theme="light"] body.nexora-dashboard .global-filter-field label{color:#5f7289!important}
+html[data-theme="light"] body.nexora-dashboard .global-filter-controls{align-items:end}
+html[data-theme="light"] body.nexora-portal .admin-filterbar{background:#f8fafd!important;border-color:#dce5ef!important;box-shadow:0 8px 22px rgba(31,55,84,.045)!important}
+body.nexora-portal .nx-date-range-admin{align-self:end}
+body.nexora-dashboard .nx-date-range-global{align-self:end}
+@media(max-width:850px){.nx-date-range-global{max-width:none;width:100%}.nx-date-range-popover{right:0;left:auto}}
+@media(max-width:560px){.nx-date-range{min-width:0;width:100%}.nx-date-range-popover{width:min(340px,calc(100vw - 26px));padding:11px}.nx-calendar-day{min-height:35px}}
+
+.nx-calendar-day.is-disabled,html[data-theme="light"] .nx-calendar-day.is-disabled{opacity:.32!important;cursor:not-allowed!important;pointer-events:none!important}
+
+/* Dashboard now has one unified date-range control instead of two date inputs. */
+body.nexora-dashboard .global-filter-controls{grid-template-columns:minmax(205px,.95fr) minmax(175px,1.28fr) minmax(170px,1.2fr) auto!important}
+body.nexora-dashboard .nx-date-range-global{grid-column:auto!important}
+body.nexora-dashboard .nx-date-range-global .nx-date-range-caption{font-size:9px;padding-inline:3px}
+body.nexora-portal .admin-filterbar .nx-date-range-caption{display:block!important;gap:0!important;font-size:10px;line-height:1.3}
+@media(max-width:1100px) and (min-width:761px){body.nexora-dashboard .global-filter-controls{grid-template-columns:minmax(185px,.95fr) minmax(145px,1.1fr) minmax(145px,1.05fr) auto!important}}
+@media(max-width:760px){body.nexora-dashboard .global-filter-controls{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
