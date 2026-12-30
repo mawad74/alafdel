@@ -859,13 +859,13 @@
   });
   ['workspaceAdminSearch','workspaceAdminStatus','workspaceAdminFrom','workspaceAdminTo'].forEach((id) => bind(id, id === 'workspaceAdminSearch' ? 'input' : 'change', renderAdminWorkspaces));
   bind('clearWorkspaceAdminFilters', 'click', () => {
-    $('workspaceAdminSearch').value = ''; $('workspaceAdminStatus').value = 'all'; $('workspaceAdminFrom').value = ''; $('workspaceAdminTo').value = ''; renderAdminWorkspaces();
+    $('workspaceAdminSearch').value = ''; $('workspaceAdminStatus').value = 'all'; $('workspaceAdminFrom').value = ''; $('workspaceAdminTo').value = ''; $('workspaceAdminFrom').dispatchEvent(new Event('change',{bubbles:true})); $('workspaceAdminTo').dispatchEvent(new Event('change',{bubbles:true})); renderAdminWorkspaces();
   });
   bind('archiveFilteredWorkspacesBtn', 'click', async () => { try { await setFilteredWorkspacesStatus('closed'); } catch (error) { toast(friendlyError(error)); } });
   bind('restoreFilteredWorkspacesBtn', 'click', async () => { try { await setFilteredWorkspacesStatus('active'); } catch (error) { toast(friendlyError(error)); } });
   ['auditAdminSearch','auditAdminAction','auditAdminFrom','auditAdminTo','auditAdminIncludeArchived'].forEach((id) => bind(id, id === 'auditAdminSearch' ? 'input' : 'change', renderAdminAudit));
   bind('clearAuditAdminFilters', 'click', () => {
-    $('auditAdminSearch').value = ''; $('auditAdminAction').value = 'all'; $('auditAdminFrom').value = ''; $('auditAdminTo').value = ''; $('auditAdminIncludeArchived').checked = false; renderAdminAudit();
+    $('auditAdminSearch').value = ''; $('auditAdminAction').value = 'all'; $('auditAdminFrom').value = ''; $('auditAdminTo').value = ''; $('auditAdminFrom').dispatchEvent(new Event('change',{bubbles:true})); $('auditAdminTo').dispatchEvent(new Event('change',{bubbles:true})); $('auditAdminIncludeArchived').checked = false; renderAdminAudit();
   });
   bind('archiveFilteredAuditBtn', 'click', async () => {
     const query = ($('auditAdminSearch').value || '').trim().toLowerCase();

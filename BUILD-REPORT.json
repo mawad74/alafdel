@@ -88,7 +88,7 @@
     },
     {
       "file": "nexora/assets/css/theme.css",
-      "rules": 144,
+      "rules": 282,
       "parse_errors": 0
     }
   ],
@@ -100,7 +100,12 @@
     "nexora_separated_directory": true,
     "alafdel_separated_directory": true,
     "dashboard_route_relative": true,
-    "portal_route_relative": true
+    "portal_route_relative": true,
+    "unified_date_range_component": true,
+    "dashboard_range_picker": true,
+    "super_admin_date_range_pickers": true,
+    "custom_arabic_calendar_styles": true,
+    "theme_cache_busted": true
   },
   "errors": [],
   "file_count": 37

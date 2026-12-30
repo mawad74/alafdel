@@ -29,8 +29,8 @@
   function setGlobalDateDefaults(){
     const range=defaultDateRange();
     const today=riyadhDateValue();
-    if($('globalDateFrom')){$('globalDateFrom').max=today;if(!$('globalDateFrom').value)$('globalDateFrom').value=range.from;}
-    if($('globalDateTo')){$('globalDateTo').max=today;if(!$('globalDateTo').value)$('globalDateTo').value=range.to;}
+    if($('globalDateFrom')){$('globalDateFrom').max=today;if(!$('globalDateFrom').value)$('globalDateFrom').value=range.from;$('globalDateFrom').dispatchEvent(new Event('change',{bubbles:true}));}
+    if($('globalDateTo')){$('globalDateTo').max=today;if(!$('globalDateTo').value)$('globalDateTo').value=range.to;$('globalDateTo').dispatchEvent(new Event('change',{bubbles:true}));}
     globalFilterApplied={from:$('globalDateFrom')?.value||range.from,to:$('globalDateTo')?.value||range.to};
     updateGlobalPeriodLabels();
   }
@@ -2061,7 +2061,7 @@
   }
   async function resetGlobalFilters(){
     const range=defaultDateRange();
-    $('globalDateFrom').value=range.from;$('globalDateTo').value=range.to;
+    $('globalDateFrom').value=range.from;$('globalDateTo').value=range.to;$('globalDateFrom').dispatchEvent(new Event('change',{bubbles:true}));$('globalDateTo').dispatchEvent(new Event('change',{bubbles:true}));
     $('globalCampaignFilter').value='all';$('globalTrafficFilter').value='all';selectedAdsCampaignId='all';selectedAdsCampaignName='';selectedTrafficFilter='all';
     await applyGlobalFilters();
   }
