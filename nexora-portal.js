@@ -5,6 +5,7 @@
   const SUPABASE_URL = 'https://pdyrubccrwjgybhjdtzn.supabase.co';
   const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_xzD3ZUaJ5Z_GKi1ukMZA1g_TeLynxAC';
   const NEXORA_TRACKER_BASE = window.location.origin;
+  const DEFAULT_SUPPORT_WHATSAPP = '201206198973';
   const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
   });
@@ -89,6 +90,7 @@
     if (/site key, subscription or verified domain is invalid/i.test(message)) return 'مفتاح الموقع أو الاشتراك أو الدومين غير صالح. راجع إعدادات الموقع.';
     if (/Invalid login credentials/i.test(message)) return 'البريد الإلكتروني أو كلمة المرور غير صحيحة.';
     if (/Email not confirmed/i.test(message)) return 'أكد بريدك الإلكتروني أولًا ثم سجّل الدخول.';
+    if (/over_email_send_rate_limit|email rate limit exceeded|email.*rate.?limit/i.test(message) || error?.code === 'over_email_send_rate_limit') return 'وصل حد إرسال رسائل التحقق في Supabase. الخدمة الافتراضية تسمح برسالتين في الساعة للمشروع كله. انتظر تجدد الحد أو اطلب من إدارة NEXORA إعداد SMTP مخصص؛ لا تكرر المحاولة الآن.';
     if (/duplicate key|already exists/i.test(message)) return 'هذا السجل موجود بالفعل.';
     return message;
   }
@@ -107,7 +109,7 @@
   async function loadPlatformSettings() {
     const { data, error } = await client.from('platform_settings').select('setting_value').eq('setting_key', 'support_whatsapp').maybeSingle();
     if (error) throw error;
-    state.supportWhatsapp = normalizeWhatsappPhone(data?.setting_value || '');
+    state.supportWhatsapp = normalizeWhatsappPhone(data?.setting_value || DEFAULT_SUPPORT_WHATSAPP);
     const supportLink = $('supportLink');
     if (state.supportWhatsapp) {
       supportLink.href = `https://wa.me/${state.supportWhatsapp}?text=${encodeURIComponent('مرحبًا، أحتاج مساعدة بخصوص NEXORA.')}`;
@@ -195,7 +197,7 @@
     }
     $('addSiteBtn').disabled = !active || !['owner','admin'].includes(state.role);
     $('sitesList').innerHTML = state.sites.length ? state.sites.map((site) => `
-      <article class="site-row site-row-expanded"><div class="site-info"><span class="site-symbol">⌘</span><div><strong>${escapeHtml(site.name)}</strong><small>${escapeHtml(site.domain)}</small><small class="site-meta">${site.domain_verified_at ? 'تم استقبال اتصال من الدومين المسجل' : 'بانتظار أول اتصال من الموقع بعد تركيب الكود'}</small></div></div><div class="site-row-actions"><span class="site-status ${site.tracking_status === 'active' ? '' : 'pending'}">${site.tracking_status === 'active' ? 'التتبع نشط' : 'بانتظار أول اتصال'}</span><button class="table-btn dashboard-open" type="button" data-open-dashboard="${site.id}" ${(active || state.isPlatformAdmin) && site.is_active ? '' : 'disabled'}>فتح لوحة التحليلات</button><button class="table-btn" type="button" data-rotate-site-key="${site.id}">${site.tracking_key_issued ? 'إعادة إصدار الكود' : 'إصدار كود التتبع'}</button><button class="table-btn verify" type="button" data-verify-site="${site.id}">تحديث الحالة</button></div></article>`).join('') : '<div class="empty-state">لا توجد مواقع مضافة. أضف موقعك بعد تفعيل الاشتراك، ثم ركّب كود التتبع لاستقبال أول اتصال.</div>';
+      <article class="site-row site-row-expanded"><div class="site-info"><span class="site-symbol">⌘</span><div><strong>${escapeHtml(site.name)}</strong><small>${escapeHtml(site.domain)}</small><small class="site-meta">${site.domain_verified_at ? 'تم استقبال اتصال من الدومين المسجل' : 'بانتظار أول اتصال من الموقع بعد تركيب الكود'}</small></div></div><div class="site-row-actions"><span class="site-status ${site.tracking_status === 'active' ? '' : 'pending'}">${site.tracking_status === 'active' ? 'التتبع نشط' : 'بانتظار أول اتصال'}</span><button class="table-btn primary" type="button" data-open-site-dashboard="${site.id}" ${(!active || !site.is_active) ? 'disabled title="يتطلب اشتراكًا نشطًا وموقعًا فعالًا"' : ''}>فتح لوحة التحليلات</button><button class="table-btn" type="button" data-rotate-site-key="${site.id}">${site.tracking_key_issued ? 'إعادة إصدار الكود' : 'إصدار كود التتبع'}</button><button class="table-btn verify" type="button" data-verify-site="${site.id}">تحديث الحالة</button></div></article>`).join('') : '<div class="empty-state">لا توجد مواقع مضافة. أضف موقعك بعد تفعيل الاشتراك، ثم ركّب كود التتبع لاستقبال أول اتصال.</div>';
     renderRequestStatus();
     renderPlans();
   }
@@ -213,13 +215,20 @@
     if (!state.workspace || state.activePlan || state.requests.some((request) => request.status === 'pending')) return;
     const plan = state.plans.find((item) => item.code === code);
     if (!plan) return;
-    const phone = window.prompt('اكتب رقم واتساب للتواصل معك (اختياري):', '');
-    if (phone === null) return;
-    const note = window.prompt('ملاحظة إضافية (اختياري):', '') || '';
-    // Open a blank tab during the original click so popup blockers do not swallow the later WhatsApp redirect.
-    const whatsappWindow = state.supportWhatsapp ? window.open('about:blank', '_blank') : null;
+
+    // Open the tab immediately within the original user click so browser popup blockers
+    // do not block WhatsApp after the database request completes asynchronously.
+    const supportPhone = state.supportWhatsapp || DEFAULT_SUPPORT_WHATSAPP;
+    const whatsappWindow = supportPhone ? window.open('about:blank', '_blank') : null;
     if (whatsappWindow) whatsappWindow.opener = null;
+
+    const phone = window.prompt('اكتب رقم واتساب للتواصل معك (اختياري):', '');
+    if (phone === null) { if (whatsappWindow) whatsappWindow.close(); return; }
+    const note = window.prompt('ملاحظة إضافية (اختياري):', '') || '';
+
     try {
+      // This RPC writes a pending request. Super Admin reads the same row in its
+      // Pending Requests table; opening WhatsApp is a separate customer action.
       const { data: requestId, error } = await client.rpc('request_workspace_plan', {
         p_workspace_id: state.workspace.workspace_id,
         p_plan_code: code,
@@ -228,18 +237,20 @@
       });
       if (error) throw error;
       const msg = `مرحبًا NEXORA، أريد الاشتراك في باقة ${plan.name}.\nالشركة: ${state.workspace.workspace_name}\nرقم الطلب: ${requestId}\nالبريد: ${state.user.email}\nرقم التواصل: ${phone || 'سأرسله لاحقًا'}`;
-      try { await navigator.clipboard.writeText(msg); } catch { /* clipboard may be unavailable on HTTP */ }
-      if (state.supportWhatsapp) {
-        const waUrl = `https://wa.me/${state.supportWhatsapp}?text=${encodeURIComponent(msg)}`;
-        if (whatsappWindow) whatsappWindow.location.href = waUrl;
-        else window.prompt('تم حفظ طلب الاشتراك. افتح رابط واتساب التالي لإرسال الطلب:', waUrl);
+      try { await navigator.clipboard.writeText(msg); } catch { /* clipboard may be unavailable */ }
+
+      if (supportPhone) {
+        const waUrl = `https://wa.me/${supportPhone}?text=${encodeURIComponent(msg)}`;
+        if (whatsappWindow && !whatsappWindow.closed) whatsappWindow.location.replace(waUrl);
+        else window.location.assign(waUrl);
       } else {
-        window.prompt('تم حفظ طلب الاشتراك. رقم واتساب الدعم لم يتم ضبطه بعد. انسخ الرسالة التالية وأرسلها يدويًا:', msg);
+        if (whatsappWindow) whatsappWindow.close();
+        window.prompt('تم حفظ طلب الاشتراك في لوحة الإدارة، لكن رقم واتساب الدعم غير مضبوط. انسخ الرسالة وأرسلها يدويًا:', msg);
       }
-      toast('تم حفظ طلب الاشتراك لإدارة NEXORA');
+      toast('تم حفظ طلب الاشتراك في لوحة إدارة NEXORA وفتح واتساب الدعم.');
       await loadWorkspaceData();
     } catch (error) {
-      if (whatsappWindow) whatsappWindow.close();
+      if (whatsappWindow && !whatsappWindow.closed) whatsappWindow.close();
       throw error;
     }
   }
@@ -436,46 +447,6 @@
     await loadAdminPanel();
   }
 
-  function consumeRequestedDashboardSite() {
-    const params = new URLSearchParams(window.location.search);
-    const rawNext = params.get('next');
-    if (!rawNext) return null;
-    params.delete('next');
-    const cleanQuery = params.toString();
-    window.history.replaceState({}, '', `${window.location.pathname}${cleanQuery ? `?${cleanQuery}` : ''}${window.location.hash}`);
-    try {
-      const target = new URL(rawNext, window.location.origin);
-      if (target.origin !== window.location.origin || target.pathname !== '/visitor-dashboard.html') return null;
-      const siteId = target.searchParams.get('site_id') || '';
-      return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(siteId) ? siteId : null;
-    } catch {
-      return null;
-    }
-  }
-
-  async function openAuthorizedSiteDashboard(siteId) {
-    const site = state.sites.find((item) => item.id === siteId);
-    if (!site || !site.is_active) {
-      toast('الموقع غير موجود ضمن مساحة العمل الحالية أو تم إيقافه.');
-      return false;
-    }
-    if (!state.activePlan && !state.isPlatformAdmin) {
-      toast('يلزم وجود اشتراك نشط للوصول إلى لوحة التحليلات.');
-      return false;
-    }
-    const { data, error } = await client.rpc('can_access_site_dashboard', { p_site_id: siteId });
-    if (error) throw error;
-    if (data !== true) {
-      toast('ليس لديك صلاحية نشطة لفتح لوحة هذا الموقع. راجع الاشتراك أو تواصل مع الدعم.');
-      return false;
-    }
-    try {
-      sessionStorage.setItem('nexora_portal_dashboard_entry_v1', JSON.stringify({ siteId, userId: state.user.id, issuedAt: Date.now() }));
-    } catch { /* server-side authorization remains authoritative if browser storage is unavailable */ }
-    window.location.assign(`/visitor-dashboard.html?site_id=${encodeURIComponent(siteId)}`);
-    return true;
-  }
-
   async function enterApp(user) {
     state.user = user;
     $('welcomeName').textContent = user.user_metadata?.full_name || user.email?.split('@')[0] || 'بك';
@@ -491,16 +462,17 @@
       if (state.isPlatformAdmin) await loadAdminPanel();
       else $('adminPanel').classList.add('hidden');
       setConnection(true, 'متصل بحسابك');
-      const requestedSiteId = consumeRequestedDashboardSite();
-      if (requestedSiteId) {
-        // The portal is the single sign-in entry point. A deep link is honored only
-        // after workspace membership, active subscription and database authorization.
-        const opened = await openAuthorizedSiteDashboard(requestedSiteId);
-        if (!opened) {
-          $('workspaceNotice').classList.remove('hidden');
-          $('workspaceNotice').className = 'notice warning';
-          $('workspaceNotice').textContent = 'تعذر فتح لوحة الموقع. تأكد أن الموقع تابع لمساحة عملك وأن اشتراكك نشط وأن الموقع غير موقوف.';
-        }
+      const accessHint = new URLSearchParams(window.location.search).get('access');
+      const accessMessages = {
+        denied: 'لا تملك صلاحية فتح هذا الموقع، أو أن اشتراكه غير نشط.',
+        site_required: 'افتح لوحة التحليلات من زر الموقع داخل NEXORA Portal.',
+        site_unavailable: 'الموقع غير متاح حاليًا. راجع حالة الموقع أو تواصل مع الدعم.'
+      };
+      if (accessHint && accessMessages[accessHint]) {
+        toast(accessMessages[accessHint]);
+        const clean = new URL(window.location.href);
+        clean.searchParams.delete('access');
+        history.replaceState({}, document.title, clean.pathname + clean.search + clean.hash);
       }
     } catch (error) {
       console.error(error);
@@ -587,11 +559,19 @@
   $('closeSiteSetupBtn2').addEventListener('click', () => $('siteSetupDialog').close());
   $('copySiteSetupCodeBtn').addEventListener('click', () => copyFrom('siteSetupCode'));
   $('sitesList').addEventListener('click', async (event) => {
-    const open = event.target.closest('[data-open-dashboard]');
+    const openDashboard = event.target.closest('[data-open-site-dashboard]');
     const rotate = event.target.closest('[data-rotate-site-key]');
     const verify = event.target.closest('[data-verify-site]');
     try {
-      if (open) await openAuthorizedSiteDashboard(open.dataset.openDashboard);
+      if (openDashboard) {
+        const site = state.sites.find((item) => item.id === openDashboard.dataset.openSiteDashboard);
+        if (!site || !state.activePlan || !site.is_active) { toast('لوحة التحليلات تحتاج اشتراكًا نشطًا وموقعًا فعالًا.'); return; }
+        const destination = new URL('/visitor-dashboard.html', window.location.origin);
+        destination.searchParams.set('site_id', site.id);
+        destination.hash = 'overview';
+        window.location.assign(destination.toString());
+        return;
+      }
       if (rotate) await rotateSiteKey(rotate.dataset.rotateSiteKey);
       if (verify) await verifySite(verify.dataset.verifySite);
     } catch (error) { toast(friendlyError(error)); }
