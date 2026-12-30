@@ -4,7 +4,7 @@
   // Browser-safe Supabase configuration. Never put a Supabase secret/service-role key here.
   const SUPABASE_URL = 'https://pdyrubccrwjgybhjdtzn.supabase.co';
   const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_xzD3ZUaJ5Z_GKi1ukMZA1g_TeLynxAC';
-  const NEXORA_TRACKER_BASE = window.location.origin;
+  const NEXORA_TRACKER_BASE = 'https://alafdel.vercel.app';
   const DEFAULT_SUPPORT_WHATSAPP = '201206198973';
   const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
@@ -90,7 +90,7 @@
     if (/site key, subscription or verified domain is invalid/i.test(message)) return 'مفتاح الموقع أو الاشتراك أو الدومين غير صالح. راجع إعدادات الموقع.';
     if (/Invalid login credentials/i.test(message)) return 'البريد الإلكتروني أو كلمة المرور غير صحيحة.';
     if (/Email not confirmed/i.test(message)) return 'أكد بريدك الإلكتروني أولًا ثم سجّل الدخول.';
-    if (/over_email_send_rate_limit|email rate limit exceeded|email.*rate.?limit/i.test(message) || error?.code === 'over_email_send_rate_limit') return 'وصل حد إرسال رسائل التحقق في Supabase. الخدمة الافتراضية تسمح برسالتين في الساعة للمشروع كله. انتظر تجدد الحد أو اطلب من إدارة NEXORA إعداد SMTP مخصص؛ لا تكرر المحاولة الآن.';
+    if (/over_email_send_rate_limit|email rate limit exceeded|email.*rate.?limit/i.test(message) || error?.code === 'over_email_send_rate_limit') return 'Supabase أوقف رسالة التأكيد بسبب الحد المجاني. في مرحلة التجربة بدون SMTP: عطّل Confirm Email مؤقتًا من Authentication → Sign In / Providers → Email، ثم جرّب إنشاء الحساب مرة أخرى. لا تكرر الضغط بسرعة.';
     if (/duplicate key|already exists/i.test(message)) return 'هذا السجل موجود بالفعل.';
     return message;
   }
@@ -197,7 +197,7 @@
     }
     $('addSiteBtn').disabled = !active || !['owner','admin'].includes(state.role);
     $('sitesList').innerHTML = state.sites.length ? state.sites.map((site) => `
-      <article class="site-row site-row-expanded"><div class="site-info"><span class="site-symbol">⌘</span><div><strong>${escapeHtml(site.name)}</strong><small>${escapeHtml(site.domain)}</small><small class="site-meta">${site.domain_verified_at ? 'تم استقبال اتصال من الدومين المسجل' : 'بانتظار أول اتصال من الموقع بعد تركيب الكود'}</small></div></div><div class="site-row-actions"><span class="site-status ${site.tracking_status === 'active' ? '' : 'pending'}">${site.tracking_status === 'active' ? 'التتبع نشط' : 'بانتظار أول اتصال'}</span><button class="table-btn primary" type="button" data-open-site-dashboard="${site.id}" ${(!active || !site.is_active) ? 'disabled title="يتطلب اشتراكًا نشطًا وموقعًا فعالًا"' : ''}>فتح لوحة التحليلات</button><button class="table-btn" type="button" data-rotate-site-key="${site.id}">${site.tracking_key_issued ? 'إعادة إصدار الكود' : 'إصدار كود التتبع'}</button><button class="table-btn verify" type="button" data-verify-site="${site.id}">تحديث الحالة</button></div></article>`).join('') : '<div class="empty-state">لا توجد مواقع مضافة. أضف موقعك بعد تفعيل الاشتراك، ثم ركّب كود التتبع لاستقبال أول اتصال.</div>';
+      <article class="site-row site-row-expanded"><div class="site-info"><span class="site-symbol">⌘</span><div><strong>${escapeHtml(site.name)}</strong><small>${escapeHtml(site.domain)}</small><small class="site-meta">${site.domain_verified_at ? 'تم استقبال اتصال من الدومين المسجل' : 'بانتظار أول اتصال من الموقع بعد تركيب الكود'}</small></div></div><div class="site-row-actions"><span class="site-status ${site.tracking_status === 'active' ? '' : 'pending'}">${site.tracking_status === 'active' ? 'التتبع نشط' : 'بانتظار أول اتصال'}</span><button class="table-btn" type="button" data-rename-site="${site.id}">تغيير الاسم</button><button class="table-btn primary" type="button" data-open-site-dashboard="${site.id}" ${(!active || !site.is_active) ? 'disabled title="يتطلب اشتراكًا نشطًا وموقعًا فعالًا"' : ''}>فتح لوحة التحليلات</button><button class="table-btn" type="button" data-rotate-site-key="${site.id}">${site.tracking_key_issued ? 'إعادة إصدار الكود' : 'إصدار كود التتبع'}</button><button class="table-btn verify" type="button" data-verify-site="${site.id}">تحديث الحالة</button></div></article>`).join('') : '<div class="empty-state">لا توجد مواقع مضافة. أضف موقعك بعد تفعيل الاشتراك، ثم ركّب كود التتبع لاستقبال أول اتصال.</div>';
     renderRequestStatus();
     renderPlans();
   }
@@ -216,19 +216,13 @@
     const plan = state.plans.find((item) => item.code === code);
     if (!plan) return;
 
-    // Open the tab immediately within the original user click so browser popup blockers
-    // do not block WhatsApp after the database request completes asynchronously.
     const supportPhone = state.supportWhatsapp || DEFAULT_SUPPORT_WHATSAPP;
-    const whatsappWindow = supportPhone ? window.open('about:blank', '_blank') : null;
-    if (whatsappWindow) whatsappWindow.opener = null;
-
     const phone = window.prompt('اكتب رقم واتساب للتواصل معك (اختياري):', '');
-    if (phone === null) { if (whatsappWindow) whatsappWindow.close(); return; }
+    if (phone === null) return;
     const note = window.prompt('ملاحظة إضافية (اختياري):', '') || '';
 
     try {
-      // This RPC writes a pending request. Super Admin reads the same row in its
-      // Pending Requests table; opening WhatsApp is a separate customer action.
+      // Save first. The request remains in Super Admin even if WhatsApp is unavailable.
       const { data: requestId, error } = await client.rpc('request_workspace_plan', {
         p_workspace_id: state.workspace.workspace_id,
         p_plan_code: code,
@@ -236,23 +230,39 @@
         p_customer_note: note || null
       });
       if (error) throw error;
-      const msg = `مرحبًا NEXORA، أريد الاشتراك في باقة ${plan.name}.\nالشركة: ${state.workspace.workspace_name}\nرقم الطلب: ${requestId}\nالبريد: ${state.user.email}\nرقم التواصل: ${phone || 'سأرسله لاحقًا'}`;
-      try { await navigator.clipboard.writeText(msg); } catch { /* clipboard may be unavailable */ }
+
+      const msg = `مرحبًا NEXORA، أريد الاشتراك في باقة ${plan.name}.\nالشركة: ${state.workspace.workspace_name}\nرقم الطلب: ${requestId}\nالبريد: ${state.user.email}\nرقم التواصل: ${phone || 'سأرسله لاحقًا'}${note ? `\nملاحظات: ${note}` : ''}`;
+      try { await navigator.clipboard.writeText(msg); } catch { /* Clipboard is optional. */ }
+      // Refresh the portal in the background; WhatsApp must still open if a secondary
+      // list query fails after the server has already saved the subscription request.
+      loadWorkspaceData().catch((refreshError) => console.warn('NEXORA request saved; portal refresh skipped:', refreshError));
+      toast('تم حفظ طلب الاشتراك في لوحة Super Admin. جارٍ فتح واتساب الدعم.');
 
       if (supportPhone) {
-        const waUrl = `https://wa.me/${supportPhone}?text=${encodeURIComponent(msg)}`;
-        if (whatsappWindow && !whatsappWindow.closed) whatsappWindow.location.replace(waUrl);
-        else window.location.assign(waUrl);
+        // Navigate in the same tab. No popup API is used, so popup blockers cannot interrupt the request flow.
+        const whatsappUrl = `https://wa.me/${supportPhone}?text=${encodeURIComponent(msg)}`;
+        window.location.href = whatsappUrl;
       } else {
-        if (whatsappWindow) whatsappWindow.close();
-        window.prompt('تم حفظ طلب الاشتراك في لوحة الإدارة، لكن رقم واتساب الدعم غير مضبوط. انسخ الرسالة وأرسلها يدويًا:', msg);
+        await navigator.clipboard?.writeText(msg).catch(() => {});
+        toast('تم حفظ طلبك في لوحة الإدارة، لكن رقم واتساب الدعم غير مضبوط. تم نسخ الرسالة إن كان النسخ متاحًا.');
       }
-      toast('تم حفظ طلب الاشتراك في لوحة إدارة NEXORA وفتح واتساب الدعم.');
-      await loadWorkspaceData();
     } catch (error) {
-      if (whatsappWindow && !whatsappWindow.closed) whatsappWindow.close();
       throw error;
     }
+  }
+
+  async function renameSite(siteId) {
+    const site = state.sites.find((item) => item.id === siteId);
+    if (!site) return;
+    if (!['owner','admin'].includes(state.role)) { toast('تغيير اسم الموقع متاح لمالك المساحة والمدير فقط.'); return; }
+    const nextName = window.prompt('اكتب الاسم الجديد للموقع. لن يتم تغيير الدومين أو إعدادات التتبع:', site.name || '');
+    if (nextName === null) return;
+    const cleanName = nextName.trim();
+    if (cleanName.length < 2 || cleanName.length > 120) { toast('اسم الموقع يجب أن يكون من 2 إلى 120 حرفًا.'); return; }
+    const { error } = await client.rpc('rename_workspace_site', { p_site_id: siteId, p_new_name: cleanName });
+    if (error) throw error;
+    await loadWorkspaceData();
+    toast('تم تغيير اسم الموقع فقط. الدومين وكود التتبع لم يتغيرا.');
   }
 
   async function loadAdminPanel() {
@@ -507,7 +517,7 @@
       });
       if (error) throw error;
       if (data.session && data.user) await enterApp(data.user);
-      else setMessage('تم إنشاء الحساب. افتح رسالة تأكيد البريد الإلكتروني، وبعد التأكيد سجّل الدخول. مساحة العمل ستُنشأ تلقائيًا.');
+      else setMessage('تم إرسال طلب إنشاء الحساب، لكن لم تُفتح جلسة دخول. لو أنت في مرحلة التجربة المجانية، راجع إعداد Confirm Email في Supabase. عند تعطيله يجب أن يتم تسجيل الدخول تلقائيًا بعد إنشاء الحساب.');
     } catch (error) { setMessage(friendlyError(error), true); }
     finally { button.disabled = false; }
   });
@@ -560,6 +570,7 @@
   $('copySiteSetupCodeBtn').addEventListener('click', () => copyFrom('siteSetupCode'));
   $('sitesList').addEventListener('click', async (event) => {
     const openDashboard = event.target.closest('[data-open-site-dashboard]');
+    const rename = event.target.closest('[data-rename-site]');
     const rotate = event.target.closest('[data-rotate-site-key]');
     const verify = event.target.closest('[data-verify-site]');
     try {
@@ -568,10 +579,12 @@
         if (!site || !state.activePlan || !site.is_active) { toast('لوحة التحليلات تحتاج اشتراكًا نشطًا وموقعًا فعالًا.'); return; }
         const destination = new URL('/visitor-dashboard.html', window.location.origin);
         destination.searchParams.set('site_id', site.id);
+        destination.searchParams.set('v', '20261230-05');
         destination.hash = 'overview';
         window.location.assign(destination.toString());
         return;
       }
+      if (rename) { await renameSite(rename.dataset.renameSite); return; }
       if (rotate) await rotateSiteKey(rotate.dataset.rotateSiteKey);
       if (verify) await verifySite(verify.dataset.verifySite);
     } catch (error) { toast(friendlyError(error)); }
