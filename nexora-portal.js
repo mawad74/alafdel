@@ -11,7 +11,7 @@
   });
 
   const $ = (id) => document.getElementById(id);
-  const state = { user: null, workspace: null, role: null, isPlatformAdmin: false, plans: [], adminPlans: [], activePlan: null, sites: [], requests: [], memberCount: 1, adminSubscriptions: [], selectedSubscription: null };
+  const state = { user: null, workspace: null, role: null, isPlatformAdmin: false, plans: [], adminPlans: [], activePlan: null, sites: [], requests: [], memberCount: 1, adminSubscriptions: [], selectedSubscription: null, adminWorkspaces: [], adminAuditRows: [] };
   state.supportWhatsapp = '';
 
   function escapeHtml(value) {
@@ -71,7 +71,7 @@
     return Number.isNaN(date.getTime()) ? '—' : new Intl.DateTimeFormat('ar-EG', { dateStyle: 'medium' }).format(date);
   }
   function statusText(status) {
-    return ({ active:'نشط', pending:'قيد المراجعة', past_due:'متأخر', cancelled:'ملغي', expired:'منتهي', rejected:'مرفوض', approved:'تمت الموافقة' })[status] || status || '—';
+    return ({ active:'نشط', pending:'قيد المراجعة', past_due:'متأخر', cancelled:'ملغي', expired:'منتهي', rejected:'مرفوض', approved:'تمت الموافقة', suspended:'موقوف', closed:'مؤرشف' })[status] || status || '—';
   }
   function normalizeWhatsappPhone(value) {
     let phone = String(value || '').replace(/\D/g, '');
@@ -91,6 +91,9 @@
     if (/Invalid login credentials/i.test(message)) return 'البريد الإلكتروني أو كلمة المرور غير صحيحة.';
     if (/Email not confirmed/i.test(message)) return 'أكد بريدك الإلكتروني أولًا ثم سجّل الدخول.';
     if (/over_email_send_rate_limit|email rate limit exceeded|email.*rate.?limit/i.test(message) || error?.code === 'over_email_send_rate_limit') return 'Supabase أوقف رسالة التأكيد بسبب الحد المجاني. في مرحلة التجربة بدون SMTP: عطّل Confirm Email مؤقتًا من Authentication → Sign In / Providers → Email، ثم جرّب إنشاء الحساب مرة أخرى. لا تكرر الضغط بسرعة.';
+    if (/cannot archive a workspace with an active subscription/i.test(message)) return 'لا يمكن أرشفة مساحة لديها اشتراك نشط. أوقف الاشتراك أو أنهِه أولًا.';
+    if (/cannot archive a workspace with a pending subscription request|one or more workspaces have pending subscription requests/i.test(message)) return 'لا يمكن أرشفة مساحة لديها طلب اشتراك قيد المراجعة. عالج الطلب أولًا.';
+    if (/one or more workspaces have an active subscription/i.test(message)) return 'واحدة أو أكثر من المساحات لديها اشتراك نشط؛ ألغِ الاشتراك أو أنهِه أولًا ثم أعد الأرشفة.';
     if (/duplicate key|already exists/i.test(message)) return 'هذا السجل موجود بالفعل.';
     return message;
   }
@@ -265,14 +268,85 @@
     toast('تم تغيير اسم الموقع فقط. الدومين وكود التتبع لم يتغيرا.');
   }
 
+  function inAdminDateRange(value, fromValue, toValue) {
+    if (!value) return false;
+    const timestamp = new Date(value).getTime();
+    if (!Number.isFinite(timestamp)) return false;
+    if (fromValue) {
+      const from = new Date(`${fromValue}T00:00:00`).getTime();
+      if (timestamp < from) return false;
+    }
+    if (toValue) {
+      const to = new Date(`${toValue}T23:59:59.999`).getTime();
+      if (timestamp > to) return false;
+    }
+    return true;
+  }
+
+  function renderAdminWorkspaces() {
+    const query = ($('workspaceAdminSearch')?.value || '').trim().toLowerCase();
+    const status = $('workspaceAdminStatus')?.value || 'all';
+    const from = $('workspaceAdminFrom')?.value || '';
+    const to = $('workspaceAdminTo')?.value || '';
+    const rows = state.adminWorkspaces.filter((w) => {
+      const haystack = `${w.name || ''} ${w.slug || ''} ${w.id || ''}`.toLowerCase();
+      return (!query || haystack.includes(query))
+        && (status === 'all' || w.status === status)
+        && (!from && !to || inAdminDateRange(w.created_at, from, to));
+    });
+    $('workspaceAdminCount').textContent = `${rows.length} / ${state.adminWorkspaces.length} مساحة`;
+    const closableIds = rows.filter((row) => row.status !== 'closed').map((row) => row.id);
+    const restorableIds = rows.filter((row) => row.status === 'closed').map((row) => row.id);
+    $('archiveFilteredWorkspacesBtn').disabled = closableIds.length === 0;
+    $('restoreFilteredWorkspacesBtn').disabled = restorableIds.length === 0;
+    $('adminWorkspaces').innerHTML = rows.length ? `<table class="data-table"><thead><tr><th>اسم مساحة العمل</th><th>الرابط المختصر</th><th>الحالة</th><th>تاريخ الإنشاء</th><th>الإدارة</th></tr></thead><tbody>${rows.map((w) => {
+      const isClosed = w.status === 'closed';
+      const action = isClosed
+        ? `<button class="table-btn" type="button" data-workspace-status="active" data-workspace-id="${w.id}">استعادة</button>`
+        : `<button class="table-btn reject" type="button" data-workspace-status="closed" data-workspace-id="${w.id}">أرشفة</button>`;
+      return `<tr><td>${escapeHtml(w.name)}</td><td>${escapeHtml(w.slug)}</td><td><span class="sub-status sub-${escapeHtml(w.status)}">${escapeHtml(statusText(w.status))}</span></td><td>${formatDate(w.created_at)}</td><td>${action}</td></tr>`;
+    }).join('')}</tbody></table>` : '<div class="empty-state">لا توجد مساحات عمل مطابقة للفلاتر.</div>';
+  }
+
+  function renderAdminAudit() {
+    const query = ($('auditAdminSearch')?.value || '').trim().toLowerCase();
+    const action = $('auditAdminAction')?.value || 'all';
+    const from = $('auditAdminFrom')?.value || '';
+    const to = $('auditAdminTo')?.value || '';
+    const includeArchived = $('auditAdminIncludeArchived')?.checked === true;
+    const rows = state.adminAuditRows.filter((row) => {
+      const name = row.workspaces?.name || '';
+      const haystack = `${name} ${row.action || ''} ${row.id || ''} ${row.subscription_id || ''}`.toLowerCase();
+      return (!query || haystack.includes(query))
+        && (action === 'all' || row.action === action)
+        && (includeArchived || !row.archived_at)
+        && (!from && !to || inAdminDateRange(row.created_at, from, to));
+    });
+    $('auditAdminCount').textContent = `${rows.length} سجل`;
+    const activeVisibleIds = rows.filter((row) => !row.archived_at).map((row) => row.id);
+    $('archiveFilteredAuditBtn').disabled = activeVisibleIds.length === 0;
+    $('archiveFilteredAuditBtn').textContent = activeVisibleIds.length ? `أرشفة النتائج (${activeVisibleIds.length})` : 'أرشفة النتائج';
+    $('adminSubscriptionAudit').innerHTML = rows.length ? `<table class="data-table"><thead><tr><th>العميل</th><th>نوع العملية</th><th>الوقت</th><th>تفاصيل التعديل</th><th>الحالة</th><th>الإجراء</th></tr></thead><tbody>${rows.map((row) => {
+      const actionLabel = ({created:'إنشاء',updated:'تعديل',activated:'تفعيل',cancelled:'إلغاء',expired:'إنهاء',plan_changed:'تغيير الباقة'})[row.action] || row.action;
+      const oldPlan = row.old_values?.plan_id || '';
+      const newPlan = row.new_values?.plan_id || '';
+      const details = oldPlan && newPlan && oldPlan !== newPlan ? 'تغيير الباقة' : Object.keys(row.new_values || {}).filter((key) => JSON.stringify(row.old_values?.[key]) !== JSON.stringify(row.new_values?.[key])).join('، ') || 'تحديث بيانات';
+      const archived = !!row.archived_at;
+      const control = archived
+        ? `<button class="table-btn" type="button" data-restore-audit="${row.id}">استعادة</button>`
+        : `<button class="table-btn reject" type="button" data-archive-audit="${row.id}">حذف من العرض</button>`;
+      return `<tr class="${archived ? 'admin-row-archived' : ''}"><td>${escapeHtml(row.workspaces?.name || '—')}</td><td>${escapeHtml(actionLabel)}</td><td>${formatDate(row.created_at)}</td><td>${escapeHtml(details)}</td><td>${archived ? '<span class="sub-status sub-closed">مؤرشف</span>' : '<span class="sub-status sub-active">ظاهر</span>'}</td><td>${control}</td></tr>`;
+    }).join('')}</tbody></table>` : '<div class="empty-state">لا توجد سجلات مطابقة للفلاتر.</div>';
+  }
+
   async function loadAdminPanel() {
     $('adminPanel').classList.remove('hidden');
     const [requestResult, workspaceResult, subscriptionResult, planResult, auditResult] = await Promise.all([
       client.from('subscription_requests').select('id,workspace_id,plan_id,requested_by,contact_phone,status,created_at,payment_reference,workspaces(name,owner_user_id),plans(name,code)').eq('status', 'pending').order('created_at', { ascending: true }),
-      client.from('workspaces').select('id,name,slug,status,created_at,owner_user_id').order('created_at', { ascending: false }).limit(500),
+      client.from('workspaces').select('id,name,slug,status,created_at,owner_user_id').order('created_at', { ascending: false }).limit(1000),
       client.from('subscriptions').select('id,workspace_id,plan_id,status,starts_at,ends_at,admin_notes,limits_override,features_override,created_at,workspaces(name,slug),plan:plans(id,name,code,max_sites,max_members,max_monthly_events,replay_enabled,google_ads_enabled,ai_enabled)').order('created_at', { ascending: false }).limit(500),
       client.from('plans').select('id,code,name,max_sites,max_members,max_monthly_events,replay_enabled,google_ads_enabled,ai_enabled,is_active,is_public').order('sort_order'),
-      client.from('subscription_admin_audit').select('id,subscription_id,workspace_id,action,old_values,new_values,changed_by,created_at,workspaces(name)').order('created_at', { ascending: false }).limit(50)
+      client.from('subscription_admin_audit').select('id,subscription_id,workspace_id,action,old_values,new_values,changed_by,created_at,archived_at,workspaces(name)').order('created_at', { ascending: false }).limit(1000)
     ]);
     if (requestResult.error) throw requestResult.error;
     if (workspaceResult.error) throw workspaceResult.error;
@@ -280,27 +354,84 @@
     if (planResult.error) throw planResult.error;
     if (auditResult.error) throw auditResult.error;
     const requests = requestResult.data || [];
-    const workspaces = workspaceResult.data || [];
+    state.adminWorkspaces = workspaceResult.data || [];
     state.adminSubscriptions = subscriptionResult.data || [];
     state.adminPlans = planResult.data || [];
+    state.adminAuditRows = auditResult.data || [];
     const activeCount = state.adminSubscriptions.filter((sub) => sub.status === 'active' && (!sub.ends_at || new Date(sub.ends_at).getTime() > Date.now()) && new Date(sub.starts_at || 0).getTime() <= Date.now()).length;
-    $('adminStats').innerHTML = `<div class="admin-stat"><span>كل مساحات العمل</span><strong>${workspaces.length}</strong></div><div class="admin-stat"><span>اشتراكات نشطة</span><strong>${activeCount}</strong></div><div class="admin-stat"><span>طلبات معلّقة</span><strong>${requests.length}</strong></div><div class="admin-stat admin-setting"><span>واتساب الدعم</span><strong>${state.supportWhatsapp ? '+' + state.supportWhatsapp : 'غير مضبوط'}</strong><button id="supportWhatsappBtn" class="table-btn" type="button">تعديل الرقم</button></div>`;
+    $('adminStats').innerHTML = `<div class="admin-stat"><span>كل مساحات العمل</span><strong>${state.adminWorkspaces.length}</strong></div><div class="admin-stat"><span>اشتراكات نشطة</span><strong>${activeCount}</strong></div><div class="admin-stat"><span>طلبات معلّقة</span><strong>${requests.length}</strong></div><div class="admin-stat admin-setting"><span>واتساب الدعم</span><strong>${state.supportWhatsapp ? '+' + state.supportWhatsapp : 'غير مضبوط'}</strong><button id="supportWhatsappBtn" class="table-btn" type="button">تعديل الرقم</button></div>`;
     $('pendingCount').textContent = `${requests.length} معلّق`;
     $('adminRequests').innerHTML = requests.length ? `<table class="data-table"><thead><tr><th>الشركة</th><th>الباقة</th><th>رقم التواصل</th><th>تاريخ الطلب</th><th>الإجراء</th></tr></thead><tbody>${requests.map((r) => `<tr><td>${escapeHtml(r.workspaces?.name || '—')}</td><td>${escapeHtml(r.plans?.name || r.plans?.code || '—')}</td><td>${escapeHtml(r.contact_phone || '—')}</td><td>${formatDate(r.created_at)}</td><td><div class="table-actions"><button class="table-btn" data-approve="${r.id}">تفعيل</button><button class="table-btn reject" data-reject="${r.id}">رفض</button></div></td></tr>`).join('')}</tbody></table>` : '<div class="empty-state">لا توجد طلبات اشتراك معلّقة.</div>';
-    $('adminWorkspaces').innerHTML = workspaces.length ? `<table class="data-table"><thead><tr><th>اسم مساحة العمل</th><th>الرابط المختصر</th><th>الحالة</th><th>تاريخ الإنشاء</th></tr></thead><tbody>${workspaces.map((w) => `<tr><td>${escapeHtml(w.name)}</td><td>${escapeHtml(w.slug)}</td><td>${escapeHtml(w.status)}</td><td>${formatDate(w.created_at)}</td></tr>`).join('')}</tbody></table>` : '<div class="empty-state">لا توجد مساحات عمل.</div>';
     $('adminSubscriptions').innerHTML = state.adminSubscriptions.length ? `<table class="data-table"><thead><tr><th>العميل</th><th>الباقة</th><th>الحالة</th><th>تاريخ البداية</th><th>تاريخ الانتهاء</th><th>الحدود الخاصة</th><th>الإدارة</th></tr></thead><tbody>${state.adminSubscriptions.map((sub) => {
       const overrides = sub.limits_override || {};
       const overText = Object.keys(overrides).length ? Object.entries(overrides).map(([key,value]) => `${key}:${value}`).join(' · ') : 'حسب الباقة';
       return `<tr><td>${escapeHtml(sub.workspaces?.name || '—')}</td><td>${escapeHtml(sub.plan?.name || '—')}</td><td><span class="sub-status sub-${escapeHtml(sub.status)}">${escapeHtml(statusText(sub.status))}</span></td><td>${formatDate(sub.starts_at)}</td><td>${formatDate(sub.ends_at)}</td><td>${escapeHtml(overText)}</td><td><button class="table-btn" type="button" data-edit-subscription="${sub.id}">تعديل الاشتراك</button></td></tr>`;
     }).join('')}</tbody></table>` : '<div class="empty-state">لا توجد اشتراكات مسجلة حتى الآن.</div>';
-    const auditRows = auditResult.data || [];
-    $('adminSubscriptionAudit').innerHTML = auditRows.length ? `<table class="data-table"><thead><tr><th>العميل</th><th>نوع العملية</th><th>الوقت</th><th>تفاصيل التعديل</th></tr></thead><tbody>${auditRows.map((row) => {
-      const actionLabel = ({created:'إنشاء',updated:'تعديل',activated:'تفعيل',cancelled:'إلغاء',expired:'إنهاء',plan_changed:'تغيير الباقة'})[row.action] || row.action;
-      const oldPlan = row.old_values?.plan_id || '';
-      const newPlan = row.new_values?.plan_id || '';
-      const details = oldPlan && newPlan && oldPlan !== newPlan ? 'تغيير الباقة' : Object.keys(row.new_values || {}).filter((key) => JSON.stringify(row.old_values?.[key]) !== JSON.stringify(row.new_values?.[key])).join('، ') || 'تحديث بيانات';
-      return `<tr><td>${escapeHtml(row.workspaces?.name || '—')}</td><td>${escapeHtml(actionLabel)}</td><td>${formatDate(row.created_at)}</td><td>${escapeHtml(details)}</td></tr>`;
-    }).join('')}</tbody></table>` : '<div class="empty-state">لا توجد تعديلات مسجلة حتى الآن.</div>';
+    renderAdminWorkspaces();
+    renderAdminAudit();
+  }
+
+  async function setWorkspaceStatus(workspaceId, status) {
+    const workspace = state.adminWorkspaces.find((row) => row.id === workspaceId);
+    if (!workspace) return;
+    const isClose = status === 'closed';
+    const message = isClose
+      ? `أرشفة مساحة العمل «${workspace.name}»؟ سيتم منع تسجيل دخولها واستخدام مواقعها، لكن بياناتها التاريخية لن تُحذف.`
+      : `استعادة مساحة العمل «${workspace.name}»؟`;
+    if (!window.confirm(message)) return;
+    const { error } = await client.rpc('admin_set_workspace_status', { p_workspace_id: workspaceId, p_status: status });
+    if (error) throw error;
+    toast(isClose ? 'تمت أرشفة مساحة العمل دون حذف بياناتها.' : 'تمت استعادة مساحة العمل.');
+    await loadAdminPanel();
+  }
+
+  async function setFilteredWorkspacesStatus(status) {
+    const query = ($('workspaceAdminSearch').value || '').trim().toLowerCase();
+    const filterStatus = $('workspaceAdminStatus').value || 'all';
+    const from = $('workspaceAdminFrom').value || '';
+    const to = $('workspaceAdminTo').value || '';
+    const filtered = state.adminWorkspaces.filter((w) => {
+      const text = `${w.name || ''} ${w.slug || ''} ${w.id || ''}`.toLowerCase();
+      return (!query || text.includes(query)) && (filterStatus === 'all' || w.status === filterStatus)
+        && (!from && !to || inAdminDateRange(w.created_at, from, to));
+    });
+    const ids = filtered.filter((row) => status === 'closed' ? row.status !== 'closed' : row.status === 'closed').map((row) => row.id);
+    if (!ids.length) return;
+    const action = status === 'closed' ? 'أرشفة' : 'استعادة';
+    if (!window.confirm(`${action} ${ids.length} مساحة عمل من النتائج الحالية؟ ${status === 'closed' ? 'لن تُحذف بياناتها، ولن يمكن إغلاق مساحة لديها اشتراك نشط أو طلب معلق.' : ''}`)) return;
+    const { data, error } = await client.rpc('admin_set_workspaces_status', { p_workspace_ids: ids, p_status: status });
+    if (error) throw error;
+    toast(`تمت ${action} ${Number(data || 0)} مساحة عمل.`);
+    await loadAdminPanel();
+  }
+
+  async function archiveAuditRows(ids) {
+    const uniqueIds = [...new Set((ids || []).filter(Boolean))];
+    if (!uniqueIds.length) return;
+    if (!window.confirm(`سيتم إخفاء ${uniqueIds.length} سجل من سجل التعديلات. يمكن استعادتها لاحقًا. متابعة؟`)) return;
+    const { error } = await client.rpc('admin_archive_subscription_audit', { p_audit_ids: uniqueIds, p_archive_all: false });
+    if (error) throw error;
+    toast(`تمت أرشفة ${uniqueIds.length} سجل مع الاحتفاظ به في قاعدة البيانات.`);
+    await loadAdminPanel();
+  }
+
+  async function archiveAllAuditRows() {
+    const activeRows = state.adminAuditRows.filter((row) => !row.archived_at);
+    if (!activeRows.length) return;
+    const phrase = window.prompt('سيتم أرشفة كل سجلات التدقيق النشطة في قاعدة البيانات، بما فيها السجلات الأقدم من المعروض. لن تُحذف نهائيًا ويمكن استعادتها فرديًا. اكتب ARCHIVE للتأكيد:');
+    if (phrase !== 'ARCHIVE') return;
+    const { error } = await client.rpc('admin_archive_subscription_audit', { p_audit_ids: null, p_archive_all: true });
+    if (error) throw error;
+    toast('تمت أرشفة كل سجلات التعديلات. البيانات محفوظة ويمكن استعادتها بسجل فردي.');
+    await loadAdminPanel();
+  }
+
+  async function restoreAuditRow(id) {
+    if (!window.confirm('استعادة هذا السجل إلى العرض؟')) return;
+    const { error } = await client.rpc('admin_restore_subscription_audit', { p_audit_id: id });
+    if (error) throw error;
+    toast('تمت استعادة السجل.');
+    await loadAdminPanel();
   }
 
   function toLocalDateTime(value) {
@@ -516,8 +647,25 @@
         options: { data: { full_name: fullName, workspace_name: workspaceName }, emailRedirectTo: `${window.location.origin}${window.location.pathname}` }
       });
       if (error) throw error;
-      if (data.session && data.user) await enterApp(data.user);
-      else setMessage('تم إرسال طلب إنشاء الحساب، لكن لم تُفتح جلسة دخول. لو أنت في مرحلة التجربة المجانية، راجع إعداد Confirm Email في Supabase. عند تعطيله يجب أن يتم تسجيل الدخول تلقائيًا بعد إنشاء الحساب.');
+      if (data.session && data.user) {
+        await enterApp(data.user);
+      } else {
+        // Confirm Email ON returns no session. When it is OFF, Supabase should
+        // normally return a session; the fallback helps recover from a delayed auth response.
+        const { data: loginData, error: loginError } = await client.auth.signInWithPassword({
+          email: $('signupEmail').value.trim(),
+          password: $('signupPassword').value
+        });
+        if (!loginError && loginData?.session?.user) {
+          await enterApp(loginData.session.user);
+        } else if (/email not confirmed/i.test(loginError?.message || '')) {
+          setMessage('الحساب اتنشأ، لكن Supabase ما زال يطلب تأكيد البريد. عطّل Confirm Email من Authentication → Sign In / Providers → Email في بيئة التجربة، ثم أعد إنشاء الحساب ببريد جديد؛ الحساب الحالي يحتاج تأكيدًا أو حذفًا من Auth Users قبل إعادة التجربة.', true);
+        } else if (/invalid login credentials/i.test(loginError?.message || '')) {
+          setMessage('تم إنشاء الحساب لكن لم تُفتح جلسة تلقائية. راجع إعداد Confirm Email، ثم جرّب تسجيل الدخول بنفس البريد وكلمة المرور. لو الحساب غير موجود في Authentication → Users، لم يكتمل التسجيل.', true);
+        } else {
+          setMessage(`تم إرسال طلب إنشاء الحساب لكن لم تُفتح جلسة. ${friendlyError(loginError || 'راجع إعداد Confirm Email في Supabase.')}`, true);
+        }
+      }
     } catch (error) { setMessage(friendlyError(error), true); }
     finally { button.disabled = false; }
   });
@@ -559,6 +707,46 @@
     const edit = event.target.closest('[data-edit-subscription]');
     if (edit) openSubscriptionEditor(edit.dataset.editSubscription);
   });
+  $('adminWorkspaces').addEventListener('click', async (event) => {
+    const button = event.target.closest('[data-workspace-status]');
+    if (!button) return;
+    try { await setWorkspaceStatus(button.dataset.workspaceId, button.dataset.workspaceStatus); }
+    catch (error) { toast(friendlyError(error)); }
+  });
+  $('adminSubscriptionAudit').addEventListener('click', async (event) => {
+    const archive = event.target.closest('[data-archive-audit]');
+    const restore = event.target.closest('[data-restore-audit]');
+    try {
+      if (archive) await archiveAuditRows([archive.dataset.archiveAudit]);
+      if (restore) await restoreAuditRow(restore.dataset.restoreAudit);
+    } catch (error) { toast(friendlyError(error)); }
+  });
+  ['workspaceAdminSearch','workspaceAdminStatus','workspaceAdminFrom','workspaceAdminTo'].forEach((id) => $(id).addEventListener(id === 'workspaceAdminSearch' ? 'input' : 'change', renderAdminWorkspaces));
+  $('clearWorkspaceAdminFilters').addEventListener('click', () => {
+    $('workspaceAdminSearch').value = ''; $('workspaceAdminStatus').value = 'all'; $('workspaceAdminFrom').value = ''; $('workspaceAdminTo').value = ''; renderAdminWorkspaces();
+  });
+  $('archiveFilteredWorkspacesBtn').addEventListener('click', async () => { try { await setFilteredWorkspacesStatus('closed'); } catch (error) { toast(friendlyError(error)); } });
+  $('restoreFilteredWorkspacesBtn').addEventListener('click', async () => { try { await setFilteredWorkspacesStatus('active'); } catch (error) { toast(friendlyError(error)); } });
+  ['auditAdminSearch','auditAdminAction','auditAdminFrom','auditAdminTo','auditAdminIncludeArchived'].forEach((id) => $(id).addEventListener(id === 'auditAdminSearch' ? 'input' : 'change', renderAdminAudit));
+  $('clearAuditAdminFilters').addEventListener('click', () => {
+    $('auditAdminSearch').value = ''; $('auditAdminAction').value = 'all'; $('auditAdminFrom').value = ''; $('auditAdminTo').value = ''; $('auditAdminIncludeArchived').checked = false; renderAdminAudit();
+  });
+  $('archiveFilteredAuditBtn').addEventListener('click', async () => {
+    const query = ($('auditAdminSearch').value || '').trim().toLowerCase();
+    const action = $('auditAdminAction').value || 'all';
+    const from = $('auditAdminFrom').value || '';
+    const to = $('auditAdminTo').value || '';
+    const includeArchived = $('auditAdminIncludeArchived').checked;
+    const ids = state.adminAuditRows.filter((row) => {
+      const text = `${row.workspaces?.name || ''} ${row.action || ''} ${row.id || ''} ${row.subscription_id || ''}`.toLowerCase();
+      return (!query || text.includes(query)) && (action === 'all' || row.action === action)
+        && (includeArchived || !row.archived_at) && (!from && !to || inAdminDateRange(row.created_at, from, to)) && !row.archived_at;
+    }).map((row) => row.id);
+    try { await archiveAuditRows(ids); } catch (error) { toast(friendlyError(error)); }
+  });
+  $('archiveAllAuditBtn').addEventListener('click', async () => {
+    try { await archiveAllAuditRows(); } catch (error) { toast(friendlyError(error)); }
+  });
   $('subscriptionEditForm').addEventListener('submit', saveSubscriptionEdit);
   $('closeSubscriptionEditBtn').addEventListener('click', () => $('subscriptionEditDialog').close());
   $('closeSubscriptionEditBtn2').addEventListener('click', () => $('subscriptionEditDialog').close());
@@ -579,7 +767,7 @@
         if (!site || !state.activePlan || !site.is_active) { toast('لوحة التحليلات تحتاج اشتراكًا نشطًا وموقعًا فعالًا.'); return; }
         const destination = new URL('/visitor-dashboard.html', window.location.origin);
         destination.searchParams.set('site_id', site.id);
-        destination.searchParams.set('v', '20261230-05');
+        destination.searchParams.set('v', '20261230-06');
         destination.hash = 'overview';
         window.location.assign(destination.toString());
         return;
