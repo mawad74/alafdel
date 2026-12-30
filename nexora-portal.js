@@ -195,7 +195,7 @@
     }
     $('addSiteBtn').disabled = !active || !['owner','admin'].includes(state.role);
     $('sitesList').innerHTML = state.sites.length ? state.sites.map((site) => `
-      <article class="site-row site-row-expanded"><div class="site-info"><span class="site-symbol">⌘</span><div><strong>${escapeHtml(site.name)}</strong><small>${escapeHtml(site.domain)}</small><small class="site-meta">${site.domain_verified_at ? 'تم استقبال اتصال من الدومين المسجل' : 'بانتظار أول اتصال من الموقع بعد تركيب الكود'}</small></div></div><div class="site-row-actions"><span class="site-status ${site.tracking_status === 'active' ? '' : 'pending'}">${site.tracking_status === 'active' ? 'التتبع نشط' : 'بانتظار أول اتصال'}</span><button class="table-btn" type="button" data-rotate-site-key="${site.id}">${site.tracking_key_issued ? 'إعادة إصدار الكود' : 'إصدار كود التتبع'}</button><button class="table-btn verify" type="button" data-verify-site="${site.id}">تحديث الحالة</button></div></article>`).join('') : '<div class="empty-state">لا توجد مواقع مضافة. أضف موقعك بعد تفعيل الاشتراك، ثم ركّب كود التتبع لاستقبال أول اتصال.</div>';
+      <article class="site-row site-row-expanded"><div class="site-info"><span class="site-symbol">⌘</span><div><strong>${escapeHtml(site.name)}</strong><small>${escapeHtml(site.domain)}</small><small class="site-meta">${site.domain_verified_at ? 'تم استقبال اتصال من الدومين المسجل' : 'بانتظار أول اتصال من الموقع بعد تركيب الكود'}</small></div></div><div class="site-row-actions"><span class="site-status ${site.tracking_status === 'active' ? '' : 'pending'}">${site.tracking_status === 'active' ? 'التتبع نشط' : 'بانتظار أول اتصال'}</span><button class="table-btn dashboard-open" type="button" data-open-dashboard="${site.id}" ${(active || state.isPlatformAdmin) && site.is_active ? '' : 'disabled'}>فتح لوحة التحليلات</button><button class="table-btn" type="button" data-rotate-site-key="${site.id}">${site.tracking_key_issued ? 'إعادة إصدار الكود' : 'إصدار كود التتبع'}</button><button class="table-btn verify" type="button" data-verify-site="${site.id}">تحديث الحالة</button></div></article>`).join('') : '<div class="empty-state">لا توجد مواقع مضافة. أضف موقعك بعد تفعيل الاشتراك، ثم ركّب كود التتبع لاستقبال أول اتصال.</div>';
     renderRequestStatus();
     renderPlans();
   }
@@ -436,6 +436,46 @@
     await loadAdminPanel();
   }
 
+  function consumeRequestedDashboardSite() {
+    const params = new URLSearchParams(window.location.search);
+    const rawNext = params.get('next');
+    if (!rawNext) return null;
+    params.delete('next');
+    const cleanQuery = params.toString();
+    window.history.replaceState({}, '', `${window.location.pathname}${cleanQuery ? `?${cleanQuery}` : ''}${window.location.hash}`);
+    try {
+      const target = new URL(rawNext, window.location.origin);
+      if (target.origin !== window.location.origin || target.pathname !== '/visitor-dashboard.html') return null;
+      const siteId = target.searchParams.get('site_id') || '';
+      return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(siteId) ? siteId : null;
+    } catch {
+      return null;
+    }
+  }
+
+  async function openAuthorizedSiteDashboard(siteId) {
+    const site = state.sites.find((item) => item.id === siteId);
+    if (!site || !site.is_active) {
+      toast('الموقع غير موجود ضمن مساحة العمل الحالية أو تم إيقافه.');
+      return false;
+    }
+    if (!state.activePlan && !state.isPlatformAdmin) {
+      toast('يلزم وجود اشتراك نشط للوصول إلى لوحة التحليلات.');
+      return false;
+    }
+    const { data, error } = await client.rpc('can_access_site_dashboard', { p_site_id: siteId });
+    if (error) throw error;
+    if (data !== true) {
+      toast('ليس لديك صلاحية نشطة لفتح لوحة هذا الموقع. راجع الاشتراك أو تواصل مع الدعم.');
+      return false;
+    }
+    try {
+      sessionStorage.setItem('nexora_portal_dashboard_entry_v1', JSON.stringify({ siteId, userId: state.user.id, issuedAt: Date.now() }));
+    } catch { /* server-side authorization remains authoritative if browser storage is unavailable */ }
+    window.location.assign(`/visitor-dashboard.html?site_id=${encodeURIComponent(siteId)}`);
+    return true;
+  }
+
   async function enterApp(user) {
     state.user = user;
     $('welcomeName').textContent = user.user_metadata?.full_name || user.email?.split('@')[0] || 'بك';
@@ -451,6 +491,17 @@
       if (state.isPlatformAdmin) await loadAdminPanel();
       else $('adminPanel').classList.add('hidden');
       setConnection(true, 'متصل بحسابك');
+      const requestedSiteId = consumeRequestedDashboardSite();
+      if (requestedSiteId) {
+        // The portal is the single sign-in entry point. A deep link is honored only
+        // after workspace membership, active subscription and database authorization.
+        const opened = await openAuthorizedSiteDashboard(requestedSiteId);
+        if (!opened) {
+          $('workspaceNotice').classList.remove('hidden');
+          $('workspaceNotice').className = 'notice warning';
+          $('workspaceNotice').textContent = 'تعذر فتح لوحة الموقع. تأكد أن الموقع تابع لمساحة عملك وأن اشتراكك نشط وأن الموقع غير موقوف.';
+        }
+      }
     } catch (error) {
       console.error(error);
       $('workspaceNotice').classList.remove('hidden');
@@ -536,9 +587,11 @@
   $('closeSiteSetupBtn2').addEventListener('click', () => $('siteSetupDialog').close());
   $('copySiteSetupCodeBtn').addEventListener('click', () => copyFrom('siteSetupCode'));
   $('sitesList').addEventListener('click', async (event) => {
+    const open = event.target.closest('[data-open-dashboard]');
     const rotate = event.target.closest('[data-rotate-site-key]');
     const verify = event.target.closest('[data-verify-site]');
     try {
+      if (open) await openAuthorizedSiteDashboard(open.dataset.openDashboard);
       if (rotate) await rotateSiteKey(rotate.dataset.rotateSiteKey);
       if (verify) await verifySite(verify.dataset.verifySite);
     } catch (error) { toast(friendlyError(error)); }
