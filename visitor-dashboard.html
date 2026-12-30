@@ -520,7 +520,7 @@
 
     .dashboard-boot{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center;background:radial-gradient(circle at 50% 28%,#1b3c67 0,transparent 42%),#08111f;color:#eef5ff}.dashboard-boot.hide{display:none!important}.dashboard-boot-mark{width:54px;height:54px;display:grid;place-items:center;border-radius:17px;background:linear-gradient(135deg,#4d9cff,#765be8);font-size:26px;font-weight:800;box-shadow:0 14px 35px #0007}.dashboard-boot strong{font-size:15px}.dashboard-boot p{margin:0;color:#9cb1ca;font-size:11px;line-height:1.7}.boot-spinner{width:25px;height:25px;margin-top:6px;border:3px solid #29415f;border-top-color:#72b7ff;border-radius:50%;animation:nexoraBootSpin .8s linear infinite}@keyframes nexoraBootSpin{to{transform:rotate(360deg)}}
 </style>
-  <link rel="stylesheet" href="/nexora-theme.css?v=20261230-05">
+  <link rel="stylesheet" href="/nexora-theme.css?v=20261230-06">
 </head>
 <body>
 <div class="wrap">
@@ -612,6 +612,7 @@
         </div>
         <div class="workspace-meta">
           <span id="adminLabel" class="admin-email"></span>
+          <button id="backToPortal" class="btn top-action-btn hide" type="button" title="الرجوع إلى جميع المواقع"><span aria-hidden="true">⌂</span> بوابة NEXORA</button>
           <button id="refresh" class="btn top-action-btn hide" title="تحديث البيانات"><span aria-hidden="true">↻</span> تحديث</button>
           <button id="signOut" class="btn top-action-btn signout-btn hide"><span aria-hidden="true">↪</span> خروج</button>
         </div>
@@ -1602,12 +1603,43 @@
     if($('sessionReplayPlayer'))$('sessionReplayPlayer').innerHTML='';
     $('sessionReplayViewer')?.classList.add('hide');
   }
+  function loadReplayStyles(){
+    if(document.getElementById('rrwebPlayerStyles'))return Promise.resolve();
+    return new Promise(resolve=>{
+      const link=document.createElement('link');link.id='rrwebPlayerStyles';link.rel='stylesheet';link.href='https://cdn.rrweb.com/rrweb-player/current/style.css';
+      let settled=false;
+      const finish=()=>{if(settled)return;settled=true;resolve();};
+      link.onload=finish;
+      link.onerror=()=>{console.warn('[NEXORA Replay] rrweb-player stylesheet could not load; continuing with player fallback.');finish();};
+      window.setTimeout(finish,5000);
+      document.head.appendChild(link);
+    });
+  }
+  function loadReplayUmd(){
+    if(typeof window.rrwebPlayer==='function')return Promise.resolve(window.rrwebPlayer);
+    if(window.__nexoraRrwebPlayerUmdPromise)return window.__nexoraRrwebPlayerUmdPromise;
+    window.__nexoraRrwebPlayerUmdPromise=new Promise((resolve,reject)=>{
+      const script=document.createElement('script');script.src='https://cdn.rrweb.com/rrweb-player/current/rrweb-player.umd.cjs';script.async=true;
+      script.onload=()=>{const candidate=window.rrwebPlayer?.default||window.rrwebPlayer;if(typeof candidate==='function')resolve(candidate);else reject(new Error('ملف UMD تم تحميله لكن لم يظهر rrwebPlayer على window.'));};
+      script.onerror=()=>reject(new Error('تعذر تحميل بديل UMD لمشغل الجلسات.'));
+      document.head.appendChild(script);
+    }).catch(error=>{window.__nexoraRrwebPlayerUmdPromise=null;throw error;});
+    return window.__nexoraRrwebPlayerUmdPromise;
+  }
   async function getSessionReplayPlayerModule(){
-    if(!document.getElementById('rrwebPlayerStyles')){
-      const link=document.createElement('link');link.id='rrwebPlayerStyles';link.rel='stylesheet';link.href='https://cdn.rrweb.com/rrweb-player/current/style.css';document.head.appendChild(link);
+    await loadReplayStyles();
+    if(sessionReplayPlayerModule)return sessionReplayPlayerModule;
+    try{
+      const module=await import('https://cdn.rrweb.com/rrweb-player/current/rrweb-player.js');
+      const Player=module.default||module.rrwebPlayer;
+      if(typeof Player!=='function')throw new Error('ESM rrweb-player did not expose a default player constructor.');
+      sessionReplayPlayerModule=Player;
+      return Player;
+    }catch(esmError){
+      console.warn('[NEXORA Replay] ESM player failed; trying the official UMD fallback.',esmError);
+      sessionReplayPlayerModule=await loadReplayUmd();
+      return sessionReplayPlayerModule;
     }
-    if(!sessionReplayPlayerModule)sessionReplayPlayerModule=import('https://cdn.rrweb.com/rrweb-player/current/rrweb-player.js').catch(error=>{sessionReplayPlayerModule=null;throw error;});
-    return sessionReplayPlayerModule;
   }
   function renderSessionReplayRecordings(rows,error){
     const node=$('sessionReplayList');if(!node)return;
@@ -1630,11 +1662,14 @@
     try{
       const {data,error}=await client.from('session_replay_chunks').select('chunk_index,events').eq('recording_id',recordingId).order('chunk_index',{ascending:true}).limit(5000);
       if(error)throw error;
-      const events=(data||[]).flatMap(row=>Array.isArray(row.events)?row.events:[]);
-      if(!events.length){target.innerHTML='<div class="empty" style="color:#526176;padding:24px">لا توجد أحداث كافية لإعادة مشاهدة هذه الصفحة.</div>';return;}
-      const module=await getSessionReplayPlayerModule();
-      const Player=module.default||module.rrwebPlayer;
-      if(typeof Player!=='function')throw new Error('تعذر تحميل مشغل الجلسات.');
+      const rawEvents=(data||[]).flatMap(row=>Array.isArray(row.events)?row.events:[]);
+      const events=rawEvents.map((event,index)=>({event,index})).filter(({event})=>event&&typeof event==='object'&&Number.isFinite(Number(event.type))&&Number.isFinite(Number(event.timestamp))).sort((a,b)=>Number(a.event.timestamp)-Number(b.event.timestamp)||a.index-b.index).map(item=>item.event);
+      if(!events.length){target.innerHTML='<div class="empty" style="color:#526176;padding:24px">التسجيل لا يحتوي أحداث rrweb صالحة. جرّب جلسة جديدة بعد التأكد من اكتمال رفع التسجيل.</div>';return;}
+      const typeCounts=events.reduce((acc,event)=>{const type=String(event.type);acc[type]=(acc[type]||0)+1;return acc;},{});
+      const hasFullSnapshot=events.some(event=>Number(event.type)===2);
+      if(!hasFullSnapshot){target.innerHTML=`<div class="empty" style="color:#526176;padding:24px">التسجيل ناقص: لم يتم حفظ Full Snapshot اللازم لإعادة بناء الصفحة. عدد الأحداث: ${events.length} · الأنواع: ${esc(JSON.stringify(typeCounts))}. التسجيلات القديمة الناقصة لا يمكن إعادة بنائها؛ اختبر بجلسة جديدة.</div>`;return;}
+      const Player=await getSessionReplayPlayerModule();
+      if(typeof Player!=='function')throw new Error('لم يتم العثور على مُنشئ rrweb-player بعد تجربة ESM وUMD.');
 
       // Render rrweb without its built-in controller. NEXORA owns a separate
       // toolbar below the replay stage so its controls never get clipped.
@@ -1668,6 +1703,12 @@
       const width=Math.max(320,Math.min(1400,stage.clientWidth||target.clientWidth||900));
       const height=Math.max(360,Math.min(600,Math.floor(window.innerHeight*0.58)));
       sessionReplayPlayer=new Player({target:stage,props:{events,width,height,autoPlay:false,showController:false,speed:1,maxScale:1}});
+      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+      sessionReplayPlayer?.triggerResize?.();
+      if(!stage.querySelector('.rr-player')){
+        target.innerHTML='<div class="empty" style="color:#526176;padding:24px">تم تحميل بيانات الجلسة لكن المشغّل لم ينشئ واجهة العرض. حدّث الصفحة وجرب مرة أخرى؛ إذا استمرت المشكلة أرسل Console Error.</div>';
+        sessionReplayPlayer?.$destroy?.();sessionReplayPlayer=null;return;
+      }
 
       const toggle=$('nxReplayToggle');
       const current=$('nxReplayCurrent');
@@ -1766,7 +1807,7 @@
         if(state==='playing'||state==='paused'||state==='live')setPlaying(state==='playing'||state==='live');
       });
       sessionReplayPlayer.addEventListener('finish',()=>setPlaying(false));
-    }catch(error){target.innerHTML=`<div class="empty" style="color:#526176;padding:24px">تعذر تشغيل التسجيل: ${esc(error.message||'خطأ غير معروف')}</div>`;}
+    }catch(error){console.error('[NEXORA Replay] playback error',error);target.innerHTML=`<div class="empty" style="color:#526176;padding:24px">تعذر تشغيل التسجيل: ${esc(error.message||'خطأ غير معروف')}<br><small>تحقق من تحميل rrweb-player وحالة شبكة CDN، ثم افتح Console للحصول على تفاصيل الخطأ.</small></div>`;}
   }
   async function openSessionDetail(visitorId,sessionId){
     if(!visitorId||!sessionId)return;
@@ -1861,7 +1902,7 @@
     if($('overviewSiteDomain'))$('overviewSiteDomain').textContent=siteDomain;
     if($('gadsOverviewSiteName'))$('gadsOverviewSiteName').textContent=siteName;
 
-    $('dashboardBoot')?.classList.add('hide');$('login').classList.add('hide');$('app').classList.remove('hide');$('refresh').classList.remove('hide');$('signOut').classList.remove('hide');$('adminLabel').textContent=session.user.email||"حساب NEXORA";
+    $('dashboardBoot')?.classList.add('hide');$('login').classList.add('hide');$('app').classList.remove('hide');$('backToPortal').classList.remove('hide');$('refresh').classList.remove('hide');$('signOut').classList.remove('hide');$('adminLabel').textContent=session.user.email||"حساب NEXORA";
     // Each portal entry starts from the Overview page with unfiltered traffic.
     selectedAdsCampaignId='all';selectedAdsCampaignName='';selectedTrafficFilter='all';
     if($('globalCampaignFilter'))$('globalCampaignFilter').value='all';
@@ -3064,6 +3105,7 @@
     $('loginForm').addEventListener('submit',async e=>{e.preventDefault();window.location.assign(PORTAL_URL);});
   $('togglePassword').addEventListener('click',()=>{const input=$('password');const visible=input.type==='password';input.type=visible?'text':'password';$('togglePassword').textContent=visible?'إخفاء':'إظهار';$('togglePassword').setAttribute('aria-pressed',String(visible));$('togglePassword').setAttribute('aria-label',visible?'إخفاء كلمة المرور':'إظهار كلمة المرور');});
   $('sidebarCollapse').addEventListener('click',()=>{const shell=document.querySelector('.dashboard-shell');const collapsed=shell.classList.toggle('sidebar-mini');$('sidebarCollapse').setAttribute('aria-label',collapsed?'توسيع القائمة':'طي القائمة');$('sidebarCollapse').title=collapsed?'توسيع القائمة':'طي القائمة';});
+  $('backToPortal').addEventListener('click',()=>{window.location.assign(PORTAL_URL);});
   $('signOut').addEventListener('click',async()=>{await client.auth.signOut();window.location.replace(PORTAL_URL);});
   $('refresh').addEventListener('click',()=>{loadProfiles();loadGoogleAdsConnections();});
   $('search').addEventListener('input',renderProfiles);
