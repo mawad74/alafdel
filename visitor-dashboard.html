@@ -517,14 +517,14 @@
 <body>
 <div class="wrap">
   <header class="top login-topbar">
-    <a class="brand" href="/nexora-portal.html" aria-label="NEXORA الرئيسية">
+    <a class="brand" href="/nexora-portal.html" aria-label="العودة إلى بوابة NEXORA">
       <span class="brand-mark"><img src="/nexora-app-icon.webp" alt=""></span>
       <span class="brand-copy"><strong>NEXORA</strong><small>GROWTH INTELLIGENCE</small></span>
     </a>
     <div class="login-top-note"><span class="secure-dot"></span><span>مساحة عمل آمنة</span></div>
   </header>
 
-  <section id="login" class="login-shell hide" aria-labelledby="loginHeading">
+  <section id="login" class="login-shell" aria-labelledby="loginHeading">
     <div class="login-layout">
       <section class="login-story" aria-label="NEXORA Growth Intelligence">
         <div class="login-story-brand"><span class="story-mark"><img src="/nexora-app-icon.webp" alt=""></span><div><strong>NEXORA</strong><small>GROWTH INTELLIGENCE</small></div></div>
@@ -567,7 +567,7 @@
         <span class="sidebar-logo"><img src="/nexora-app-icon.webp" alt=""></span>
         <div class="sidebar-brand-copy"><strong>NEXORA</strong><span>GROWTH INTELLIGENCE</span></div>
       </div>
-      <div class="sidebar-site"><span class="site-live-dot"></span><div><small>مساحة العمل الحالية</small><strong>شركة الأفضل</strong><em>alafdel.vercel.app</em></div></div>
+      <div class="sidebar-site"><span class="site-live-dot"></span><div><small>مساحة العمل الحالية</small><strong id="currentSiteName">جارٍ تحميل الموقع...</strong><em id="currentSiteDomain">—</em></div></div>
       <div class="nav-caption">مساحة العمل</div>
       <nav class="side-nav">
         <button class="nav-item active" type="button" data-page-link="overview"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3.5 10 8.5-7 8.5 7v10a1 1 0 0 1-1 1h-5.2v-6.5h-4.6V21H4.5a1 1 0 0 1-1-1z"/></svg></span><span class="nav-copy"><b>نظرة عامة</b><small>ملخص الأداء</small></span><span class="nav-arrow">‹</span></button>
@@ -599,7 +599,7 @@
         <div class="workspace-title-wrap">
           <button type="button" class="mobile-menu-btn" id="sidebarToggle" aria-label="فتح القائمة" aria-expanded="false">☰</button>
           <button type="button" class="sidebar-collapse" id="sidebarCollapse" aria-label="طي القائمة" title="طي القائمة">⇥</button>
-          <div><div class="breadcrumb">NEXORA <span>/</span> شركة الأفضل <span>/</span> <span id="currentBreadcrumb">نظرة عامة</span></div><h2 id="currentPageTitle">نظرة عامة</h2><p id="currentPageSubtitle">ملخص أداء مساحة العمل.</p></div>
+          <div><div class="breadcrumb">NEXORA <span>/</span> <span id="currentSiteBreadcrumb">الموقع</span> <span>/</span> <span id="currentBreadcrumb">نظرة عامة</span></div><h2 id="currentPageTitle">نظرة عامة</h2><p id="currentPageSubtitle">ملخص أداء مساحة العمل.</p></div>
         </div>
         <div class="workspace-meta">
           <span id="adminLabel" class="admin-email"></span>
@@ -622,8 +622,8 @@
 
       <section class="dashboard-page active" id="page-overview" data-page="overview">
         <div class="overview-hero">
-          <div><span class="eyebrow">مساحة العمل · AL AFDAL</span><h1>مرحبًا بعودتك.</h1><p>صورة واضحة لحركة الموقع وأداء الإعلانات.</p></div>
-          <div class="overview-site-chip"><span class="site-live-dot"></span><div><b>شركة الأفضل</b><small>alafdel.vercel.app</small></div></div>
+          <div><span class="eyebrow">NEXORA · SITE ANALYTICS</span><h1>مرحبًا بعودتك.</h1><p>صورة واضحة لحركة الموقع وأداء الإعلانات.</p></div>
+          <div class="overview-site-chip"><span class="site-live-dot"></span><div><b id="overviewSiteName">الموقع</b><small id="overviewSiteDomain">—</small></div></div>
         </div>
         <div class="section-heading"><div><h3>مؤشرات الأداء</h3><p>ملخص النشاط المسجل على الموقع.</p></div><span class="section-period" id="overviewPeriodLabel">آخر 30 يومًا</span></div>
         <section class="stats">
@@ -687,7 +687,7 @@
               <div><span class="eyebrow">نظرة سريعة</span><h2 id="gadsOverviewHeading">ملخص الحساب الأساسي</h2><p>مؤشرات تساعدك تتابع حالة الربط والحملات قبل فتح التقرير التفصيلي.</p></div>
               <span class="gads-overview-account-id">6726380315</span>
             </div>
-            <div class="gads-overview-connection"><span class="gads-overview-live-dot" id="gadsOverviewLiveDot"></span><div><small>حالة الاتصال</small><strong id="gadsOverviewConnectionStatus">جارٍ التحقق</strong></div><span class="gads-overview-site">شركة الأفضل</span></div>
+            <div class="gads-overview-connection"><span class="gads-overview-live-dot" id="gadsOverviewLiveDot"></span><div><small>حالة الاتصال</small><strong id="gadsOverviewConnectionStatus">جارٍ التحقق</strong></div><span class="gads-overview-site" id="gadsOverviewSiteName">الموقع</span></div>
             <div class="gads-overview-metrics">
               <div class="gads-overview-metric"><span>الحملات المتاحة</span><strong id="gadsOverviewCampaignCount">—</strong></div>
               <div class="gads-overview-metric"><span>الحملات المفعّلة</span><strong id="gadsOverviewActiveCount">—</strong></div>
@@ -895,7 +895,7 @@
         <div class="page-intro"><div><span class="eyebrow">جودة الزيارات</span><h3>مراجعة عناوين IP</h3><p>مؤشرات الزيارات حسب عنوان IP.</p></div><span class="page-context-pill" id="ipPageCount">— عنوان</span></div>
         <section class="panel">
       <div class="panel-head"><h2>ملخص عناوين IP للمراجعة</h2><div class="row-actions"><button id="exportIps" class="btn small">تصدير CSV</button><span id="ipRowsCount" class="count">—</span></div></div>
-      <div class="table-wrap"><table style="min-width:900px"><thead><tr><th>IP</th><th>الزيارات</th><th>زوار مختلفون</th><th>جلسات</th><th>زيارات مرتبطة بحملة</th><th>ضغطات اتصال</th><th>ضغطات واتساب</th><th>الدولة / المدينة</th><th>آخر ظهور</th><th>المراجعة</th><th>إدارة الإعلانات</th></tr></thead><tbody id="ipRows"><tr><td colspan="11" class="empty">جارٍ تحميل ملخص العناوين...</td></tr></tbody></table></div>
+      <div class="table-wrap"><table style="min-width:900px"><thead><tr><th>IP</th><th>الزيارات</th><th>زوار مختلفون</th><th>جلسات</th><th>زيارات مرتبطة بحملة</th><th>ضغطات اتصال</th><th>ضغطات واتساب</th><th>الدولة / المدينة</th><th>آخر ظهور</th><th>المراجعة</th><th>Google Ads</th></tr></thead><tbody id="ipRows"><tr><td colspan="11" class="empty">جارٍ تحميل ملخص العناوين...</td></tr></tbody></table></div>
     </section>
         <section class="panel ip-audit-panel">
           <div class="panel-head"><h2>سجل استبعادات Google Ads</h2><div class="row-actions"><button id="refreshIpExclusions" class="btn small" type="button">مزامنة الحالة</button><span id="ipExclusionSyncStatus" class="count">—</span><span id="ipAuditCount" class="count">—</span></div></div>
@@ -943,82 +943,13 @@
 (() => {
   "use strict";
   const SUPABASE_URL = "https://pdyrubccrwjgybhjdtzn.supabase.co";
-  const SITE_ID = new URLSearchParams(window.location.search).get("site_id") || "";
+  const SITE_ID = new URLSearchParams(location.search).get('site_id') || '';
   const SITE_ID_IS_VALID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(SITE_ID);
-  const DASHBOARD_DEEP_LINK = `visitor-dashboard.html?site_id=${encodeURIComponent(SITE_ID)}`;
-  const PORTAL_ENTRY_KEY = 'nexora_portal_dashboard_entry_v1';
+  const PORTAL_URL = '/nexora-portal.html';
+  let activeSiteContext = null;
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_xzD3ZUaJ5Z_GKi1ukMZA1g_TeLynxAC";
-  if (!SITE_ID_IS_VALID) {
-    window.location.replace('/nexora-portal.html');
-    return;
-  }
-  function hasPortalEntryMarker(expectedUserId = null) {
-    try {
-      const marker = JSON.parse(sessionStorage.getItem(PORTAL_ENTRY_KEY) || 'null');
-      const valid = !!marker
-        && marker.siteId === SITE_ID
-        && typeof marker.userId === 'string'
-        && marker.userId.length > 0
-        && Number.isFinite(Number(marker.issuedAt))
-        && Date.now() - Number(marker.issuedAt) >= 0
-        && Date.now() - Number(marker.issuedAt) < 12 * 60 * 60 * 1000;
-      return valid && (!expectedUserId || marker.userId === expectedUserId);
-    } catch { return false; }
-  }
-  function redirectToPortal() {
-    window.location.replace(`/nexora-portal.html?next=${encodeURIComponent(DASHBOARD_DEEP_LINK)}`);
-  }
-  // Direct links are routed through the Portal. The server RPC and RLS below remain
-  // the actual security boundary; this marker only enforces the intended user journey.
-  if (!hasPortalEntryMarker()) {
-    redirectToPortal();
-    return;
-  }
   const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
   const $ = id => document.getElementById(id);
-  let dashboardBootPromise = null;
-  let isPlatformAdmin = false;
-  let currentSite = null;
-  function applySiteIdentity(site) {
-    currentSite = site;
-    const name = site.name || site.domain || 'موقعي';
-    const domain = site.domain || '';
-    const sidebarName = document.querySelector('.sidebar-site strong');
-    const sidebarDomain = document.querySelector('.sidebar-site em');
-    const overviewName = document.querySelector('.overview-site-chip b');
-    const overviewDomain = document.querySelector('.overview-site-chip small');
-    const eyebrow = document.querySelector('.overview-hero .eyebrow');
-    const gadsSiteLabel = document.querySelector('.gads-overview-site');
-    const breadcrumb = document.querySelector('.breadcrumb');
-    if (sidebarName) sidebarName.textContent = name;
-    if (sidebarDomain) sidebarDomain.textContent = domain;
-    if (overviewName) overviewName.textContent = name;
-    if (overviewDomain) overviewDomain.textContent = domain;
-    if (eyebrow) eyebrow.textContent = `الموقع الحالي · ${name}`;
-    if (gadsSiteLabel) gadsSiteLabel.textContent = name;
-    if (breadcrumb) breadcrumb.innerHTML = `NEXORA <span>/</span> ${esc(name)} <span>/</span> <span id="currentBreadcrumb">نظرة عامة</span>`;
-    document.title = `${name} | NEXORA Analytics`;
-  }
-  function applyCustomerFeatureVisibility() {
-    const adsNav = document.querySelector('[data-page-link="google-ads"]');
-    const adsNavGroup = adsNav?.closest('.side-nav');
-    const adsCaption = adsNavGroup?.previousElementSibling;
-    const adsPage = $('page-google-ads');
-    const campaignFilter = document.querySelector('.global-filter-field.campaign');
-    const adsBadge = $('globalAdsConnectionBadge');
-    const ipAuditPanel = document.querySelector('.ip-audit-panel');
-    const ipExclusionModal = $('ipExclusionModal');
-    const ipExclusionRefresh = $('refreshIpExclusions');
-    [adsNavGroup, adsCaption, adsPage, campaignFilter, adsBadge].forEach(node => {
-      if (node) node.classList.toggle('hide', !isPlatformAdmin);
-    });
-    [ipAuditPanel, ipExclusionModal, ipExclusionRefresh].forEach(node => {
-      if (node) node.classList.toggle('hide', !isPlatformAdmin);
-    });
-    if (!isPlatformAdmin && location.hash === '#google-ads') {
-      history.replaceState({}, '', `${location.pathname}${location.search}#overview`);
-    }
-  }
   function localDateValue(date){
     const y=date.getFullYear(),m=String(date.getMonth()+1).padStart(2,'0'),d=String(date.getDate()).padStart(2,'0');
     return `${y}-${m}-${d}`;
@@ -1283,7 +1214,7 @@
   async function fetchPagedRows(table,select,filter){
     const result=[];const pageSize=1000;let offset=0;
     for(let page=0;page<100;page++){
-      let query=client.from(table).select(select).order('created_at',{ascending:false}).range(offset,offset+pageSize-1);
+      let query=client.from(table).select(select).eq('site_id',SITE_ID).order('created_at',{ascending:false}).range(offset,offset+pageSize-1);
       if(filter)query=filter(query);
       const {data,error}=await query;
       if(error)throw error;
@@ -1297,14 +1228,14 @@
     trackingEventsError=null;trackingEventsLoaded=false;
     let rawError=null;
     try{
-      const rows=await fetchPagedRows('visit_events','visitor_id,session_id,ip_address,event_name,target_type,target_path,target_label,target_key,page_path,created_at,engagement_ms',query=>addGlobalDateFilter(query.eq('site_id',SITE_ID),'created_at'));
+      const rows=await fetchPagedRows('visit_events','visitor_id,session_id,ip_address,event_name,target_type,target_path,target_label,target_key,page_path,created_at,engagement_ms',query=>addGlobalDateFilter(query,'created_at'));
       const needsSessionScope=selectedAdsCampaignId!=='all'||selectedTrafficFilter!=='all';
       const scoped=needsSessionScope?rows.filter(row=>scopedSessionIds.has(String(row.session_id||''))):rows;
       if(scoped.length||!rows.length){rebuildEventAggregates(scoped);return;}
       rawError=new Error('لا توجد أحداث للحملة والفترة المحددتين.');
     }catch(error){rawError=error;}
     try{
-      const timelineRows=await fetchPagedRows('nexora_visitor_activity_timeline_by_site','*',query=>addGlobalDateFilter(query.eq('site_id',SITE_ID),'created_at'));
+      const timelineRows=await fetchPagedRows('nexora_visitor_activity_timeline_by_site','*',query=>addGlobalDateFilter(query,'created_at'));
       const allowed=new Set(['page_view','phone_click','whatsapp_click','section_navigation','internal_link_click','external_link_click','lead_form_submit_attempt','lead_form_response_received','scroll_depth','page_engagement','button_click']);
       const eventRows=timelineRows.filter(row=>row.activity_type!=='visit'&&allowed.has(row.event_name)&&(
         (selectedAdsCampaignId==='all'&&selectedTrafficFilter==='all')||!!row.session_id&&scopedSessionIds.has(String(row.session_id))
@@ -1369,8 +1300,10 @@
   const urlParams = value => {try{return new URL(value,location.origin).searchParams;}catch{return new URLSearchParams();}};
   const googleAdsOAuthResult = new URLSearchParams(location.search).get('google_ads_oauth');
   if (googleAdsOAuthResult) {
-    // Remove the one-time status from the address bar after capturing it.
-    history.replaceState({}, document.title, location.pathname + location.hash);
+    // Remove only the one-time OAuth status; keep the selected site_id and #overview.
+    const cleanedUrl = new URL(location.href);
+    cleanedUrl.searchParams.delete('google_ads_oauth');
+    history.replaceState({}, document.title, cleanedUrl.pathname + cleanedUrl.search + cleanedUrl.hash);
   }
   function showGoogleAdsOAuthResult() {
     if (!googleAdsOAuthResult) return;
@@ -1430,7 +1363,7 @@
     'ip-review': ['جودة الزيارات','مراجعة IP وإدارة الاستبعادات يدويًا.']
   };
   function switchDashboardPage(page, updateUrl=true){
-    if(!DASHBOARD_PAGES[page] || (!isPlatformAdmin && page==='google-ads')) page='overview';
+    if(!DASHBOARD_PAGES[page]) page='overview';
     document.querySelectorAll('.dashboard-page').forEach(node=>node.classList.toggle('active',node.dataset.page===page));
     document.querySelectorAll('[data-page-link]').forEach(node=>{const active=node.dataset.pageLink===page;node.classList.toggle('active',active);if(active)node.setAttribute('aria-current','page');else node.removeAttribute('aria-current');});
     $('currentPageTitle').textContent=DASHBOARD_PAGES[page][0];
@@ -1535,7 +1468,6 @@
   }
   function activeExclusionsForIp(ip){return activeIpExclusions.filter(row=>normalizedIp(row.ip_address)===normalizedIp(ip));}
   function ipExclusionState(ip){
-    if(!isPlatformAdmin)return {label:'تحليلات فقط — ربط Google Ads غير متاح بعد',account:false,campaigns:[],unknown:false};
     const rows=activeExclusionsForIp(ip);
     if(!ipExclusionsSynced)return {label:'تعذر التحقق',account:false,campaigns:[],unknown:true};
     if(rows.some(row=>row.scope_type==='ACCOUNT'))return {label:'مستبعد من الحساب',account:true,campaigns:rows};
@@ -1865,68 +1797,59 @@
   }
   async function showSession(session){
     document.body.classList.toggle('is-authenticated', !!session);
-    if (!session) {
-      $('login').classList.add('hide');
-      $('app').classList.add('hide');
-      redirectToPortal();
+    if(!session){
+      $('login').classList.add('hide');$('app').classList.add('hide');
+      const next = new URL('/visitor-dashboard.html', window.location.origin);
+      if (SITE_ID_IS_VALID) next.searchParams.set('site_id', SITE_ID);
+      next.hash = 'overview';
+      const portal = new URL(PORTAL_URL, window.location.origin);
+      portal.searchParams.set('next', next.pathname + next.search + next.hash);
+      window.location.replace(portal.toString());
       return;
     }
-    // A portal launch belongs to the exact signed-in account, not merely this browser tab.
-    if (!hasPortalEntryMarker(session.user.id)) {
-      redirectToPortal();
+    if(!SITE_ID_IS_VALID){
+      window.location.replace(PORTAL_URL + '?access=site_required');
       return;
     }
-    if (dashboardBootPromise) return dashboardBootPromise;
-    dashboardBootPromise = (async () => {
-      $('login').classList.add('hide');
-      $('app').classList.add('hide');
-      $('refresh').classList.add('hide');
-      $('signOut').classList.add('hide');
-      setStatus('جارٍ التحقق من صلاحية الموقع...');
-      try {
-        const { data: allowed, error: accessError } = await client.rpc('can_access_site_dashboard', { p_site_id: SITE_ID });
-        if (accessError) throw accessError;
-        if (allowed !== true) {
-          setStatus('هذا الموقع غير متاح لحسابك أو أن الاشتراك غير نشط.', true);
-          redirectToPortal();
-          return;
-        }
-        const [{ data: site, error: siteError }, { data: adminValue, error: adminError }] = await Promise.all([
-          client.from('sites').select('id,name,domain,is_active,tracking_status,workspace_id').eq('id', SITE_ID).maybeSingle(),
-          client.rpc('is_platform_admin')
-        ]);
-        if (siteError) throw siteError;
-        if (adminError) throw adminError;
-        if (!site || site.is_active !== true) {
-          setStatus('الموقع غير موجود أو تم إيقافه.');
-          redirectToPortal();
-          return;
-        }
-        isPlatformAdmin = adminValue === true;
-        applySiteIdentity(site);
-        applyCustomerFeatureVisibility();
-        $('login').classList.add('hide');
-        $('app').classList.remove('hide');
-        $('refresh').classList.remove('hide');
-        $('signOut').classList.remove('hide');
-        $('adminLabel').textContent = session.user.email || 'حساب العميل';
-        setGlobalDateDefaults();
-        if (isPlatformAdmin) updateGoogleAdsScopeUI();
-        await loadProfiles();
-        if (isPlatformAdmin) {
-          await Promise.all([loadGoogleAdsConnections(), loadGoogleAdsCampaignReport()]);
-        }
-        const requestedPage = location.hash.slice(1) || 'overview';
-        switchDashboardPage(!isPlatformAdmin && requestedPage === 'google-ads' ? 'overview' : requestedPage, false);
-        if (isPlatformAdmin) showGoogleAdsOAuthResult();
-      } catch (error) {
-        setStatus(`تعذر فتح لوحة الموقع: ${error.message || 'خطأ غير معروف'}`, true);
-        console.error('Site dashboard authorization failed:', error);
-        window.setTimeout(redirectToPortal, 1400);
-      }
-    })().finally(() => { dashboardBootPromise = null; });
-    return dashboardBootPromise;
+
+    // A site id in the URL is only a selector, never authorization. Supabase checks
+    // membership, active workspace/site and active subscription on every entry.
+    const {data:allowed,error:accessError}=await client.rpc('can_access_site_dashboard',{p_site_id:SITE_ID});
+    if(accessError || allowed !== true){
+      window.location.replace(PORTAL_URL + '?access=denied');
+      return;
+    }
+    const {data:site,error:siteError}=await client.from('sites')
+      .select('id,name,domain,is_active,workspace_id')
+      .eq('id',SITE_ID).maybeSingle();
+    if(siteError || !site || site.is_active !== true){
+      window.location.replace(PORTAL_URL + '?access=site_unavailable');
+      return;
+    }
+    activeSiteContext=site;
+    const siteName=site.name||site.domain||'الموقع';
+    const siteDomain=site.domain||'—';
+    document.title=`${siteName} | NEXORA Growth Intelligence`;
+    if($('currentSiteName'))$('currentSiteName').textContent=siteName;
+    if($('currentSiteDomain'))$('currentSiteDomain').textContent=siteDomain;
+    if($('currentSiteBreadcrumb'))$('currentSiteBreadcrumb').textContent=siteName;
+    if($('overviewSiteName'))$('overviewSiteName').textContent=siteName;
+    if($('overviewSiteDomain'))$('overviewSiteDomain').textContent=siteDomain;
+    if($('gadsOverviewSiteName'))$('gadsOverviewSiteName').textContent=siteName;
+
+    $('login').classList.add('hide');$('app').classList.remove('hide');$('refresh').classList.remove('hide');$('signOut').classList.remove('hide');$('adminLabel').textContent=session.user.email||"حساب NEXORA";
+    // Each portal entry starts from the Overview page with unfiltered traffic.
+    selectedAdsCampaignId='all';selectedAdsCampaignName='';selectedTrafficFilter='all';
+    if($('globalCampaignFilter'))$('globalCampaignFilter').value='all';
+    if($('globalTrafficFilter'))$('globalTrafficFilter').value='all';
+    if($('adsCampaignFilter'))$('adsCampaignFilter').value='all';
+    switchDashboardPage('overview',false);
+    setGlobalDateDefaults();
+    updateGoogleAdsScopeUI();
+    await Promise.all([loadProfiles(), loadGoogleAdsConnections(), loadGoogleAdsCampaignReport()]);
+    showGoogleAdsOAuthResult();
   }
+
   async function loadProfiles(){
     $('refresh').classList.add('loading');
     setStatus('جارٍ تحميل البيانات للفترة المحددة...');
@@ -1936,7 +1859,7 @@
       client.from('visitor_presence').select('site_id,visitor_id,session_id,last_seen_at').eq('site_id',SITE_ID).gte('last_seen_at',new Date(Date.now()-120000).toISOString()).limit(2000),
       client.from('nexora_ip_activity_summary_by_site').select('*').eq('site_id',SITE_ID).order('visit_count',{ascending:false}).limit(1000),
       fetchPagedRows('visits',visitColumns,query=>{
-        query=addGlobalDateFilter(query.eq('site_id',SITE_ID),'created_at');
+        query=addGlobalDateFilter(query,'created_at');
         if(selectedAdsCampaignId!=='all')query=query.eq('campaign_id',selectedAdsCampaignId);
         return query;
       })
@@ -1964,10 +1887,7 @@
     scopedSessionIds=new Set(scopedVisitRows.map(row=>String(row.session_id||'')).filter(Boolean));
     profiles=buildScopedProfiles(allProfileRows,scopedVisitRows,livePresence);
     ipRows=buildScopedIpRows(scopedVisitRows,allIpSummaryRows);
-    const analyticsTasks = [loadTrackingEvents(), loadSessionSummaries(), loadAiVisitorReviews()];
-    if (isPlatformAdmin) analyticsTasks.push(loadIpExclusionAudit(), syncGoogleAdsIpExclusions());
-    else { ipAuditRows = []; activeIpExclusions = []; }
-    await Promise.all(analyticsTasks);
+    await Promise.all([loadTrackingEvents(),loadSessionSummaries(),loadIpExclusionAudit(),syncGoogleAdsIpExclusions(),loadAiVisitorReviews()]);
     $('refresh').classList.remove('loading');
     renderStats();renderProfiles();renderIpRows();renderTrafficIntelligence();renderConversionIntelligence();renderGrowthCenter();
     if(presenceResult?.error)console.warn('Presence query unavailable:',presenceResult.error.message);
@@ -2394,8 +2314,7 @@
       const exclusion=ipExclusionState(x.ip_address);
       const stateClass=exclusion.unknown?'gray':(exclusion.account||exclusion.campaigns.length)?'green':'gray';
       const actionLabel=exclusion.unknown?'إعادة التحقق':(exclusion.account||exclusion.campaigns.length)?'إدارة الاستبعاد':'استبعاد';
-      const googleAdsAction=isPlatformAdmin?`<button class="btn small ip-action-btn" type="button" data-manage-ip-exclusion="${esc(x.ip_address)}">${actionLabel}</button>`:'<span class="pill gray">تحليل فقط</span>';
-      return `<tr><td><button type="button" class="ip-table-link" data-ip-visitor-picker="${esc(x.ip_address)}" title="فتح ملفات الزوار المرتبطة بهذا العنوان">${esc(x.ip_address)}</button></td><td>${fmt(x.visit_count)}</td><td><button type="button" class="ip-table-link visitor-count" data-ip-visitor-picker="${esc(x.ip_address)}" title="عرض ملفات الزوار المرتبطة بهذا العنوان">${fmt(x.visitor_count)} زائر</button></td><td>${fmt(x.session_count)}</td><td>${fmt(x.ad_visit_count)}</td><td>${fmt(ipPhoneCountFor(x))}</td><td>${fmt(ipWhatsappCountFor(x))}</td><td>${esc(geo)}</td><td>${esc(dateFmt(x.last_seen_at))}</td><td><span class="pill ${stateClass}">${esc(exclusion.label)}</span><button class="btn small" data-copy-ip-summary="${esc(x.ip_address)}">نسخ</button></td><td>${googleAdsAction}</td></tr>`;
+      return `<tr><td><button type="button" class="ip-table-link" data-ip-visitor-picker="${esc(x.ip_address)}" title="فتح ملفات الزوار المرتبطة بهذا العنوان">${esc(x.ip_address)}</button></td><td>${fmt(x.visit_count)}</td><td><button type="button" class="ip-table-link visitor-count" data-ip-visitor-picker="${esc(x.ip_address)}" title="عرض ملفات الزوار المرتبطة بهذا العنوان">${fmt(x.visitor_count)} زائر</button></td><td>${fmt(x.session_count)}</td><td>${fmt(x.ad_visit_count)}</td><td>${fmt(ipPhoneCountFor(x))}</td><td>${fmt(ipWhatsappCountFor(x))}</td><td>${esc(geo)}</td><td>${esc(dateFmt(x.last_seen_at))}</td><td><span class="pill ${stateClass}">${esc(exclusion.label)}</span><button class="btn small" data-copy-ip-summary="${esc(x.ip_address)}">نسخ</button></td><td><button class="btn small ip-action-btn" type="button" data-manage-ip-exclusion="${esc(x.ip_address)}">${actionLabel}</button></td></tr>`;
     }).join('');
     document.querySelectorAll('[data-copy-ip-summary]').forEach(btn=>btn.addEventListener('click',()=>clip(btn.dataset.copyIpSummary)));
     document.querySelectorAll('#ipRows [data-ip-visitor-picker]').forEach(btn=>btn.addEventListener('click',event=>{
@@ -2460,8 +2379,7 @@
       const state=ipExclusionState(ip),excluded=state.account||state.campaigns.length;
       const label=state.unknown?'إعادة التحقق':excluded?'إدارة الاستبعاد':'استبعاد من Google Ads';
       const statusClass=state.unknown?'unknown':excluded?'excluded':'not-excluded';
-      const manageButton=isPlatformAdmin?`<button class="btn small ${excluded?'':'primary'}" type="button" data-manage-ip-exclusion="${esc(ip)}">${label}</button>`:'';
-      return `<article class="visitor-ip-card"><div class="visitor-ip-main"><span class="visitor-ip-eyebrow">IP ADDRESS</span><strong class="visitor-ip-value">${esc(ip)}</strong><span class="visitor-ip-state ${statusClass}"><i></i>${esc(state.label)}</span></div><div class="visitor-ip-actions"><button class="btn small" type="button" data-copy-ip="${esc(ip)}">نسخ</button>${manageButton}</div></article>`;
+      return `<article class="visitor-ip-card"><div class="visitor-ip-main"><span class="visitor-ip-eyebrow">IP ADDRESS</span><strong class="visitor-ip-value">${esc(ip)}</strong><span class="visitor-ip-state ${statusClass}"><i></i>${esc(state.label)}</span></div><div class="visitor-ip-actions"><button class="btn small" type="button" data-copy-ip="${esc(ip)}">نسخ</button><button class="btn small ${excluded?'':'primary'}" type="button" data-manage-ip-exclusion="${esc(ip)}">${label}</button></div></article>`;
     }).join(''):'<div class="visitor-empty-state">لا توجد عناوين IP مسجلة لهذا الزائر.</div>';
 
     $('detailGrid').querySelectorAll('.visitor-info-item').forEach(item=>{
@@ -2477,7 +2395,7 @@
     $('detail').classList.remove('hide');$('visitorDetailBackdrop').classList.add('show');
     document.body.classList.add('visitor-drawer-open');
     if($('visitorDetailScroll'))$('visitorDetailScroll').scrollTop=0;
-    if(isPlatformAdmin) await syncGoogleAdsIpExclusions();
+    await syncGoogleAdsIpExclusions();
     renderDetail(p);setPageTab('visitsPane');
     visitsOffset=0;timelineOffset=0;visitsTotal=null;timelineTotal=null;currentVisits=[];currentTimeline=[];
     $('visitList').innerHTML='<div class="empty">جارٍ تحميل الزيارات...</div>';
@@ -3051,11 +2969,11 @@
   document.querySelectorAll('[data-close-ip-modal]').forEach(node=>node.addEventListener('click',()=>{$('ipExclusionModal').classList.add('hide');currentExclusionIp=null;}));
 
 
-    $('loginForm').addEventListener('submit',async e=>{e.preventDefault();redirectToPortal();});
+    $('loginForm').addEventListener('submit',async e=>{e.preventDefault();window.location.assign(PORTAL_URL);});
   $('togglePassword').addEventListener('click',()=>{const input=$('password');const visible=input.type==='password';input.type=visible?'text':'password';$('togglePassword').textContent=visible?'إخفاء':'إظهار';$('togglePassword').setAttribute('aria-pressed',String(visible));$('togglePassword').setAttribute('aria-label',visible?'إخفاء كلمة المرور':'إظهار كلمة المرور');});
   $('sidebarCollapse').addEventListener('click',()=>{const shell=document.querySelector('.dashboard-shell');const collapsed=shell.classList.toggle('sidebar-mini');$('sidebarCollapse').setAttribute('aria-label',collapsed?'توسيع القائمة':'طي القائمة');$('sidebarCollapse').title=collapsed?'توسيع القائمة':'طي القائمة';});
-  $('signOut').addEventListener('click',async()=>{try{sessionStorage.removeItem(PORTAL_ENTRY_KEY);}catch{}await client.auth.signOut();window.location.replace('/nexora-portal.html');});
-  $('refresh').addEventListener('click',()=>{loadProfiles();if(isPlatformAdmin)loadGoogleAdsConnections();});
+  $('signOut').addEventListener('click',async()=>{await client.auth.signOut();window.location.replace(PORTAL_URL);});
+  $('refresh').addEventListener('click',()=>{loadProfiles();loadGoogleAdsConnections();});
   $('search').addEventListener('input',renderProfiles);
   $('filter').addEventListener('change',()=>{
     const mode=$('filter').value;
@@ -3081,7 +2999,7 @@
   document.querySelectorAll('[data-tab]').forEach(btn=>btn.addEventListener('click',()=>setPageTab(btn.dataset.tab)));
   setGlobalDateDefaults();
   client.auth.getSession().then(({data,error})=>{if(error)setStatus(error.message,true);showSession(data?.session||null);});
-  client.auth.onAuthStateChange((_event,session)=>{if(!session)redirectToPortal();});
+  client.auth.onAuthStateChange((_event,session)=>{if(!session && SITE_ID_IS_VALID)window.location.replace(PORTAL_URL);});
   window.setInterval(()=>{if(document.visibilityState==='visible' && !$('app').classList.contains('hide')) loadProfiles();},60000);
 })();
 </script>
