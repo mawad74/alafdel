@@ -519,8 +519,38 @@
 
 
     .dashboard-boot{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center;background:radial-gradient(circle at 50% 28%,#1b3c67 0,transparent 42%),#08111f;color:#eef5ff}.dashboard-boot.hide{display:none!important}.dashboard-boot-mark{width:54px;height:54px;display:grid;place-items:center;border-radius:17px;background:linear-gradient(135deg,#4d9cff,#765be8);font-size:26px;font-weight:800;box-shadow:0 14px 35px #0007}.dashboard-boot strong{font-size:15px}.dashboard-boot p{margin:0;color:#9cb1ca;font-size:11px;line-height:1.7}.boot-spinner{width:25px;height:25px;margin-top:6px;border:3px solid #29415f;border-top-color:#72b7ff;border-radius:50%;animation:nexoraBootSpin .8s linear infinite}@keyframes nexoraBootSpin{to{transform:rotate(360deg)}}
+
+  /* NEXORA dashboard refinement: cohesive spacing, replay diagnostics and account controls */
+  .google-ads-page-account{max-width:min(360px,48vw);overflow:hidden;text-overflow:ellipsis;border-color:#34597f;background:linear-gradient(120deg,#142d49,#102239);font-size:10px;font-weight:700;letter-spacing:.1px}
+  .gads-current-account-card,.gads-single-account-setup{padding:18px;border:1px solid #315171;background:radial-gradient(circle at 95% 0,rgba(71,144,217,.16),transparent 34%),linear-gradient(145deg,#12243a,#0d192a)}
+  .gads-current-account-head{display:flex;align-items:flex-start;justify-content:space-between;gap:15px;flex-wrap:wrap}.gads-current-account-head h3{font-size:15px;margin:5px 0}.gads-connected-mark{display:inline-flex;align-items:center;gap:6px;border:1px solid #285f4d;background:#102d28;color:#91e3c1;border-radius:99px;padding:7px 10px;font-size:10px;white-space:nowrap}
+  .gads-current-account-id{display:flex;align-items:center;justify-content:space-between;gap:15px;max-width:440px;margin:13px 0;padding:13px 15px;border:1px solid #2a4c6e;border-radius:12px;background:#081727}.gads-current-account-id small{color:#9bb2cc;font-size:10px}.gads-current-account-id strong{font:700 17px ui-monospace,Consolas,monospace;color:#d6eaff;letter-spacing:.8px}
+  .gads-current-account-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:13px}.gads-change-pending{display:grid;gap:4px;padding:11px 13px;border:1px solid #775a31;border-radius:11px;background:#2b2418;color:#f1d29a;font-size:11px}.gads-change-pending span{font:700 12px ui-monospace,Consolas,monospace;direction:ltr}.gads-change-pending small{color:#c9b58f;font-size:10px;line-height:1.7}
+  .gads-change-field{display:grid;gap:7px;margin:12px 0;color:#bdcde0;font-size:11px;font-weight:700}.gads-change-field input,.gads-change-field textarea{width:100%;min-width:0;direction:ltr;text-align:left}.gads-change-hint{color:#8fa7c2;font-size:10px;line-height:1.8;margin:8px 0}
+  .google-ads-change-card{max-width:540px}.google-ads-change-card .modal-body{padding-top:4px}.google-ads-change-card .modal-actions{justify-content:flex-start;gap:8px}.google-ads-change-card .modal-actions .btn{min-width:140px}
+  .ip-visitor-picker-card{max-width:620px;border:1px solid #365779;background:linear-gradient(145deg,#13243a,#0a1626);box-shadow:0 30px 90px rgba(0,0,0,.6)}
+  .ip-visitor-picker-card .panel-head{padding:17px 18px;background:radial-gradient(circle at 100% 0,rgba(80,145,215,.2),transparent 45%),#122239;border-bottom:1px solid #2b4562}.ip-visitor-picker-card .panel-head h2{font-size:16px}.ip-visitor-picker-card .modal-body{padding:16px;max-height:min(68vh,620px);overflow:auto}
+  .ip-visitor-picker-list{display:grid;gap:9px}.ip-visitor-choice{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px;border:1px solid #2f4a68;border-radius:14px;background:linear-gradient(135deg,#12253b,#0e1b2c);transition:border-color .16s,transform .16s,background .16s}.ip-visitor-choice:hover{border-color:#6aaeff;background:#162c46;transform:translateY(-1px)}.ip-visitor-choice strong{font:700 11px ui-monospace,Consolas,monospace;color:#dcecff}.ip-visitor-choice small{font-size:10px;color:#9bb0c8;line-height:1.8}.ip-visitor-choice .btn{border-radius:9px;min-width:120px}
+  .replay-diagnostic{margin:8px;padding:17px;border:1px solid #72532f;border-radius:13px;background:linear-gradient(145deg,#2b2418,#1c1b1b);color:#f3d8a9}.replay-diagnostic strong{font-size:12px}.replay-diagnostic p{font-size:11px;line-height:1.9;color:#cbb995;margin:7px 0 0}
+  .session-detail-card .session-replay-placeholder{border:1px solid #2c4562;border-radius:15px;background:linear-gradient(145deg,#101f33,#0b1727);padding:14px}.session-replay-recording{border-color:#2b4868;background:#0f2034;padding:13px;border-radius:13px}.session-replay-recording .btn{min-width:105px}
+  .dashboard-page .panel{border-color:#283f5c;box-shadow:0 10px 28px rgba(0,0,0,.12)}.dashboard-page .panel-head{gap:12px}.dashboard-page .toolbar{border:1px solid #293f5b;border-radius:13px;background:#0d192a;padding:10px}
+  .visitor-detail-header-actions #viewVisitorSessions{background:linear-gradient(135deg,#285f91,#1b436b);border-color:#447aab;color:#eff7ff}
+  #ipExclusionModal .nexora-modal-card{width:min(680px,calc(100vw - 24px));border-color:#3a587a;background:linear-gradient(150deg,#142943,#0a1728);box-shadow:0 28px 90px rgba(0,0,0,.62)}
+  #ipExclusionModal .panel-head{padding:17px 18px;background:radial-gradient(circle at 100% 0,rgba(92,153,224,.2),transparent 48%),#12243a;border-bottom:1px solid #2c4665}
+  #ipExclusionModal .panel-head h2{font-size:16px;color:#f0f6ff}
+  #ipExclusionModal .mini{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:13px 14px;margin:0 0 14px;border:1px solid #2e4d6e;border-radius:13px;background:#0b1b2d}
+  #ipExclusionModal .mini>span{color:#91a9c4;font-size:10px;font-weight:700}
+  #ipExclusionModal .mini b{direction:ltr;font:700 14px ui-monospace,Consolas,monospace;color:#dcecff;overflow-wrap:anywhere}
+  #ipExclusionModal .field{display:grid;gap:7px;padding:12px 13px;margin:10px 0;border:1px solid #293f5b;border-radius:12px;background:#0d1c2f}
+  #ipExclusionModal .field label{font-size:10px;color:#a9bdd4;font-weight:700}
+  #ipExclusionModal .field select{width:100%;min-width:0;min-height:42px;padding:9px 11px;border:1px solid #355371;border-radius:10px;background:#081625;color:#e8f1fc;font:inherit;font-size:11px}
+  #ipExclusionModal #ipAddExclusionPanel{padding:2px 0}
+  #ipExclusionModal #applyIpExclusion{min-height:42px;padding-inline:18px;border:1px solid #3c78a9;border-radius:10px;background:linear-gradient(135deg,#245d8d,#19466d);color:#eff7ff;font-weight:700}
+  #ipExclusionModal #applyIpExclusion:disabled{opacity:.45;cursor:not-allowed}
+  #ipExclusionModal .ip-active-rule{padding:13px;border-radius:12px;background:linear-gradient(135deg,#102c29,#0f2029);border-color:#326251}
+  @media(max-width:720px){.gads-current-account-id{max-width:none}.gads-current-account-actions .btn{flex:1}.ip-visitor-choice{align-items:stretch;flex-direction:column}.ip-visitor-choice .btn{width:100%}.visitor-detail-header-actions #viewVisitorSessions{order:-1}}
 </style>
-  <link rel="stylesheet" href="/nexora-theme.css?v=20261230-06">
+  <link rel="stylesheet" href="/nexora-theme.css?v=20261230-update02">
 </head>
 <body>
 <div class="wrap">
@@ -674,7 +704,7 @@
       </section>
 
       <section class="dashboard-page" id="page-google-ads" data-page="google-ads">
-        <div class="page-intro"><div><span class="eyebrow">الاستحواذ</span><h3>Google Ads</h3><p>إدارة الربط ومتابعة الحساب واختيار الحملة التي تريد تحليلها.</p></div><span class="page-context-pill">الحساب الأساسي · </span></div>
+        <div class="page-intro"><div><span class="eyebrow">الاستحواذ</span><h3>Google Ads</h3><p>إدارة الربط ومتابعة الحساب واختيار الحملة التي تريد تحليلها.</p></div><span class="page-context-pill google-ads-page-account" id="googleAdsPageAccountPill">لا يوجد حساب مرتبط</span></div>
         <div class="google-ads-top-grid">
           <section class="panel gads-panel" id="googleAdsPanel">
             <div class="gads-head">
@@ -783,6 +813,7 @@
               </div>
             </div>
             <div class="visitor-detail-header-actions">
+              <button id="viewVisitorSessions" class="btn small primary" type="button">مشاهدة جلسات الزائر</button>
               <button id="copyVisitor" class="btn small" type="button"><span aria-hidden="true">▢</span> نسخ المعرّف</button>
               <button id="closeDetail" class="btn small visitor-close-btn" type="button" aria-label="إغلاق التفاصيل">إغلاق <span aria-hidden="true">✕</span></button>
             </div>
@@ -949,6 +980,20 @@
     <div class="modal-body"><div id="ipVisitorPickerRows" class="ip-visitor-picker-list"></div><div class="row-actions modal-actions"><button class="btn" type="button" data-close-ip-visitor-picker>إغلاق</button></div></div>
   </div>
 </div>
+<div id="googleAdsChangeModal" class="nexora-modal hide" role="dialog" aria-modal="true" aria-labelledby="googleAdsChangeTitle">
+  <div class="nexora-modal-backdrop" data-close-google-ads-change></div>
+  <div class="nexora-modal-card google-ads-change-card">
+    <div class="panel-head"><div><h2 id="googleAdsChangeTitle">طلب تغيير الحساب الإعلاني</h2><span class="count">سيظل الحساب الحالي مستخدمًا حتى اعتماد الطلب.</span></div><button type="button" class="btn small" data-close-google-ads-change>إغلاق</button></div>
+    <div class="modal-body">
+      <label class="gads-change-field" for="googleAdsRequestedCustomerId">رقم الحساب الإعلاني الجديد (Customer ID)<input id="googleAdsRequestedCustomerId" class="filter" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="123-456-7890"></label>
+      <p class="gads-change-hint">اكتب رقم حساب إعلاني موجود داخل حساب Google المتصل بمساحة العمل. يمكنك نسخه من أعلى صفحة Google Ads.</p>
+      <label class="gads-change-field" for="googleAdsChangeNote">ملاحظة للإدارة (اختياري)<textarea id="googleAdsChangeNote" class="filter" rows="3" maxlength="500" placeholder="سبب طلب تغيير الحساب..."></textarea></label>
+      <div id="googleAdsChangeStatus" class="gads-status" aria-live="polite"></div>
+      <div class="row-actions modal-actions"><button id="submitGoogleAdsChange" class="btn primary" type="button">إرسال طلب التغيير</button><button class="btn" type="button" data-close-google-ads-change>إلغاء</button></div>
+    </div>
+  </div>
+</div>
+
 <script>
 (() => {
   "use strict";
@@ -958,6 +1003,8 @@
   const PORTAL_URL = '/nexora-portal.html';
   let activeSiteContext = null;
   let selectedGoogleAdsAccount = null;
+  let workspaceGoogleAdsCustomers = [];
+  let pendingGoogleAdsChangeRequest = null;
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_xzD3ZUaJ5Z_GKi1ukMZA1g_TeLynxAC";
   const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
   const $ = id => document.getElementById(id);
@@ -1034,6 +1081,8 @@
     const statusNode=$('gadsOverviewConnectionStatus');
     if(statusNode)statusNode.textContent=statusText;
     const accountNode=$('gadsOverviewAccountId');if(accountNode)accountNode.textContent=selectedGoogleAdsAccount?.customer_id||'لم يتم ربط حساب';
+    const pageAccountPill=$('googleAdsPageAccountPill');
+    if(pageAccountPill){pageAccountPill.textContent=selectedGoogleAdsAccount?.customer_id?`الحساب المرتبط · ${selectedGoogleAdsAccount.customer_id}`:'لا يوجد حساب مرتبط';pageAccountPill.title=selectedGoogleAdsAccount?.descriptive_name||'';}
     const dot=$('gadsOverviewLiveDot');
     if(dot){dot.classList.toggle('connected',googleAdsConnectionState==='connected');dot.classList.toggle('disconnected',googleAdsConnectionState==='disconnected'||googleAdsConnectionState==='error');}
     if($('gadsOverviewCampaignCount'))$('gadsOverviewCampaignCount').textContent=lastGoogleAdsReport?reportNumber(rows.length):'—';
@@ -1667,7 +1716,7 @@
       if(!events.length){target.innerHTML='<div class="empty" style="color:#526176;padding:24px">التسجيل لا يحتوي أحداث rrweb صالحة. جرّب جلسة جديدة بعد التأكد من اكتمال رفع التسجيل.</div>';return;}
       const typeCounts=events.reduce((acc,event)=>{const type=String(event.type);acc[type]=(acc[type]||0)+1;return acc;},{});
       const hasFullSnapshot=events.some(event=>Number(event.type)===2);
-      if(!hasFullSnapshot){target.innerHTML=`<div class="empty" style="color:#526176;padding:24px">التسجيل ناقص: لم يتم حفظ Full Snapshot اللازم لإعادة بناء الصفحة. عدد الأحداث: ${events.length} · الأنواع: ${esc(JSON.stringify(typeCounts))}. التسجيلات القديمة الناقصة لا يمكن إعادة بنائها؛ اختبر بجلسة جديدة.</div>`;return;}
+      if(!hasFullSnapshot){target.innerHTML=`<div class="replay-diagnostic"><strong>هذا التسجيل لا يحتوي على لقطة الصفحة الأساسية (Full Snapshot).</strong><p>عدد الأحداث المحفوظة: ${events.length} · أنواع الأحداث: ${esc(JSON.stringify(typeCounts))}.</p><p>لا يمكن إعادة بناء هذا التسجيل. بعد تحديث كود NEXORA على الموقع، افتح زيارة جديدة وانتظر حتى يكتمل التسجيل ثم أعد المحاولة. التسجيلات الناقصة السابقة ستظل غير قابلة للاستعادة.</p></div>`;return;}
       const Player=await getSessionReplayPlayerModule();
       if(typeof Player!=='function')throw new Error('لم يتم العثور على مُنشئ rrweb-player بعد تجربة ESM وUMD.');
 
@@ -2573,29 +2622,37 @@
     if(!host)return;
     host.innerHTML='';
     selectedGoogleAdsAccount=null;
+    workspaceGoogleAdsCustomers=[];
+    pendingGoogleAdsChangeRequest=null;
     if(!activeSiteContext?.workspace_id || !SITE_ID_IS_VALID){
       updateGoogleAdsConnectionBadge('disconnected');
       setGoogleAdsStatus('تعذر تحديد مساحة العمل أو الموقع الحالي. ارجع إلى بوابة NEXORA وافتح الموقع من هناك.');
       updateGoogleAdsOverview();
       return;
     }
-    setGoogleAdsStatus('جارٍ تحميل اتصالات Google Ads الخاصة بمساحة العمل الحالية...','loading');
-    const [connectionsResult, mappingResult] = await Promise.all([
+    setGoogleAdsStatus('جارٍ تحميل الحساب الإعلاني المرتبط بهذا الموقع...','loading');
+    const [connectionsResult, mappingResult, requestResult] = await Promise.all([
       client.from('google_ads_oauth_connections')
         .select('id,workspace_id,google_email,connection_status,created_at')
         .eq('workspace_id',activeSiteContext.workspace_id)
         .order('created_at',{ascending:false}),
       client.from('site_google_ads_accounts')
         .select('id,site_id,google_ads_customer_id,is_primary')
-        .eq('site_id',SITE_ID)
+        .eq('site_id',SITE_ID),
+      client.from('google_ads_account_change_requests')
+        .select('id,requested_customer_id,requested_customer_name,status,created_at')
+        .eq('site_id',SITE_ID).eq('status','pending').order('created_at',{ascending:false}).limit(1).maybeSingle()
     ]);
     if(connectionsResult.error || mappingResult.error){
       const message=connectionsResult.error?.message||mappingResult.error?.message||'تعذر قراءة ربط الحسابات.';
-      setGoogleAdsStatus('تعذر قراءة حسابات Google Ads الخاصة بهذا الموقع: '+message,'error');
+      setGoogleAdsStatus('تعذر قراءة ربط Google Ads: '+message,'error');
       updateGoogleAdsConnectionBadge('error');
       updateGoogleAdsOverview();
       return;
     }
+    if(requestResult.error){
+      console.warn('[NEXORA Google Ads] Could not read account change request:',requestResult.error.message);
+    }else pendingGoogleAdsChangeRequest=requestResult.data||null;
     const connections=connectionsResult.data||[];
     const mappings=mappingResult.data||[];
     const primaryMapping=mappings.find(row=>row.is_primary)||null;
@@ -2606,33 +2663,64 @@
         .order('customer_id');
       return {connection,customers:result.data||[],error:result.error};
     }));
-    const allCustomers=customerResults.flatMap(item=>item.customers);
-    selectedGoogleAdsAccount=primaryMapping ? allCustomers.find(customer=>customer.id===primaryMapping.google_ads_customer_id)||null : null;
-    updateGoogleAdsConnectionBadge(connections.some(connection=>connection.connection_status==='connected')?'connected':'disconnected');
-    if(!connections.length){
-      host.innerHTML='<div class="gads-status">لا يوجد حساب Google Ads مربوط بمساحة العمل الحالية. اربط حساب العميل من هنا.</div>';
-      setGoogleAdsStatus('لا يوجد اتصال Google Ads في مساحة العمل الحالية.');
-      updateGoogleAdsOverview();
-      return;
+    workspaceGoogleAdsCustomers=customerResults.flatMap(item=>item.customers);
+    selectedGoogleAdsAccount=primaryMapping ? workspaceGoogleAdsCustomers.find(customer=>customer.id===primaryMapping.google_ads_customer_id)||null : null;
+    const connected=connections.filter(connection=>connection.connection_status==='connected');
+    updateGoogleAdsConnectionBadge(connected.length?'connected':connections.length?'error':'disconnected');
+    if(selectedGoogleAdsAccount){
+      const connection=connections.find(item=>item.id===selectedGoogleAdsAccount.connection_id);
+      const status=connection?.connection_status==='connected'?'متصل':'تحتاج وصلة Google إلى إعادة التفويض';
+      const connectionSync=selectedGoogleAdsAccount.last_synced_at?`آخر مزامنة: ${esc(dateFmt(selectedGoogleAdsAccount.last_synced_at))}`:'لم تتم المزامنة بعد';
+      const pendingHtml=pendingGoogleAdsChangeRequest
+        ? `<div class="gads-change-pending"><strong>طلب تغيير الحساب قيد المراجعة</strong><span dir="ltr">${esc(pendingGoogleAdsChangeRequest.requested_customer_id)}</span><small>لن يتغير الحساب الحالي حتى تعتمد الإدارة الطلب.</small></div>`
+        : `<button class="btn small" type="button" data-request-google-ads-change>طلب تغيير الحساب الإعلاني</button>`;
+      host.innerHTML=`<article class="gads-card gads-current-account-card"><div class="gads-current-account-head"><div><span class="eyebrow">الحساب الوحيد المرتبط بهذا الموقع</span><h3>${esc(selectedGoogleAdsAccount.descriptive_name||'حساب Google Ads')}</h3></div><span class="gads-connected-mark">● متصل</span></div><div class="gads-current-account-id"><small>Customer ID</small><strong dir="ltr">${esc(selectedGoogleAdsAccount.customer_id)}</strong></div><p>حساب Google: ${esc(connection?.google_email||'—')} · ${esc(status)}</p><p>${connectionSync}</p><div class="gads-current-account-actions">${pendingHtml}${connection?`<button class="btn small" type="button" data-sync-google-connection="${esc(connection.id)}">تحديث الاتصال</button>`:''}</div></article>`;
+      setGoogleAdsStatus(pendingGoogleAdsChangeRequest
+        ? 'يوجد طلب تغيير حساب قيد المراجعة. سيظل الحساب الحالي مستخدمًا حتى اعتماد الطلب.'
+        : `هذا هو الحساب الإعلاني الوحيد المرتبط بالموقع: ${selectedGoogleAdsAccount.customer_id}. لتغييره أرسل طلبًا إلى إدارة NEXORA.`);
+    }else if(!connections.length){
+      host.innerHTML='<div class="gads-status">لا يوجد حساب Google متصل حتى الآن. ابدأ بربط حساب Google الذي يملك الحساب الإعلاني الخاص بالموقع.</div>';
+      setGoogleAdsStatus('اربط حساب Google أولًا، ثم أدخل رقم Customer ID للحساب الذي تريد تخصيصه لهذا الموقع.');
+    }else{
+      const connectedConnection=connected[0]||connections[0];
+      const syncNote=customerResults.some(item=>item.error)?'تعذر قراءة حسابات Google المحفوظة؛ حدّث الاتصال ثم حاول مرة أخرى.':'بعد المزامنة، أدخل رقم Customer ID للحساب المطلوب. لن نعرض قائمة الحسابات أو نسمح بربط أكثر من حساب واحد.';
+      host.innerHTML=`<article class="gads-card gads-single-account-setup"><div class="gads-current-account-head"><div><span class="eyebrow">اختيار الحساب الأول</span><h3>${esc(connectedConnection.google_email||'حساب Google المتصل')}</h3><p>الحالة: ${esc(connectedConnection.connection_status||'غير معروف')}</p></div><span class="gads-connected-mark">● ${connectedConnection.connection_status==='connected'?'متصل':'غير متصل'}</span></div><label class="gads-change-field" for="initialGoogleAdsCustomerId">رقم حساب Google Ads (Customer ID)<input id="initialGoogleAdsCustomerId" class="filter" inputmode="numeric" maxlength="12" placeholder="123-456-7890" autocomplete="off"></label><p class="gads-change-hint">${esc(syncNote)} رقم الحساب مكوّن من 10 أرقام وتستطيع نسخه من أعلى واجهة Google Ads.</p><div class="gads-current-account-actions"><button class="btn small primary" type="button" data-link-initial-google-customer>ربط هذا الحساب بالموقع</button><button class="btn small" type="button" data-sync-google-connection="${esc(connectedConnection.id)}">مزامنة الحسابات في الخلفية</button></div></article>`;
+      setGoogleAdsStatus('لم يتم تخصيص حساب إعلاني لهذا الموقع بعد. أدخل رقم حساب واحد فقط من حساب Google المتصل.');
     }
-    host.innerHTML=customerResults.map(({connection,customers,error:customerError})=>{
-      const status=connection.connection_status==='connected'?'متصل':(connection.connection_status||'غير معروف');
-      const accountHtml=customerError
-        ? `<p class="gads-status error">تعذر قراءة الحسابات: ${esc(customerError.message)}</p>`
-        : customers.length
-          ? `<div class="gads-accounts">${customers.map(customer=>{
-              const isPrimary=customer.id===primaryMapping?.google_ads_customer_id;
-              const label=customer.descriptive_name||customer.customer_id;
-              return `<div class="gads-account-wrap"><span class="gads-account ${isPrimary?'primary-account':''}">${esc(customer.customer_id)}</span><small>${esc(label)}</small>${isPrimary?'<small class="primary-account-label">الحساب المرتبط بهذا الموقع</small>':'<button class="btn small" type="button" data-select-google-customer="'+esc(customer.id)+'">استخدام هذا الحساب للموقع</button>'}</div>`;
-            }).join('')}</div>`
-          : '<p>لم تتم مزامنة الحسابات الإعلانية بعد.</p>';
-      const synced=customers.map(x=>x.last_synced_at).filter(Boolean).sort().pop();
-      return `<article class="gads-card"><h3>${esc(connection.google_email||'حساب Google')}</h3><p>الحالة: ${esc(status)}</p><p>الحسابات الإعلانية المتاحة في هذه المساحة: ${fmt(customers.length)}</p>${accountHtml}${synced?`<p>آخر مزامنة: ${esc(dateFmt(synced))}</p>`:''}<button class="btn small primary" type="button" data-sync-google-connection="${esc(connection.id)}">مزامنة الحسابات</button></article>`;
-    }).join('');
-    setGoogleAdsStatus(selectedGoogleAdsAccount
-      ? `الحساب المرتبط بهذا الموقع: ${selectedGoogleAdsAccount.customer_id}. بقية الحسابات تخص مساحة العمل نفسها ولم تُربط بهذا الموقع.`
-      : 'اختر حساب Google Ads من حسابات مساحة العمل لربطه بهذا الموقع. لن نستخدم أي حساب من مساحة عمل أخرى.');
     updateGoogleAdsOverview();
+  }
+  function openGoogleAdsChangeModal(){
+    const modal=$('googleAdsChangeModal');
+    if(!modal)return;
+    $('googleAdsRequestedCustomerId').value='';
+    $('googleAdsChangeNote').value='';
+    $('googleAdsChangeStatus').textContent='سيتم التحقق من أن الحساب الجديد موجود داخل حساب Google المتصل بمساحة عملك.';
+    modal.classList.remove('hide');
+  }
+  function closeGoogleAdsChangeModal(){$('googleAdsChangeModal')?.classList.add('hide');}
+  async function linkInitialGoogleAdsCustomer(button){
+    const entered=String($('initialGoogleAdsCustomerId')?.value||'').replace(/\D/g,'');
+    if(!/^\d{10}$/.test(entered)){setGoogleAdsStatus('اكتب رقم Customer ID صحيحًا مكوّنًا من 10 أرقام.','error');return;}
+    const customer=workspaceGoogleAdsCustomers.find(item=>String(item.customer_id)===entered);
+    if(!customer){setGoogleAdsStatus('لم نعثر على هذا الرقم ضمن الحسابات التي تم التحقق منها في Google المتصل. اضغط مزامنة الحسابات أو اربط حساب Google الصحيح.','error');return;}
+    await selectGoogleAdsCustomer(customer.id,button);
+  }
+  async function submitGoogleAdsAccountChange(){
+    const input=$('googleAdsRequestedCustomerId');
+    const customerId=String(input?.value||'').replace(/\D/g,'');
+    const note=String($('googleAdsChangeNote')?.value||'').trim();
+    const status=$('googleAdsChangeStatus');
+    if(!/^\d{10}$/.test(customerId)){status.textContent='رقم Customer ID يجب أن يتكون من 10 أرقام.';status.classList.add('error');return;}
+    const button=$('submitGoogleAdsChange');button.disabled=true;status.classList.remove('error');status.textContent='جارٍ إرسال الطلب والتحقق من الحساب...';
+    try{
+      const {data,error}=await client.rpc('request_google_ads_account_change',{p_site_id:SITE_ID,p_customer_id:customerId,p_note:note||null});
+      if(error)throw error;
+      status.textContent='تم إرسال طلب تغيير الحساب إلى الإدارة.';
+      closeGoogleAdsChangeModal();
+      await loadGoogleAdsConnections();
+      setGoogleAdsStatus('تم إرسال طلب تغيير الحساب. سيظل الحساب الحالي فعالًا حتى اعتماد الإدارة.','success');
+    }catch(error){status.textContent=error?.message||'تعذر إرسال الطلب.';status.classList.add('error');}
+    finally{button.disabled=false;}
   }
   async function connectGoogleAds(){
     const button=$('connectGoogleAds');
@@ -2991,11 +3079,17 @@
     if(row){event.preventDefault();selectAdsCampaign(row.dataset.campaignId,row.dataset.campaignName);}
   });
   $('googleAdsConnections').addEventListener('click',event=>{
-    const syncButton=event.target instanceof Element?event.target.closest('[data-sync-google-connection]'):null;
-    const selectButton=event.target instanceof Element?event.target.closest('[data-select-google-customer]'):null;
+    const target=event.target instanceof Element?event.target:null;
+    const syncButton=target?.closest('[data-sync-google-connection]');
+    const requestButton=target?.closest('[data-request-google-ads-change]');
+    const initialButton=target?.closest('[data-link-initial-google-customer]');
     if(syncButton)syncGoogleAdsConnection(syncButton.getAttribute('data-sync-google-connection'),syncButton);
-    else if(selectButton)selectGoogleAdsCustomer(selectButton.getAttribute('data-select-google-customer'),selectButton);
+    else if(requestButton)openGoogleAdsChangeModal();
+    else if(initialButton)linkInitialGoogleAdsCustomer(initialButton);
   });
+  $('submitGoogleAdsChange').addEventListener('click',submitGoogleAdsAccountChange);
+  $('googleAdsChangeModal').addEventListener('click',event=>{if(event.target===$('googleAdsChangeModal'))closeGoogleAdsChangeModal();});
+  document.querySelectorAll('[data-close-google-ads-change]').forEach(button=>button.addEventListener('click',closeGoogleAdsChangeModal));
 
 
   document.querySelectorAll('[data-page-link]').forEach(button=>button.addEventListener('click',()=>switchDashboardPage(button.dataset.pageLink)));
@@ -3124,9 +3218,19 @@
   window.addEventListener('keydown',event=>{
     if(event.key!=='Escape')return;
     if(!$('detail').classList.contains('hide'))closeVisitorDetail();
-    destroySessionReplayPlayer();$('sessionDetailModal').classList.add('hide');$('ipExclusionModal').classList.add('hide');closeIpVisitorPicker();
+    destroySessionReplayPlayer();$('sessionDetailModal').classList.add('hide');$('ipExclusionModal').classList.add('hide');closeIpVisitorPicker();closeGoogleAdsChangeModal();
   });
   $('copyVisitor').addEventListener('click',()=>selectedVisitorId&&clip(selectedVisitorId));
+  $('viewVisitorSessions').addEventListener('click',async()=>{
+    const visitorId=selectedVisitorId;
+    if(!visitorId)return;
+    closeVisitorDetail();
+    switchDashboardPage('sessions');
+    $('sessionSearch').value=visitorId;
+    $('sessionSourceFilter').value='all';
+    await loadSessionSummaries();
+    if(!sessionSummaries.some(row=>String(row.visitor_id||'')===String(visitorId)))setStatus('لا توجد جلسات ظاهرة لهذا الزائر ضمن الفترة المحددة. جرّب توسيع الفترة من الفلتر العام.');
+  });
   $('moreVisits').addEventListener('click',()=>loadVisits(false));
   $('moreTimeline').addEventListener('click',()=>loadTimeline(false));
   $('exportIps').addEventListener('click',exportIpCsv);

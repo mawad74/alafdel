@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#091321">
   <title>NEXORA | بوابة العملاء</title>
   <link rel="icon" href="nexora-favicon.ico">
-  <link rel="stylesheet" href="nexora-portal.css">
+  <link rel="stylesheet" href="nexora-portal.css?v=20261230-update02">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script defer src="nexora-portal.js?v=20261230-repair-01"></script>
+  <script defer src="nexora-portal.js?v=20261230-update02"></script>
 </head>
 <body>
   <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
@@ -77,6 +77,20 @@
         <article class="stat-card"><span>أعضاء مساحة العمل</span><strong id="memberUsage">1</strong><small>إدارة أعضاء الفريق قادمة</small></article>
       </section>
 
+      <section id="currentSubscriptionPanel" class="panel current-subscription-panel hidden" aria-live="polite">
+        <div class="current-subscription-main">
+          <div class="current-subscription-copy">
+            <span class="eyebrow">YOUR CURRENT PLAN</span>
+            <h2 id="currentSubscriptionName">اشتراكك الحالي</h2>
+            <p id="currentSubscriptionMeta">اشتراكك نشط وتستفيد من مزايا باقتك.</p>
+          </div>
+          <div class="current-subscription-actions">
+            <span id="currentSubscriptionStatus" class="current-subscription-badge">اشتراك نشط</span>
+            <button id="upgradePlanBtn" class="btn btn-primary" type="button">طلب ترقية الباقة <span aria-hidden="true">↗</span></button>
+          </div>
+        </div>
+      </section>
+
       <section id="subscriptionPanel" class="panel">
         <div class="section-title"><div><span class="eyebrow">SUBSCRIPTION</span><h2>اختار الباقة المناسبة</h2><p>بعد إرسال الطلب، هنراجعه ونفعّل الاشتراك بعد تأكيد الدفع معاك.</p></div><span class="section-icon">✦</span></div>
         <div id="planGrid" class="plan-grid"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
@@ -104,6 +118,7 @@
         <div id="adminLoadNotice" class="notice warning hidden" role="status"></div>
         <div class="admin-section"><div class="admin-section-head"><h3>طلبات الاشتراك</h3><span id="pendingCount" class="count-pill">0 معلّق</span></div><div id="adminRequests" class="admin-table-wrap"><div class="empty-state">جارٍ تحميل الطلبات...</div></div></div>
         <div class="admin-section"><div class="admin-section-head"><h3>الاشتراكات وإدارة الحدود</h3><span class="tiny-label">SUBSCRIPTION CONTROL</span></div><div id="adminSubscriptions" class="admin-table-wrap"><div class="empty-state">جارٍ تحميل الاشتراكات...</div></div></div>
+        <div class="admin-section"><div class="admin-section-head"><h3>طلبات تغيير حساب Google Ads</h3><span class="tiny-label">ACCOUNT CHANGE APPROVALS</span></div><div id="adminGoogleAdsChangeRequests" class="admin-table-wrap"><div class="empty-state">جارٍ تحميل طلبات تغيير الحسابات...</div></div></div>
         <div class="admin-section">
           <div class="admin-section-head"><h3>مساحات العمل</h3><span class="tiny-label">TENANTS</span></div>
           <div class="admin-filterbar" role="search" aria-label="فلاتر مساحات العمل">

@@ -1,4 +1,4 @@
-/* NEXORA Universal Tracker v1.0
+/* NEXORA Universal Tracker v1.1
  * One lightweight snippet per website. The public site key is scoped to the registered HTTPS origin.
  * Do not add form values, passwords, payment data, or other sensitive content to custom event labels.
  */
@@ -13,7 +13,7 @@
   const SUPABASE_URL = 'https://pdyrubccrwjgybhjdtzn.supabase.co';
   const PUBLISHABLE_KEY = 'sb_publishable_xzD3ZUaJ5Z_GKi1ukMZA1g_TeLynxAC';
   const TRACK_URL = `${SUPABASE_URL}/functions/v1/nexora-track`;
-  const REPLAY_URL = `${trackerBase}/nexora-session-replay.js`;
+  const REPLAY_URL = `${trackerBase}/nexora-session-replay.js?v=20261230-update02`;
   const IDLE_SESSION_MS = 30 * 60 * 1000;
   const prefix = `nexora_${siteKey.slice(3, 19)}`;
   const VISITOR_KEY = `${prefix}_visitor_v1`;

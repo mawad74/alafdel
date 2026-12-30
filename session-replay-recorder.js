@@ -1,4 +1,4 @@
-/* NEXORA Session Replay v2.2 — automatic start with privacy-first masking and visitor opt-out. */
+/* NEXORA Session Replay v2.3 — automatic start with privacy-first masking and visitor opt-out. */
 const NEXORA_REPLAY = (() => {
   "use strict";
 
@@ -8,8 +8,8 @@ const NEXORA_REPLAY = (() => {
   const VISITOR_KEY = "alafdal_visitor_id_v2";
   const SESSION_KEY = "alafdal_tracking_session_v2";
   const PREFERENCE_KEY = "alafdal_session_replay_consent_v1";
-  const RECORD_MODULE = "https://cdn.rrweb.com/record/current/dist/record.js";
-  const MAX_CHUNK_BYTES = 420 * 1024;
+  const RECORD_MODULE = "https://cdn.rrweb.com/record/2.1.7/dist/record.js";
+  const MAX_CHUNK_BYTES = 3.5 * 1024 * 1024;
   const FLUSH_INTERVAL_MS = 3000;
   const MAX_RECORDING_MS = 30 * 60 * 1000;
   const IDENTITY_RETRY_MS = 1200;
@@ -33,6 +33,8 @@ const NEXORA_REPLAY = (() => {
   let starting = false;
   let ending = false;
   let serverRecordingCreated = false;
+  let metaEventReceived = false;
+  let fullSnapshotReceived = false;
 
   const banner = document.getElementById("sessionReplayConsent");
   const acceptButton = document.getElementById("sessionReplayAccept");
@@ -125,8 +127,8 @@ const NEXORA_REPLAY = (() => {
       const candidateBytes = bytesOf(candidate);
       if (batch.length && candidateBytes > MAX_CHUNK_BYTES) break;
       if (!batch.length && candidateBytes > MAX_CHUNK_BYTES) {
-        pendingEvents.shift();
-        console.warn("[NEXORA Replay] A replay event larger than the upload limit was skipped.");
+        const oversized = pendingEvents.shift();
+        console.error("[NEXORA Replay] An individual event exceeded the upload limit and was skipped.", { type: oversized?.type, bytes: bytesOf([oversized]) });
         continue;
       }
       batch.push(pendingEvents.shift());
@@ -182,35 +184,37 @@ const NEXORA_REPLAY = (() => {
     recordingId = crypto.randomUUID();
 
     try {
-      // Load rrweb first. Do not create an empty DB recording if the recorder cannot load.
       const module = await import(RECORD_MODULE);
       const record = module.record;
       if (typeof record !== "function") throw new Error("rrweb record() is unavailable.");
       if (!recordingAllowed()) throw new Error("Session replay has been disabled in privacy settings.");
 
-      await request({
-        action: "start",
-        processing_basis: "legitimate_interest",
-        privacy_notice_version: 2,
-        page_path: window.location.pathname || "/",
-        viewport_width: window.innerWidth,
-        viewport_height: window.innerHeight
-      });
-      serverRecordingCreated = true;
-
+      let resolveSnapshot;
+      let snapshotTooLarge = false;
+      const snapshotReady = new Promise(resolve => { resolveSnapshot = resolve; });
       stopRecording = record({
         emit(event) {
+          const type = Number(event?.type);
+          const timestamp = Number(event?.timestamp);
+          if (!Number.isInteger(type) || type < 0 || type > 10 || !Number.isFinite(timestamp) || timestamp <= 0) return;
+          if (type === 2 && bytesOf([event]) > MAX_CHUNK_BYTES) {
+            snapshotTooLarge = true;
+            resolveSnapshot(false);
+            return;
+          }
           pendingEvents.push(event);
-          if (pendingEvents.length === 1 && !firstFlushTimer) {
-            firstFlushTimer = window.setTimeout(() => {
+          if (type === 4) metaEventReceived = true;
+          if (type === 2) fullSnapshotReceived = true;
+          if (metaEventReceived && fullSnapshotReceived) resolveSnapshot(true);
+          if (serverRecordingCreated) {
+            if (pendingEvents.length === 1 && !firstFlushTimer) {
+              firstFlushTimer = window.setTimeout(() => { firstFlushTimer = null; void flush(false); }, 1200);
+            }
+            if (pendingEvents.length >= 24 || bytesOf(pendingEvents) >= 150 * 1024) {
+              if (firstFlushTimer) window.clearTimeout(firstFlushTimer);
               firstFlushTimer = null;
               void flush(false);
-            }, 1200);
-          }
-          if (pendingEvents.length >= 24 || bytesOf(pendingEvents) >= 150 * 1024) {
-            if (firstFlushTimer) window.clearTimeout(firstFlushTimer);
-            firstFlushTimer = null;
-            void flush(false);
+            }
           }
         },
         maskAllInputs: true,
@@ -224,14 +228,32 @@ const NEXORA_REPLAY = (() => {
         sampling: { mousemove: 80, scroll: 150, input: "last" }
       });
 
-      if (typeof stopRecording !== "function") {
-        throw new Error("rrweb did not return a stop function.");
+      if (typeof stopRecording !== "function") throw new Error("rrweb did not return a stop function.");
+      const hasSnapshot = await Promise.race([
+        snapshotReady,
+        new Promise(resolve => window.setTimeout(() => resolve(false), 10000))
+      ]);
+      if (snapshotTooLarge) throw new Error("The page FullSnapshot exceeds the 3.5 MB upload limit; no incomplete recording was saved.");
+      if (!hasSnapshot || !pendingEvents.some(event => Number(event?.type) === 4) || !pendingEvents.some(event => Number(event?.type) === 2)) {
+        throw new Error("rrweb did not emit both the required Meta and FullSnapshot events within 10 seconds; no incomplete recording was saved.");
       }
+      if (!recordingAllowed()) throw new Error("Session replay has been disabled before the initial snapshot completed.");
+
+      await request({
+        action: "start",
+        processing_basis: "legitimate_interest",
+        privacy_notice_version: 2,
+        page_path: window.location.pathname || "/",
+        viewport_width: window.innerWidth,
+        viewport_height: window.innerHeight
+      });
+      serverRecordingCreated = true;
       started = true;
+      void flush(false);
       recordingTimer = window.setTimeout(() => { void stop(); }, MAX_RECORDING_MS);
-      console.info("[NEXORA Replay] Automatic recording started with privacy masking.");
+      console.info("[NEXORA Replay] Recording started after Meta + FullSnapshot with input masking.");
     } catch (error) {
-      console.warn("[NEXORA Replay] Recording could not start.", error?.message || error);
+      console.warn("[NEXORA Replay] Recording could not start as a complete replay.", error?.message || error);
       if (typeof stopRecording === "function") {
         try { stopRecording(); } catch (_) {}
       }
@@ -243,11 +265,13 @@ const NEXORA_REPLAY = (() => {
       visitorId = null;
       sessionId = null;
       serverRecordingCreated = false;
+      metaEventReceived = false;
+      fullSnapshotReceived = false;
       pendingEvents = [];
       chunkIndex = 0;
     } finally {
       starting = false;
-      }
+    }
   }
 
   async function stop() {
@@ -268,6 +292,8 @@ const NEXORA_REPLAY = (() => {
     started = false;
     ending = false;
     serverRecordingCreated = false;
+    metaEventReceived = false;
+    fullSnapshotReceived = false;
     recordingId = null;
     visitorId = null;
     sessionId = null;

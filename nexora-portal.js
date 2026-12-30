@@ -88,7 +88,7 @@
   function formatDate(value) {
     if (!value) return '—';
     const date = new Date(value);
-    return Number.isNaN(date.getTime()) ? '—' : new Intl.DateTimeFormat('ar-EG', { dateStyle: 'medium' }).format(date);
+    return Number.isNaN(date.getTime()) ? '—' : new Intl.DateTimeFormat('ar-EG', { dateStyle: 'medium', timeZone: 'Africa/Cairo' }).format(date);
   }
   function statusText(status) {
     return ({ active:'نشط', pending:'قيد المراجعة', past_due:'متأخر', cancelled:'ملغي', expired:'منتهي', rejected:'مرفوض', approved:'تمت الموافقة', suspended:'موقوف', closed:'مؤرشف' })[status] || status || '—';
@@ -130,9 +130,9 @@
   }
 
   async function loadPlatformSettings() {
-    const { data, error } = await client.from('platform_settings').select('setting_value').eq('setting_key', 'support_whatsapp').maybeSingle();
+    const { data, error } = await client.rpc('get_platform_support_whatsapp');
     if (error) throw error;
-    state.supportWhatsapp = normalizeWhatsappPhone(data?.setting_value || DEFAULT_SUPPORT_WHATSAPP);
+    state.supportWhatsapp = normalizeWhatsappPhone(data || DEFAULT_SUPPORT_WHATSAPP);
     const supportLink = $('supportLink');
     if (state.supportWhatsapp) {
       supportLink.href = `https://wa.me/${state.supportWhatsapp}?text=${encodeURIComponent('مرحبًا، أحتاج مساعدة بخصوص NEXORA.')}`;
@@ -146,7 +146,7 @@
     if (entered === null) return;
     const phone = normalizeWhatsappPhone(entered);
     if (phone && (phone.length < 8 || phone.length > 15)) { toast('رقم واتساب غير صحيح. استخدم الصيغة الدولية مثل +201206198973.'); return; }
-    const { error } = await client.from('platform_settings').upsert({ setting_key: 'support_whatsapp', setting_value: phone || null, updated_by: state.user.id, updated_at: new Date().toISOString() }, { onConflict: 'setting_key' });
+    const { error } = await client.rpc('admin_set_platform_setting', { p_setting_key: 'support_whatsapp', p_setting_value: phone || null });
     if (error) throw error;
     state.supportWhatsapp = phone;
     const supportLink = $('supportLink');
@@ -211,6 +211,13 @@
     $('siteUsage').textContent = `${state.sites.length} / ${active ? maxSites : 0}`;
     $('memberUsage').textContent = `${state.memberCount}${active && maxMembers ? ` / ${maxMembers}` : ''}`;
     $('subscriptionPanel').classList.toggle('hidden', active);
+    $('currentSubscriptionPanel')?.classList.toggle('hidden', !active);
+    if (active) {
+      const endLabel = state.activePlan.ends_at ? `ينتهي في ${formatDate(state.activePlan.ends_at)}` : 'بدون تاريخ انتهاء محدد';
+      $('currentSubscriptionName').textContent = plan?.name || 'اشتراكك الحالي';
+      $('currentSubscriptionMeta').textContent = `${endLabel} · ${Number(maxSites || 0)} مواقع كحد أقصى · ${Number(maxMembers || 0)} أعضاء كحد أقصى`;
+      $('currentSubscriptionStatus').textContent = 'اشتراك نشط';
+    }
     $('sitesPanel').classList.remove('hidden');
     $('integrationsPanel').classList.toggle('hidden', !active);
     $('workspaceNotice').classList.toggle('hidden', active);
@@ -288,18 +295,21 @@
     toast('تم تغيير اسم الموقع فقط. الدومين وكود التتبع لم يتغيرا.');
   }
 
+  function cairoDateKey(value) {
+    if (!value) return '';
+    const date = new Date(value);
+    if (!Number.isFinite(date.getTime())) return '';
+    const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(date);
+    const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+    return `${values.year}-${values.month}-${values.day}`;
+  }
+
   function inAdminDateRange(value, fromValue, toValue) {
-    if (!value) return false;
-    const timestamp = new Date(value).getTime();
-    if (!Number.isFinite(timestamp)) return false;
-    if (fromValue) {
-      const from = new Date(`${fromValue}T00:00:00`).getTime();
-      if (timestamp < from) return false;
-    }
-    if (toValue) {
-      const to = new Date(`${toValue}T23:59:59.999`).getTime();
-      if (timestamp > to) return false;
-    }
+    const key = cairoDateKey(value);
+    if (!key) return false;
+    if (fromValue && key < fromValue) return false;
+    if (toValue && key > toValue) return false;
+    if (fromValue && toValue && fromValue > toValue) return false;
     return true;
   }
 
@@ -400,6 +410,18 @@
     }).join('')}</tbody></table>` : '<div class="empty-state">لا توجد اشتراكات مسجلة حتى الآن.</div>';
     renderAdminWorkspaces();
     renderAdminAudit();
+    const adsChangeResult = await client.from('google_ads_account_change_requests')
+      .select('id,workspace_id,site_id,current_customer_id,requested_customer_id,requested_customer_name,request_note,created_at,workspaces(name),sites(name,domain)')
+      .eq('status', 'pending').order('created_at', { ascending: true }).limit(500);
+    const adsRequestHost = $('adminGoogleAdsChangeRequests');
+    if (adsRequestHost) {
+      if (adsChangeResult.error) {
+        adsRequestHost.innerHTML = `<div class="empty-state">تعذر تحميل الطلبات: ${escapeHtml(friendlyError(adsChangeResult.error))}. تأكد من تنفيذ تحديث طلبات Google Ads في Supabase.</div>`;
+      } else {
+        const rows = adsChangeResult.data || [];
+        adsRequestHost.innerHTML = rows.length ? `<table class="data-table"><thead><tr><th>العميل / الموقع</th><th>الحساب الحالي</th><th>الحساب المطلوب</th><th>ملاحظة العميل</th><th>تاريخ الطلب</th><th>الإجراء</th></tr></thead><tbody>${rows.map((row) => `<tr><td>${escapeHtml(row.workspaces?.name || '—')}<small class="table-subtext">${escapeHtml(row.sites?.name || row.sites?.domain || '—')}</small></td><td><span dir="ltr" class="ads-customer-id">${escapeHtml(row.current_customer_id || 'لا يوجد')}</span></td><td><span dir="ltr" class="ads-customer-id">${escapeHtml(row.requested_customer_id)}</span><small class="table-subtext">${escapeHtml(row.requested_customer_name || '')}</small></td><td>${escapeHtml(row.request_note || '—')}</td><td>${formatDate(row.created_at)}</td><td><div class="table-actions"><button class="table-btn primary" type="button" data-review-ads-change="${row.id}" data-approve-ads-change="true">موافقة</button><button class="table-btn reject" type="button" data-review-ads-change="${row.id}" data-approve-ads-change="false">رفض</button></div></td></tr>`).join('')}</tbody></table>` : '<div class="empty-state">لا توجد طلبات تغيير حساب Google Ads معلّقة.</div>';
+      }
+    }
   }
 
   async function setWorkspaceStatus(workspaceId, status) {
@@ -542,7 +564,7 @@
     const domain = result.domain || '';
     $('siteSetupTitle').textContent = `تم تجهيز ${result.site_name || domain}`;
     $('siteSetupDomain').textContent = domain;
-    $('siteSetupCode').value = `<script async src="${NEXORA_TRACKER_BASE}/nexora-tracker.js" data-site-key="${result.site_key}"></script>`;
+    $('siteSetupCode').value = `<script async src="${NEXORA_TRACKER_BASE}/nexora-tracker.js?v=20261230-update02" data-site-key="${result.site_key}"></script>`;
     $('siteSetupDialog').showModal();
   }
 
@@ -591,6 +613,18 @@
     field.focus(); field.select();
     try { await navigator.clipboard.writeText(field.value); toast('تم النسخ.'); }
     catch { toast('حدد النص وانسخه يدويًا.'); }
+  }
+
+  async function reviewGoogleAdsAccountChange(requestId, approve) {
+    const note = window.prompt(approve ? 'ملاحظة الموافقة (اختياري):' : 'سبب رفض طلب تغيير الحساب (اختياري):', '') || '';
+    const { error } = await client.rpc('admin_review_google_ads_account_change', {
+      p_request_id: requestId,
+      p_approve: !!approve,
+      p_admin_note: note || null
+    });
+    if (error) throw error;
+    toast(approve ? 'تم اعتماد حساب Google Ads الجديد للموقع.' : 'تم رفض طلب تغيير الحساب.');
+    await loadAdminPanel();
   }
 
   async function approveRequest(requestId) {
@@ -670,7 +704,7 @@
         await loadWorkspaceData();
         document.querySelector('.workspace-switch')?.classList.remove('hidden');
         document.querySelector('.stats-grid')?.classList.remove('hidden');
-        ['subscriptionPanel', 'sitesPanel', 'integrationsPanel'].forEach((id) => $(id)?.classList.remove('hidden'));
+        ['sitesPanel', 'integrationsPanel'].forEach((id) => $(id)?.classList.remove('hidden'));
         const workspaceNotice = $('workspaceNotice');
         if (workspaceNotice && !state.activePlan) {
           workspaceNotice.className = 'notice warning';
@@ -786,6 +820,21 @@
     try { await requestPlan(button.dataset.planCode); } catch (error) { toast(friendlyError(error)); }
     finally { button.disabled = false; }
   });
+  bind('upgradePlanBtn', 'click', () => {
+    const phone = normalizeWhatsappPhone(state.supportWhatsapp || DEFAULT_SUPPORT_WHATSAPP);
+    const currentName = state.activePlan?.plan?.name || 'الباقة الحالية';
+    const message = `مرحبًا، أنا مشترك في NEXORA بباقة ${currentName} وأرغب في معرفة خيارات ترقية الاشتراك. اسم مساحة العمل: ${state.workspace?.workspace_name || ''}.`;
+    if (phone) window.open(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`, '_blank', 'noopener');
+    else toast('رقم دعم NEXORA غير مضبوط حاليًا. تواصل مع الإدارة لطلب الترقية.');
+  });
+  bind('adminGoogleAdsChangeRequests', 'click', async (event) => {
+    const button = event.target.closest('[data-review-ads-change]');
+    if (!button) return;
+    button.disabled = true;
+    try { await reviewGoogleAdsAccountChange(button.dataset.reviewAdsChange, button.dataset.approveAdsChange === 'true'); }
+    catch (error) { toast(friendlyError(error)); button.disabled = false; }
+  });
+
   bind('adminStats', 'click', async (event) => {
     if (!event.target.closest('#supportWhatsappBtn')) return;
     try { await saveSupportWhatsapp(); await loadAdminPanel(); } catch (error) { toast(friendlyError(error)); }
@@ -854,7 +903,7 @@
         if (!site || !state.activePlan || !site.is_active) { toast('لوحة التحليلات تحتاج اشتراكًا نشطًا وموقعًا فعالًا.'); return; }
         const destination = new URL('/visitor-dashboard.html', window.location.origin);
         destination.searchParams.set('site_id', site.id);
-        destination.searchParams.set('v', '20261230-repair-01');
+        destination.searchParams.set('v', '20261230-update02');
         destination.hash = 'overview';
         window.location.assign(destination.toString());
         return;
