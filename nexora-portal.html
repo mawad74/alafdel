@@ -8,7 +8,7 @@
   <link rel="icon" href="nexora-favicon.ico">
   <link rel="stylesheet" href="nexora-portal.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script defer src="nexora-portal.js"></script>
+  <script defer src="nexora-portal.js?v=20261230-repair-01"></script>
 </head>
 <body>
   <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
@@ -101,10 +101,44 @@
       <section id="adminPanel" class="panel admin-panel hidden">
         <div class="section-title"><div><span class="eyebrow">PLATFORM CONTROL</span><h2>إدارة NEXORA</h2><p>الطلبات والعملاء والاشتراكات من مكان واحد.</p></div><span class="admin-badge">SUPER ADMIN</span></div>
         <div class="admin-stats" id="adminStats"></div>
+        <div id="adminLoadNotice" class="notice warning hidden" role="status"></div>
         <div class="admin-section"><div class="admin-section-head"><h3>طلبات الاشتراك</h3><span id="pendingCount" class="count-pill">0 معلّق</span></div><div id="adminRequests" class="admin-table-wrap"><div class="empty-state">جارٍ تحميل الطلبات...</div></div></div>
         <div class="admin-section"><div class="admin-section-head"><h3>الاشتراكات وإدارة الحدود</h3><span class="tiny-label">SUBSCRIPTION CONTROL</span></div><div id="adminSubscriptions" class="admin-table-wrap"><div class="empty-state">جارٍ تحميل الاشتراكات...</div></div></div>
-        <div class="admin-section"><div class="admin-section-head"><h3>مساحات العمل</h3><span class="tiny-label">TENANTS</span></div><div id="adminWorkspaces" class="admin-table-wrap"><div class="empty-state">جارٍ تحميل العملاء...</div></div></div>
-        <div class="admin-section"><div class="admin-section-head"><h3>سجل تغييرات الاشتراكات</h3><span class="tiny-label">AUDIT LOG</span></div><div id="adminSubscriptionAudit" class="admin-table-wrap"><div class="empty-state">جارٍ تحميل سجل التعديلات...</div></div></div>
+        <div class="admin-section">
+          <div class="admin-section-head"><h3>مساحات العمل</h3><span class="tiny-label">TENANTS</span></div>
+          <div class="admin-filterbar" role="search" aria-label="فلاتر مساحات العمل">
+            <input id="workspaceAdminSearch" type="search" placeholder="ابحث باسم العميل أو الرابط أو المعرّف" aria-label="البحث في مساحات العمل">
+            <select id="workspaceAdminStatus" aria-label="تصفية حسب الحالة">
+              <option value="all">كل الحالات</option><option value="active">نشطة</option><option value="suspended">موقوفة</option><option value="closed">مؤرشفة</option>
+            </select>
+            <label>من <input id="workspaceAdminFrom" type="date" aria-label="تاريخ بداية الإنشاء"></label>
+            <label>إلى <input id="workspaceAdminTo" type="date" aria-label="تاريخ نهاية الإنشاء"></label>
+            <button id="clearWorkspaceAdminFilters" class="table-btn" type="button">مسح الفلاتر</button>
+            <span id="workspaceAdminCount" class="count-pill">0 مساحة</span>
+            <button id="archiveFilteredWorkspacesBtn" class="table-btn reject" type="button" disabled>أرشفة النتائج</button>
+            <button id="restoreFilteredWorkspacesBtn" class="table-btn" type="button" disabled>استعادة النتائج</button>
+          </div>
+          <p class="admin-filter-note">الأرشفة تغيّر حالة مساحة العمل إلى «مؤرشفة» ولا تحذف بياناتها. لا يمكن أرشفة مساحة لديها اشتراك نشط أو طلب اشتراك قيد المراجعة.</p>
+          <div id="adminWorkspaces" class="admin-table-wrap"><div class="empty-state">جارٍ تحميل العملاء...</div></div>
+        </div>
+        <div class="admin-section">
+          <div class="admin-section-head"><h3>سجل تغييرات الاشتراكات</h3><span class="tiny-label">AUDIT LOG</span></div>
+          <div class="admin-filterbar" role="search" aria-label="فلاتر سجل التعديلات">
+            <input id="auditAdminSearch" type="search" placeholder="ابحث باسم العميل أو نوع العملية أو المعرّف" aria-label="البحث في سجل التعديلات">
+            <select id="auditAdminAction" aria-label="تصفية حسب نوع العملية">
+              <option value="all">كل العمليات</option><option value="created">إنشاء</option><option value="updated">تعديل</option><option value="activated">تفعيل</option><option value="cancelled">إلغاء</option><option value="expired">إنهاء</option><option value="plan_changed">تغيير الباقة</option>
+            </select>
+            <label>من <input id="auditAdminFrom" type="date" aria-label="تاريخ بداية التعديل"></label>
+            <label>إلى <input id="auditAdminTo" type="date" aria-label="تاريخ نهاية التعديل"></label>
+            <label class="admin-include-archived"><input id="auditAdminIncludeArchived" type="checkbox"> إظهار المؤرشف</label>
+            <button id="clearAuditAdminFilters" class="table-btn" type="button">مسح الفلاتر</button>
+            <span id="auditAdminCount" class="count-pill">0 سجل</span>
+            <button id="archiveFilteredAuditBtn" class="table-btn reject" type="button" disabled>أرشفة النتائج</button>
+            <button id="archiveAllAuditBtn" class="table-btn reject" type="button">أرشفة كل السجلات النشطة</button>
+          </div>
+          <p class="admin-filter-note">«حذف من العرض» وأزرار الأرشفة تخفي السجل فقط؛ لا تحذف سجل التغيير من قاعدة البيانات، ويمكن استعادته لاحقًا.</p>
+          <div id="adminSubscriptionAudit" class="admin-table-wrap"><div class="empty-state">جارٍ تحميل سجل التعديلات...</div></div>
+        </div>
       </section>
       <footer class="app-footer"><span>© <span id="currentYear"></span> NEXORA</span><span>Built for better decisions.</span><a id="supportLink" class="footer-support hidden" href="#" target="_blank" rel="noopener noreferrer">تواصل مع دعم NEXORA عبر واتساب</a></footer>
     </section>

@@ -11,6 +11,16 @@
   });
 
   const $ = (id) => document.getElementById(id);
+  // A missing optional control must never stop the rest of the portal from wiring up.
+  function bind(id, eventName, handler) {
+    const element = $(id);
+    if (!element) {
+      console.error(`[NEXORA] Missing #${id}; skipped its ${eventName} handler.`);
+      return false;
+    }
+    element.addEventListener(eventName, handler);
+    return true;
+  }
   const state = { user: null, workspace: null, role: null, isPlatformAdmin: false, plans: [], adminPlans: [], activePlan: null, sites: [], requests: [], memberCount: 1, adminSubscriptions: [], selectedSubscription: null, adminWorkspaces: [], adminAuditRows: [] };
   state.supportWhatsapp = '';
 
@@ -19,6 +29,7 @@
   }
   function toast(message) {
     const el = $('toast');
+    if (!el) { console.warn('[NEXORA]', message); return; }
     el.textContent = message;
     el.classList.add('show');
     window.clearTimeout(toast.timer);
@@ -26,14 +37,23 @@
   }
   function setMessage(message, isError = false) {
     const el = $('authMessage');
+    if (!el) { if (message) console.warn('[NEXORA]', message); return; }
     el.textContent = message;
     el.classList.toggle('hidden', !message);
     el.classList.toggle('error', isError);
   }
   function setConnection(online, label) {
     const el = $('connectionStatus');
+    if (!el) return;
     el.classList.toggle('online', !!online);
     el.innerHTML = `<i></i>${escapeHtml(label)}`;
+  }
+  function showNotice(id, message) {
+    const element = $(id);
+    if (!element) { console.warn(`[NEXORA] Missing notice container #${id}:`, message); return; }
+    element.textContent = message;
+    element.className = 'notice warning';
+    element.classList.remove('hidden');
   }
   function showAuth(tab = 'login') {
     $('authView').classList.remove('hidden');
@@ -294,12 +314,17 @@
         && (status === 'all' || w.status === status)
         && (!from && !to || inAdminDateRange(w.created_at, from, to));
     });
-    $('workspaceAdminCount').textContent = `${rows.length} / ${state.adminWorkspaces.length} مساحة`;
+    const countElement = $('workspaceAdminCount');
+    if (countElement) countElement.textContent = `${rows.length} / ${state.adminWorkspaces.length} مساحة`;
     const closableIds = rows.filter((row) => row.status !== 'closed').map((row) => row.id);
     const restorableIds = rows.filter((row) => row.status === 'closed').map((row) => row.id);
-    $('archiveFilteredWorkspacesBtn').disabled = closableIds.length === 0;
-    $('restoreFilteredWorkspacesBtn').disabled = restorableIds.length === 0;
-    $('adminWorkspaces').innerHTML = rows.length ? `<table class="data-table"><thead><tr><th>اسم مساحة العمل</th><th>الرابط المختصر</th><th>الحالة</th><th>تاريخ الإنشاء</th><th>الإدارة</th></tr></thead><tbody>${rows.map((w) => {
+    const archiveButton = $('archiveFilteredWorkspacesBtn');
+    const restoreButton = $('restoreFilteredWorkspacesBtn');
+    if (archiveButton) archiveButton.disabled = closableIds.length === 0;
+    if (restoreButton) restoreButton.disabled = restorableIds.length === 0;
+    const workspacesContainer = $('adminWorkspaces');
+    if (!workspacesContainer) return;
+    workspacesContainer.innerHTML = rows.length ? `<table class="data-table"><thead><tr><th>اسم مساحة العمل</th><th>الرابط المختصر</th><th>الحالة</th><th>تاريخ الإنشاء</th><th>الإدارة</th></tr></thead><tbody>${rows.map((w) => {
       const isClosed = w.status === 'closed';
       const action = isClosed
         ? `<button class="table-btn" type="button" data-workspace-status="active" data-workspace-id="${w.id}">استعادة</button>`
@@ -322,11 +347,17 @@
         && (includeArchived || !row.archived_at)
         && (!from && !to || inAdminDateRange(row.created_at, from, to));
     });
-    $('auditAdminCount').textContent = `${rows.length} سجل`;
+    const countElement = $('auditAdminCount');
+    if (countElement) countElement.textContent = `${rows.length} سجل`;
     const activeVisibleIds = rows.filter((row) => !row.archived_at).map((row) => row.id);
-    $('archiveFilteredAuditBtn').disabled = activeVisibleIds.length === 0;
-    $('archiveFilteredAuditBtn').textContent = activeVisibleIds.length ? `أرشفة النتائج (${activeVisibleIds.length})` : 'أرشفة النتائج';
-    $('adminSubscriptionAudit').innerHTML = rows.length ? `<table class="data-table"><thead><tr><th>العميل</th><th>نوع العملية</th><th>الوقت</th><th>تفاصيل التعديل</th><th>الحالة</th><th>الإجراء</th></tr></thead><tbody>${rows.map((row) => {
+    const archiveButton = $('archiveFilteredAuditBtn');
+    if (archiveButton) {
+      archiveButton.disabled = activeVisibleIds.length === 0;
+      archiveButton.textContent = activeVisibleIds.length ? `أرشفة النتائج (${activeVisibleIds.length})` : 'أرشفة النتائج';
+    }
+    const auditContainer = $('adminSubscriptionAudit');
+    if (!auditContainer) return;
+    auditContainer.innerHTML = rows.length ? `<table class="data-table"><thead><tr><th>العميل</th><th>نوع العملية</th><th>الوقت</th><th>تفاصيل التعديل</th><th>الحالة</th><th>الإجراء</th></tr></thead><tbody>${rows.map((row) => {
       const actionLabel = ({created:'إنشاء',updated:'تعديل',activated:'تفعيل',cancelled:'إلغاء',expired:'إنهاء',plan_changed:'تغيير الباقة'})[row.action] || row.action;
       const oldPlan = row.old_values?.plan_id || '';
       const newPlan = row.new_values?.plan_id || '';
@@ -589,20 +620,74 @@
   }
 
   async function enterApp(user) {
-    state.user = user;
-    $('welcomeName').textContent = user.user_metadata?.full_name || user.email?.split('@')[0] || 'بك';
-    showApp();
-    try {
-      await loadWorkspace();
-      await loadPlans();
-      await loadPlatformSettings();
-      await loadWorkspaceData();
-      const { data: adminValue, error: adminError } = await client.rpc('is_platform_admin');
-      if (adminError) throw adminError;
-      state.isPlatformAdmin = adminValue === true;
-      if (state.isPlatformAdmin) await loadAdminPanel();
-      else $('adminPanel').classList.add('hidden');
-      setConnection(true, 'متصل بحسابك');
+    if (state.entryPromise && state.entryUserId === user.id) return state.entryPromise;
+    state.entryUserId = user.id;
+    state.entryPromise = (async () => {
+      state.user = user;
+      const welcomeName = $('welcomeName');
+      if (welcomeName) welcomeName.textContent = user.user_metadata?.full_name || user.email?.split('@')[0] || 'بك';
+      showApp();
+      let hasWarning = false;
+
+      // Resolve the platform role first so a missing customer workspace cannot hide Super Admin.
+      try {
+        const { data: adminValue, error: adminError } = await client.rpc('is_platform_admin');
+        if (adminError) throw adminError;
+        state.isPlatformAdmin = adminValue === true;
+      } catch (error) {
+        state.isPlatformAdmin = false;
+        hasWarning = true;
+        console.error('[NEXORA] Could not resolve platform-admin role:', error);
+      }
+
+      if (state.isPlatformAdmin) {
+        const adminNotice = $('adminLoadNotice');
+        if (adminNotice) adminNotice.classList.add('hidden');
+        try {
+          await loadAdminPanel();
+        } catch (error) {
+          hasWarning = true;
+          console.error('[NEXORA] Super Admin data could not be loaded:', error);
+          showNotice('adminLoadNotice', `تعذر تحميل بيانات لوحة الإدارة: ${friendlyError(error)}. لم يتم تسجيل خروجك؛ راجع الاتصال وصلاحيات Supabase.`);
+        }
+      } else {
+        $('adminPanel')?.classList.add('hidden');
+      }
+
+      // Customer workspace data is loaded separately. Errors here no longer stop admin listeners or admin data.
+      try {
+        await loadWorkspace();
+        const [plansResult, settingsResult] = await Promise.allSettled([loadPlans(), loadPlatformSettings()]);
+        if (plansResult.status === 'rejected') {
+          hasWarning = true;
+          console.error('[NEXORA] Plans could not be loaded:', plansResult.reason);
+        }
+        if (settingsResult.status === 'rejected') {
+          hasWarning = true;
+          state.supportWhatsapp = DEFAULT_SUPPORT_WHATSAPP;
+          console.warn('[NEXORA] Platform support settings could not be loaded; using the configured fallback.', settingsResult.reason);
+        }
+        await loadWorkspaceData();
+        document.querySelector('.workspace-switch')?.classList.remove('hidden');
+        document.querySelector('.stats-grid')?.classList.remove('hidden');
+        ['subscriptionPanel', 'sitesPanel', 'integrationsPanel'].forEach((id) => $(id)?.classList.remove('hidden'));
+        const workspaceNotice = $('workspaceNotice');
+        if (workspaceNotice && !state.activePlan) {
+          workspaceNotice.className = 'notice warning';
+          workspaceNotice.classList.remove('hidden');
+        } else if (workspaceNotice) workspaceNotice.classList.add('hidden');
+      } catch (error) {
+        hasWarning = true;
+        console.error('[NEXORA] Customer workspace data could not be loaded:', error);
+        showNotice('workspaceNotice', `تم تسجيل الدخول، لكن تعذر تحميل بيانات مساحة العمل: ${friendlyError(error)}. لوحة الإدارة تظل مستقلة عن هذا الجزء.`);
+        if (!state.workspace) {
+          document.querySelector('.workspace-switch')?.classList.add('hidden');
+          document.querySelector('.stats-grid')?.classList.add('hidden');
+          ['subscriptionPanel', 'sitesPanel', 'integrationsPanel'].forEach((id) => $(id)?.classList.add('hidden'));
+        }
+      }
+
+      setConnection(true, hasWarning ? 'متصل — يوجد تنبيه في بعض البيانات' : 'متصل بحسابك');
       const accessHint = new URLSearchParams(window.location.search).get('access');
       const accessMessages = {
         denied: 'لا تملك صلاحية فتح هذا الموقع، أو أن اشتراكه غير نشط.',
@@ -615,16 +700,18 @@
         clean.searchParams.delete('access');
         history.replaceState({}, document.title, clean.pathname + clean.search + clean.hash);
       }
-    } catch (error) {
-      console.error(error);
-      $('workspaceNotice').classList.remove('hidden');
-      $('workspaceNotice').className = 'notice warning';
-      $('workspaceNotice').textContent = friendlyError(error) + ' لو الحساب جديد، تأكد أن Migration NEXORA تم تنفيذها في Supabase.';
-      toast(friendlyError(error));
+    })();
+    try {
+      await state.entryPromise;
+    } finally {
+      if (state.entryUserId === user.id) {
+        state.entryPromise = null;
+        state.entryUserId = null;
+      }
     }
   }
 
-  $('loginForm').addEventListener('submit', async (event) => {
+  bind('loginForm', 'submit', async (event) => {
     event.preventDefault(); setMessage('');
     const button = $('loginForm').querySelector('button[type="submit"]'); button.disabled = true;
     try {
@@ -635,7 +722,7 @@
     finally { button.disabled = false; }
   });
 
-  $('signupForm').addEventListener('submit', async (event) => {
+  bind('signupForm', 'submit', async (event) => {
     event.preventDefault(); setMessage('');
     const button = $('signupForm').querySelector('button[type="submit"]'); button.disabled = true;
     try {
@@ -670,7 +757,7 @@
     finally { button.disabled = false; }
   });
 
-  $('recoveryForm').addEventListener('submit', async (event) => {
+  bind('recoveryForm', 'submit', async (event) => {
     event.preventDefault();
     const button = $('recoveryForm').querySelector('button[type="submit"]'); button.disabled = true;
     try {
@@ -684,7 +771,7 @@
     finally { button.disabled = false; }
   });
 
-  $('resetPasswordBtn').addEventListener('click', async () => {
+  bind('resetPasswordBtn', 'click', async () => {
     const email = $('loginEmail').value.trim();
     if (!email) { toast('اكتب بريدك الإلكتروني أولًا.'); return; }
     const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}${window.location.pathname}` });
@@ -692,28 +779,28 @@
   });
 
   document.querySelectorAll('[data-auth-tab]').forEach((button) => button.addEventListener('click', () => switchAuthTab(button.dataset.authTab)));
-  $('signOutBtn').addEventListener('click', async () => { await client.auth.signOut(); state.user = null; showAuth('login'); setConnection(true, 'تم تسجيل الخروج'); });
-  $('planGrid').addEventListener('click', async (event) => {
+  bind('signOutBtn', 'click', async () => { await client.auth.signOut(); state.user = null; showAuth('login'); setConnection(true, 'تم تسجيل الخروج'); });
+  bind('planGrid', 'click', async (event) => {
     const button = event.target.closest('[data-plan-code]'); if (!button) return;
     button.disabled = true;
     try { await requestPlan(button.dataset.planCode); } catch (error) { toast(friendlyError(error)); }
     finally { button.disabled = false; }
   });
-  $('adminStats').addEventListener('click', async (event) => {
+  bind('adminStats', 'click', async (event) => {
     if (!event.target.closest('#supportWhatsappBtn')) return;
     try { await saveSupportWhatsapp(); await loadAdminPanel(); } catch (error) { toast(friendlyError(error)); }
   });
-  $('adminSubscriptions').addEventListener('click', (event) => {
+  bind('adminSubscriptions', 'click', (event) => {
     const edit = event.target.closest('[data-edit-subscription]');
     if (edit) openSubscriptionEditor(edit.dataset.editSubscription);
   });
-  $('adminWorkspaces').addEventListener('click', async (event) => {
+  bind('adminWorkspaces', 'click', async (event) => {
     const button = event.target.closest('[data-workspace-status]');
     if (!button) return;
     try { await setWorkspaceStatus(button.dataset.workspaceId, button.dataset.workspaceStatus); }
     catch (error) { toast(friendlyError(error)); }
   });
-  $('adminSubscriptionAudit').addEventListener('click', async (event) => {
+  bind('adminSubscriptionAudit', 'click', async (event) => {
     const archive = event.target.closest('[data-archive-audit]');
     const restore = event.target.closest('[data-restore-audit]');
     try {
@@ -721,17 +808,17 @@
       if (restore) await restoreAuditRow(restore.dataset.restoreAudit);
     } catch (error) { toast(friendlyError(error)); }
   });
-  ['workspaceAdminSearch','workspaceAdminStatus','workspaceAdminFrom','workspaceAdminTo'].forEach((id) => $(id).addEventListener(id === 'workspaceAdminSearch' ? 'input' : 'change', renderAdminWorkspaces));
-  $('clearWorkspaceAdminFilters').addEventListener('click', () => {
+  ['workspaceAdminSearch','workspaceAdminStatus','workspaceAdminFrom','workspaceAdminTo'].forEach((id) => bind(id, id === 'workspaceAdminSearch' ? 'input' : 'change', renderAdminWorkspaces));
+  bind('clearWorkspaceAdminFilters', 'click', () => {
     $('workspaceAdminSearch').value = ''; $('workspaceAdminStatus').value = 'all'; $('workspaceAdminFrom').value = ''; $('workspaceAdminTo').value = ''; renderAdminWorkspaces();
   });
-  $('archiveFilteredWorkspacesBtn').addEventListener('click', async () => { try { await setFilteredWorkspacesStatus('closed'); } catch (error) { toast(friendlyError(error)); } });
-  $('restoreFilteredWorkspacesBtn').addEventListener('click', async () => { try { await setFilteredWorkspacesStatus('active'); } catch (error) { toast(friendlyError(error)); } });
-  ['auditAdminSearch','auditAdminAction','auditAdminFrom','auditAdminTo','auditAdminIncludeArchived'].forEach((id) => $(id).addEventListener(id === 'auditAdminSearch' ? 'input' : 'change', renderAdminAudit));
-  $('clearAuditAdminFilters').addEventListener('click', () => {
+  bind('archiveFilteredWorkspacesBtn', 'click', async () => { try { await setFilteredWorkspacesStatus('closed'); } catch (error) { toast(friendlyError(error)); } });
+  bind('restoreFilteredWorkspacesBtn', 'click', async () => { try { await setFilteredWorkspacesStatus('active'); } catch (error) { toast(friendlyError(error)); } });
+  ['auditAdminSearch','auditAdminAction','auditAdminFrom','auditAdminTo','auditAdminIncludeArchived'].forEach((id) => bind(id, id === 'auditAdminSearch' ? 'input' : 'change', renderAdminAudit));
+  bind('clearAuditAdminFilters', 'click', () => {
     $('auditAdminSearch').value = ''; $('auditAdminAction').value = 'all'; $('auditAdminFrom').value = ''; $('auditAdminTo').value = ''; $('auditAdminIncludeArchived').checked = false; renderAdminAudit();
   });
-  $('archiveFilteredAuditBtn').addEventListener('click', async () => {
+  bind('archiveFilteredAuditBtn', 'click', async () => {
     const query = ($('auditAdminSearch').value || '').trim().toLowerCase();
     const action = $('auditAdminAction').value || 'all';
     const from = $('auditAdminFrom').value || '';
@@ -744,19 +831,19 @@
     }).map((row) => row.id);
     try { await archiveAuditRows(ids); } catch (error) { toast(friendlyError(error)); }
   });
-  $('archiveAllAuditBtn').addEventListener('click', async () => {
+  bind('archiveAllAuditBtn', 'click', async () => {
     try { await archiveAllAuditRows(); } catch (error) { toast(friendlyError(error)); }
   });
-  $('subscriptionEditForm').addEventListener('submit', saveSubscriptionEdit);
-  $('closeSubscriptionEditBtn').addEventListener('click', () => $('subscriptionEditDialog').close());
-  $('closeSubscriptionEditBtn2').addEventListener('click', () => $('subscriptionEditDialog').close());
-  $('siteCreateForm').addEventListener('submit', createSite);
-  $('closeSiteCreateBtn').addEventListener('click', () => $('siteCreateDialog').close());
-  $('closeSiteCreateBtn2').addEventListener('click', () => $('siteCreateDialog').close());
-  $('closeSiteSetupBtn').addEventListener('click', () => $('siteSetupDialog').close());
-  $('closeSiteSetupBtn2').addEventListener('click', () => $('siteSetupDialog').close());
-  $('copySiteSetupCodeBtn').addEventListener('click', () => copyFrom('siteSetupCode'));
-  $('sitesList').addEventListener('click', async (event) => {
+  bind('subscriptionEditForm', 'submit', saveSubscriptionEdit);
+  bind('closeSubscriptionEditBtn', 'click', () => $('subscriptionEditDialog').close());
+  bind('closeSubscriptionEditBtn2', 'click', () => $('subscriptionEditDialog').close());
+  bind('siteCreateForm', 'submit', createSite);
+  bind('closeSiteCreateBtn', 'click', () => $('siteCreateDialog').close());
+  bind('closeSiteCreateBtn2', 'click', () => $('siteCreateDialog').close());
+  bind('closeSiteSetupBtn', 'click', () => $('siteSetupDialog').close());
+  bind('closeSiteSetupBtn2', 'click', () => $('siteSetupDialog').close());
+  bind('copySiteSetupCodeBtn', 'click', () => copyFrom('siteSetupCode'));
+  bind('sitesList', 'click', async (event) => {
     const openDashboard = event.target.closest('[data-open-site-dashboard]');
     const rename = event.target.closest('[data-rename-site]');
     const rotate = event.target.closest('[data-rotate-site-key]');
@@ -767,7 +854,7 @@
         if (!site || !state.activePlan || !site.is_active) { toast('لوحة التحليلات تحتاج اشتراكًا نشطًا وموقعًا فعالًا.'); return; }
         const destination = new URL('/visitor-dashboard.html', window.location.origin);
         destination.searchParams.set('site_id', site.id);
-        destination.searchParams.set('v', '20261230-06');
+        destination.searchParams.set('v', '20261230-repair-01');
         destination.hash = 'overview';
         window.location.assign(destination.toString());
         return;
@@ -777,13 +864,13 @@
       if (verify) await verifySite(verify.dataset.verifySite);
     } catch (error) { toast(friendlyError(error)); }
   });
-  $('addSiteBtn').addEventListener('click', () => {
+  bind('addSiteBtn', 'click', () => {
     if (!state.activePlan) { toast('فعّل اشتراكك أولًا لإضافة موقع.'); return; }
     if (!['owner','admin'].includes(state.role)) { toast('إضافة المواقع متاحة لمالك المساحة والمدير فقط.'); return; }
     $('siteCreateForm').reset();
     $('siteCreateDialog').showModal();
   });
-  $('adminRequests').addEventListener('click', async (event) => {
+  bind('adminRequests', 'click', async (event) => {
     const approve = event.target.closest('[data-approve]');
     const reject = event.target.closest('[data-reject]');
     try {
@@ -792,7 +879,8 @@
     } catch (error) { toast(friendlyError(error)); }
   });
 
-  $('currentYear').textContent = new Date().getFullYear();
+  const yearElement = $('currentYear');
+  if (yearElement) yearElement.textContent = new Date().getFullYear();
   setConnection(false, 'جارٍ الاتصال');
   if (window.location.hash.includes('type=recovery')) showRecovery();
   client.auth.getSession().then(({ data, error }) => {
