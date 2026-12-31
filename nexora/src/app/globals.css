@@ -1,0 +1,7 @@
+@import "tailwindcss";
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #07111f; color: #edf4f7; font-family: Tahoma, Arial, sans-serif; }
+button,input { font: inherit; }
+.field { display:block; width:100%; margin-top:.5rem; border:1px solid rgba(255,255,255,.1); border-radius:.75rem; background:#07111f; padding:.75rem 1rem; color:#edf4f7; outline:none; }
+.field:focus { border-color:#34d399; }

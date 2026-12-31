@@ -1,0 +1,20 @@
+import { redirect } from 'next/navigation';
+import { getCurrentUser } from '@/lib/session';
+import { prisma } from '@/lib/prisma';
+import { createWebsiteAction, logoutAction } from '@/lib/actions';
+
+export default async function Dashboard() {
+  const user = await getCurrentUser();
+  if (!user) redirect('/login');
+  if (user.role !== 'CLIENT') redirect('/admin');
+  if (user.status !== 'ACTIVE' || user.tenant?.status !== 'ACTIVE') redirect('/login?error=invalid');
+  const sites = user.tenantId ? await prisma.website.findMany({ where: { tenantId: user.tenantId }, orderBy: { createdAt: 'desc' } }) : [];
+  const limit = user.tenant?.siteLimit ?? 0;
+  return <main className="min-h-screen bg-[#07111f] p-6 md:p-10"><div className="mx-auto max-w-6xl">
+    <header className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-6"><div><p className="text-sm text-emerald-300">NEXORA / مساحة العميل</p><h1 className="mt-2 text-3xl font-black">أهلاً {user.name}</h1><p className="mt-2 text-sm text-slate-400">مساحة العمل الخاصة بمؤسستك — بياناتك منفصلة عن بقية العملاء.</p></div><form action={logoutAction}><button className="rounded-xl border border-white/10 px-4 py-2 text-sm">تسجيل الخروج</button></form></header>
+    <section className="mt-8 grid gap-4 sm:grid-cols-3"><Metric label="المواقع المستخدمة" value={`${sites.length} / ${limit}`}/><Metric label="حالة الحساب" value="نشط"/><Metric label="الربط الإعلاني" value="لم يتم الربط بعد"/></section>
+    <section className="mt-8 grid gap-6 lg:grid-cols-[.75fr_1.25fr]"><div className="h-fit rounded-2xl border border-white/10 bg-[#0d1b2d] p-6"><h2 className="text-xl font-bold">إضافة موقع إلكتروني</h2><p className="mt-2 text-sm leading-6 text-slate-400">أضف اسم الموقع والدومين. سيُنشأ معرّف تتبع فريد للموقع.</p><form action={createWebsiteAction} className="mt-5 space-y-4"><label className="block text-sm text-slate-300">اسم الموقع<input className="field" name="name" placeholder="متجر الشركة" minLength={2} required/></label><label className="block text-sm text-slate-300">الدومين<input className="field" name="domain" placeholder="example.com" required/></label><button disabled={sites.length>=limit} className="w-full rounded-xl bg-emerald-400 px-4 py-3 font-bold text-[#07111f] disabled:cursor-not-allowed disabled:opacity-40">{sites.length>=limit?'وصلت للحد المسموح':'إضافة الموقع'}</button></form><p className="mt-3 text-xs text-slate-500">يمكنك إضافة {Math.max(0,limit-sites.length)} موقع إضافي حسب باقتك الحالية.</p></div>
+    <div className="rounded-2xl border border-white/10 bg-[#0d1b2d] p-6"><h2 className="text-xl font-bold">مواقعك الإلكترونية</h2>{sites.length===0?<p className="mt-5 rounded-xl border border-dashed border-white/15 p-8 text-center text-sm text-slate-400">لم تتم إضافة مواقع بعد. أضف أول موقع من النموذج.</p>:<div className="mt-5 space-y-4">{sites.map(site=><article key={site.id} className="rounded-xl border border-white/10 bg-[#091625] p-4"><div className="flex flex-wrap items-center justify-between gap-2"><div><b>{site.name}</b><p className="mt-1 text-sm text-slate-400">{site.domain}</p></div><span className="rounded-full bg-amber-400/10 px-3 py-1 text-xs text-amber-300">{site.status==='ACTIVE'?'نشط':site.status==='PAUSED'?'متوقف':'بانتظار الربط'}</span></div><div className="mt-4"><p className="text-xs text-slate-400">معرّف الموقع</p><code className="mt-1 block break-all rounded-lg bg-black/20 p-3 text-xs text-emerald-300">{site.siteKey}</code></div><p className="mt-3 text-xs leading-5 text-slate-500">تم إنشاء المعرّف. استقبال الزيارات وكود التتبع لم يُفعّلا في هذه النسخة بعد.</p></article>)}</div>}</div></section>
+    <p className="mt-8 text-center text-xs text-slate-600">NEXORA © 2026 · لوحة العميل</p></div></main>;
+}
+function Metric({label,value}:{label:string,value:string}) { return <div className="rounded-2xl border border-white/10 bg-[#0d1b2d] p-5"><p className="text-sm text-slate-400">{label}</p><p className="mt-3 text-xl font-black text-emerald-300">{value}</p></div> }

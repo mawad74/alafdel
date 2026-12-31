@@ -16,7 +16,7 @@
     document.documentElement.dataset.theme = selected;
     document.documentElement.style.colorScheme = selected;
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', selected === 'light' ? '#edf1f4' : '#111a25');
+    if (meta) meta.setAttribute('content', selected === 'light' ? '#e2e7ed' : '#111a25');
     document.querySelectorAll('[data-theme-logo-light][data-theme-logo-dark]').forEach((image) => {
       const nextSource = selected === 'light' ? image.dataset.themeLogoLight : image.dataset.themeLogoDark;
       if (nextSource && image.getAttribute('src') !== nextSource) image.setAttribute('src', nextSource);
