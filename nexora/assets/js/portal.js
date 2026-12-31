@@ -223,89 +223,89 @@
 
   function renderUpgradePlans() {
     const grid = $('upgradePlanGrid');
-    const selected = $('upgradeSelectedPlanCode');
-    if (!grid || !selected) return;
+    if (!grid) return;
     const currentPlanId = state.activePlan?.plan_id || state.activePlan?.plan?.id;
     const available = state.plans.filter((plan) => plan.id !== currentPlanId);
     if (!available.length) {
       grid.innerHTML = '<div class="empty-state">لا توجد باقات أخرى متاحة حاليًا. تواصل مع إدارة NEXORA.</div>';
-      selected.value = '';
-      state.selectedUpgradePlanCode = '';
-      $('submitUpgradePlanBtn').disabled = true;
       return;
     }
-    grid.innerHTML = available.map((plan) => `
-      <article class="upgrade-plan-card ${state.selectedUpgradePlanCode === plan.code ? 'selected' : ''}">
-        <div class="upgrade-plan-card-head"><span class="mini-label">${escapeHtml(plan.code.toUpperCase())}</span><span class="upgrade-plan-price">${escapeHtml(formatPlanPrice(plan))}</span></div>
-        <h3>${escapeHtml(plan.name)}</h3>
-        <p>${escapeHtml(plan.description || 'باقة NEXORA لخدمات التحليل والنمو.')}</p>
-        <div class="upgrade-plan-features"><span>${Number(plan.max_sites || 0)} مواقع</span><span>${Number(plan.max_members || 0)} أعضاء</span><span>${plan.google_ads_enabled ? 'Google Ads' : 'بدون Google Ads'}</span><span>${plan.replay_enabled ? 'Session Replay' : 'بدون Replay'}</span><span>${plan.ai_enabled ? 'AI Insights' : 'بدون AI Insights'}</span></div>
-        <button class="btn ${state.selectedUpgradePlanCode === plan.code ? 'btn-primary' : 'btn-secondary'}" type="button" data-select-upgrade-plan="${escapeHtml(plan.code)}">${state.selectedUpgradePlanCode === plan.code ? 'تم اختيار الباقة' : 'اختيار هذه الباقة'}</button>
-      </article>`).join('');
-    selected.value = state.selectedUpgradePlanCode;
-    $('submitUpgradePlanBtn').disabled = !state.selectedUpgradePlanCode;
+    const pending = state.requests.find((request) => request.status === 'pending');
+    const pendingUpgrade = pending?.request_type === 'upgrade';
+    grid.innerHTML = available.map((plan, index) => {
+      const tone = ['blue','violet','teal','amber'][index % 4];
+      const featureRows = [
+        `<span>${Number(plan.max_sites || 0)} مواقع</span>`,
+        `<span>${Number(plan.max_members || 0)} أعضاء</span>`,
+        `<span>${Number(plan.max_monthly_events || 0).toLocaleString('en-US')} حدث شهري</span>`,
+        `<span>${plan.google_ads_enabled ? 'Google Ads مفعّل' : 'Google Ads غير متاح'}</span>`,
+        `<span>${plan.replay_enabled ? 'إعادة مشاهدة الجلسات' : 'بدون إعادة مشاهدة'}</span>`,
+        `<span>${plan.ai_enabled ? 'ذكاء وتحليلات AI' : 'بدون مزايا AI'}</span>`
+      ].join('');
+      return `
+        <article class="upgrade-offer-card tone-${tone}">
+          <div class="upgrade-offer-top"><span class="upgrade-offer-code">${escapeHtml(plan.code.toUpperCase())}</span><span class="upgrade-offer-price">${escapeHtml(formatPlanPrice(plan))}</span></div>
+          <h3>${escapeHtml(plan.name)}</h3>
+          <p class="upgrade-offer-description">${escapeHtml(plan.description || 'باقة NEXORA لخدمات التحليل والنمو.')}</p>
+          <div class="upgrade-offer-features">${featureRows}</div>
+          <button class="btn upgrade-offer-action" type="button" data-request-upgrade="${escapeHtml(plan.code)}" ${pending ? 'disabled' : ''}>
+            ${pendingUpgrade ? 'طلب ترقية قيد المراجعة' : pending ? 'يوجد طلب قيد المراجعة' : 'اختيار الباقة وفتح واتساب'}
+            <span aria-hidden="true">↗</span>
+          </button>
+        </article>`;
+    }).join('');
   }
 
-  function openUpgradePlanDialog() {
+  function openUpgradePlans() {
     if (!state.activePlan || !state.workspace) { toast('لا يوجد اشتراك نشط يمكن ترقيته.'); return; }
-    if (!['owner','admin'].includes(state.role)) { toast('طلب ترقية الباقة متاح لمالك مساحة العمل والمدير فقط.'); return; }
+    if (!['owner','admin'].includes(state.role)) { toast('تغيير الباقة متاح لمالك مساحة العمل والمدير فقط.'); return; }
     const pending = state.requests.find((request) => request.status === 'pending');
     if (pending) { toast(`لديك ${pending.request_type === 'upgrade' ? 'طلب ترقية' : 'طلب اشتراك'} قيد المراجعة بالفعل.`); return; }
-    state.selectedUpgradePlanCode = '';
-    $('upgradeSelectedPlanCode').value = '';
-    $('upgradeContactPhone').value = '';
-    $('upgradeCustomerNote').value = '';
-    $('upgradeCurrentPlan').textContent = `باقتك الحالية: ${state.activePlan.plan?.name || '—'} · اختر باقة مختلفة لطلب الترقية.`;
-    $('upgradeRequestNotice').classList.add('hidden');
-    renderUpgradePlans();
-    $('upgradePlanDialog').showModal();
+    const panel = $('upgradePlansPanel');
+    const button = $('upgradePlanBtn');
+    const willOpen = panel.classList.contains('hidden');
+    panel.classList.toggle('hidden', !willOpen);
+    button?.setAttribute('aria-expanded', String(willOpen));
+    if (willOpen) {
+      $('upgradeCurrentPlan').textContent = `باقتك الحالية: ${state.activePlan.plan?.name || '—'} · اختر الباقة الجديدة، وسيتم تسجيل الطلب لدى الإدارة ثم فتح واتساب برسالة جاهزة.`;
+      renderUpgradePlans();
+      window.requestAnimationFrame(() => panel.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    }
   }
 
-  async function submitUpgradeRequest(event) {
-    event.preventDefault();
-    const code = $('upgradeSelectedPlanCode').value || state.selectedUpgradePlanCode;
+  async function submitUpgradeRequest(planCode, button) {
+    const code = String(planCode || '').trim();
     const plan = state.plans.find((item) => item.code === code);
-    if (!plan) { toast('اختار الباقة المطلوبة أولًا.'); return; }
+    if (!plan) { toast('الباقة المختارة غير متاحة حاليًا.'); return; }
     if (!state.activePlan || !state.workspace) { toast('تعذر تحديد اشتراك مساحة العمل الحالي.'); return; }
-    const phoneRaw = $('upgradeContactPhone').value.trim();
-    const contactPhone = normalizeWhatsappPhone(phoneRaw);
-    if (phoneRaw && (contactPhone.length < 8 || contactPhone.length > 15)) {
-      toast('رقم التواصل غير صحيح. اكتبه بالصيغة الدولية مع كود الدولة.');
-      return;
-    }
-    const note = $('upgradeCustomerNote').value.trim();
+    if (!['owner','admin'].includes(state.role)) { toast('تغيير الباقة متاح لمالك مساحة العمل والمدير فقط.'); return; }
+    if (state.requests.some((request) => request.status === 'pending')) { toast('لديك طلب اشتراك أو ترقية قيد المراجعة بالفعل.'); renderUpgradePlans(); return; }
+
     const supportPhone = normalizeWhatsappPhone(state.supportWhatsapp || DEFAULT_SUPPORT_WHATSAPP);
-    // Open a tab during the user gesture; set its URL only after the request has been safely saved.
-    const whatsappWindow = supportPhone ? window.open('about:blank', '_blank') : null;
-    const submitButton = $('submitUpgradePlanBtn');
-    submitButton.disabled = true;
-    submitButton.textContent = 'جارٍ إرسال الطلب...';
+    if (!supportPhone) { toast('رقم واتساب دعم NEXORA غير مضبوط. تواصل مع الإدارة.'); return; }
+    const oldText = button?.innerHTML || '';
+    if (button) { button.disabled = true; button.innerHTML = '<span class="upgrade-button-spinner" aria-hidden="true"></span> جارٍ تسجيل الطلب...'; }
+    document.querySelectorAll('[data-request-upgrade]').forEach((node) => { node.disabled = true; });
+
     try {
       const { data: requestId, error } = await client.rpc('request_workspace_plan_upgrade', {
         p_workspace_id: state.workspace.workspace_id,
         p_plan_code: code,
-        p_contact_phone: contactPhone || null,
-        p_customer_note: note || null
+        p_contact_phone: null,
+        p_customer_note: null
       });
       if (error) throw error;
+
       const currentName = state.activePlan.plan?.name || 'الباقة الحالية';
-      const message = `مرحبًا NEXORA، أطلب ترقية اشتراكي.\nالباقة الحالية: ${currentName}\nالباقة المطلوبة: ${plan.name}\nمساحة العمل: ${state.workspace.workspace_name}\nرقم الطلب: ${requestId}\nرقم التواصل: ${contactPhone || 'سأرسله لاحقًا'}${note ? `\nملاحظات: ${note}` : ''}`;
-      loadWorkspaceData().catch((refreshError) => console.warn('NEXORA upgrade request saved; workspace refresh skipped:', refreshError));
-      if (state.isPlatformAdmin) loadAdminPanel().catch((err) => console.warn('Admin refresh after upgrade request failed:', err));
-      $('upgradePlanDialog').close();
-      toast('تم تسجيل طلب الترقية في NEXORA وإظهاره للإدارة.');
-      const whatsappUrl = supportPhone ? `https://wa.me/${supportPhone}?text=${encodeURIComponent(message)}` : '';
-      if (whatsappWindow && whatsappUrl) whatsappWindow.location.href = whatsappUrl;
-      else if (whatsappUrl) {
-        try { await navigator.clipboard.writeText(message); } catch (_) { /* Optional clipboard fallback. */ }
-        toast('تم حفظ طلب الترقية. تعذر فتح واتساب تلقائيًا؛ تم تجهيز نص الرسالة للنسخ.');
-      } else toast('تم حفظ طلب الترقية، لكن رقم واتساب الدعم غير مضبوط.');
+      const message = `مرحبًا NEXORA، أريد تغيير باقة اشتراكي.\nالباقة الحالية: ${currentName}\nالباقة المطلوبة: ${plan.name}\nمساحة العمل: ${state.workspace.workspace_name}\nالبريد الإلكتروني: ${state.user?.email || '—'}\nرقم الطلب: ${requestId}`;
+      toast('تم تسجيل طلبك لدى إدارة NEXORA. جارٍ فتح واتساب لإكمال التواصل.');
+      // Same-tab navigation is deliberate: it avoids popup blockers and the unreliable window.open API.
+      const whatsappUrl = `https://wa.me/${supportPhone}?text=${encodeURIComponent(message)}`;
+      window.location.assign(whatsappUrl);
     } catch (error) {
-      if (whatsappWindow) whatsappWindow.close();
+      if (button) { button.disabled = false; button.innerHTML = oldText; }
+      document.querySelectorAll('[data-request-upgrade]').forEach((node) => { node.disabled = false; });
       throw error;
-    } finally {
-      submitButton.disabled = !state.selectedUpgradePlanCode;
-      submitButton.textContent = 'إرسال طلب الترقية';
     }
   }
 
@@ -331,9 +331,11 @@
       const upgradeButton = $('upgradePlanBtn');
       if (upgradeButton) {
         upgradeButton.disabled = !!pendingUpgrade;
-        upgradeButton.innerHTML = pendingUpgrade ? 'طلب الترقية قيد المراجعة' : 'طلب ترقية الباقة <span aria-hidden="true">↗</span>';
-        upgradeButton.title = pendingUpgrade ? 'يوجد طلب اشتراك أو ترقية قيد المراجعة' : 'استعراض الباقات المتاحة وطلب الترقية';
+        upgradeButton.innerHTML = pendingUpgrade ? 'طلب الترقية قيد المراجعة' : 'استعراض الباقات <span aria-hidden="true">↓</span>';
+        upgradeButton.title = pendingUpgrade ? 'يوجد طلب اشتراك أو ترقية قيد المراجعة' : 'عرض الباقات المتاحة جنبًا إلى جنب';
       }
+      if (pendingUpgrade) $('upgradePlansPanel')?.classList.add('hidden');
+      $('upgradePlanBtn')?.setAttribute('aria-expanded', 'false');
     }
     $('sitesPanel').classList.remove('hidden');
     $('integrationsPanel').classList.toggle('hidden', !active);
@@ -344,9 +346,10 @@
     }
     $('addSiteBtn').disabled = !active || !['owner','admin'].includes(state.role);
     $('sitesList').innerHTML = state.sites.length ? state.sites.map((site) => `
-      <article class="site-row site-row-expanded"><div class="site-info"><span class="site-symbol">⌘</span><div><strong>${escapeHtml(site.name)}</strong><small>${escapeHtml(site.domain)}</small><small class="site-meta">${site.domain_verified_at ? 'تم استقبال اتصال من الدومين المسجل' : 'بانتظار أول اتصال من الموقع بعد تركيب الكود'}</small></div></div><div class="site-row-actions"><span class="site-status ${site.tracking_status === 'active' ? '' : 'pending'}">${site.tracking_status === 'active' ? 'التتبع نشط' : 'بانتظار أول اتصال'}</span><button class="table-btn" type="button" data-rename-site="${site.id}">تغيير الاسم</button><button class="table-btn primary" type="button" data-open-site-dashboard="${site.id}" ${(!active || !site.is_active) ? 'disabled title="يتطلب اشتراكًا نشطًا وموقعًا فعالًا"' : ''}>فتح لوحة التحليلات</button><button class="table-btn" type="button" data-rotate-site-key="${site.id}">${site.tracking_key_issued ? 'إعادة إصدار الكود' : 'إصدار كود التتبع'}</button><button class="table-btn verify" type="button" data-verify-site="${site.id}">تحديث الحالة</button></div></article>`).join('') : '<div class="empty-state">لا توجد مواقع مضافة. أضف موقعك بعد تفعيل الاشتراك، ثم ركّب كود التتبع لاستقبال أول اتصال.</div>';
+      <article class="site-row site-row-expanded"><div class="site-info"><span class="site-symbol">⌘</span><div><strong>${escapeHtml(site.name)}</strong><small>${escapeHtml(site.domain)}</small><small class="site-meta">${site.domain_verified_at ? 'تم استقبال اتصال من الدومين المسجل' : 'بانتظار أول اتصال من الموقع بعد تركيب الكود'}</small></div></div><div class="site-row-actions"><span class="site-status ${site.tracking_status === 'active' ? '' : 'pending'}">${site.tracking_status === 'active' ? 'التتبع نشط' : 'بانتظار أول اتصال'}</span><button class="table-btn site-action-rename" type="button" data-rename-site="${site.id}"><span aria-hidden="true">✎</span> تغيير الاسم</button><button class="table-btn primary site-action-open" type="button" data-open-site-dashboard="${site.id}" ${(!active || !site.is_active) ? 'disabled title="يتطلب اشتراكًا نشطًا وموقعًا فعالًا"' : ''}><span aria-hidden="true">↗</span> فتح التحليلات</button><button class="table-btn site-action-code" type="button" data-rotate-site-key="${site.id}"><span aria-hidden="true">⌘</span> ${site.tracking_key_issued ? 'إعادة إصدار الكود' : 'إصدار كود التتبع'}</button><button class="table-btn verify site-action-check" type="button" data-verify-site="${site.id}"><span aria-hidden="true">↻</span> تحديث الحالة</button></div></article>`).join('') : '<div class="empty-state">لا توجد مواقع مضافة. أضف موقعك بعد تفعيل الاشتراك، ثم ركّب كود التتبع لاستقبال أول اتصال.</div>';
     renderRequestStatus();
     renderPlans();
+    renderUpgradePlans();
   }
 
   function renderRequestStatus() {
@@ -389,7 +392,7 @@
       if (supportPhone) {
         // Navigate in the same tab. No popup API is used, so popup blockers cannot interrupt the request flow.
         const whatsappUrl = `https://wa.me/${supportPhone}?text=${encodeURIComponent(msg)}`;
-        window.location.href = whatsappUrl;
+        window.location.assign(whatsappUrl);
       } else {
         await navigator.clipboard?.writeText(msg).catch(() => {});
         toast('تم حفظ طلبك في لوحة الإدارة، لكن رقم واتساب الدعم غير مضبوط. تم نسخ الرسالة إن كان النسخ متاحًا.');
@@ -908,8 +911,8 @@
       if (data.session && data.user) {
         await enterApp(data.user);
       } else {
-        // Confirm Email ON returns no session. When it is OFF, Supabase should
-        // normally return a session; the fallback helps recover from a delayed auth response.
+        // Supabase returns a user without a session when email confirmation is enabled.
+        // The website cannot safely disable this project-level Auth setting from the browser.
         const { data: loginData, error: loginError } = await client.auth.signInWithPassword({
           email: $('signupEmail').value.trim(),
           password: $('signupPassword').value
@@ -917,11 +920,11 @@
         if (!loginError && loginData?.session?.user) {
           await enterApp(loginData.session.user);
         } else if (/email not confirmed/i.test(loginError?.message || '')) {
-          setMessage('الحساب اتنشأ، لكن Supabase ما زال يطلب تأكيد البريد. عطّل Confirm Email من Authentication → Sign In / Providers → Email في بيئة التجربة، ثم أعد إنشاء الحساب ببريد جديد؛ الحساب الحالي يحتاج تأكيدًا أو حذفًا من Auth Users قبل إعادة التجربة.', true);
+          setMessage('الحساب اتسجل، لكن تأكيد البريد ما زال مفعّلًا في Supabase. لتسجيل الدخول مباشرة بدون رسالة تأكيد: افتح Supabase → Authentication → Sign In / Providers → Email، ثم عطّل Confirm email واحفظ الإعداد. الحسابات الجديدة ستدخل مباشرة بعد ذلك. الحساب الذي أُنشئ بالفعل يحتاج تأكيده أو ضبطه من Auth → Users.', true);
         } else if (/invalid login credentials/i.test(loginError?.message || '')) {
-          setMessage('تم إنشاء الحساب لكن لم تُفتح جلسة تلقائية. راجع إعداد Confirm Email، ثم جرّب تسجيل الدخول بنفس البريد وكلمة المرور. لو الحساب غير موجود في Authentication → Users، لم يكتمل التسجيل.', true);
+          setMessage('Supabase لم يفتح جلسة دخول بعد إنشاء الحساب. راجع إعداد Confirm email في مزود Email، وتأكد من حالة الحساب داخل Authentication → Users قبل إعادة المحاولة.', true);
         } else {
-          setMessage(`تم إرسال طلب إنشاء الحساب لكن لم تُفتح جلسة. ${friendlyError(loginError || 'راجع إعداد Confirm Email في Supabase.')}`, true);
+          setMessage(`تم إرسال طلب إنشاء الحساب لكن لم تُفتح جلسة دخول. ${friendlyError(loginError || 'راجع إعداد Confirm email في Supabase.')}`, true);
         }
       }
     } catch (error) { setMessage(friendlyError(error), true); }
@@ -966,18 +969,17 @@
     try { await requestPlan(button.dataset.planCode); } catch (error) { toast(friendlyError(error)); }
     finally { button.disabled = false; }
   });
-  bind('upgradePlanBtn', 'click', openUpgradePlanDialog);
-  bind('upgradePlanGrid', 'click', (event) => {
-    const button = event.target.closest('[data-select-upgrade-plan]');
+  bind('upgradePlanBtn', 'click', openUpgradePlans);
+  bind('closeUpgradePlansBtn', 'click', () => {
+    $('upgradePlansPanel')?.classList.add('hidden');
+    $('upgradePlanBtn')?.setAttribute('aria-expanded', 'false');
+  });
+  bind('upgradePlanGrid', 'click', async (event) => {
+    const button = event.target.closest('[data-request-upgrade]');
     if (!button) return;
-    state.selectedUpgradePlanCode = button.dataset.selectUpgradePlan;
-    renderUpgradePlans();
+    try { await submitUpgradeRequest(button.dataset.requestUpgrade, button); }
+    catch (error) { toast(friendlyError(error)); }
   });
-  bind('upgradePlanForm', 'submit', async (event) => {
-    try { await submitUpgradeRequest(event); } catch (error) { toast(friendlyError(error)); }
-  });
-  bind('closeUpgradePlanBtn', 'click', () => $('upgradePlanDialog').close());
-  bind('cancelUpgradePlanBtn', 'click', () => $('upgradePlanDialog').close());
   bind('adminGoogleAdsChangeRequests', 'click', async (event) => {
     const button = event.target.closest('[data-review-ads-change]');
     if (!button) return;

@@ -1,0 +1,373 @@
+/* NEXORA Brand System v7 — low-glare, high-contrast, consistent light and dark themes.
+   Keep this file last in the NEXORA stylesheet stack. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg:#111a25; --surface:#182433; --surface2:#1e2d3d; --line:#344557;
+  --text:#e9eef5; --muted:#aab6c4; --gold:#d5b47b; --blue:#86a9df;
+  --green:#78aeb8; --red:#d98a93;
+  --nx-bg:#111a25; --nx-bg-elevated:#151f2c; --nx-surface:#182433; --nx-surface-2:#202f3f; --nx-surface-3:#29394a;
+  --nx-line:#344557; --nx-line-soft:#2a3949; --nx-text:#e9eef5; --nx-muted:#aab6c4; --nx-subtle:#8493a3;
+  --nx-cyan:#85b8c1; --nx-blue:#86a9df; --nx-violet:#aaa0d0; --nx-green:#78aeb8; --nx-amber:#d5b47b; --nx-red:#d98a93;
+  --nx-shadow:0 14px 38px rgba(0,0,0,.22); --panel:#182433; --panel2:#202f3f; --accent:#86a9df; --conversion-accent:#85b8c1; --shadow:0 14px 38px rgba(0,0,0,.22);
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg:#edf1f4; --surface:#f8fafb; --surface2:#f0f4f7; --line:#d6dfe6;
+  --text:#263444; --muted:#596b7c; --gold:#8e7042; --blue:#426da7;
+  --green:#3f7888; --red:#a95865;
+  --nx-bg:#edf1f4; --nx-bg-elevated:#f2f5f7; --nx-surface:#f9fbfc; --nx-surface-2:#f0f4f7; --nx-surface-3:#e7edf2;
+  --nx-line:#d6dfe6; --nx-line-soft:#e2e8ed; --nx-text:#263444; --nx-muted:#596b7c; --nx-subtle:#748393;
+  --nx-cyan:#3f7788; --nx-blue:#426da7; --nx-violet:#6e6298; --nx-green:#3f7888; --nx-amber:#98733c; --nx-red:#a95865;
+  --nx-shadow:0 9px 24px rgba(37,54,72,.065); --panel:#f9fbfc; --panel2:#f0f4f7; --accent:#426da7; --conversion-accent:#3f7788; --shadow:0 9px 24px rgba(37,54,72,.065);
+}
+
+/* Global canvas and type */
+html[data-theme="light"] body.nexora-portal,
+html[data-theme="light"] body.nexora-dashboard {
+  background:var(--nx-bg)!important; color:var(--nx-text)!important;
+}
+html[data-theme="dark"] body.nexora-portal,
+html[data-theme="dark"] body.nexora-dashboard {
+  background:var(--nx-bg)!important; color:var(--nx-text)!important;
+}
+body.nexora-portal, body.nexora-dashboard { transition:background-color .2s ease,color .2s ease; }
+body.nexora-portal :focus-visible, body.nexora-dashboard :focus-visible { outline-color:var(--nx-blue); }
+
+/* Portal: shared shell, panels and surfaces */
+body.nexora-portal .topbar { background:color-mix(in srgb,var(--nx-bg) 92%,transparent)!important; border-color:var(--nx-line)!important; }
+body.nexora-portal .auth-card, body.nexora-portal .panel, body.nexora-portal .workspace-switch,
+body.nexora-portal .stat-card, body.nexora-portal .admin-stat {
+  background:var(--nx-surface)!important; color:var(--nx-text)!important; border-color:var(--nx-line)!important; box-shadow:var(--nx-shadow)!important;
+}
+body.nexora-portal .section-title h2, body.nexora-portal .welcome-row h1,
+body.nexora-portal .current-subscription-copy h2, body.nexora-portal .admin-section-head h3,
+body.nexora-portal .form-heading h2 { color:var(--nx-text)!important; }
+body.nexora-portal .welcome-row p, body.nexora-portal .section-title p,
+body.nexora-portal .current-subscription-copy p, body.nexora-portal .stat-card span,
+body.nexora-portal .stat-card small, body.nexora-portal .fine-print,
+body.nexora-portal .admin-filter-note, body.nexora-portal .site-info small,
+body.nexora-portal .roadmap-note p { color:var(--nx-muted)!important; }
+body.nexora-portal .welcome-row h1 strong { color:var(--nx-blue)!important; }
+body.nexora-portal .eyebrow, body.nexora-portal .mini-label, body.nexora-portal .tiny-label { color:var(--nx-cyan)!important; }
+body.nexora-portal .auth-intro h1 em { color:var(--nx-blue)!important; }
+body.nexora-portal .auth-intro>p, body.nexora-portal .intro-points { color:var(--nx-muted)!important; }
+body.nexora-portal .auth-tabs { background:var(--nx-surface2)!important; }
+body.nexora-portal .auth-tab { color:var(--nx-muted)!important; }
+body.nexora-portal .auth-tab.active { background:var(--nx-surface-3,var(--nx-surface-2))!important; color:var(--nx-text)!important; box-shadow:none!important; }
+body.nexora-portal .auth-form label { color:var(--nx-text)!important; }
+body.nexora-portal input, body.nexora-portal select, body.nexora-portal textarea,
+body.nexora-portal .auth-form input, body.nexora-portal .admin-filterbar input,
+body.nexora-portal .admin-filterbar select {
+  background:var(--nx-surface2)!important; color:var(--nx-text)!important; border-color:var(--nx-line)!important; color-scheme:inherit;
+}
+body.nexora-portal input::placeholder, body.nexora-portal textarea::placeholder { color:var(--nx-subtle)!important; opacity:1; }
+body.nexora-portal .btn-primary { background:linear-gradient(135deg,#426da7,#527eb6)!important; color:#fff!important; border:1px solid #426da7!important; }
+body.nexora-portal .btn-secondary { background:var(--nx-surface-3,var(--nx-surface-2))!important; color:var(--nx-text)!important; border:1px solid var(--nx-line)!important; }
+body.nexora-portal .btn-ghost { background:transparent!important; color:var(--nx-muted)!important; border:1px solid var(--nx-line)!important; }
+body.nexora-portal .text-button { color:var(--nx-blue)!important; }
+body.nexora-portal .message { background:var(--nx-surface-2)!important; color:var(--nx-text)!important; border:1px solid var(--nx-line)!important; }
+body.nexora-portal .message.error { background:color-mix(in srgb,var(--nx-red) 13%,var(--nx-surface))!important; color:var(--nx-red)!important; border-color:color-mix(in srgb,var(--nx-red) 30%,var(--nx-line))!important; }
+body.nexora-portal .notice, body.nexora-portal .request-status { background:var(--nx-surface2)!important; color:var(--nx-text)!important; border-color:var(--nx-line)!important; }
+body.nexora-portal .notice.warning { background:#f3ead9!important; color:#765c31!important; border-color:#e2d0ad!important; }
+:root[data-theme="dark"] body.nexora-portal .notice.warning { background:#3a3023!important; color:#e0c99d!important; border-color:#66543b!important; }
+body.nexora-portal .current-subscription-panel { background:linear-gradient(130deg,color-mix(in srgb,var(--nx-blue) 11%,var(--nx-surface)),var(--nx-surface))!important; border-color:color-mix(in srgb,var(--nx-blue) 32%,var(--nx-line))!important; }
+body.nexora-portal .current-subscription-badge { background:color-mix(in srgb,var(--nx-cyan) 13%,var(--nx-surface))!important; color:var(--nx-cyan)!important; border-color:color-mix(in srgb,var(--nx-cyan) 30%,var(--nx-line))!important; }
+body.nexora-portal .current-subscription-badge:before { background:var(--nx-cyan)!important; box-shadow:0 0 0 4px color-mix(in srgb,var(--nx-cyan) 13%,transparent)!important; }
+
+/* Website cards: distinct, purposeful action colors */
+body.nexora-portal .site-row { background:var(--nx-surface)!important; border-color:var(--nx-line)!important; box-shadow:0 5px 16px rgba(20,38,58,.035); }
+body.nexora-portal .site-symbol { background:color-mix(in srgb,var(--nx-blue) 15%,var(--nx-surface2))!important; color:var(--nx-blue)!important; }
+body.nexora-portal .site-status { background:color-mix(in srgb,var(--nx-cyan) 14%,var(--nx-surface))!important; color:var(--nx-cyan)!important; border:1px solid color-mix(in srgb,var(--nx-cyan) 28%,var(--nx-line))!important; }
+body.nexora-portal .site-status.pending { background:color-mix(in srgb,var(--nx-amber) 14%,var(--nx-surface))!important; color:var(--nx-amber)!important; border-color:color-mix(in srgb,var(--nx-amber) 30%,var(--nx-line))!important; }
+body.nexora-portal .site-row-actions { gap:8px!important; }
+body.nexora-portal .site-row-actions .table-btn { display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:37px;padding:8px 12px;border-radius:10px;font-size:11px;font-weight:700;transition:transform .16s,background .16s,border-color .16s; }
+body.nexora-portal .site-row-actions .table-btn:hover:not(:disabled) { transform:translateY(-1px); }
+body.nexora-portal .site-action-rename { background:color-mix(in srgb,var(--nx-violet) 13%,var(--nx-surface))!important;color:var(--nx-violet)!important;border-color:color-mix(in srgb,var(--nx-violet) 34%,var(--nx-line))!important; }
+body.nexora-portal .site-action-open { background:color-mix(in srgb,var(--nx-blue) 15%,var(--nx-surface))!important;color:var(--nx-blue)!important;border-color:color-mix(in srgb,var(--nx-blue) 38%,var(--nx-line))!important; }
+body.nexora-portal .site-action-code { background:color-mix(in srgb,var(--nx-cyan) 14%,var(--nx-surface))!important;color:var(--nx-cyan)!important;border-color:color-mix(in srgb,var(--nx-cyan) 34%,var(--nx-line))!important; }
+body.nexora-portal .site-action-check { background:color-mix(in srgb,var(--nx-amber) 14%,var(--nx-surface))!important;color:var(--nx-amber)!important;border-color:color-mix(in srgb,var(--nx-amber) 32%,var(--nx-line))!important; }
+body.nexora-portal .table-btn.reject { background:color-mix(in srgb,var(--nx-red) 13%,var(--nx-surface))!important;color:var(--nx-red)!important;border-color:color-mix(in srgb,var(--nx-red) 35%,var(--nx-line))!important; }
+body.nexora-portal .sub-active { background:color-mix(in srgb,var(--nx-cyan) 14%,var(--nx-surface))!important;color:var(--nx-cyan)!important; }
+body.nexora-portal .sub-pending { background:color-mix(in srgb,var(--nx-amber) 14%,var(--nx-surface))!important;color:var(--nx-amber)!important; }
+body.nexora-portal .sub-cancelled, body.nexora-portal .sub-expired { background:color-mix(in srgb,var(--nx-red) 12%,var(--nx-surface))!important;color:var(--nx-red)!important; }
+body.nexora-portal .roadmap-note span { background:color-mix(in srgb,var(--nx-violet) 13%,var(--nx-surface))!important;color:var(--nx-violet)!important; }
+body.nexora-portal .integration-card { background:var(--nx-surface2)!important;border-color:var(--nx-line)!important; }
+body.nexora-portal .integration-mark.google { background:#e8eff9!important;color:#426da7!important; }
+body.nexora-portal .integration-mark.ai { background:#eeeaf6!important;color:#6e6298!important; }
+body.nexora-portal .integration-mark.replay { background:#e8f0f2!important;color:#3f7788!important; }
+:root[data-theme="dark"] body.nexora-portal .integration-mark.google { background:#263650!important;color:#98b6e6!important; }
+:root[data-theme="dark"] body.nexora-portal .integration-mark.ai { background:#302d42!important;color:#b5addb!important; }
+:root[data-theme="dark"] body.nexora-portal .integration-mark.replay { background:#233941!important;color:#91c3c9!important; }
+
+/* Plans in a clean inline, side-by-side layout */
+body.nexora-portal .upgrade-offers-panel { scroll-margin-top:92px; }
+body.nexora-portal .upgrade-offers-heading { display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:18px; }
+body.nexora-portal .upgrade-offers-heading h2 { margin:5px 0 6px;font-size:21px;color:var(--nx-text); }
+body.nexora-portal .upgrade-offers-heading p { margin:0;color:var(--nx-muted);font-size:12px;line-height:1.8; }
+body.nexora-portal .upgrade-plan-grid { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:14px;align-items:stretch; }
+body.nexora-portal .upgrade-offer-card { --offer:var(--nx-blue);display:flex;flex-direction:column;gap:12px;min-width:0;padding:18px;border:1px solid color-mix(in srgb,var(--offer) 32%,var(--nx-line));border-radius:17px;background:linear-gradient(155deg,color-mix(in srgb,var(--offer) 7%,var(--nx-surface)),var(--nx-surface));box-shadow:var(--nx-shadow); }
+body.nexora-portal .upgrade-offer-card.tone-violet { --offer:var(--nx-violet); }
+body.nexora-portal .upgrade-offer-card.tone-teal { --offer:var(--nx-cyan); }
+body.nexora-portal .upgrade-offer-card.tone-amber { --offer:var(--nx-amber); }
+body.nexora-portal .upgrade-offer-top { display:flex;justify-content:space-between;align-items:center;gap:8px; }
+body.nexora-portal .upgrade-offer-code { color:var(--offer);font-size:9px;font-weight:800;letter-spacing:1.2px;padding:5px 8px;border-radius:99px;background:color-mix(in srgb,var(--offer) 12%,var(--nx-surface)); }
+body.nexora-portal .upgrade-offer-price { color:var(--nx-text);font-size:12px;font-weight:800; }
+body.nexora-portal .upgrade-offer-card h3 { margin:0;color:var(--nx-text);font-size:18px; }
+body.nexora-portal .upgrade-offer-description { margin:0;min-height:42px;color:var(--nx-muted);font-size:11px;line-height:1.8; }
+body.nexora-portal .upgrade-offer-features { display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 4px; }
+body.nexora-portal .upgrade-offer-features span { display:flex;align-items:center;gap:7px;padding:8px 9px;border-radius:9px;background:var(--nx-surface2);color:var(--nx-muted);font-size:10px;line-height:1.5; }
+body.nexora-portal .upgrade-offer-features span:before { content:"✓";color:var(--offer);font-weight:900; }
+body.nexora-portal .upgrade-offer-action { display:flex;align-items:center;justify-content:center;gap:9px;margin-top:auto;min-height:42px;border:1px solid color-mix(in srgb,var(--offer) 45%,var(--nx-line));border-radius:11px;background:color-mix(in srgb,var(--offer) 15%,var(--nx-surface));color:var(--offer);font-weight:800; }
+body.nexora-portal .upgrade-offer-action:hover:not(:disabled) { background:color-mix(in srgb,var(--offer) 23%,var(--nx-surface));transform:translateY(-1px); }
+body.nexora-portal .upgrade-offer-action:disabled { opacity:.55;cursor:not-allowed; }
+body.nexora-portal .upgrade-button-spinner { width:14px;height:14px;border:2px solid currentColor;border-left-color:transparent;border-radius:50%;animation:nxOfferSpin .65s linear infinite; }
+@keyframes nxOfferSpin { to { transform:rotate(360deg); } }
+@media(max-width:650px) { body.nexora-portal .upgrade-offers-heading { flex-direction:column; } body.nexora-portal .upgrade-offers-heading>.btn { align-self:flex-start; } body.nexora-portal .upgrade-offer-features { grid-template-columns:1fr 1fr; } }
+
+/* Portal filters: wider, wrapping layout without overlapping adjacent sections */
+body.nexora-portal .admin-filterbar { display:grid!important;grid-template-columns:minmax(240px,1.65fr) repeat(3,minmax(150px,1fr));gap:12px!important;align-items:end!important;width:100%;padding:16px!important;background:var(--nx-surface2)!important;border:1px solid var(--nx-line)!important;box-shadow:var(--nx-shadow)!important;overflow:visible!important; }
+body.nexora-portal .admin-filterbar>input[type="search"] { min-width:0!important;width:100%;grid-column:auto!important; }
+body.nexora-portal .admin-filterbar>select, body.nexora-portal .admin-filterbar input[type="date"], body.nexora-portal .admin-filterbar .nx-date-range-admin { width:100%!important;min-width:0!important;max-width:none!important; }
+body.nexora-portal .admin-filterbar>label { min-width:0; }
+body.nexora-portal .admin-filterbar>button { min-height:43px;align-self:end;white-space:normal; }
+body.nexora-portal .admin-filterbar .count-pill { grid-column:auto!important;justify-self:start;align-self:center;margin:0;white-space:nowrap;background:var(--nx-surface-3,var(--nx-surface-2))!important;color:var(--nx-muted)!important;border:1px solid var(--nx-line); }
+body.nexora-portal .admin-filterbar .admin-include-archived { min-width:0;white-space:normal; }
+body.nexora-portal .admin-filterbar .nx-date-range-admin { max-width:none!important; }
+body.nexora-portal .admin-filterbar .nx-date-range-admin.is-open { z-index:100!important; }
+@media(max-width:1100px) { body.nexora-portal .admin-filterbar { grid-template-columns:repeat(2,minmax(0,1fr)); } body.nexora-portal .admin-filterbar>input[type="search"] { grid-column:1/-1!important; } }
+@media(max-width:620px) { body.nexora-portal .admin-filterbar { grid-template-columns:minmax(0,1fr);padding:12px!important; } body.nexora-portal .admin-filterbar>input[type="search"] { grid-column:auto!important; } body.nexora-portal .admin-filterbar>button { width:100%; } }
+
+/* Shared date-range picker */
+body.nexora-portal .nx-date-range, body.nexora-dashboard .nx-date-range { width:100%;min-width:0;max-width:none; }
+body.nexora-dashboard .global-filterbar { background:var(--nx-surface)!important;border-color:var(--nx-line)!important;box-shadow:var(--nx-shadow)!important; }
+body.nexora-dashboard .global-filter-controls { display:grid!important;grid-template-columns:minmax(220px,1fr) minmax(200px,1.1fr) minmax(200px,1.1fr) auto!important;gap:12px!important;align-items:end!important;width:100%; }
+body.nexora-dashboard .nx-date-range-global { width:100%;min-width:0;max-width:none; }
+body.nexora-dashboard .global-filter-field { min-width:0;max-width:none;width:100%; }
+body.nexora-dashboard .global-filter-field label { color:var(--nx-muted)!important; }
+body.nexora-dashboard .global-filter-field input, body.nexora-dashboard .global-filter-field select,
+body.nexora-dashboard .filter, body.nexora-dashboard .search,
+body.nexora-dashboard .field input, body.nexora-dashboard .field select,
+body.nexora-dashboard input, body.nexora-dashboard select, body.nexora-dashboard textarea {
+  background:var(--nx-surface2)!important;color:var(--nx-text)!important;border-color:var(--nx-line)!important;color-scheme:inherit;
+}
+body.nexora-dashboard input::placeholder, body.nexora-dashboard textarea::placeholder { color:var(--nx-subtle)!important;opacity:1; }
+body.nexora-dashboard .global-filter-actions { flex-wrap:wrap; }
+body.nexora-dashboard .global-filter-actions .btn { min-height:42px;white-space:nowrap; }
+body.nexora-dashboard .global-filter-state { gap:8px; }
+body.nexora-dashboard .global-period-chip, body.nexora-dashboard .global-ads-connection { background:var(--nx-surface2)!important;color:var(--nx-muted)!important;border-color:var(--nx-line)!important; }
+body.nexora-dashboard .global-ads-connection.connected { color:var(--nx-cyan)!important;border-color:color-mix(in srgb,var(--nx-cyan) 35%,var(--nx-line))!important;background:color-mix(in srgb,var(--nx-cyan) 10%,var(--nx-surface))!important; }
+body.nexora-dashboard .global-ads-connection.connected i { background:var(--nx-cyan)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--nx-cyan) 18%,transparent)!important; }
+@media(max-width:1050px) { body.nexora-dashboard .global-filter-controls { grid-template-columns:repeat(2,minmax(0,1fr))!important; } body.nexora-dashboard .global-filter-actions { grid-column:1/-1; } }
+@media(max-width:620px) { body.nexora-dashboard .global-filter-controls { grid-template-columns:minmax(0,1fr)!important; } body.nexora-dashboard .global-filter-actions { display:grid;grid-template-columns:1fr 1fr; } body.nexora-dashboard .global-filter-actions .btn { width:100%; } }
+body.nexora-dashboard .toolbar, body.nexora-dashboard .session-toolbar { display:flex;align-items:end;gap:10px;flex-wrap:wrap;width:100%; }
+body.nexora-dashboard .toolbar>.search, body.nexora-dashboard .session-toolbar>.search { flex:2 1 280px;min-width:min(100%,240px); }
+body.nexora-dashboard .toolbar>.filter, body.nexora-dashboard .session-toolbar>.filter { flex:1 1 190px;width:auto;min-width:170px; }
+body.nexora-dashboard .ai-list-controls, body.nexora-dashboard .activity-controls { display:flex;align-items:center;gap:9px;flex-wrap:wrap;min-width:0;width:min(100%,720px); }
+body.nexora-dashboard .ai-list-controls input, body.nexora-dashboard .ai-list-controls select,
+body.nexora-dashboard .activity-controls input, body.nexora-dashboard .activity-controls select { flex:1 1 190px;width:auto;min-width:170px; }
+body.nexora-dashboard .field { min-width:0; }
+@media(max-width:650px) { body.nexora-dashboard .toolbar,body.nexora-dashboard .session-toolbar,body.nexora-dashboard .ai-list-controls,body.nexora-dashboard .activity-controls { display:grid;grid-template-columns:minmax(0,1fr);width:100%; } body.nexora-dashboard .toolbar>* ,body.nexora-dashboard .session-toolbar>*,body.nexora-dashboard .ai-list-controls>*,body.nexora-dashboard .activity-controls>* { width:100%;min-width:0; } }
+
+/* Calendar: muted low-glare gray-blue, no washed-out labels */
+.nx-date-range-caption { color:var(--nx-muted)!important; }
+.nx-date-range-trigger { min-height:48px!important;background:var(--nx-surface)!important;color:var(--nx-text)!important;border:1px solid var(--nx-line)!important;box-shadow:0 2px 8px rgba(20,35,50,.05)!important; }
+.nx-date-range-trigger:hover { border-color:var(--nx-blue)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--nx-blue) 12%,transparent)!important; }
+.nx-date-range-kicker { color:var(--nx-muted)!important; }
+.nx-date-range-value { color:var(--nx-text)!important; }
+.nx-date-range-icon { background:color-mix(in srgb,var(--nx-blue) 13%,var(--nx-surface2))!important;color:var(--nx-blue)!important; }
+.nx-date-range-popover { background:var(--nx-surface)!important;color:var(--nx-text)!important;border-color:var(--nx-line)!important;box-shadow:0 22px 52px rgba(14,29,45,.18)!important; }
+.nx-calendar-month { color:var(--nx-text)!important; }
+.nx-calendar-nav,.nx-calendar-preset,.nx-calendar-clear { background:var(--nx-surface2)!important;color:var(--nx-muted)!important;border-color:var(--nx-line)!important; }
+.nx-calendar-weekdays span { color:var(--nx-muted)!important; }
+.nx-calendar-day { color:var(--nx-text)!important; }
+.nx-calendar-day:hover,.nx-calendar-day.is-in-range { background:color-mix(in srgb,var(--nx-blue) 13%,var(--nx-surface2))!important;color:var(--nx-text)!important; }
+.nx-calendar-day.is-outside { color:var(--nx-subtle)!important; }
+.nx-calendar-day.is-today:not(.is-selected) { border-color:var(--nx-cyan)!important;color:var(--nx-cyan)!important; }
+.nx-calendar-day.is-selected,.nx-calendar-close { background:var(--nx-blue)!important;border-color:var(--nx-blue)!important;color:#fff!important; }
+.nx-calendar-hint { background:var(--nx-surface2)!important;color:var(--nx-muted)!important;border-color:var(--nx-line)!important; }
+.nx-calendar-footer { border-color:var(--nx-line)!important; }
+
+/* Dashboard cards, grids, tables and navigation */
+body.nexora-dashboard .workspace-topbar, body.nexora-dashboard .sidebar,
+body.nexora-dashboard .panel, body.nexora-dashboard .stat,
+body.nexora-dashboard .session-card, body.nexora-dashboard .visit-card,
+body.nexora-dashboard .activity-card, body.nexora-dashboard .campaign-row,
+body.nexora-dashboard .campaign-metric, body.nexora-dashboard .gads-card,
+body.nexora-dashboard .gads-current-account-card, body.nexora-dashboard .gads-single-account-setup,
+body.nexora-dashboard .conversion-count-item, body.nexora-dashboard .conversion-event-card,
+body.nexora-dashboard .conversion-lead-card, body.nexora-dashboard .growth-panel,
+body.nexora-dashboard .growth-recommendation, body.nexora-dashboard .growth-lead-row,
+body.nexora-dashboard .visitor-detail-drawer, body.nexora-dashboard .session-detail-card,
+body.nexora-dashboard .nexora-modal-card, body.nexora-dashboard .ip-visitor-picker-card {
+  background:var(--nx-surface)!important;border-color:var(--nx-line)!important;color:var(--nx-text)!important;box-shadow:var(--nx-shadow)!important;
+}
+body.nexora-dashboard .overview-hero, body.nexora-dashboard .quick-card,
+body.nexora-dashboard .mini, body.nexora-dashboard .visit-field,
+body.nexora-dashboard .ip-chip, body.nexora-dashboard .session-card-stats>div,
+body.nexora-dashboard .activity-foot, body.nexora-dashboard .gads-account-wrap,
+body.nexora-dashboard .conversion-count-item, body.nexora-dashboard .conversion-disclaimer,
+body.nexora-dashboard .detail-ai-reasons, body.nexora-dashboard .detail-ai-coverage {
+  background:var(--nx-surface2)!important;border-color:var(--nx-line)!important;color:var(--nx-text)!important;
+}
+body.nexora-dashboard .growth-center { background:linear-gradient(140deg,var(--nx-surface-2),var(--nx-surface))!important;border-color:var(--nx-line)!important; }
+body.nexora-dashboard h1,body.nexora-dashboard h2,body.nexora-dashboard h3,body.nexora-dashboard h4,
+body.nexora-dashboard .panel-head h2,body.nexora-dashboard .section-heading h3,
+body.nexora-dashboard .workspace-topbar h2,body.nexora-dashboard .page-intro h3,
+body.nexora-dashboard .visitor-detail-heading h2,body.nexora-dashboard .visitor-section-heading h3,
+body.nexora-dashboard .growth-center-heading h2,body.nexora-dashboard .growth-panel-heading h3,
+body.nexora-dashboard .gads-overview-head h2,body.nexora-dashboard .ai-stat-card strong,
+body.nexora-dashboard .campaign-row strong,body.nexora-dashboard .gads-card h3 { color:var(--nx-text)!important; }
+body.nexora-dashboard p,body.nexora-dashboard small,body.nexora-dashboard .count,
+body.nexora-dashboard .hint,body.nexora-dashboard .tagline,body.nexora-dashboard .breadcrumb,
+body.nexora-dashboard .page-intro p,body.nexora-dashboard .section-heading p,
+body.nexora-dashboard .visitor-detail-subtitle,body.nexora-dashboard .visitor-section-caption,
+body.nexora-dashboard .session-card-meta,body.nexora-dashboard .ai-card-meta,
+body.nexora-dashboard .growth-center-heading p,body.nexora-dashboard .growth-recommendation p,
+body.nexora-dashboard .gads-card p,body.nexora-dashboard .gads-report-meta,
+body.nexora-dashboard .conversion-legend,body.nexora-dashboard .conversion-empty,
+body.nexora-dashboard .footer { color:var(--nx-muted)!important; }
+body.nexora-dashboard .sidebar { background:var(--nx-bg-elevated)!important;border-color:var(--nx-line)!important; }
+body.nexora-dashboard .nav-item { color:var(--nx-muted)!important; }
+body.nexora-dashboard .nav-item:hover { background:var(--nx-surface-2)!important;color:var(--nx-text)!important;border-color:var(--nx-line)!important; }
+body.nexora-dashboard .nav-item.active { background:color-mix(in srgb,var(--nx-blue) 15%,var(--nx-surface))!important;color:var(--nx-blue)!important;border-color:color-mix(in srgb,var(--nx-blue) 34%,var(--nx-line))!important; }
+body.nexora-dashboard .nav-icon { background:var(--nx-surface-2)!important;color:var(--nx-cyan)!important; }
+body.nexora-dashboard table th { background:var(--nx-surface-2)!important;color:var(--nx-muted)!important;border-color:var(--nx-line)!important; }
+body.nexora-dashboard table td { color:var(--nx-text)!important;border-color:var(--nx-line-soft)!important; }
+body.nexora-dashboard tbody tr:hover { background:color-mix(in srgb,var(--nx-blue) 8%,var(--nx-surface))!important; }
+body.nexora-dashboard .pill,body.nexora-dashboard .tab,body.nexora-dashboard .global-period-chip,
+body.nexora-dashboard .global-ads-connection,body.nexora-dashboard .gads-account,
+body.nexora-dashboard .gads-overview-account-id,body.nexora-dashboard .session-replay-tag {
+  background:var(--nx-surface2)!important;color:var(--nx-muted)!important;border-color:var(--nx-line)!important;
+}
+body.nexora-dashboard .pill.green,body.nexora-dashboard .gads-status.success,
+body.nexora-dashboard .gads-report-status.success,body.nexora-dashboard .conversion-progress i {
+  background:color-mix(in srgb,var(--nx-cyan) 13%,var(--nx-surface))!important;color:var(--nx-cyan)!important;border-color:color-mix(in srgb,var(--nx-cyan) 26%,var(--nx-line))!important;
+}
+body.nexora-dashboard .pill.gold { background:color-mix(in srgb,var(--nx-amber) 13%,var(--nx-surface))!important;color:var(--nx-amber)!important;border-color:color-mix(in srgb,var(--nx-amber) 26%,var(--nx-line))!important; }
+body.nexora-dashboard .pill.gray { background:var(--nx-surface2)!important;color:var(--nx-muted)!important; }
+body.nexora-dashboard .btn.primary,body.nexora-dashboard .btn.primary:hover:not(:disabled) { background:var(--nx-blue)!important;border-color:var(--nx-blue)!important;color:#fff!important; }
+body.nexora-dashboard .btn:not(.primary) { background:var(--nx-surface2)!important;border-color:var(--nx-line)!important;color:var(--nx-text)!important; }
+body.nexora-dashboard .notice,body.nexora-dashboard .conversion-disclaimer { background:var(--nx-surface2)!important;color:var(--nx-muted)!important;border-color:var(--nx-line)!important; }
+body.nexora-dashboard .gads-connected-mark { background:color-mix(in srgb,var(--nx-cyan) 13%,var(--nx-surface))!important;color:var(--nx-cyan)!important;border-color:color-mix(in srgb,var(--nx-cyan) 30%,var(--nx-line))!important; }
+body.nexora-dashboard .gads-change-pending { background:color-mix(in srgb,var(--nx-amber) 13%,var(--nx-surface))!important;color:var(--nx-amber)!important;border-color:color-mix(in srgb,var(--nx-amber) 30%,var(--nx-line))!important; }
+body.nexora-dashboard .gads-current-account-id { background:var(--nx-surface2)!important;border-color:var(--nx-line)!important; }
+body.nexora-dashboard .gads-current-account-id strong { color:var(--nx-text)!important; }
+body.nexora-dashboard .gads-status,body.nexora-dashboard .gads-report-status { color:var(--nx-muted)!important; }
+body.nexora-dashboard .gads-status.error,body.nexora-dashboard .gads-report-status.error,body.nexora-dashboard #status.error { color:var(--nx-red)!important; }
+body.nexora-dashboard .visitor-status-pill,body.nexora-dashboard .ai-badge,body.nexora-dashboard .ai-review-badge { background:var(--nx-surface2)!important;color:var(--nx-muted)!important;border-color:var(--nx-line)!important; }
+body.nexora-dashboard .visitor-status-pill.normal,body.nexora-dashboard .ai-badge.lead-high,body.nexora-dashboard .ai-review-badge.positive { background:color-mix(in srgb,var(--nx-cyan) 13%,var(--nx-surface))!important;color:var(--nx-cyan)!important; }
+body.nexora-dashboard .visitor-status-pill.high,body.nexora-dashboard .ai-badge.risk-high,body.nexora-dashboard .ai-review-badge.alert { background:color-mix(in srgb,var(--nx-red) 13%,var(--nx-surface))!important;color:var(--nx-red)!important; }
+body.nexora-dashboard .visitor-status-pill.review,body.nexora-dashboard .ai-badge.risk-medium { background:color-mix(in srgb,var(--nx-amber) 13%,var(--nx-surface))!important;color:var(--nx-amber)!important; }
+body.nexora-dashboard .login-card-side { background:var(--nx-surface)!important;border-color:var(--nx-line)!important;color:var(--nx-text)!important; }
+body.nexora-dashboard .login-card-side h1,body.nexora-dashboard .login-card-side h2,body.nexora-dashboard .login-card-side strong { color:var(--nx-text)!important; }
+body.nexora-dashboard .login-card-side p,body.nexora-dashboard .login-card-side small { color:var(--nx-muted)!important; }
+
+/* Theme toggle */
+.theme-toggle { display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:8px 12px;border-radius:11px;border:1px solid var(--nx-line)!important;background:var(--nx-surface)!important;color:var(--nx-text)!important;font-size:11px;font-weight:750;box-shadow:none!important; }
+.theme-toggle:hover { border-color:var(--nx-blue)!important;background:var(--nx-surface2)!important; }
+.theme-toggle-symbol { color:var(--nx-blue)!important;font-size:15px; }
+
+/* Login boot animation with the real NEXORA mark */
+.dashboard-boot { background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--nx-blue) 14%,var(--nx-bg)),var(--nx-bg) 58%)!important;color:var(--nx-text)!important;gap:12px!important; }
+.dashboard-boot-brand { position:relative;width:112px;height:112px;display:grid;place-items:center;margin-bottom:6px; }
+.dashboard-boot-brand img { position:relative;z-index:2;width:66px;height:66px;object-fit:contain;filter:drop-shadow(0 8px 18px rgba(45,110,180,.18));animation:nxBootFloat 2.4s ease-in-out infinite; }
+.dashboard-boot-orbit { position:absolute;inset:4px;border:1px solid color-mix(in srgb,var(--nx-blue) 45%,transparent);border-radius:29px;transform:rotate(45deg);animation:nxBootOrbit 5s linear infinite; }
+.dashboard-boot-orbit.orbit-two { inset:15px;border-color:color-mix(in srgb,var(--nx-cyan) 52%,transparent);border-radius:50%;transform:none;animation:nxBootOrbitReverse 6.5s linear infinite; }
+.dashboard-boot-brand:after { content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--nx-blue) 17%,transparent),transparent 68%);animation:nxBootPulse 1.8s ease-in-out infinite; }
+.dashboard-boot strong { color:var(--nx-text)!important;font-size:16px!important;letter-spacing:.2px; }
+.dashboard-boot p { color:var(--nx-muted)!important;font-size:12px!important; }
+.dashboard-boot-progress { width:150px;height:4px;overflow:hidden;border-radius:99px;background:var(--nx-line);margin-top:5px; }
+.dashboard-boot-progress span { display:block;width:42%;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--nx-blue),var(--nx-cyan));animation:nxBootProgress 1.25s ease-in-out infinite; }
+.dashboard-boot-caption { margin-top:2px;color:var(--nx-subtle);font:700 8px Inter,Arial,sans-serif;letter-spacing:2px; }
+@keyframes nxBootFloat { 0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-5px) scale(1.035)} }
+@keyframes nxBootOrbit { to{transform:rotate(405deg)} }
+@keyframes nxBootOrbitReverse { to{transform:rotate(-360deg)} }
+@keyframes nxBootPulse { 0%,100%{opacity:.45;transform:scale(.9)}50%{opacity:1;transform:scale(1.08)} }
+@keyframes nxBootProgress { 0%{transform:translateX(-140%)}100%{transform:translateX(360%)} }
+@media(prefers-reduced-motion:reduce) { .dashboard-boot-brand img,.dashboard-boot-orbit,.dashboard-boot-brand:after,.dashboard-boot-progress span { animation:none!important; } }
+
+/* Login mark, admin badges, tables and dialogs */
+body.nexora-dashboard .brand-mark { background:var(--nx-surface-2)!important;border-color:var(--nx-line)!important; }
+body.nexora-dashboard .login-top-note { background:var(--nx-surface)!important;color:var(--nx-muted)!important;border-color:var(--nx-line)!important; }
+body.nexora-dashboard .login-top-note .secure-dot { background:var(--nx-cyan)!important;box-shadow:0 0 0 4px color-mix(in srgb,var(--nx-cyan) 16%,transparent)!important; }
+body.nexora-dashboard .nexora-modal-backdrop,body.nexora-dashboard .visitor-detail-backdrop { background:rgba(10,19,31,.48)!important; }
+body.nexora-dashboard .nexora-modal-card .panel-head,body.nexora-dashboard .visitor-detail-drawer>.panel-head,
+body.nexora-dashboard .session-detail-card>.panel-head,body.nexora-dashboard .session-replay-viewer-head { background:var(--nx-surface2)!important;color:var(--nx-text)!important;border-color:var(--nx-line)!important; }
+
+/* Accessibility: reduce bright flashes and maintain contrast */
+body.nexora-portal .toast { background:var(--nx-surface-3,var(--nx-surface-2))!important;color:var(--nx-text)!important;border:1px solid var(--nx-line)!important;box-shadow:var(--nx-shadow)!important; }
+body.nexora-dashboard .status,body.nexora-dashboard .error { color:var(--nx-muted); }
+body.nexora-dashboard .error,body.nexora-portal .error { color:var(--nx-red)!important; }
+
+
+/* v6.1 finishing pass: cohesive portal surfaces, non-green status colors, and readable data grids */
+:root[data-theme="dark"] { --success:#78aeb8; --nx-success:#78aeb8; }
+:root[data-theme="light"] { --success:#3f7888; --nx-success:#3f7888; }
+
+body.nexora-portal .auth-intro h1 { color:var(--nx-text)!important; }
+body.nexora-portal .auth-intro h1 em { color:var(--nx-blue)!important; }
+body.nexora-portal .auth-intro .eyebrow { color:var(--nx-cyan)!important; }
+body.nexora-portal .auth-intro .intro-points { color:var(--nx-muted)!important; }
+body.nexora-portal .auth-intro .intro-points b { color:var(--nx-blue)!important; }
+body.nexora-portal .plan-card { background:linear-gradient(155deg,var(--nx-surface-2),var(--nx-surface))!important;border-color:var(--nx-line)!important;color:var(--nx-text)!important;box-shadow:var(--nx-shadow)!important; }
+body.nexora-portal .plan-card.featured { border-color:color-mix(in srgb,var(--nx-blue) 60%,var(--nx-line))!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--nx-blue) 25%,transparent),var(--nx-shadow)!important; }
+body.nexora-portal .plan-card h3,body.nexora-portal .plan-card strong { color:var(--nx-text)!important; }
+body.nexora-portal .plan-card p,body.nexora-portal .plan-features { color:var(--nx-muted)!important; }
+body.nexora-portal .plan-limit { color:var(--nx-blue)!important; }
+body.nexora-portal .plan-limit small { color:var(--nx-muted)!important; }
+body.nexora-portal .plan-features span:before { color:var(--nx-cyan)!important; }
+body.nexora-portal .section-icon { background:color-mix(in srgb,var(--nx-blue) 13%,var(--nx-surface-2))!important;color:var(--nx-blue)!important; }
+body.nexora-portal .role-pill,body.nexora-portal .admin-badge { background:color-mix(in srgb,var(--nx-violet) 15%,var(--nx-surface-2))!important;color:var(--nx-violet)!important; }
+body.nexora-portal .admin-stat span { color:var(--nx-muted)!important; }
+body.nexora-portal .admin-stat strong { color:var(--nx-text)!important; }
+body.nexora-portal .admin-setting .table-btn { background:color-mix(in srgb,var(--nx-blue) 14%,var(--nx-surface))!important;color:var(--nx-blue)!important;border-color:color-mix(in srgb,var(--nx-blue) 32%,var(--nx-line))!important; }
+body.nexora-portal .data-table { background:var(--nx-surface)!important;color:var(--nx-text)!important; }
+body.nexora-portal .data-table th { background:var(--nx-surface-2)!important;color:var(--nx-muted)!important;border-color:var(--nx-line)!important; }
+body.nexora-portal .data-table td { background:transparent!important;color:var(--nx-text)!important;border-color:var(--nx-line-soft)!important; }
+body.nexora-portal .data-table tbody tr:hover td { background:color-mix(in srgb,var(--nx-blue) 7%,var(--nx-surface))!important; }
+body.nexora-portal .table-btn { background:color-mix(in srgb,var(--nx-blue) 12%,var(--nx-surface))!important;color:var(--nx-blue)!important;border:1px solid color-mix(in srgb,var(--nx-blue) 30%,var(--nx-line))!important; }
+body.nexora-portal .table-btn:hover:not(:disabled) { filter:brightness(1.04);transform:translateY(-1px); }
+body.nexora-portal .table-btn.reject { background:color-mix(in srgb,var(--nx-red) 12%,var(--nx-surface))!important;color:var(--nx-red)!important;border-color:color-mix(in srgb,var(--nx-red) 32%,var(--nx-line))!important; }
+body.nexora-portal .table-btn:disabled { opacity:.48;cursor:not-allowed; }
+body.nexora-portal .count-pill { background:color-mix(in srgb,var(--nx-amber) 13%,var(--nx-surface))!important;color:var(--nx-amber)!important;border:1px solid color-mix(in srgb,var(--nx-amber) 28%,var(--nx-line))!important; }
+body.nexora-portal .site-row-actions .site-action-rename { background:color-mix(in srgb,var(--nx-violet) 14%,var(--nx-surface))!important;color:var(--nx-violet)!important;border-color:color-mix(in srgb,var(--nx-violet) 35%,var(--nx-line))!important; }
+body.nexora-portal .site-row-actions .site-action-open { background:color-mix(in srgb,var(--nx-blue) 15%,var(--nx-surface))!important;color:var(--nx-blue)!important;border-color:color-mix(in srgb,var(--nx-blue) 38%,var(--nx-line))!important; }
+body.nexora-portal .site-row-actions .site-action-code { background:color-mix(in srgb,var(--nx-cyan) 14%,var(--nx-surface))!important;color:var(--nx-cyan)!important;border-color:color-mix(in srgb,var(--nx-cyan) 34%,var(--nx-line))!important; }
+body.nexora-portal .site-row-actions .site-action-check { background:color-mix(in srgb,var(--nx-amber) 14%,var(--nx-surface))!important;color:var(--nx-amber)!important;border-color:color-mix(in srgb,var(--nx-amber) 32%,var(--nx-line))!important; }
+
+/* Give every filter group the same width, rhythm and wrapping rules. */
+body.nexora-portal .admin-filterbar { grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))!important; }
+body.nexora-portal .admin-filterbar>* { min-width:0!important; }
+body.nexora-dashboard .global-filterbar { padding:14px!important;gap:12px!important; }
+body.nexora-dashboard .global-filter-controls { grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))!important; }
+body.nexora-dashboard .global-filter-actions { grid-column:1/-1!important;justify-content:flex-start!important; }
+body.nexora-dashboard .toolbar,body.nexora-dashboard .session-toolbar { display:grid!important;grid-template-columns:minmax(240px,1.6fr) repeat(auto-fit,minmax(175px,1fr));align-items:end;width:100%;gap:12px!important;padding:12px!important;border:1px solid var(--nx-line)!important;border-radius:14px;background:var(--nx-surface)!important; }
+body.nexora-dashboard .toolbar>* ,body.nexora-dashboard .session-toolbar>* { min-width:0!important;width:100%!important; }
+body.nexora-dashboard .ai-list-controls,body.nexora-dashboard .activity-controls { width:100%!important;max-width:none!important;display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px!important;padding:12px!important;border:1px solid var(--nx-line)!important;border-radius:14px;background:var(--nx-surface)!important; }
+body.nexora-dashboard .ai-list-controls>* ,body.nexora-dashboard .activity-controls>* { min-width:0!important;width:100%!important; }
+@media(max-width:650px) { body.nexora-dashboard .toolbar,body.nexora-dashboard .session-toolbar,body.nexora-dashboard .ai-list-controls,body.nexora-dashboard .activity-controls { grid-template-columns:minmax(0,1fr)!important;padding:10px!important; } }
+
+/* Light surfaces inside visitor, AI and campaign pages, including nested content blocks. */
+body.nexora-dashboard .page-intro,body.nexora-dashboard .campaign-toolbar,body.nexora-dashboard .ads-insights-toolbar,
+body.nexora-dashboard .activity-head,body.nexora-dashboard .visitor-section,
+body.nexora-dashboard .ai-stat-card,body.nexora-dashboard .ai-review-panel,
+body.nexora-dashboard .ai-risk-card,body.nexora-dashboard .growth-center,
+body.nexora-dashboard .session-replay-placeholder,body.nexora-dashboard .session-timeline-list,
+body.nexora-dashboard .session-replay-viewer,body.nexora-dashboard .gads-report-card,
+body.nexora-dashboard .gads-campaign-card,body.nexora-dashboard .conversion-section {
+  background:var(--nx-surface)!important;border-color:var(--nx-line)!important;color:var(--nx-text)!important;
+}
+body.nexora-dashboard .overview-hero { background:linear-gradient(135deg,color-mix(in srgb,var(--nx-blue) 13%,var(--nx-surface)),var(--nx-surface))!important;border-color:var(--nx-line)!important;color:var(--nx-text)!important; }
+body.nexora-dashboard .quick-card,body.nexora-dashboard .mini,body.nexora-dashboard .visit-field,
+body.nexora-dashboard .campaign-metric,body.nexora-dashboard .ai-stat-card .stat-detail,
+body.nexora-dashboard .growth-recommendation,body.nexora-dashboard .ai-reason-chip {
+  background:var(--nx-surface-2)!important;border-color:var(--nx-line)!important;color:var(--nx-text)!important;
+}
+body.nexora-dashboard .pill.green,body.nexora-dashboard .visitor-status-pill.normal,
+body.nexora-dashboard .ai-badge.lead-high,body.nexora-dashboard .ai-review-badge.positive {
+  background:color-mix(in srgb,var(--nx-cyan) 13%,var(--nx-surface))!important;color:var(--nx-cyan)!important;border-color:color-mix(in srgb,var(--nx-cyan) 30%,var(--nx-line))!important;
+}
+body.nexora-dashboard .login-story { background:linear-gradient(145deg,#172d43,#203a50)!important; }
+body.nexora-dashboard .brand-mark { overflow:hidden; }
+body.nexora-dashboard .brand-mark img { width:100%;height:100%;object-fit:contain;padding:5px; }
+body.nexora-dashboard .dashboard-boot { background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--nx-blue) 15%,transparent),transparent 45%),var(--nx-bg)!important;color:var(--nx-text)!important; }
