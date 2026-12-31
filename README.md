@@ -52,3 +52,14 @@ Deploy the repository root to Vercel as a static site. No build command is requi
 - Fixes the desktop analytics rail to a full-height fixed right sidebar.
 - Adds `identity-repair-v13.css` to reduce green accents and simplify AI/visitor/conversion states in Light Mode.
 - See `IDENTITY-REPAIR-V13-AR.md` and `docs/brand/` for the full brand directions.
+
+## NEXORA Visitor Intelligence — Rules v3.0
+- Adds a pure, explainable scoring module at `nexora/assets/js/visitor-intelligence.js`; it loads before the dashboard controller.
+- Separates behavioral risk from lead intent. Repeated contact taps in one session do not masquerade as multiple independent leads.
+- Missing or insufficient event coverage produces unavailable scores rather than a reassuring zero.
+- Risk is based on in-session action patterns. Repeat visits, shared IP addresses, and normal phone/WhatsApp clicks do not raise risk on their own.
+- Urgent review requires independent behavioral signal families; the rules engine never blocks visitors or excludes IP addresses.
+- Historical `lead_form_response_received` iframe events remain visible as diagnostics and add no lead-score points. Existing public-site wording and design are unchanged in this update.
+- New human review snapshots use `algorithm_version = 'rules-v3.0'`; previous review history remains unchanged.
+- Run `node tests/visitor-intelligence.test.js` and `node tests/core-integrity.test.js` from the repository root.
+- No Supabase schema, SQL migration, Edge Function, Google Ads OAuth, Session Replay, or privacy setting changes are included.
