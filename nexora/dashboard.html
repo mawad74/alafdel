@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <script src="assets/js/theme.js?v=20261231-quality-v7"></script>
+  <script src="assets/js/theme.js?v=20261231-responsive-filters-v8"></script>
   
   <meta name="robots" content="noindex,nofollow">
   <title>NEXORA | Growth Intelligence</title>
@@ -14,9 +14,9 @@
   <link rel="apple-touch-icon" href="assets/images/nexora-app-icon.png">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   
-  <link rel="stylesheet" href="assets/css/dashboard.css?v=20261231-quality-v7">
-  <link rel="stylesheet" href="assets/css/theme.css?v=20261231-quality-v7">
-  <link rel="stylesheet" href="assets/css/brand-system.css?v=20261231-quality-v7">
+  <link rel="stylesheet" href="assets/css/dashboard.css?v=20261231-responsive-filters-v8">
+  <link rel="stylesheet" href="assets/css/theme.css?v=20261231-responsive-filters-v8">
+  <link rel="stylesheet" href="assets/css/brand-system.css?v=20261231-responsive-filters-v8">
 </head>
 <body class="nexora-dashboard">
 <div class="wrap">
@@ -119,16 +119,23 @@
           </div>
         </div>
       </div>
-      <section id="globalFilterBar" class="global-filterbar" aria-label="فلاتر مساحة العمل العامة">
-        <div class="global-filter-controls">
-          <div class="global-filter-field"><label for="globalDateFrom">من تاريخ</label><input id="globalDateFrom" type="date" aria-label="من تاريخ"></div>
-          <div class="global-filter-field"><label for="globalDateTo">إلى تاريخ</label><input id="globalDateTo" type="date" aria-label="إلى تاريخ"></div>
-          <div class="global-filter-field campaign"><label for="globalCampaignFilter">الحملة الإعلانية</label><select id="globalCampaignFilter"><option value="all">كل الحملات</option></select></div>
-          <div class="global-filter-field source"><label for="globalTrafficFilter">مصدر الزيارة</label><select id="globalTrafficFilter"><option value="all">كل مصادر الزيارات</option><option value="campaigns">زيارات الإعلانات والحملات فقط</option><option value="non_campaign">زيارات غير إعلانية / بدون حملة</option></select></div>
-          <div class="global-filter-actions"><button id="applyGlobalFilters" class="btn primary" type="button">تطبيق الفلاتر</button><button id="resetGlobalFilters" class="btn" type="button">إلغاء الفلاتر</button></div>
+      <section id="globalFilterBar" class="global-filterbar is-collapsed" aria-label="فلاتر مساحة العمل العامة">
+        <button id="globalFilterToggle" class="global-filter-toggle" type="button" aria-expanded="false" aria-controls="globalFilterContent">
+          <span class="global-filter-toggle-icon" aria-hidden="true">☷</span>
+          <span class="global-filter-toggle-copy"><strong>فلاتر التحليلات</strong><small>الفترة الزمنية · الحملة الإعلانية · مصدر الزيارة</small></span>
+          <span class="global-filter-toggle-caret" aria-hidden="true">⌄</span>
+        </button>
+        <div id="globalFilterContent" class="global-filter-content">
+          <div class="global-filter-controls">
+            <div class="global-filter-field"><label for="globalDateFrom">من تاريخ</label><input id="globalDateFrom" type="date" aria-label="من تاريخ"></div>
+            <div class="global-filter-field"><label for="globalDateTo">إلى تاريخ</label><input id="globalDateTo" type="date" aria-label="إلى تاريخ"></div>
+            <div class="global-filter-field campaign"><label for="globalCampaignFilter">الحملة الإعلانية</label><select id="globalCampaignFilter"><option value="all">كل الحملات</option></select></div>
+            <div class="global-filter-field source"><label for="globalTrafficFilter">مصدر الزيارة</label><select id="globalTrafficFilter"><option value="all">كل مصادر الزيارات</option><option value="campaigns">زيارات الإعلانات والحملات فقط</option><option value="non_campaign">زيارات غير إعلانية / بدون حملة</option></select></div>
+            <div class="global-filter-actions"><button id="applyGlobalFilters" class="btn primary" type="button">تطبيق الفلاتر</button><button id="resetGlobalFilters" class="btn" type="button">إلغاء الفلاتر</button></div>
+          </div>
+          <div class="global-filter-state"><span id="globalPeriodLabel" class="global-period-chip">آخر 30 يومًا</span><span id="globalCampaignSelection" class="global-period-chip">كل الحملات</span><span id="globalAdsConnectionBadge" class="global-ads-connection"><i></i><span>Google Ads: جارٍ التحقق</span></span></div>
+          <div id="globalFilterError" class="global-filter-error" role="alert"></div>
         </div>
-        <div class="global-filter-state"><span id="globalPeriodLabel" class="global-period-chip">آخر 30 يومًا</span><span id="globalCampaignSelection" class="global-period-chip">كل الحملات</span><span id="globalAdsConnectionBadge" class="global-ads-connection"><i></i><span>Google Ads: جارٍ التحقق</span></span></div>
-        <div id="globalFilterError" class="global-filter-error" role="alert"></div>
       </section>
       <div id="status" class="status" role="status" aria-live="polite"></div>
 
@@ -466,6 +473,6 @@
   </div>
 </div>
 
-<script src="assets/js/dashboard.js?v=20261231-quality-v7"></script>
+<script src="assets/js/dashboard.js?v=20261231-responsive-filters-v8"></script>
 </body>
 </html>

@@ -918,6 +918,7 @@
       window.location.replace(portal.toString());
       return;
     }
+    const analyticsEntryStartedAt = Date.now();
     if(!SITE_ID_IS_VALID){
       window.location.replace(PORTAL_URL + '?access=site_required');
       return;
@@ -954,6 +955,9 @@
     if($('overviewSiteDomain'))$('overviewSiteDomain').textContent=siteDomain;
     if($('gadsOverviewSiteName'))$('gadsOverviewSiteName').textContent=siteName;
 
+    // Keep the branded entry animation visible for at least three seconds, including auth/site checks.
+    const bootRemaining = Math.max(0, 3000 - (Date.now() - analyticsEntryStartedAt));
+    if (bootRemaining) await new Promise(resolve => window.setTimeout(resolve, bootRemaining));
     $('dashboardBoot')?.classList.add('hide');$('login').classList.add('hide');$('app').classList.remove('hide');$('backToPortal').classList.remove('hide');$('refresh').classList.remove('hide');$('signOut').classList.remove('hide');$('adminLabel').textContent=session.user.email||"حساب NEXORA";
     // Each portal entry starts from the Overview page with unfiltered traffic.
     selectedAdsCampaignId='all';selectedAdsCampaignName='';selectedTrafficFilter='all';
@@ -2057,7 +2061,14 @@
       const reportTask=selectedTrafficFilter==='non_campaign'?Promise.resolve():loadGoogleAdsCampaignReport();
       const insightsTask=selectedTrafficFilter==='campaigns'?loadGoogleAdsSearchInsights():Promise.resolve();
       await Promise.all([loadProfiles(),reportTask,insightsTask]);
-    }finally{$('applyGlobalFilters').disabled=false;}
+    }finally{
+      $('applyGlobalFilters').disabled=false;
+      if (window.matchMedia('(max-width: 1100px)').matches) {
+        $('globalFilterBar')?.classList.remove('is-expanded');
+        $('globalFilterBar')?.classList.add('is-collapsed');
+        $('globalFilterToggle')?.setAttribute('aria-expanded','false');
+      }
+    }
   }
   async function resetGlobalFilters(){
     const range=defaultDateRange();
@@ -2122,6 +2133,13 @@
     renderCampaignSelection();
     if(lastGoogleAdsReport)renderGoogleAdsReport(lastGoogleAdsReport);
     renderFilteredGoogleAdsInsights();void loadProfiles();
+  });
+  $('globalFilterToggle')?.addEventListener('click', () => {
+    const bar = $('globalFilterBar');
+    if (!bar) return;
+    const expanded = bar.classList.toggle('is-expanded');
+    bar.classList.toggle('is-collapsed', !expanded);
+    $('globalFilterToggle')?.setAttribute('aria-expanded', String(expanded));
   });
   $('applyGlobalFilters').addEventListener('click',applyGlobalFilters);
   $('resetGlobalFilters').addEventListener('click',resetGlobalFilters);

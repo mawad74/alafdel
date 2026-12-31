@@ -685,7 +685,7 @@
     const domain = result.domain || '';
     $('siteSetupTitle').textContent = `تم تجهيز ${result.site_name || domain}`;
     $('siteSetupDomain').textContent = domain;
-    $('siteSetupCode').value = `<script async src="${NEXORA_TRACKER_BASE}/nexora/assets/js/tracker.js?v=20261231-theme-refactor" data-site-key="${result.site_key}"></script>`;
+    $('siteSetupCode').value = `<script async src="${NEXORA_TRACKER_BASE}/nexora/assets/js/tracker.js?v=20261231-responsive-filters-v8" data-site-key="${result.site_key}"></script>`;
     $('siteSetupDialog').showModal();
   }
 
@@ -1010,6 +1010,15 @@
       if (restore) await restoreAuditRow(restore.dataset.restoreAudit);
     } catch (error) { toast(friendlyError(error)); }
   });
+  document.querySelectorAll('.admin-filter-toggle').forEach((button) => {
+    button.addEventListener('click', () => {
+      const bar = button.closest('.admin-filterbar');
+      if (!bar) return;
+      const expanded = bar.classList.toggle('is-expanded');
+      bar.classList.toggle('is-collapsed', !expanded);
+      button.setAttribute('aria-expanded', String(expanded));
+    });
+  });
   ['workspaceAdminSearch','workspaceAdminStatus','workspaceAdminFrom','workspaceAdminTo'].forEach((id) => bind(id, id === 'workspaceAdminSearch' ? 'input' : 'change', renderAdminWorkspaces));
   bind('clearWorkspaceAdminFilters', 'click', () => {
     $('workspaceAdminSearch').value = ''; $('workspaceAdminStatus').value = 'all'; $('workspaceAdminFrom').value = ''; $('workspaceAdminTo').value = ''; $('workspaceAdminFrom').dispatchEvent(new Event('change',{bubbles:true})); $('workspaceAdminTo').dispatchEvent(new Event('change',{bubbles:true})); renderAdminWorkspaces();
@@ -1056,7 +1065,7 @@
         if (!site || !state.activePlan || !site.is_active) { toast('لوحة التحليلات تحتاج اشتراكًا نشطًا وموقعًا فعالًا.'); return; }
         const destination = new URL('dashboard.html', window.location.href);
         destination.searchParams.set('site_id', site.id);
-        destination.searchParams.set('v', '20261231-theme-refactor');
+        destination.searchParams.set('v', '20261231-responsive-filters-v8');
         destination.hash = 'overview';
         window.location.assign(destination.toString());
         return;
