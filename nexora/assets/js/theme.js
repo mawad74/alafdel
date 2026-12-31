@@ -16,15 +16,11 @@
     document.documentElement.dataset.theme = selected;
     document.documentElement.style.colorScheme = selected;
     const meta = document.querySelector('meta[name="theme-color"]');
-<<<<<<< HEAD
     if (meta) meta.setAttribute('content', selected === 'light' ? '#e9eeeb' : '#08111f');
     document.querySelectorAll('[data-theme-logo-light][data-theme-logo-dark]').forEach((image) => {
       const nextSource = selected === 'light' ? image.dataset.themeLogoLight : image.dataset.themeLogoDark;
       if (nextSource && image.getAttribute('src') !== nextSource) image.setAttribute('src', nextSource);
     });
-=======
-    if (meta) meta.setAttribute('content', selected === 'light' ? '#f4f7fc' : '#08111f');
->>>>>>> a1e974b89ff0cf5e41d5de6d6d70e2a7f9ce0d08
     document.querySelectorAll('[data-theme-toggle]').forEach((button) => {
       const nextTheme = selected === 'dark' ? 'light' : 'dark';
       const label = nextTheme === 'light' ? 'الوضع النهاري' : 'الوضع الليلي';
@@ -158,16 +154,11 @@
       pop.hidden = true;
       root.classList.remove('is-open');
       trigger.setAttribute('aria-expanded','false');
-<<<<<<< HEAD
       if (activeRangePickerClose === closePopover) activeRangePickerClose = null;
     }
     function openPopover() {
       if (activeRangePickerClose && activeRangePickerClose !== closePopover) activeRangePickerClose();
       activeRangePickerClose = closePopover;
-=======
-    }
-    function openPopover() {
->>>>>>> a1e974b89ff0cf5e41d5de6d6d70e2a7f9ce0d08
       viewDate = fromKey(range.from) || fromKey(range.to) || new Date();
       viewDate = new Date(viewDate.getFullYear(),viewDate.getMonth(),1);
       pop.hidden = false;

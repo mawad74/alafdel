@@ -1,6 +1,6 @@
 # NEXORA + Al Afdal — Organized Static Project
 
-Build: 20261231-theme-v2
+Build: 20261231-quality-v5
 
 ## Project boundaries
 
@@ -12,7 +12,11 @@ Build: 20261231-theme-v2
 ## Theme
 
 NEXORA starts in Dark Mode. Use the sun/moon control in the portal or dashboard to switch theme. The selected theme is stored in this browser using `localStorage` (`nexora-theme-preference`) and synchronizes across NEXORA tabs on the same browser.
-- Light Mode uses a refreshed accessible palette across portal, dashboard, cards, tables, forms, modals, and navigation.
+- Light Mode v5 uses a soft sage/grey palette designed to reduce glare and keep text readable across portal, dashboard, visitors, sessions, visitor intelligence, Google Ads, cards, tables, and dialogs.
+- NEXORA brand assets switch between dark and light logo variants based on the selected theme.
+- Super Admin support WhatsApp number is loaded independently of customer workspace loading and saved through a restricted Supabase RPC.
+- Customers with an active subscription can open the upgrade dialog, choose an available public plan, submit an upgrade request, and open WhatsApp with a pre-filled message. Super Admin sees the request in the request table and receives an in-app Realtime alert while logged in.
+- Run `supabase/migrations/20261231_support_whatsapp_and_upgrade_requests.sql` once in Supabase SQL Editor before deploying the new frontend.
 - Date range filters use one Arabic RTL calendar component across analytics, Super Admin workspaces, and subscription audit. The component preserves the original input IDs/values so existing filter and query logic stays intact. Includes Today, Last 7 days, Last 30 days, This month, and Previous month presets.
 
 ## Deploying this combined project
