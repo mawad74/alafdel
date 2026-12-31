@@ -381,7 +381,7 @@
           <div id="aiVisitorCards" class="ai-visitor-grid"><div class="empty">جارٍ تجهيز التحليل السلوكي...</div></div>
           <div class="ai-panel-foot"><span id="aiResultsCount" class="count">—</span><span class="count">تكرار الزيارة أو مشاركة IP لا يرفع الخطورة وحده.</span></div>
         </section>
-        <section class="panel ai-method-panel"><div class="panel-head"><h2>كيف نقرأ النتائج؟</h2><span class="count">قواعد الإصدار الثاني</span></div><div class="ai-method-grid"><article><b>درجة الخطورة</b><p>ترتفع فقط عند وجود أنماط متكررة وسريعة داخل الجلسة، مثل تكرار الأزرار أو محاولات النماذج بصورة غير معتادة. ضغطات الهاتف وواتساب العادية لا ترفع الخطورة وحدها، وكثرة الزيارات ليست دليل احتيال.</p></article><article><b>اهتمام العميل</b><p>يرتفع مع ضغطات الاتصال وواتساب ومحاولات النماذج ووقت التفاعل ومشاهدة صفحات متعددة. هذه مؤشرات اهتمام وليست إثباتًا لعميل أو عملية بيع.</p></article><article><b>كفاية البيانات</b><p>توضح هل لدينا أحداث وجلسات كافية لإصدار تقدير مبدئي. الدرجة المنخفضة مع بيانات قليلة لا تعني أن الزائر آمن أو غير مهتم.</p></article></div></section>
+        <section class="panel ai-method-panel"><div class="panel-head"><h2>كيف نقرأ النتائج؟</h2><span class="count">قواعد الإصدار الثالث</span></div><div class="ai-method-grid"><article><b>درجة الخطورة</b><p>ترتفع فقط عند وجود أنماط متكررة وسريعة داخل الجلسة، مثل تكرار الأزرار أو محاولات النماذج بصورة غير معتادة. ضغطات الهاتف وواتساب العادية لا ترفع الخطورة وحدها، وكثرة الزيارات ليست دليل احتيال.</p></article><article><b>اهتمام العميل</b><p>يرتفع مع ضغطات الاتصال وواتساب ومحاولات النماذج ووقت التفاعل ومشاهدة صفحات متعددة. هذه مؤشرات اهتمام وليست إثباتًا لعميل أو عملية بيع.</p></article><article><b>كفاية البيانات</b><p>توضح هل لدينا أحداث وجلسات كافية لإصدار تقدير مبدئي. الدرجة المنخفضة مع بيانات قليلة لا تعني أن الزائر آمن أو غير مهتم.</p></article></div></section>
       </section>
 
       <section class="dashboard-page" id="page-sessions" data-page="sessions">
@@ -446,43 +446,47 @@
         </section>
       </section>
       <section class="dashboard-page" id="page-click-quality" data-page="click-quality">
-        <div class="page-intro"><div><span class="eyebrow">CLICK QUALITY & REFUND CENTER</span><h3>مركز جودة النقرات</h3><p>أنشئ تقرير أدلة وطلب مراجعة للفترة المختارة، مع فصل المؤشرات المرصودة عن الحكم النهائي على صلاحية النقرات.</p></div><span class="page-context-pill" id="clickQualityRangeLabel">حسب الفلاتر العامة</span></div>
-        <div class="ai-mode-notice"><span class="ai-mode-icon">i</span><div><strong>ملاحظة حول دقة الأدلة</strong><p>بيانات NEXORA تسجل الزيارات ومعرفات النقر وسجل الاستبعادات المتاح. مؤشرات الخطورة لا تثبت وحدها أن النقرة غير صالحة؛ Google هي التي تحدد النشاط غير الصالح وأي رصيد مستحق.</p></div></div>
+        <div class="page-intro"><div><span class="eyebrow">GOOGLE ADS CLICK QUALITY</span><h3>استرداد النقرات غير الصالحة</h3><p>راجع الزيارات المرتبطة بالإعلانات وعناوين IP وسجل الاستبعادات، وجهّز طلب مراجعة Google للفترة المختارة.</p></div><div class="row-actions"><span class="page-context-pill" id="clickQualityRangeLabel">حسب الفلاتر العامة</span><button class="btn small" id="refreshClickQuality" type="button">تحديث التقرير</button></div></div>
+        <div class="ai-mode-notice click-quality-notice"><span class="ai-mode-icon">i</span><div><strong>مؤشرات NEXORA ليست حكمًا نهائيًا على صلاحية النقرة</strong><p>نميّز بين السلوك عالي الخطورة وسجل الاستبعاد السابق. Google Ads وحدها تحدد النشاط غير الصالح وأي رصيد مستحق.</p></div></div>
         <section class="panel click-quality-controls">
-          <div class="panel-head"><div><h2>نطاق التقرير</h2><span class="count">يرتبط بالموقع والحساب والفترة المحددة في الفلاتر العامة</span></div><div class="row-actions"><span class="count" id="clickQualityAccountLabel">الحساب: جارٍ التحقق</span><button class="btn small" id="refreshClickQuality" type="button">تحديث التقرير</button></div></div>
+          <div class="panel-head"><div><h2>نطاق التقرير</h2><span class="count">الموقع والحساب والفترة والحملة من الفلاتر العامة</span></div><span class="count" id="clickQualityAccountLabel">الحساب: جارٍ التحقق</span></div>
           <div class="click-quality-filter-grid">
             <label>الموقع المرتبط<input id="clickQualityWebsite" class="filter" type="text" readonly value="جارٍ تحميل الموقع"></label>
             <label>صفحة الموقع (اختياري)<select id="clickQualityPathFilter" class="filter"><option value="">كل صفحات الموقع</option></select></label>
             <label>الحساب الإعلاني<input id="clickQualityCustomer" class="filter" type="text" readonly value="لم يتم تحديد الحساب"></label>
           </div>
-          <div class="click-quality-meta"><span id="clickQualityCampaignLabel">الحملة: كل الحملات</span><span id="clickQualityDateLabel">الفترة: —</span></div>
+          <div class="click-quality-meta"><span id="clickQualityCampaignLabel">الحملة: كل الحملات</span><span id="clickQualityDateLabel">الفترة: —</span><span id="clickQualityIdMeta">معرفات النقر: —</span></div>
         </section>
         <section class="stats click-quality-stats">
-          <article class="stat"><span class="label">زيارات مرتبطة بالإعلانات</span><strong id="cqPaidVisits">—</strong><span class="hint">وفق بيانات الإسناد المتاحة</span></article>
-          <article class="stat"><span class="label">زيارات عالية الخطورة / آلية</span><strong id="cqRiskVisits">—</strong><span class="hint">مؤشر أولي وليس حكم احتيال</span></article>
-          <article class="stat"><span class="label">معرّفات GCLID</span><strong id="cqGclidCount">—</strong><span class="hint">معرّفات محفوظة وفريدة</span></article>
-          <article class="stat"><span class="label">معرّفات GBRAID / WBRAID</span><strong id="cqOtherClickIds">—</strong><span class="hint">معرّفات محفوظة وفريدة</span></article>
-          <article class="stat"><span class="label">عناوين IP الفريدة</span><strong id="cqUniqueIps">—</strong><span class="hint">ضمن الزيارات المرتبطة بالإعلانات</span></article>
-          <article class="stat"><span class="label">زيارات بعد استبعاد مسجل</span><strong id="cqAfterExclusion">—</strong><span class="hint">بحسب سجل NEXORA وتوقيته</span></article>
+          <article class="stat"><span class="label">زيارات مرتبطة بإعلانات Google</span><strong id="cqPaidVisits">—</strong><span class="hint">الزيارات التي أمكن إسنادها للإعلانات</span></article>
+          <article class="stat"><span class="label">زيارات من IP متكرر</span><strong id="cqRepeatedVisits">—</strong><span class="hint">التكرار وحده لا يثبت عدم صلاحية النقرة</span></article>
+          <article class="stat"><span class="label">عناوين IP فريدة</span><strong id="cqUniqueIps">—</strong><span class="hint">ضمن الزيارات الإعلانية</span></article>
+          <article class="stat"><span class="label">زيارات بعد استبعاد مسجل</span><strong id="cqAfterExclusion">—</strong><span class="hint">مطابقة لسجل NEXORA وتوقيته</span></article>
+        </section>
+        <section class="panel click-quality-clicks-panel">
+          <div class="panel-head"><div><h2>النقرات والزيارات المرصودة</h2><span class="count">كل صف يمثل زيارة إعلانية مسجلة؛ التصنيف مبني على الأدلة المتاحة فقط</span></div><span class="count" id="clickQualityClickCount">—</span></div>
+          <div class="click-quality-table-tools">
+            <input id="clickQualitySearch" class="filter" type="search" placeholder="ابحث عن IP أو GCLID أو الدولة أو المسار" aria-label="البحث في النقرات">
+            <select id="clickQualityTypeFilter" class="filter" aria-label="تصفية حسب نوع المؤشر"><option value="all">كل الزيارات</option><option value="after_exclusion">بعد استبعاد مسجل</option><option value="high_risk">خطورة مرتفعة / آلي</option><option value="repeated_ip">عنوان IP متكرر</option><option value="no_signal">بدون مؤشر مرتفع</option></select>
+          </div>
+          <div class="click-quality-chip-row" aria-label="ملخص التصنيفات"><span class="cq-chip cq-chip-neutral" id="cqAllChip">الكل —</span><span class="cq-chip cq-chip-danger" id="cqExcludedChip">بعد الاستبعاد —</span><span class="cq-chip cq-chip-warning" id="cqRiskChip">خطورة مرتفعة —</span><span class="cq-chip cq-chip-muted" id="cqRepeatedChip">IP متكرر —</span></div>
+          <div class="table-wrap"><table class="click-quality-click-table"><thead><tr><th>التوقيت</th><th>IP / سجل الاستبعاد</th><th>GCLID / Click ID</th><th>الموقع والمنطقة الزمنية</th><th>مسار الصفحة</th><th>الخطورة</th><th>تصنيف الدليل</th></tr></thead><tbody id="clickQualityClickRows"><tr><td colspan="7" class="empty">جارٍ تحميل بيانات النقرات...</td></tr></tbody></table></div>
         </section>
         <section class="panel">
-          <div class="panel-head"><div><h2>أداء مسارات صفحات الموقع</h2><span class="count">تثبيت واحد للموقع — كل مسار يُقاس منفصلًا</span></div><span class="count" id="clickQualityPathCount">—</span></div>
+          <div class="panel-head"><div><h2>أداء مسارات صفحات الموقع</h2><span class="count">تثبيت واحد — صفحات متعددة داخل الدومين نفسه</span></div><span class="count" id="clickQualityPathCount">—</span></div>
           <div class="table-wrap"><table class="click-quality-path-table"><thead><tr><th>مسار الصفحة</th><th>إجمالي الزيارات</th><th>زيارات الإعلانات</th><th>مؤشرات خطورة عالية</th><th>GCLID فريد</th></tr></thead><tbody id="clickQualityPathRows"><tr><td colspan="5" class="empty">اضغط تحديث التقرير لتحميل المسارات.</td></tr></tbody></table></div>
         </section>
-        <section class="panel click-quality-letter-panel">
-          <div class="panel-head"><div><h2>رسالة طلب التحقيق</h2><span class="count">تُملأ تلقائيًا من الموقع والحساب والفترة والأدلة المحملة</span></div><div class="row-actions"><button id="generateClickQualityLetter" class="btn primary" type="button">توليد الرسالة</button><button id="copyClickQualityLetter" class="btn small" type="button" disabled>نسخ الرسالة</button></div></div>
-          <div class="click-quality-letter-body">
-            <div class="notice">قبل إرسال الطلب، راجع الأرقام وتأكد من أن ملف CSV يخص الحساب والفترة نفسيهما. عناوين IP ومعرّفات النقر بيانات حساسة؛ شارك الملف مع Google فقط عبر قناة الدعم الرسمية.</div>
-            <textarea id="clickQualityLetter" class="filter click-quality-letter" rows="19" spellcheck="false" placeholder="بعد تحميل التقرير، اضغط «توليد الرسالة» لملء الخطاب تلقائيًا." aria-label="رسالة طلب مراجعة النقرات"></textarea>
-            <div class="click-quality-export-row">
-              <label class="click-quality-check"><input type="checkbox" id="clickQualityIncludeFullIp"> تضمين عناوين IP كاملة في ملف CSV</label>
-              <div class="row-actions"><button id="exportClickQualityEvidence" class="btn small" type="button" disabled>تصدير ملف الأدلة CSV</button><button id="saveClickQualityReport" class="btn small" type="button" disabled>حفظ التقرير</button></div>
-            </div>
-            <div id="clickQualityStatus" class="gads-status" role="status" aria-live="polite"></div>
+        <section class="panel click-quality-letter-actions">
+          <div class="panel-head"><div><h2>طلب مراجعة Google Ads</h2><span class="count">الرسالة تُنشأ تلقائيًا من الموقع والحساب والفترة والبيانات الحالية، ولا تظهر إلا عند طلب عرضها.</span></div><div class="row-actions"><button id="copyClickQualityLetter" class="btn primary" type="button" disabled>نسخ الرسالة</button><button id="viewClickQualityLetter" class="btn small" type="button" disabled>عرض الرسالة</button></div></div>
+          <div class="click-quality-export-row">
+            <label class="click-quality-check"><input type="checkbox" id="clickQualityIncludeFullIp"> تضمين عناوين IP كاملة في ملف CSV</label>
+            <div class="row-actions"><button id="exportClickQualityEvidence" class="btn small" type="button" disabled>تصدير الأدلة CSV</button><button id="saveClickQualityReport" class="btn small" type="button" disabled>حفظ التقرير</button></div>
           </div>
+          <div class="click-quality-inline-note">راجع بيانات التقرير ثم افتح <a href="https://support.google.com/google-ads/contact/click_quality" target="_blank" rel="noopener noreferrer">نموذج Google Ads Click Quality</a> وقدّم الرسالة وملف الأدلة. لا ترسل الملف إلى أي جهة غير موثوقة.</div>
+          <div id="clickQualityStatus" class="gads-status" role="status" aria-live="polite"></div>
         </section>
         <section class="panel click-quality-history-panel">
-          <div class="panel-head"><div><h2>التقارير المحفوظة</h2><span class="count">تظهر بعد تطبيق تحديث قاعدة البيانات المرفق</span></div><span class="count" id="clickQualityHistoryCount">—</span></div>
+          <div class="panel-head"><div><h2>التقارير المحفوظة</h2><span class="count">سجل التقارير التي تم إنشاؤها</span></div><span class="count" id="clickQualityHistoryCount">—</span></div>
           <div class="table-wrap"><table class="click-quality-history-table"><thead><tr><th>تاريخ الإنشاء</th><th>الفترة</th><th>حساب Google Ads</th><th>زيارات إعلانية</th><th>الإجراء</th></tr></thead><tbody id="clickQualityHistoryRows"><tr><td colspan="5" class="empty">لا يوجد سجل محمّل بعد.</td></tr></tbody></table></div>
         </section>
       </section>
@@ -492,6 +496,17 @@
   </div>
 </main>
   <div class="footer">NEXORA · GROWTH INTELLIGENCE</div>
+</div>
+<div id="clickQualityLetterModal" class="nexora-modal hide" role="dialog" aria-modal="true" aria-labelledby="clickQualityLetterModalTitle">
+  <div class="nexora-modal-backdrop" data-close-click-quality-letter></div>
+  <div class="nexora-modal-card click-quality-letter-modal-card">
+    <div class="panel-head"><div><h2 id="clickQualityLetterModalTitle">رسالة طلب مراجعة النقرات</h2><span class="count" id="clickQualityLetterModalMeta">تم توليدها تلقائيًا من التقرير الحالي</span></div><button type="button" class="btn small" data-close-click-quality-letter>إغلاق</button></div>
+    <div class="modal-body">
+      <div class="click-quality-letter-context"><span id="clickQualityLetterSiteMeta">الموقع: —</span><span id="clickQualityLetterAccountMeta">الحساب: —</span><span id="clickQualityLetterDateMeta">الفترة: —</span></div>
+      <textarea id="clickQualityLetter" class="filter click-quality-letter" rows="18" readonly spellcheck="false" aria-label="رسالة طلب مراجعة النقرات"></textarea>
+      <div class="row-actions modal-actions"><button id="copyClickQualityLetterModal" class="btn primary" type="button" disabled>نسخ الرسالة</button><button class="btn" type="button" data-close-click-quality-letter>إغلاق</button></div>
+    </div>
+  </div>
 </div>
 <div id="crmLeadModal" class="nexora-modal hide" role="dialog" aria-modal="true" aria-labelledby="crmLeadModalTitle">
   <div class="nexora-modal-backdrop" data-close-crm-modal></div>
@@ -557,6 +572,7 @@
   </div>
 </div>
 
-<script src="assets/js/dashboard.js?v=20261231-growth-modules-v1"></script>
+<script src="assets/js/visitor-intelligence.js?v=20261231-rules-v3.0"></script>
+<script src="assets/js/dashboard.js?v=20261231-click-quality-ui-v2"></script>
 </body>
 </html>
