@@ -39,3 +39,16 @@ Deploy the repository root to Vercel as a static site. No build command is requi
 - Dashboard CSS/JS: `nexora/assets/css/dashboard.css`, `nexora/assets/js/dashboard.js`
 - Tracking scripts: `nexora/assets/js/tracker.js`, `nexora/assets/js/session-replay.js`
 - Al Afdal site CSS/JS: `assets/alafdal/css/site.css`, `assets/alafdal/js/site.js`
+
+
+## Reference Palette v12
+- `nexora/assets/css/reference-palette-v12.css` applies the Marsood-inspired Light Mode palette to Portal and Analytics.
+- The dashboard sidebar intentionally retains one navy/teal identity in both Light and Dark modes.
+- No application JavaScript, Supabase schema, or database function changed in this release.
+
+
+## Identity Repair v13
+- Restores the portal login two-column layout after the v12 white parent-panel regression.
+- Fixes the desktop analytics rail to a full-height fixed right sidebar.
+- Adds `identity-repair-v13.css` to reduce green accents and simplify AI/visitor/conversion states in Light Mode.
+- See `IDENTITY-REPAIR-V13-AR.md` and `docs/brand/` for the full brand directions.

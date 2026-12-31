@@ -672,3 +672,263 @@ html[data-theme="light"] body.nexora-dashboard .growth-signal small,
 html[data-theme="light"] body.nexora-dashboard .growth-lead-copy small {
   color: #68798d !important;
 }
+
+
+/* --------------------------------------------------------------------------
+   NEXORA v14 — fix auth view switching and neutralize oversized status fills.
+   This block is Light Mode only; existing Dark Mode rules remain untouched.
+   -------------------------------------------------------------------------- */
+
+/* 1) Auth routing: #authView had a high-specificity display:grid !important rule.
+      That rule beat the generic .hidden class, so login and workspace were both visible.
+      These explicit state selectors make the JS showAuth()/showApp() toggle reliable. */
+html[data-theme="light"] body.nexora-portal #authView.auth-layout.hidden {
+  display: none !important;
+  visibility: hidden !important;
+}
+html[data-theme="light"] body.nexora-portal #appView.app-view.hidden {
+  display: none !important;
+  visibility: hidden !important;
+}
+html[data-theme="light"] body.nexora-portal #authView.auth-layout:not(.hidden) {
+  display: grid !important;
+  visibility: visible !important;
+}
+html[data-theme="light"] body.nexora-portal #appView.app-view:not(.hidden) {
+  display: grid !important;
+  visibility: visible !important;
+}
+/* All utility-hidden descendants remain hidden even when a component sets display:grid. */
+html[data-theme="light"] body.nexora-portal .hidden {
+  display: none !important;
+}
+
+/* 2) AI summary cards: all cards share one neutral surface. State is shown by a thin top rule,
+      never by a large colored block behind the number. */
+html[data-theme="light"] body.nexora-dashboard .ai-stat-card,
+html[data-theme="light"] body.nexora-dashboard .ai-stat-card.risk,
+html[data-theme="light"] body.nexora-dashboard .ai-stat-card.lead,
+html[data-theme="light"] body.nexora-dashboard .ai-stat-card.data,
+html[data-theme="light"] body.nexora-dashboard .ai-stat-card.reviewed,
+html[data-theme="light"] body.nexora-dashboard .ai-stat-card.confirmed {
+  position: relative !important;
+  background: #ffffff !important;
+  background-image: none !important;
+  border: 1px solid #e2e8f0 !important;
+  border-top: 3px solid #cbd5e1 !important;
+  color: #334155 !important;
+  box-shadow: 0 2px 8px rgba(31, 48, 70, .035) !important;
+}
+html[data-theme="light"] body.nexora-dashboard .ai-stat-card.risk,
+html[data-theme="light"] body.nexora-dashboard .ai-stat-card.confirmed {
+  border-top-color: #c58a93 !important;
+}
+html[data-theme="light"] body.nexora-dashboard .ai-stat-card.lead {
+  border-top-color: #6f94c8 !important;
+}
+html[data-theme="light"] body.nexora-dashboard .ai-stat-card.data {
+  border-top-color: #aab5c3 !important;
+}
+html[data-theme="light"] body.nexora-dashboard .ai-stat-card.reviewed {
+  border-top-color: #9286b9 !important;
+}
+/* The previous v12 stylesheet accidentally set background-color on these <strong> numbers.
+   Explicitly clear it so it can never become a full-width colored bar again. */
+html[data-theme="light"] body.nexora-dashboard .ai-stat-card strong,
+html[data-theme="light"] body.nexora-dashboard .ai-stat-card.risk strong,
+html[data-theme="light"] body.nexora-dashboard .ai-stat-card.lead strong,
+html[data-theme="light"] body.nexora-dashboard .ai-stat-card.data strong,
+html[data-theme="light"] body.nexora-dashboard .ai-stat-card.reviewed strong,
+html[data-theme="light"] body.nexora-dashboard .ai-stat-card.confirmed strong {
+  display: block !important;
+  width: auto !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+  margin: 8px 0 5px !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: #26374a !important;
+  font-size: 27px !important;
+  line-height: 1.25 !important;
+}
+html[data-theme="light"] body.nexora-dashboard .ai-stat-card small,
+html[data-theme="light"] body.nexora-dashboard .ai-stat-card span {
+  color: #66768b !important;
+}
+
+/* 3) AI labels: neutral chips with tiny semantic dots. No green or yellow fill blocks. */
+html[data-theme="light"] body.nexora-dashboard .ai-badge,
+html[data-theme="light"] body.nexora-dashboard .ai-review-badge,
+html[data-theme="light"] body.nexora-dashboard .visitor-status-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  background: #f4f6f9 !important;
+  color: #596b80 !important;
+  border: 1px solid #e2e8f0 !important;
+  box-shadow: none !important;
+}
+html[data-theme="light"] body.nexora-dashboard .ai-badge::before,
+html[data-theme="light"] body.nexora-dashboard .ai-review-badge::before,
+html[data-theme="light"] body.nexora-dashboard .visitor-status-pill::before {
+  content: "" !important;
+  display: inline-block !important;
+  width: 5px !important;
+  height: 5px !important;
+  border-radius: 50% !important;
+  background: #91a0b2 !important;
+  flex: 0 0 5px !important;
+}
+html[data-theme="light"] body.nexora-dashboard .ai-badge.risk-high,
+html[data-theme="light"] body.nexora-dashboard .ai-review-badge.alert,
+html[data-theme="light"] body.nexora-dashboard .visitor-status-pill.high {
+  background: #faf3f4 !important;
+  color: #a85f6b !important;
+  border-color: #ead8dc !important;
+}
+html[data-theme="light"] body.nexora-dashboard .ai-badge.risk-high::before,
+html[data-theme="light"] body.nexora-dashboard .ai-review-badge.alert::before,
+html[data-theme="light"] body.nexora-dashboard .visitor-status-pill.high::before {
+  background: #bf7c87 !important;
+}
+html[data-theme="light"] body.nexora-dashboard .ai-badge.lead-high,
+html[data-theme="light"] body.nexora-dashboard .ai-badge.lead-medium,
+html[data-theme="light"] body.nexora-dashboard .ai-review-badge.positive,
+html[data-theme="light"] body.nexora-dashboard .visitor-status-pill.normal {
+  background: #f1f5fb !important;
+  color: #496b9a !important;
+  border-color: #dce5f0 !important;
+}
+html[data-theme="light"] body.nexora-dashboard .ai-badge.lead-high::before,
+html[data-theme="light"] body.nexora-dashboard .ai-review-badge.positive::before,
+html[data-theme="light"] body.nexora-dashboard .visitor-status-pill.normal::before {
+  background: #6688b8 !important;
+}
+html[data-theme="light"] body.nexora-dashboard .ai-badge.risk-medium,
+html[data-theme="light"] body.nexora-dashboard .ai-badge.risk-low,
+html[data-theme="light"] body.nexora-dashboard .ai-badge.lead-low,
+html[data-theme="light"] body.nexora-dashboard .ai-review-badge.neutral,
+html[data-theme="light"] body.nexora-dashboard .visitor-status-pill.review {
+  background: #f4f6f9 !important;
+  color: #64748b !important;
+  border-color: #e2e8f0 !important;
+}
+html[data-theme="light"] body.nexora-dashboard .ai-review-badge.reviewed,
+html[data-theme="light"] body.nexora-dashboard .visitor-status-pill.reviewed {
+  background: #f5f3fa !important;
+  color: #756895 !important;
+  border-color: #e8e3f1 !important;
+}
+html[data-theme="light"] body.nexora-dashboard .ai-review-badge.reviewed::before {
+  background: #8b7caf !important;
+}
+
+/* 4) Scoring bars use blue for intent, muted rose for risk, and a quiet neutral track. */
+html[data-theme="light"] body.nexora-dashboard .ai-score-track {
+  background: #e9eef4 !important;
+}
+html[data-theme="light"] body.nexora-dashboard .ai-score-fill.lead {
+  background: #6689bb !important;
+  background-image: none !important;
+}
+html[data-theme="light"] body.nexora-dashboard .ai-score-fill.risk {
+  background: #bd7c86 !important;
+  background-image: none !important;
+}
+html[data-theme="light"] body.nexora-dashboard .risk-dot { background: #bd7c86 !important; }
+html[data-theme="light"] body.nexora-dashboard .lead-dot { background: #6689bb !important; }
+html[data-theme="light"] body.nexora-dashboard .data-dot { background: #9aa7b7 !important; }
+html[data-theme="light"] body.nexora-dashboard .ai-score-legend { background: #ffffff !important; color: #66768b !important; }
+
+/* 5) Session detail and replay UI: clean white/slate surfaces, blue controls, no green washes.
+      The replayed page inside the player keeps the site's original captured colors by design. */
+html[data-theme="light"] body.nexora-dashboard .session-detail-card,
+html[data-theme="light"] body.nexora-dashboard .session-replay-placeholder,
+html[data-theme="light"] body.nexora-dashboard .session-replay-recording,
+html[data-theme="light"] body.nexora-dashboard .session-replay-viewer,
+html[data-theme="light"] body.nexora-dashboard .session-timeline-item,
+html[data-theme="light"] body.nexora-dashboard .session-timeline-list {
+  background: #ffffff !important;
+  background-image: none !important;
+  color: #34445a !important;
+  border-color: #e2e8f0 !important;
+  box-shadow: 0 2px 8px rgba(31, 48, 70, .035) !important;
+}
+html[data-theme="light"] body.nexora-dashboard .session-detail-card > .panel-head,
+html[data-theme="light"] body.nexora-dashboard .session-replay-viewer-head {
+  background: #f5f7fa !important;
+  color: #33465e !important;
+  border-color: #e2e8f0 !important;
+}
+html[data-theme="light"] body.nexora-dashboard .session-replay-tag,
+html[data-theme="light"] body.nexora-dashboard .session-timeline-index {
+  background: #f0f4f9 !important;
+  color: #57749b !important;
+  border-color: #dfe7f0 !important;
+}
+html[data-theme="light"] body.nexora-dashboard .session-replay-recording strong,
+html[data-theme="light"] body.nexora-dashboard .session-timeline-item strong,
+html[data-theme="light"] body.nexora-dashboard .session-replay-viewer-head strong {
+  color: #2e4159 !important;
+}
+html[data-theme="light"] body.nexora-dashboard .session-replay-recording small,
+html[data-theme="light"] body.nexora-dashboard .session-timeline-item small {
+  color: #738297 !important;
+}
+html[data-theme="light"] body.nexora-dashboard .session-card-actions .pill.green,
+html[data-theme="light"] body.nexora-dashboard .session-detail-summary .pill.green,
+html[data-theme="light"] body.nexora-dashboard #activitySummary .pill.green {
+  background: #f0f4f9 !important;
+  color: #55749b !important;
+  border-color: #dfe7f0 !important;
+}
+html[data-theme="light"] body.nexora-dashboard #sessionReplayPlayer .nx-replay-toolbar {
+  background: #f4f6f9 !important;
+  border-color: #e2e8f0 !important;
+  color: #34465c !important;
+}
+html[data-theme="light"] body.nexora-dashboard #sessionReplayPlayer .nx-replay-toolbar button {
+  background: #e9eef5 !important;
+  border-color: #d6e0eb !important;
+  color: #405875 !important;
+}
+html[data-theme="light"] body.nexora-dashboard #sessionReplayPlayer .nx-replay-toolbar button.nx-replay-primary {
+  background: #426da8 !important;
+  border-color: #426da8 !important;
+  color: #ffffff !important;
+}
+html[data-theme="light"] body.nexora-dashboard #sessionReplayPlayer .nx-replay-clock,
+html[data-theme="light"] body.nexora-dashboard #sessionReplayPlayer .nx-replay-speed-wrap,
+html[data-theme="light"] body.nexora-dashboard #sessionReplayPlayer .nx-replay-hint {
+  color: #63758c !important;
+}
+html[data-theme="light"] body.nexora-dashboard #sessionReplayPlayer .nx-replay-speed {
+  background: #ffffff !important;
+  border-color: #d6e0eb !important;
+  color: #405875 !important;
+}
+html[data-theme="light"] body.nexora-dashboard #sessionReplayPlayer .nx-replay-timeline { accent-color: #426da8 !important; }
+
+/* Successful calls/contact events are blue in this interface, not green. */
+html[data-theme="light"] body.nexora-dashboard .pill.green,
+html[data-theme="light"] body.nexora-dashboard .session-card-actions .pill.green,
+html[data-theme="light"] body.nexora-dashboard .session-detail-summary .pill.green,
+html[data-theme="light"] body.nexora-dashboard #activitySummary .pill.green {
+  background: #f0f4f9 !important;
+  color: #55749b !important;
+  border-color: #dfe7f0 !important;
+}
+html[data-theme="light"] body.nexora-dashboard .pill.gold {
+  background: #f5f2ea !important;
+  color: #8b734d !important;
+  border-color: #e9e1d2 !important;
+}
+html[data-theme="light"] body.nexora-dashboard .pill.red {
+  background: #faf3f4 !important;
+  color: #a85f6b !important;
+  border-color: #ead8dc !important;
+}
