@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="assets/images/nexora-app-icon.png">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   
-  <link rel="stylesheet" href="assets/css/dashboard.css?v=20261231-responsive-filters-v8">
+  <link rel="stylesheet" href="assets/css/dashboard.css?v=20261231-growth-modules-v1">
   <link rel="stylesheet" href="assets/css/theme.css?v=20261231-responsive-filters-v8">
   <link rel="stylesheet" href="assets/css/brand-system.css?v=20261231-responsive-filters-v8">
   <link rel="stylesheet" href="assets/css/light-refinement.css?v=20261231-light-only-v10">
@@ -95,9 +95,11 @@
         <button class="nav-item" type="button" data-page-link="sessions"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.2"/><path d="M12 7v5l3.2 2"/></svg></span><span class="nav-copy"><b>الجلسات</b><small>المدة ومسار التصفح</small></span><span class="nav-badge" id="navSessionCount">—</span></button>
         <button class="nav-item" type="button" data-page-link="activity"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h3l2.2-6 4.1 12 2.4-7 1.3 3H21"/></svg></span><span class="nav-copy"><b>النشاط والأحداث</b><small>التفاعلات والتحركات</small></span><span class="nav-badge" id="navEventCount">—</span></button>
         <button class="nav-item" type="button" data-page-link="conversions"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18V9m8 9V5m8 13v-6"/><path d="m3 6 5-3 5 4 7-5"/></svg></span><span class="nav-copy"><b>التحويلات والعملاء</b><small>إشارات التواصل وجودة العملاء</small></span><span class="nav-badge" id="navConversionCount">—</span></button>
+        <button class="nav-item" type="button" data-page-link="crm"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20v-1a6 6 0 0 1 12 0v1M17 8h4m-2-2v4M17 15h4"/></svg></span><span class="nav-copy"><b>إدارة العملاء CRM</b><small>العملاء والمراحل والمتابعات</small></span><span class="nav-badge" id="navCrmCount">—</span></button>
       </nav>
       <div class="nav-caption">جودة الزيارات</div>
       <nav class="side-nav">
+        <button class="nav-item" type="button" data-page-link="click-quality"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v13H4z"/><path d="M8 9h8M8 12h5M8 15h3"/><path d="m16 14 1.5 1.5L20 13"/></svg></span><span class="nav-copy"><b>مركز جودة النقرات</b><small>الأدلة وطلبات المراجعة</small></span><span class="nav-badge" id="navClickQualityCount">—</span></button>
         <button class="nav-item" type="button" data-page-link="ip-review"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5M10.8 7.5v3.8M10.8 14.5h.01"/></svg></span><span class="nav-copy"><b>مراجعة عناوين IP</b><small>تحليل مصادر الزيارات</small></span><span class="nav-badge" id="navIpCount">—</span></button>
       </nav>
       <div class="sidebar-spacer"></div>
@@ -379,7 +381,7 @@
           <div id="aiVisitorCards" class="ai-visitor-grid"><div class="empty">جارٍ تجهيز التحليل السلوكي...</div></div>
           <div class="ai-panel-foot"><span id="aiResultsCount" class="count">—</span><span class="count">تكرار الزيارة أو مشاركة IP لا يرفع الخطورة وحده.</span></div>
         </section>
-        <section class="panel ai-method-panel"><div class="panel-head"><h2>كيف نقرأ النتائج؟</h2><span class="count">قواعد الإصدار الثالث</span></div><div class="ai-method-grid"><article><b>درجة الخطورة</b><p>ترتفع فقط عند وجود أنماط متكررة وسريعة داخل الجلسة، مثل تكرار الأزرار أو محاولات النماذج بصورة غير معتادة. ضغطات الهاتف وواتساب العادية لا ترفع الخطورة وحدها، وكثرة الزيارات ليست دليل احتيال.</p></article><article><b>اهتمام العميل</b><p>يرتفع مع ضغطات الاتصال وواتساب ومحاولات النماذج ووقت التفاعل ومشاهدة صفحات متعددة. هذه مؤشرات اهتمام وليست إثباتًا لعميل أو عملية بيع.</p></article><article><b>كفاية البيانات</b><p>توضح هل لدينا أحداث وجلسات كافية لإصدار تقدير مبدئي. الدرجة المنخفضة مع بيانات قليلة لا تعني أن الزائر آمن أو غير مهتم.</p></article></div></section>
+        <section class="panel ai-method-panel"><div class="panel-head"><h2>كيف نقرأ النتائج؟</h2><span class="count">قواعد الإصدار الثاني</span></div><div class="ai-method-grid"><article><b>درجة الخطورة</b><p>ترتفع فقط عند وجود أنماط متكررة وسريعة داخل الجلسة، مثل تكرار الأزرار أو محاولات النماذج بصورة غير معتادة. ضغطات الهاتف وواتساب العادية لا ترفع الخطورة وحدها، وكثرة الزيارات ليست دليل احتيال.</p></article><article><b>اهتمام العميل</b><p>يرتفع مع ضغطات الاتصال وواتساب ومحاولات النماذج ووقت التفاعل ومشاهدة صفحات متعددة. هذه مؤشرات اهتمام وليست إثباتًا لعميل أو عملية بيع.</p></article><article><b>كفاية البيانات</b><p>توضح هل لدينا أحداث وجلسات كافية لإصدار تقدير مبدئي. الدرجة المنخفضة مع بيانات قليلة لا تعني أن الزائر آمن أو غير مهتم.</p></article></div></section>
       </section>
 
       <section class="dashboard-page" id="page-sessions" data-page="sessions">
@@ -415,6 +417,23 @@
         </div>
       </section>
 
+      <section class="dashboard-page" id="page-crm" data-page="crm">
+        <div class="page-intro"><div><span class="eyebrow">NEXORA CUSTOMER RELATIONSHIP MANAGEMENT</span><h3>إدارة العملاء CRM</h3><p>سجل موحد للعملاء المحتملين والفرص والمتابعات، مرتبط بالموقع الحالي ومصدر الزيارة عند توفره.</p></div><div class="row-actions"><span class="page-context-pill" id="crmPageContext">الموقع الحالي</span><button id="crmRefresh" class="btn small" type="button">تحديث العملاء</button><button id="crmAddLead" class="btn small primary" type="button">إضافة عميل</button></div></div>
+        <div class="ai-mode-notice"><span class="ai-mode-icon">i</span><div><strong>العميل لا يُنشأ تلقائيًا من مجرد ضغطة</strong><p>إشارات الاتصال وواتساب ومحاولات النماذج تظل تفاعلات. سجل CRM يُنشأ بعد إدخال أو مراجعة بيانات العميل، ويمكن ربطه بمعرف زائر من الموقع نفسه.</p></div></div>
+        <section class="stats crm-stats">
+          <article class="stat"><span class="label">عملاء جدد</span><strong id="crmNewCount">—</strong><span class="hint">بانتظار المراجعة</span></article>
+          <article class="stat"><span class="label">عملاء مؤهلون</span><strong id="crmQualifiedCount">—</strong><span class="hint">تم التأكد من ملاءمتهم</span></article>
+          <article class="stat"><span class="label">تم التواصل</span><strong id="crmContactedCount">—</strong><span class="hint">متابعة جارية</span></article>
+          <article class="stat"><span class="label">صفقات ناجحة</span><strong id="crmWonCount">—</strong><span class="hint">بيع أو خدمة مؤكدة</span></article>
+          <article class="stat"><span class="label">مغلقة / غير مؤهلة</span><strong id="crmClosedCount">—</strong><span class="hint">خسارة أو سبام</span></article>
+        </section>
+        <section class="panel crm-list-panel">
+          <div class="panel-head"><div><h2>سجل العملاء</h2><span class="count" id="crmRowsCount">—</span></div><div class="crm-filters"><input id="crmSearch" class="filter" type="search" placeholder="ابحث بالاسم أو الهاتف أو البريد أو Visitor ID" aria-label="البحث في العملاء"><select id="crmStatusFilter" class="filter" aria-label="تصفية حسب مرحلة العميل"><option value="all">كل المراحل</option><option value="new">جديد</option><option value="qualified">مؤهل</option><option value="contacted">تم التواصل</option><option value="won">تم البيع</option><option value="lost">لم تتم الصفقة</option><option value="spam">سبام</option></select></div></div>
+          <div class="table-wrap"><table class="crm-table"><thead><tr><th>العميل</th><th>بيانات التواصل</th><th>مرحلة العميل</th><th>مصدر / Visitor ID</th><th>آخر متابعة</th><th>إجراءات</th></tr></thead><tbody id="crmRows"><tr><td colspan="6" class="empty">جارٍ تحميل العملاء...</td></tr></tbody></table></div>
+          <div id="crmStatusMessage" class="gads-status" role="status" aria-live="polite"></div>
+        </section>
+      </section>
+
       <section class="dashboard-page" id="page-ip-review" data-page="ip-review">
         <div class="page-intro"><div><span class="eyebrow">جودة الزيارات</span><h3>مراجعة عناوين IP</h3><p>مؤشرات الزيارات حسب عنوان IP.</p></div><span class="page-context-pill" id="ipPageCount">— عنوان</span></div>
         <section class="panel">
@@ -426,12 +445,73 @@
           <div class="table-wrap"><table style="min-width:820px"><thead><tr><th>التاريخ</th><th>عنوان IP</th><th>الإجراء</th><th>النطاق</th><th>الحملة</th><th>المسؤول</th></tr></thead><tbody id="ipAuditRows"><tr><td colspan="6" class="empty">لم يتم تحميل سجل الاستبعادات.</td></tr></tbody></table></div>
         </section>
       </section>
+      <section class="dashboard-page" id="page-click-quality" data-page="click-quality">
+        <div class="page-intro"><div><span class="eyebrow">CLICK QUALITY & REFUND CENTER</span><h3>مركز جودة النقرات</h3><p>أنشئ تقرير أدلة وطلب مراجعة للفترة المختارة، مع فصل المؤشرات المرصودة عن الحكم النهائي على صلاحية النقرات.</p></div><span class="page-context-pill" id="clickQualityRangeLabel">حسب الفلاتر العامة</span></div>
+        <div class="ai-mode-notice"><span class="ai-mode-icon">i</span><div><strong>ملاحظة حول دقة الأدلة</strong><p>بيانات NEXORA تسجل الزيارات ومعرفات النقر وسجل الاستبعادات المتاح. مؤشرات الخطورة لا تثبت وحدها أن النقرة غير صالحة؛ Google هي التي تحدد النشاط غير الصالح وأي رصيد مستحق.</p></div></div>
+        <section class="panel click-quality-controls">
+          <div class="panel-head"><div><h2>نطاق التقرير</h2><span class="count">يرتبط بالموقع والحساب والفترة المحددة في الفلاتر العامة</span></div><div class="row-actions"><span class="count" id="clickQualityAccountLabel">الحساب: جارٍ التحقق</span><button class="btn small" id="refreshClickQuality" type="button">تحديث التقرير</button></div></div>
+          <div class="click-quality-filter-grid">
+            <label>الموقع المرتبط<input id="clickQualityWebsite" class="filter" type="text" readonly value="جارٍ تحميل الموقع"></label>
+            <label>صفحة الموقع (اختياري)<select id="clickQualityPathFilter" class="filter"><option value="">كل صفحات الموقع</option></select></label>
+            <label>الحساب الإعلاني<input id="clickQualityCustomer" class="filter" type="text" readonly value="لم يتم تحديد الحساب"></label>
+          </div>
+          <div class="click-quality-meta"><span id="clickQualityCampaignLabel">الحملة: كل الحملات</span><span id="clickQualityDateLabel">الفترة: —</span></div>
+        </section>
+        <section class="stats click-quality-stats">
+          <article class="stat"><span class="label">زيارات مرتبطة بالإعلانات</span><strong id="cqPaidVisits">—</strong><span class="hint">وفق بيانات الإسناد المتاحة</span></article>
+          <article class="stat"><span class="label">زيارات عالية الخطورة / آلية</span><strong id="cqRiskVisits">—</strong><span class="hint">مؤشر أولي وليس حكم احتيال</span></article>
+          <article class="stat"><span class="label">معرّفات GCLID</span><strong id="cqGclidCount">—</strong><span class="hint">معرّفات محفوظة وفريدة</span></article>
+          <article class="stat"><span class="label">معرّفات GBRAID / WBRAID</span><strong id="cqOtherClickIds">—</strong><span class="hint">معرّفات محفوظة وفريدة</span></article>
+          <article class="stat"><span class="label">عناوين IP الفريدة</span><strong id="cqUniqueIps">—</strong><span class="hint">ضمن الزيارات المرتبطة بالإعلانات</span></article>
+          <article class="stat"><span class="label">زيارات بعد استبعاد مسجل</span><strong id="cqAfterExclusion">—</strong><span class="hint">بحسب سجل NEXORA وتوقيته</span></article>
+        </section>
+        <section class="panel">
+          <div class="panel-head"><div><h2>أداء مسارات صفحات الموقع</h2><span class="count">تثبيت واحد للموقع — كل مسار يُقاس منفصلًا</span></div><span class="count" id="clickQualityPathCount">—</span></div>
+          <div class="table-wrap"><table class="click-quality-path-table"><thead><tr><th>مسار الصفحة</th><th>إجمالي الزيارات</th><th>زيارات الإعلانات</th><th>مؤشرات خطورة عالية</th><th>GCLID فريد</th></tr></thead><tbody id="clickQualityPathRows"><tr><td colspan="5" class="empty">اضغط تحديث التقرير لتحميل المسارات.</td></tr></tbody></table></div>
+        </section>
+        <section class="panel click-quality-letter-panel">
+          <div class="panel-head"><div><h2>رسالة طلب التحقيق</h2><span class="count">تُملأ تلقائيًا من الموقع والحساب والفترة والأدلة المحملة</span></div><div class="row-actions"><button id="generateClickQualityLetter" class="btn primary" type="button">توليد الرسالة</button><button id="copyClickQualityLetter" class="btn small" type="button" disabled>نسخ الرسالة</button></div></div>
+          <div class="click-quality-letter-body">
+            <div class="notice">قبل إرسال الطلب، راجع الأرقام وتأكد من أن ملف CSV يخص الحساب والفترة نفسيهما. عناوين IP ومعرّفات النقر بيانات حساسة؛ شارك الملف مع Google فقط عبر قناة الدعم الرسمية.</div>
+            <textarea id="clickQualityLetter" class="filter click-quality-letter" rows="19" spellcheck="false" placeholder="بعد تحميل التقرير، اضغط «توليد الرسالة» لملء الخطاب تلقائيًا." aria-label="رسالة طلب مراجعة النقرات"></textarea>
+            <div class="click-quality-export-row">
+              <label class="click-quality-check"><input type="checkbox" id="clickQualityIncludeFullIp"> تضمين عناوين IP كاملة في ملف CSV</label>
+              <div class="row-actions"><button id="exportClickQualityEvidence" class="btn small" type="button" disabled>تصدير ملف الأدلة CSV</button><button id="saveClickQualityReport" class="btn small" type="button" disabled>حفظ التقرير</button></div>
+            </div>
+            <div id="clickQualityStatus" class="gads-status" role="status" aria-live="polite"></div>
+          </div>
+        </section>
+        <section class="panel click-quality-history-panel">
+          <div class="panel-head"><div><h2>التقارير المحفوظة</h2><span class="count">تظهر بعد تطبيق تحديث قاعدة البيانات المرفق</span></div><span class="count" id="clickQualityHistoryCount">—</span></div>
+          <div class="table-wrap"><table class="click-quality-history-table"><thead><tr><th>تاريخ الإنشاء</th><th>الفترة</th><th>حساب Google Ads</th><th>زيارات إعلانية</th><th>الإجراء</th></tr></thead><tbody id="clickQualityHistoryRows"><tr><td colspan="5" class="empty">لا يوجد سجل محمّل بعد.</td></tr></tbody></table></div>
+        </section>
+      </section>
+
       <div class="workspace-footer">NEXORA <span>·</span> GROWTH INTELLIGENCE</div>
     </div>
   </div>
 </main>
   <div class="footer">NEXORA · GROWTH INTELLIGENCE</div>
 </div>
+<div id="crmLeadModal" class="nexora-modal hide" role="dialog" aria-modal="true" aria-labelledby="crmLeadModalTitle">
+  <div class="nexora-modal-backdrop" data-close-crm-modal></div>
+  <div class="nexora-modal-card crm-lead-modal-card">
+    <div class="panel-head"><div><h2 id="crmLeadModalTitle">إضافة عميل إلى CRM</h2><span class="count">أدخل بيانات التواصل المتاحة واربط الزائر عند الحاجة</span></div><button class="btn small" type="button" data-close-crm-modal>إغلاق</button></div>
+    <form id="crmLeadForm" class="crm-lead-form">
+      <div class="crm-form-grid">
+        <label>اسم العميل<input id="crmLeadName" class="filter" type="text" maxlength="160" autocomplete="name" placeholder="اسم العميل"></label>
+        <label>رقم الهاتف<input id="crmLeadPhone" class="filter" type="tel" maxlength="40" autocomplete="tel" placeholder="رقم التواصل"></label>
+        <label>البريد الإلكتروني<input id="crmLeadEmail" class="filter" type="email" maxlength="254" autocomplete="email" placeholder="name@example.com"></label>
+        <label>Visitor ID (اختياري)<input id="crmLeadVisitorId" class="filter" type="text" maxlength="100" placeholder="معرف الزائر المسجل في الموقع"></label>
+        <label>مرحلة العميل<select id="crmLeadStatus" class="filter"><option value="new">جديد</option><option value="qualified">مؤهل</option><option value="contacted">تم التواصل</option><option value="won">تم البيع</option><option value="lost">لم تتم الصفقة</option><option value="spam">سبام</option></select></label>
+        <label>قيمة الصفقة (اختياري)<input id="crmLeadValue" class="filter" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></label>
+      </div>
+      <label class="crm-notes-label">ملاحظات أولية<textarea id="crmLeadNotes" class="filter" rows="3" maxlength="2000" placeholder="تفاصيل الطلب أو احتياج العميل..."></textarea></label>
+      <div class="crm-form-foot"><span id="crmLeadFormStatus" class="gads-status" role="status" aria-live="polite"></span><div class="row-actions"><button class="btn primary" type="submit" id="crmLeadSave">حفظ العميل</button><button class="btn" type="button" data-close-crm-modal>إلغاء</button></div></div>
+    </form>
+  </div>
+</div>
+
 <div id="ipExclusionModal" class="nexora-modal hide" role="dialog" aria-modal="true" aria-labelledby="ipExclusionTitle">
   <div class="nexora-modal-backdrop" data-close-ip-modal></div>
   <div class="nexora-modal-card">
@@ -477,7 +557,6 @@
   </div>
 </div>
 
-<script src="assets/js/visitor-intelligence.js?v=20261231-rules-v3.0"></script>
-<script src="assets/js/dashboard.js?v=20261231-rules-v3.0"></script>
+<script src="assets/js/dashboard.js?v=20261231-growth-modules-v1"></script>
 </body>
 </html>

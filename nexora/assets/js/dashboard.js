@@ -227,7 +227,7 @@
   };
   const AI_REVIEW_POSITIVE = new Set(['qualified_lead','contacted','converted_customer']);
   const AI_REVIEW_ALERT = new Set(['confirmed_spam','confirmed_automation']);
-  const AI_REVIEW_VERSION = 'rules-v3.0';
+  const AI_REVIEW_VERSION = 'rules-v2';
   const eventsByVisitor = new Map();
   let sessionSummaries = [], sessionSummaryError = null, ipAuditRows = [], currentExclusionIp = null;
   let activeIpExclusions = [], ipExclusionsSynced = false, ipExclusionsLastSyncedAt = null, ipExclusionsSyncInFlight = null;
@@ -237,6 +237,9 @@
   let scopedSessionIds = new Set();
   let globalFilterApplied = { from: '', to: '' };
   let globalFilterApplying = false;
+  let clickQualityVisits = [], clickQualityAuditRows = [], clickQualitySummary = null, clickQualityMessage = '';
+  let clickQualityLoadedFor = '';
+  let crmLeads = [], crmActivities = [], crmLoading = false;
   let googleAdsConnectionState = 'unknown';
   const eventCountsByVisitor = new Map(), eventCountsByIp = new Map();
   const blankEventCounts = () => ({ total:0, phone:0, whatsapp:0, forms:0, formResponses:0, pageViews:0, scroll:0, engagement:0, engagementMs:0, buttons:0 });
@@ -332,6 +335,348 @@
     ipAuditRows=(data||[]).filter(row=>selectedAdsCampaignId==='all'||row.scope_type==='ACCOUNT'||String(row.campaign_id||'')===String(selectedAdsCampaignId));
     renderIpAuditRows();
   }
+  function clickQualityNormalizePath(visit){
+    const raw=String(visit?.landing_path||visit?.page_url||'/').trim();
+    let path='/';
+    try{path=new URL(raw,activeSiteContext?.base_url||location.origin).pathname||'/';}
+    catch{path=(raw.split(/[?#]/)[0]||'/');if(!path.startsWith('/'))path='/'+path;}
+    path=path.replace(/\/{2,}/g,'/');
+    if(path.length>1)path=path.replace(/\/+$/,'');
+    return path||'/';
+  }
+  const GOOGLE_ADS_PAID_UTM_MEDIUM=new Set(['cpc','ppc','paid','paid_search','paidsearch','paid_display','display_ads','cpm','cpv','retargeting']);
+  function clickQualityHasClickId(row){return ['gclid','gbraid','wbraid'].some(key=>String(row?.[key]||'').trim().length>0);}
+  function clickQualityIsPaid(row){
+    if(clickQualityHasClickId(row))return true;
+    const source=String(row?.traffic_source||'').trim().toLowerCase().replace(/[\s-]+/g,'_');
+    const adSource=String(row?.ad_source||'').trim().toLowerCase();
+    const utmSource=String(row?.utm_source||'').trim().toLowerCase();
+    const utmMedium=String(row?.utm_medium||'').trim().toLowerCase().replace(/[\s-]+/g,'_');
+    const googleSource=source==='google_ads'||source.includes('google_ads')||source.includes('googleadwords');
+    return googleSource||adSource.includes('google')||adSource.includes('adwords')||((utmSource==='google'||utmSource==='google_ads'||utmSource==='googleadwords')&&GOOGLE_ADS_PAID_UTM_MEDIUM.has(utmMedium));
+  }
+  function clickQualityHighRisk(row){return row?.is_bot===true||Number(row?.risk_score||0)>=70;}
+  function clickQualityUniqueValues(rows,key){return new Set(rows.map(row=>String(row?.[key]||'').trim()).filter(Boolean));}
+  function clickQualityAuditForVisit(visit){
+    const ip=normalizedIp(visit?.ip_address);if(!ip)return null;
+    const visitTime=new Date(visit.created_at||0).getTime();if(!Number.isFinite(visitTime))return null;
+    const campaign=String(visit.campaign_id||'');
+    const eligible=clickQualityAuditRows.filter(audit=>{
+      if(normalizedIp(audit.ip_address)!==ip)return false;
+      const when=new Date(audit.created_at||0).getTime();
+      return Number.isFinite(when)&&when<=visitTime;
+    });
+    // Account-level and campaign-level exclusions are independent scopes. A later
+    // campaign REMOVE must not incorrectly cancel an active account-level EXCLUDE.
+    const latestForScope=scopeRows=>scopeRows.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at))[0]||null;
+    const accountLatest=latestForScope(eligible.filter(audit=>audit.scope_type==='ACCOUNT'));
+    const campaignLatest=campaign?latestForScope(eligible.filter(audit=>audit.scope_type==='CAMPAIGN'&&String(audit.campaign_id||'')===campaign)):null;
+    const activeRecords=[accountLatest,campaignLatest].filter(audit=>audit?.action_type==='EXCLUDE');
+    return activeRecords.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at))[0]||null;
+  }
+  function clickQualityGetScopedRows(){
+    const path=String($('clickQualityPathFilter')?.value||'');
+    return clickQualityVisits.filter(row=>!path||clickQualityNormalizePath(row)===path);
+  }
+  function clickQualitySetText(id,value){const node=$(id);if(node){const text=String(value??'—');if('value' in node)node.value=text;else node.textContent=text;}}
+  function clickQualityStatus(message,type=''){const node=$('clickQualityStatus');if(!node)return;node.textContent=message||'';node.classList.toggle('error',type==='error');node.classList.toggle('success',type==='success');}
+  function clickQualityBuildSummary(rows){
+    const adRows=rows.filter(clickQualityIsPaid);
+    const gclids=clickQualityUniqueValues(adRows,'gclid');
+    const otherIds=new Set(adRows.flatMap(row=>[row.gbraid,row.wbraid]).map(value=>String(value||'').trim()).filter(Boolean));
+    const ips=new Set(adRows.map(row=>normalizedIp(row.ip_address)).filter(Boolean));
+    const afterExclusion=adRows.map(row=>({row,audit:clickQualityAuditForVisit(row)})).filter(item=>item.audit);
+    const paths=new Set(clickQualityVisits.map(clickQualityNormalizePath));
+    const summary={
+      site_domain:activeSiteContext?.domain||'',
+      site_name:activeSiteContext?.name||'',
+      customer_id:selectedGoogleAdsAccount?.customer_id||'',
+      date_from:globalFilterApplied.from||'',
+      date_to:globalFilterApplied.to||'',
+      campaign_id:selectedAdsCampaignId==='all'?null:selectedAdsCampaignId,
+      campaign_name:selectedAdsCampaignId==='all'?'':(selectedAdsCampaignName||selectedAdsCampaignId),
+      landing_path:$('clickQualityPathFilter')?.value||null,
+      total_visits:rows.length,
+      ad_attributed_visits:adRows.length,
+      high_risk_or_bot_visits:adRows.filter(clickQualityHighRisk).length,
+      unique_gclids:gclids.size,
+      unique_other_click_ids:otherIds.size,
+      unique_ip_addresses:ips.size,
+      visits_after_recorded_exclusion:afterExclusion.length,
+      landing_path_count:paths.size,
+      evidence_rows:adRows.length
+    };
+    return {summary,adRows,afterExclusion};
+  }
+  function renderClickQualityPathRows(){
+    const host=$('clickQualityPathRows');if(!host)return;
+    const grouped=new Map();
+    for(const row of clickQualityVisits){
+      const path=clickQualityNormalizePath(row),item=grouped.get(path)||{path,visits:0,paid:0,risk:0,gclids:new Set()};
+      item.visits++;if(clickQualityIsPaid(row))item.paid++;if(clickQualityIsPaid(row)&&clickQualityHighRisk(row))item.risk++;
+      if(String(row.gclid||'').trim())item.gclids.add(String(row.gclid).trim());
+      grouped.set(path,item);
+    }
+    const rows=[...grouped.values()].sort((a,b)=>b.visits-a.visits||a.path.localeCompare(b.path)).slice(0,50);
+    $('clickQualityPathCount').textContent=`${reportNumber(grouped.size)} مسارًا`;
+    $('navClickQualityCount')?.replaceChildren(document.createTextNode(reportNumber(grouped.size)));
+    host.innerHTML=rows.length?rows.map(row=>`<tr><td><code>${esc(row.path)}</code></td><td>${reportNumber(row.visits)}</td><td>${reportNumber(row.paid)}</td><td>${reportNumber(row.risk)}</td><td>${reportNumber(row.gclids.size)}</td></tr>`).join(''):'<tr><td colspan="5" class="empty">لا توجد مسارات مسجلة ضمن الفترة المحددة.</td></tr>';
+    const select=$('clickQualityPathFilter');if(select){
+      const previous=select.value;
+      select.innerHTML='<option value="">كل صفحات الموقع</option>'+[...grouped.keys()].sort((a,b)=>a.localeCompare(b)).map(path=>`<option value="${esc(path)}">${esc(path)}</option>`).join('');
+      select.value=grouped.has(previous)?previous:'';
+    }
+  }
+  function renderClickQualitySummary(){
+    const rows=clickQualityGetScopedRows(),built=clickQualityBuildSummary(rows),s=built.summary;
+    clickQualitySummary=s;clickQualityMessage='';
+    clickQualitySetText('cqPaidVisits',reportNumber(s.ad_attributed_visits));
+    clickQualitySetText('cqRiskVisits',reportNumber(s.high_risk_or_bot_visits));
+    clickQualitySetText('cqGclidCount',reportNumber(s.unique_gclids));
+    clickQualitySetText('cqOtherClickIds',reportNumber(s.unique_other_click_ids));
+    clickQualitySetText('cqUniqueIps',reportNumber(s.unique_ip_addresses));
+    clickQualitySetText('cqAfterExclusion',reportNumber(s.visits_after_recorded_exclusion));
+    clickQualitySetText('clickQualityRangeLabel',globalRangeLabel());
+    clickQualitySetText('clickQualityDateLabel',`الفترة: ${globalFilterApplied.from||'—'} إلى ${globalFilterApplied.to||'—'}`);
+    clickQualitySetText('clickQualityCampaignLabel',s.campaign_id?`الحملة: ${s.campaign_name}`:'الحملة: كل الحملات');
+    $('clickQualityLetter').value='';
+    $('copyClickQualityLetter').disabled=true;$('exportClickQualityEvidence').disabled=!built.adRows.length;$('saveClickQualityReport').disabled=true;
+    clickQualityStatus(rows.length?'تم تحميل التقرير. راجع الأرقام ثم ولّد الرسالة.':'لا توجد زيارات ضمن الفترة والمرشحات الحالية.');
+    clickQualityLoadedFor=[s.customer_id,s.date_from,s.date_to,s.campaign_id||'all',s.landing_path||'all'].join('|');
+    return built;
+  }
+  async function loadClickQualityReport(){
+    const page=$('page-click-quality');if(!page||!page.classList.contains('active'))return;
+    clickQualityStatus('جارٍ تحميل بيانات التقرير وسجل الاستبعادات...');
+    if($('refreshClickQuality'))$('refreshClickQuality').disabled=true;
+    clickQualitySetText('clickQualityWebsite',activeSiteContext?.domain||'—');
+    clickQualitySetText('clickQualityCustomer',selectedGoogleAdsAccount?.customer_id||'لا يوجد حساب مرتبط');
+    clickQualitySetText('clickQualityAccountLabel',selectedGoogleAdsAccount?.customer_id?`الحساب: ${selectedGoogleAdsAccount.customer_id}`:'لا يوجد حساب Google Ads مرتبط');
+    if(!selectedGoogleAdsAccount?.customer_id){
+      clickQualityVisits=[];clickQualityAuditRows=[];renderClickQualityPathRows();
+      clickQualityStatus('اربط حساب Google Ads بهذا الموقع أولًا حتى يمكن تجهيز خطاب خاص بالحساب.', 'error');
+      if($('refreshClickQuality'))$('refreshClickQuality').disabled=false;
+      return;
+    }
+    try{
+      const visitColumns='id,visitor_id,session_id,ip_address,country,country_code,timezone,traffic_source,ad_source,utm_source,utm_medium,utm_campaign,campaign_id,ad_group_id,ad_keyword,gclid,gbraid,wbraid,landing_path,page_url,created_at,risk_score,is_bot';
+      const visits=await fetchPagedRows('visits',visitColumns,query=>{
+        query=addGlobalDateFilter(query,'created_at');
+        if(selectedAdsCampaignId!=='all')query=query.eq('campaign_id',selectedAdsCampaignId);
+        return query;
+      });
+      clickQualityVisits=visits.filter(row=>{
+        const attributed=clickQualityIsPaid(row);
+        if(selectedTrafficFilter==='campaigns'&&!attributed)return false;
+        if(selectedTrafficFilter==='non_campaign'&&attributed)return false;
+        return true;
+      });
+      let auditQuery=client.from('google_ads_ip_exclusion_audit').select('id,customer_id,scope_type,campaign_id,campaign_name,ip_address,action_type,created_at').eq('site_id',SITE_ID).eq('customer_id',selectedGoogleAdsAccount.customer_id).order('created_at',{ascending:false}).limit(5000);
+      const auditEnd=dateBoundIso(globalFilterApplied.to,true);if(auditEnd)auditQuery=auditQuery.lte('created_at',auditEnd);
+      const auditResult=await auditQuery;
+      if(auditResult.error)throw auditResult.error;
+      clickQualityAuditRows=auditResult.data||[];
+      renderClickQualityPathRows();
+      renderClickQualitySummary();
+      await loadClickQualityHistory();
+    }catch(error){
+      clickQualityVisits=[];clickQualityAuditRows=[];clickQualitySummary=null;
+      clickQualityStatus(`تعذر تحميل بيانات مركز جودة النقرات: ${error?.message||error}`, 'error');
+      renderClickQualityPathRows();
+    }finally{if($('refreshClickQuality'))$('refreshClickQuality').disabled=false;}
+  }
+  function clickQualityGenerateMessage(){
+    if(!selectedGoogleAdsAccount?.customer_id||!clickQualityVisits.length){clickQualityStatus('حمّل البيانات أولًا وتأكد من وجود حساب إعلاني مرتبط.', 'error');return;}
+    const rows=clickQualityGetScopedRows(),built=clickQualityBuildSummary(rows),s=built.summary;
+    if(!built.adRows.length){clickQualityStatus('لا توجد زيارات مرتبطة بالإعلانات لإنشاء طلب أدلة لهذه الفترة.', 'error');return;}
+    const website=s.site_domain||location.hostname;
+    const campaignLine=s.campaign_id?`Campaign: ${s.campaign_name} (${s.campaign_id})\n`:'';
+    const pathLine=s.landing_path?`Landing page path: ${s.landing_path}\n`:'';
+    const messageLines=[
+      'Hello Google Ads Click Quality Team,','',
+      `We are requesting an invalid activity investigation and credit review for Google Ads Account ID: ${s.customer_id}.`,
+      `Website: ${website}`,
+      `Date Range: ${s.date_from} to ${s.date_to}`
+    ];
+    if(campaignLine)messageLines.push(campaignLine.trimEnd());
+    if(pathLine)messageLines.push(pathLine.trimEnd());
+    messageLines.push(
+      '',
+      'Summary of first-party activity and available audit evidence:',
+      `- Ad-attributed visits tracked: ${s.ad_attributed_visits}`,
+      `- High-risk or automated-behavior signals: ${s.high_risk_or_bot_visits}`,
+      `- Unique GCLIDs recorded: ${s.unique_gclids}`,
+      `- Unique GBRAID/WBRAID identifiers recorded: ${s.unique_other_click_ids}`,
+      `- Unique IP addresses observed: ${s.unique_ip_addresses}`,
+      `- Visits from IPs with a prior exclusion record in NEXORA: ${s.visits_after_recorded_exclusion}`,
+      '',
+      'The attached CSV contains the available click identifiers, visit timestamps, landing paths, campaign metadata, country/timezone details where available, and the corresponding exclusion-audit timestamps.',
+      '',
+      'These first-party records are provided as supporting evidence and do not independently determine whether an ad interaction is invalid. Please review the identified activity and apply any invalid activity credit that may be appropriate.',
+      '',
+      'Thank you.'
+    );
+    const message=messageLines.join('\n');
+    $('clickQualityLetter').value=message;clickQualityMessage=message;
+    $('copyClickQualityLetter').disabled=false;$('exportClickQualityEvidence').disabled=!built.adRows.length;$('saveClickQualityReport').disabled=false;
+    clickQualityStatus('تم إنشاء الرسالة من بيانات الموقع والحساب والفترة المحددة. راجعها قبل الإرسال.', 'success');
+  }
+  function clickQualityCsvCell(value){return '"'+String(value??'').replace(/"/g,'""')+'"';}
+  function clickQualityMaskIp(value){
+    const ip=normalizedIp(value);if(!ip)return '';
+    if(ip.includes(':'))return ip.split(':').slice(0,4).join(':')+'::/64';
+    const parts=ip.split('.');return parts.length===4?`${parts[0]}.${parts[1]}.${parts[2]}.x`:ip;
+  }
+  function exportClickQualityEvidence(){
+    if(!clickQualitySummary){clickQualityStatus('ولّد التقرير أولًا.', 'error');return;}
+    const rows=clickQualityGetScopedRows().filter(clickQualityIsPaid);
+    const fullIp=!!$('clickQualityIncludeFullIp')?.checked;
+    const headers=['website','google_ads_customer_id','visit_timestamp_utc','ip_address','gclid','gbraid','wbraid','campaign_id','ad_group_id','ad_keyword','landing_path','country','country_code','city','timezone','isp','risk_score','is_bot','prior_exclusion_recorded','exclusion_timestamp_utc','exclusion_scope'];
+    const lines=[headers.map(clickQualityCsvCell).join(',')];
+    for(const row of rows){
+      const audit=clickQualityAuditForVisit(row);
+      const values=[activeSiteContext?.domain||'',selectedGoogleAdsAccount?.customer_id||'',row.created_at||'',fullIp?normalizedIp(row.ip_address):clickQualityMaskIp(row.ip_address),row.gclid||'',row.gbraid||'',row.wbraid||'',row.campaign_id||'',row.ad_group_id||'',row.ad_keyword||'',clickQualityNormalizePath(row),row.country||'',row.country_code||'',row.city||'',row.timezone||'',row.isp||'',row.risk_score??'',row.is_bot===true?'true':'false',audit?'true':'false',audit?.created_at||'',audit?.scope_type||''];
+      lines.push(values.map(clickQualityCsvCell).join(','));
+    }
+    const blob=new Blob(['\uFEFF'+lines.join('\r\n')],{type:'text/csv;charset=utf-8;'});
+    const url=URL.createObjectURL(blob),anchor=document.createElement('a');
+    const start=clickQualitySummary.date_from||'start',end=clickQualitySummary.date_to||'end';
+    anchor.href=url;anchor.download=`NEXORA-click-evidence-${start}-to-${end}.csv`;
+    document.body.appendChild(anchor);anchor.click();anchor.remove();URL.revokeObjectURL(url);
+    clickQualityStatus(fullIp?'تم تصدير الأدلة مع عناوين IP كاملة. تعامل مع الملف كبيانات حساسة.':'تم تصدير الأدلة مع إخفاء الجزء الأخير من عناوين IP. فعّل خيار IP الكامل عند الحاجة لمشاركته مع Google.', 'success');
+  }
+  async function saveClickQualityReport(){
+    if(!clickQualitySummary||!clickQualityMessage){clickQualityStatus('ولّد الرسالة أولًا قبل حفظ التقرير.', 'error');return;}
+    $('saveClickQualityReport').disabled=true;
+    const s=clickQualitySummary;
+    const payload={site_id:SITE_ID,customer_id:s.customer_id,campaign_id:s.campaign_id,landing_path:s.landing_path,start_date:s.date_from,end_date:s.date_to,summary:s,generated_message:clickQualityMessage};
+    const {error}=await client.from('click_quality_reports').insert(payload);
+    if(error){clickQualityStatus(`تعذر حفظ التقرير. تأكد من تطبيق Migration المرفق وأن صلاحية حسابك تسمح بالحفظ. التفاصيل: ${error.message}`, 'error');$('saveClickQualityReport').disabled=false;return;}
+    clickQualityStatus('تم حفظ التقرير بنجاح.', 'success');
+    await loadClickQualityHistory();
+  }
+  async function loadClickQualityHistory(){
+    const host=$('clickQualityHistoryRows');if(!host)return;
+    const {data,error}=await client.from('click_quality_reports').select('id,customer_id,start_date,end_date,summary,created_at').eq('site_id',SITE_ID).order('created_at',{ascending:false}).limit(20);
+    if(error){host.innerHTML='<tr><td colspan="5" class="empty">سجل التقارير غير متاح بعد. طبّق Migration المرحلة الأولى لتمكين الحفظ.</td></tr>';clickQualitySetText('clickQualityHistoryCount','قاعدة البيانات تحتاج تحديثًا');return;}
+    const rows=data||[];clickQualitySetText('clickQualityHistoryCount',`${reportNumber(rows.length)} تقرير`);
+    host.innerHTML=rows.length?rows.map(row=>`<tr><td>${esc(dateFmt(row.created_at))}</td><td>${esc(row.start_date||'—')} إلى ${esc(row.end_date||'—')}</td><td><code>${esc(row.customer_id||'—')}</code></td><td>${reportNumber(row.summary?.ad_attributed_visits||0)}</td><td><button class="btn small" type="button" data-copy-click-report="${esc(row.id)}">نسخ الرسالة</button></td></tr>`).join(''):'<tr><td colspan="5" class="empty">لا توجد تقارير محفوظة لهذا الموقع بعد.</td></tr>';
+    host.querySelectorAll('[data-copy-click-report]').forEach(button=>button.addEventListener('click',async()=>{
+      const record=rows.find(item=>item.id===button.getAttribute('data-copy-click-report'));if(!record)return;
+      const result=await client.from('click_quality_reports').select('generated_message').eq('id',record.id).eq('site_id',SITE_ID).maybeSingle();
+      if(result.error||!result.data?.generated_message){clickQualityStatus('تعذر استرجاع الرسالة المحفوظة.', 'error');return;}
+      $('clickQualityLetter').value=result.data.generated_message;$('copyClickQualityLetter').disabled=false;clickQualityMessage=result.data.generated_message;
+      clickQualityStatus('تم تحميل الرسالة المحفوظة إلى مربع المعاينة.', 'success');
+    }));
+  }
+
+  const CRM_STATUS_LABELS={new:'جديد',qualified:'مؤهل',contacted:'تم التواصل',won:'تم البيع',lost:'لم تتم الصفقة',spam:'سبام'};
+  function crmStatusText(id,message,type=''){const node=$(id);if(!node)return;node.textContent=message||'';node.classList.toggle('error',type==='error');node.classList.toggle('success',type==='success');}
+  function crmEscapeStatus(value){return CRM_STATUS_LABELS[value]||'غير محدد';}
+  async function loadCrmLeads(){
+    if(!$('page-crm')?.classList.contains('active')||crmLoading)return;
+    crmLoading=true;crmStatusText('crmStatusMessage','جارٍ تحميل سجل العملاء...');
+    try{
+      const [leadResult,activityResult]=await Promise.all([
+        client.from('crm_leads').select('id,site_id,visitor_id,source_visit_id,full_name,phone,email,status,qualification_status,deal_value,currency_code,notes,assigned_user_id,created_at,updated_at').eq('site_id',SITE_ID).order('updated_at',{ascending:false}).limit(1000),
+        client.from('crm_lead_activities').select('id,lead_id,activity_type,description,occurred_at,created_at').eq('site_id',SITE_ID).order('occurred_at',{ascending:false}).limit(1500)
+      ]);
+      if(leadResult.error)throw leadResult.error;
+      if(activityResult.error)throw activityResult.error;
+      crmLeads=leadResult.data||[];crmActivities=activityResult.data||[];
+      crmStatusText('crmStatusMessage',crmLeads.length?'تم تحميل سجل العملاء من مساحة العمل الحالية.':'لا توجد سجلات عملاء حتى الآن. أضف أول عميل لبدء متابعة الـCRM.','success');
+      renderCrmLeads();
+    }catch(error){
+      crmLeads=[];crmActivities=[];
+      $('crmRows').innerHTML=`<tr><td colspan="6" class="empty">تعذر تحميل CRM: ${esc(error?.message||error)}. تأكد من تنفيذ Migration المرحلة الأولى وأن دور حسابك owner أو admin أو analyst.</td></tr>`;
+      ['crmNewCount','crmQualifiedCount','crmContactedCount','crmWonCount','crmClosedCount','crmRowsCount','navCrmCount'].forEach(id=>crmStatusText(id,'—'));
+      crmStatusText('crmStatusMessage','تعذر الوصول إلى قاعدة CRM.','error');
+    }finally{crmLoading=false;}
+  }
+  function renderCrmLeads(){
+    const host=$('crmRows');if(!host)return;
+    const counts={new:0,qualified:0,contacted:0,won:0,closed:0};
+    crmLeads.forEach(lead=>{if(counts[lead.status]!==undefined)counts[lead.status]++;else if(['lost','spam'].includes(lead.status))counts.closed++;});
+    crmStatusText('crmNewCount',reportNumber(counts.new));
+    crmStatusText('crmQualifiedCount',reportNumber(counts.qualified));
+    crmStatusText('crmContactedCount',reportNumber(counts.contacted));
+    crmStatusText('crmWonCount',reportNumber(counts.won));
+    crmStatusText('crmClosedCount',reportNumber(counts.closed));
+    crmStatusText('navCrmCount',reportNumber(crmLeads.length));
+    const needle=String($('crmSearch')?.value||'').trim().toLowerCase();
+    const status=String($('crmStatusFilter')?.value||'all');
+    const rows=crmLeads.filter(lead=>{
+      if(status!=='all'&&lead.status!==status)return false;
+      if(!needle)return true;
+      return [lead.full_name,lead.phone,lead.email,lead.visitor_id].some(value=>String(value||'').toLowerCase().includes(needle));
+    });
+    crmStatusText('crmRowsCount',`${reportNumber(rows.length)} من ${reportNumber(crmLeads.length)} عميل`);
+    if(!rows.length){host.innerHTML='<tr><td colspan="6" class="empty">لا توجد نتائج مطابقة للفلاتر الحالية.</td></tr>';return;}
+    host.innerHTML=rows.map(lead=>{
+      const activity=crmActivities.find(item=>String(item.lead_id)===String(lead.id));
+      const customer=lead.full_name||lead.phone||lead.email||'عميل بدون اسم';
+      const contact=[lead.phone,lead.email].filter(Boolean).map(value=>`<span>${esc(value)}</span>`).join('');
+      const options=Object.entries(CRM_STATUS_LABELS).map(([key,label])=>`<option value="${key}" ${lead.status===key?'selected':''}>${label}</option>`).join('');
+      const value=lead.deal_value!=null?`<small class="crm-deal-value">${esc(reportMoney(lead.deal_value,lead.currency_code||'SAR'))}</small>`:'';
+      return `<tr data-crm-lead-row="${esc(lead.id)}"><td><strong>${esc(customer)}</strong>${value}${lead.notes?`<small class="crm-lead-note">${esc(lead.notes)}</small>`:''}</td><td class="crm-contact-cell">${contact||'—'}</td><td><select class="filter crm-status-select" data-crm-status>${options}</select></td><td><code>${esc(lead.visitor_id||'غير مربوط')}</code></td><td><strong>${esc(dateFmt(activity?.occurred_at||lead.updated_at||lead.created_at))}</strong>${activity?`<small class="crm-lead-note">${esc(activity.description)}</small>`:'<small class="crm-lead-note">لا توجد متابعة مسجلة</small>'}</td><td><div class="crm-row-actions"><button class="btn small" type="button" data-crm-save-status="${esc(lead.id)}">حفظ المرحلة</button><div class="crm-note-entry"><input class="filter" type="text" maxlength="1000" placeholder="ملاحظة متابعة..." data-crm-note><button class="btn small" type="button" data-crm-add-note="${esc(lead.id)}">إضافة</button></div></div></td></tr>`;
+    }).join('');
+  }
+  function openCrmLeadModal(){
+    $('crmLeadForm')?.reset();crmStatusText('crmLeadFormStatus','');
+    $('crmLeadModal')?.classList.remove('hide');$('crmLeadName')?.focus();
+  }
+  function closeCrmLeadModal(){$('crmLeadModal')?.classList.add('hide');}
+  async function submitCrmLead(event){
+    event.preventDefault();
+    const payload={
+      site_id:SITE_ID,
+      full_name:$('crmLeadName').value.trim()||null,
+      phone:$('crmLeadPhone').value.trim()||null,
+      email:$('crmLeadEmail').value.trim().toLowerCase()||null,
+      visitor_id:$('crmLeadVisitorId').value.trim()||null,
+      status:$('crmLeadStatus').value,
+      qualification_status:$('crmLeadStatus').value==='qualified'?'qualified':$('crmLeadStatus').value==='spam'?'spam':'unreviewed',
+      deal_value:$('crmLeadValue').value===''?null:Number($('crmLeadValue').value),
+      currency_code:'SAR',
+      notes:$('crmLeadNotes').value.trim()||null
+    };
+    if(!payload.full_name&&!payload.phone&&!payload.email&&!payload.visitor_id){crmStatusText('crmLeadFormStatus','أدخل اسمًا أو رقم هاتف أو بريدًا أو Visitor ID على الأقل.','error');return;}
+    if(payload.deal_value!==null&&(!Number.isFinite(payload.deal_value)||payload.deal_value<0)){crmStatusText('crmLeadFormStatus','قيمة الصفقة يجب أن تكون رقمًا صفرًا أو أكبر.','error');return;}
+    const save=$('crmLeadSave');save.disabled=true;crmStatusText('crmLeadFormStatus','جارٍ حفظ العميل...');
+    try{
+      let duplicate=false;
+      if(payload.phone){const result=await client.from('crm_leads').select('id,full_name').eq('site_id',SITE_ID).eq('phone',payload.phone).limit(1);if(result.error)throw result.error;duplicate=duplicate||!!result.data?.length;}
+      if(payload.email){const result=await client.from('crm_leads').select('id,full_name').eq('site_id',SITE_ID).eq('email',payload.email).limit(1);if(result.error)throw result.error;duplicate=duplicate||!!result.data?.length;}
+      if(duplicate&&!window.confirm('يوجد عميل بنفس رقم الهاتف أو البريد في CRM. هل تريد إنشاء سجل إضافي رغم احتمال التكرار؟'))return;
+      const {error}=await client.from('crm_leads').insert(payload);
+      if(error)throw error;
+      closeCrmLeadModal();await loadCrmLeads();crmStatusText('crmStatusMessage','تمت إضافة العميل إلى CRM.','success');
+    }catch(error){crmStatusText('crmLeadFormStatus',`تعذر حفظ العميل: ${error?.message||error}`,'error');}
+    finally{save.disabled=false;}
+  }
+  async function updateCrmLeadStatus(leadId,button){
+    const row=button.closest('tr'),select=row?.querySelector('[data-crm-status]'),status=select?.value;
+    if(!leadId||!CRM_STATUS_LABELS[status])return;
+    button.disabled=true;
+    const lead=crmLeads.find(item=>String(item.id)===String(leadId));
+    const previousQualification=lead?.qualification_status||'unreviewed';
+    const qualification=status==='qualified'?'qualified':status==='spam'?'spam':status==='lost'?'unqualified':(['spam','unqualified'].includes(previousQualification)?'unreviewed':previousQualification);
+    const previousStatus=CRM_STATUS_LABELS[lead?.status]||'غير محدد';
+    const {error}=await client.from('crm_leads').update({status,qualification_status:qualification}).eq('id',leadId).eq('site_id',SITE_ID);
+    if(error){crmStatusText('crmStatusMessage',`تعذر تحديث المرحلة: ${error.message}`,'error');button.disabled=false;return;}
+    const activityResult=await client.from('crm_lead_activities').insert({site_id:SITE_ID,lead_id:leadId,activity_type:'status_change',description:`تم تغيير مرحلة العميل من ${previousStatus} إلى ${CRM_STATUS_LABELS[status]}.`});
+    await loadCrmLeads();
+    crmStatusText('crmStatusMessage',activityResult.error?'تم تحديث المرحلة، لكن تعذر حفظ حدث تغيير المرحلة في سجل المتابعة.':'تم تحديث مرحلة العميل وتسجيل التغيير في سجل المتابعة.',activityResult.error?'error':'success');
+  }
+  async function addCrmLeadNote(leadId,button){
+    const row=button.closest('tr'),input=row?.querySelector('[data-crm-note]'),description=String(input?.value||'').trim();
+    if(!description){crmStatusText('crmStatusMessage','اكتب الملاحظة قبل إضافتها.','error');return;}
+    button.disabled=true;
+    const {error}=await client.from('crm_lead_activities').insert({site_id:SITE_ID,lead_id:leadId,activity_type:'note',description});
+    if(error){crmStatusText('crmStatusMessage',`تعذر حفظ المتابعة: ${error.message}`,'error');button.disabled=false;return;}
+    await loadCrmLeads();crmStatusText('crmStatusMessage','تم حفظ الملاحظة في سجل المتابعة.','success');
+  }
+
   const fmt = value => value == null ? "—" : new Intl.NumberFormat("ar-SA").format(Number(value));
   function reportNumber(value, maximumFractionDigits=0){
     const number=Number(value);
@@ -425,7 +770,9 @@
     sessions: ['الجلسات','توقيت الجلسات ووقت التفاعل ومسار التصفح.'],
     activity: ['النشاط والأحداث','الأزرار والتفاعلات المسجلة بالترتيب الزمني.'],
     conversions: ['التحويلات والعملاء','إشارات التواصل ونتائج العملاء المؤكدة ومصدر الزيارة.'],
-    'ip-review': ['جودة الزيارات','مراجعة IP وإدارة الاستبعادات يدويًا.']
+    'ip-review': ['جودة الزيارات','مراجعة IP وإدارة الاستبعادات يدويًا.'],
+    'click-quality': ['مركز جودة النقرات','تجميع أدلة النقرات وإنشاء طلب مراجعة حسب الفترة المختارة.'],
+    crm: ['إدارة العملاء CRM','إدارة بيانات العملاء ومراحل التأهيل والمتابعات.']
   };
   function switchDashboardPage(page, updateUrl=true){
     if(!DASHBOARD_PAGES[page]) page='overview';
@@ -444,6 +791,8 @@
     if(page==='conversions') renderConversionIntelligence();
     if(page==='sessions') renderSessionRows();
     if(page==='ip-review') renderIpAuditRows();
+    if(page==='click-quality') void loadClickQualityReport();
+    if(page==='crm') void loadCrmLeads();
     if(page==='google-ads'&&!lastGoogleAdsInsights)void loadGoogleAdsSearchInsights();
     // Visitor details are shown in a fixed side drawer; no long-page scrolling needed.
     window.scrollTo({top:0,behavior:'smooth'});
@@ -1060,18 +1409,88 @@
   function behaviorEventsFor(profile){return eventsByVisitor.get(String(profile?.visitor_id||''))||[];}
   function behaviorAssessment(profile){
     const events=behaviorEventsFor(profile);
-    const unavailable={
-      version:'rules-v3.0',trackingAvailable:false,dataAdequate:false,
-      risk:null,lead:null,coverage:'منخفضة',coverageScore:0,
-      riskLabel:'غير متاح',leadLabel:'غير متاح',
-      riskReasons:['مصدر أحداث التفاعل غير متاح؛ لا يمكن حساب درجة موثوقة.'],
-      leadReasons:['لا يتم إصدار درجة اهتمام عند تعذر تحميل الأحداث.'],
-      eventCount:0,phone:0,whatsapp:0,forms:0,responses:0,
-      pageViews:0,uniquePages:0,scrolls:0,engagementMs:0,
-      phoneSessions:0,whatsappSessions:0,formSessions:0,riskSignals:0
-    };
-    if(!trackingEventsLoaded||!window.NEXORA_INTELLIGENCE||typeof window.NEXORA_INTELLIGENCE.evaluate!=='function')return unavailable;
-    return window.NEXORA_INTELLIGENCE.evaluate({profile,events,trackingAvailable:true});
+    const phone=phoneCountFor(profile),whatsapp=whatsappCountFor(profile),forms=leadFormsFor(profile),responses=leadFormResponsesFor(profile);
+    const engagement=engagementMsFor(profile),visits=Number(profile?.visit_count||0),sessions=Number(profile?.session_count||0);
+    const pageViews=events.filter(e=>e.event_name==='page_view').length;
+    const scrolls=scrollEventsFor(profile);
+    const riskReasons=[],leadReasons=[];
+    let risk=0,lead=0;
+    const parseEventTime=event=>{const raw=event?.created_at;if(raw===null||raw===undefined||raw==='')return NaN;const time=new Date(raw).getTime();return Number.isFinite(time)?time:NaN;};
+    if(trackingEventsLoaded){
+      // Only evaluate events with a real session and a parseable timestamp.
+      // Normal phone/WhatsApp clicks are intentionally excluded from bot heuristics.
+      const actionEvents=events.filter(e=>['button_click','lead_form_submit_attempt'].includes(e.event_name)&&String(e.session_id||'').trim());
+      const bySession=new Map();
+      for(const event of actionEvents){
+        const time=parseEventTime(event);if(!Number.isFinite(time))continue;
+        const sid=String(event.session_id);const list=bySession.get(sid)||[];list.push({...event,_time:time});bySession.set(sid,list);
+      }
+      let maxBurst=0;
+      for(const list of bySession.values()){
+        list.sort((a,b)=>a._time-b._time);let left=0;
+        for(let right=0;right<list.length;right++){
+          while(left<right&&list[right]._time-list[left]._time>10000)left++;
+          maxBurst=Math.max(maxBurst,right-left+1);
+        }
+      }
+      if(maxBurst>=18){risk+=28;riskReasons.push(`كثافة غير معتادة: ${maxBurst} إجراءات في 10 ثوانٍ داخل جلسة واحدة`);}
+      else if(maxBurst>=12){risk+=16;riskReasons.push(`تتابع سريع: ${maxBurst} إجراءات خلال 10 ثوانٍ`);}
+
+      const repeatedTargets=new Map();
+      for(const event of actionEvents){
+        if(event.event_name!=='button_click'&&event.event_name!=='lead_form_submit_attempt')continue;
+        const time=parseEventTime(event);if(!Number.isFinite(time))continue;
+        const target=String(event.target_key||event.target_path||'').trim();if(!target)continue;
+        const key=`${event.session_id}|${event.event_name}|${target}`;
+        const list=repeatedTargets.get(key)||[];list.push(time);repeatedTargets.set(key,list);
+      }
+      let strongestRepeat=0;
+      for(const times of repeatedTargets.values()){
+        times.sort((a,b)=>a-b);let left=0;
+        for(let right=0;right<times.length;right++){
+          while(left<right&&times[right]-times[left]>90000)left++;
+          strongestRepeat=Math.max(strongestRepeat,right-left+1);
+        }
+      }
+      if(strongestRepeat>=7){risk+=24;riskReasons.push(`تكرار نفس الإجراء أو الهدف ${strongestRepeat} مرات خلال 90 ثانية`);}
+      else if(strongestRepeat>=5){risk+=12;riskReasons.push(`تكرار ملحوظ لنفس الإجراء ${strongestRepeat} مرات خلال وقت قصير`);}
+
+      let maxForms=0;
+      const formEvents=events.filter(e=>e.event_name==='lead_form_submit_attempt'&&String(e.session_id||'').trim()&&Number.isFinite(parseEventTime(e)));
+      const formsBySession=new Map();
+      for(const event of formEvents){const sid=String(event.session_id);const list=formsBySession.get(sid)||[];list.push(parseEventTime(event));formsBySession.set(sid,list);}
+      for(const times of formsBySession.values()){
+        times.sort((a,b)=>a-b);let left=0;
+        for(let right=0;right<times.length;right++){
+          while(left<right&&times[right]-times[left]>120000)left++;
+          maxForms=Math.max(maxForms,right-left+1);
+        }
+      }
+      if(maxForms>=5){risk+=25;riskReasons.push(`${maxForms} محاولات إرسال في جلسة واحدة خلال دقيقتين`);}
+      else if(maxForms>=3){risk+=12;riskReasons.push(`${maxForms} محاولات إرسال في جلسة واحدة خلال دقيقتين`);}
+    }
+    risk=Math.min(100,risk);
+
+    if(phone>0){lead+=Math.min(2,phone)*16;leadReasons.push(`${phone} ضغطات على الاتصال — ليست مكالمات مؤكدة`);}
+    if(whatsapp>0){lead+=Math.min(2,whatsapp)*18;leadReasons.push(`${whatsapp} ضغطات على واتساب — ليست رسائل مؤكدة`);}
+    if(forms>0){lead+=Math.min(2,forms)*9;leadReasons.push(`${forms} محاولات إرسال نموذج`);}
+    if(responses>0){lead+=Math.min(2,responses)*10;leadReasons.push(`${responses} استجابات إطار نموذج مرصودة — يلزم التحقق من حفظ الطلب`);}
+    if(engagement>=300000){lead+=16;leadReasons.push('وقت تفاعل مسجل يتجاوز 5 دقائق');}
+    else if(engagement>=120000){lead+=11;leadReasons.push('وقت تفاعل مسجل يتجاوز دقيقتين');}
+    else if(engagement>=45000){lead+=6;leadReasons.push('وقت تفاعل مسجل يتجاوز 45 ثانية');}
+    if(visits>=4){lead+=12;leadReasons.push('عودة متكررة للموقع');}
+    else if(visits>=2){lead+=7;leadReasons.push('عاد لزيارة الموقع مرة أخرى');}
+    if(pageViews>=5){lead+=8;leadReasons.push('استكشف عدة صفحات');}
+    else if(pageViews>=3){lead+=5;leadReasons.push('شاهد أكثر من صفحة');}
+    if(scrolls>=3){lead+=4;leadReasons.push('تفاعل مع تمرير الصفحة أكثر من مرة');}
+    lead=Math.min(100,Math.round(lead));
+
+    const eventCount=events.length;
+    const coverageScore=Math.min(100,Math.round((Math.min(visits,5)*8)+(Math.min(sessions,4)*8)+(Math.min(eventCount,20)*3)));
+    const coverage=coverageScore>=65?'جيدة':coverageScore>=30?'متوسطة':'منخفضة';
+    const riskLabel=!trackingEventsLoaded?'غير متاح':risk>=80?'أولوية مراجعة عاجلة':risk>=65?'مراجعة مرتفعة':risk>=35?'تحت المراقبة':'لا توجد إشارات قوية';
+    const leadLabel=lead>=65?'اهتمام محتمل مرتفع':lead>=35?'اهتمام متوسط':'اهتمام غير واضح';
+    return {risk,lead,coverage,coverageScore,riskLabel,leadLabel,riskReasons,leadReasons,eventCount,trackingAvailable:trackingEventsLoaded,phone,whatsapp,forms,responses,pageViews,scrolls};
   }
   function scoreBar(value,type){return `<div class="ai-score-track"><div class="ai-score-fill ${type}" style="width:${Math.max(0,Math.min(100,Number(value)||0))}%"></div></div>`;}
   function rebuildAiVisitorReviewIndex(){
@@ -1136,8 +1555,8 @@
       const record={
         site_id:SITE_ID,visitor_id:visitorId,reviewer_user_id:userData.user.id,review_outcome:outcome,
         review_notes:notes||null,
-        risk_score:assessment.trackingAvailable&&assessment.dataAdequate?assessment.risk:null,
-        lead_score:assessment.trackingAvailable&&assessment.dataAdequate?assessment.lead:null,data_coverage:assessment.coverage,
+        risk_score:assessment.trackingAvailable?assessment.risk:null,
+        lead_score:assessment.lead,data_coverage:assessment.coverage,
         risk_reasons:assessment.riskReasons,lead_reasons:assessment.leadReasons,
         algorithm_version:AI_REVIEW_VERSION
       };
@@ -1158,12 +1577,11 @@
   function renderTrafficIntelligence(){
     if(!$('aiVisitorCards'))return;
     const assessed=profiles.map(profile=>({profile,assessment:behaviorAssessment(profile),review:aiReviewForVisitor(profile.visitor_id)}));
-    const enough=item=>item.assessment.trackingAvailable&&item.assessment.dataAdequate&&item.assessment.coverageScore>=30;
-    const highRisk=assessed.filter(item=>enough(item)&&item.assessment.risk>=65).length;
-    const highIntent=assessed.filter(item=>enough(item)&&item.assessment.lead>=65).length;
-    const limited=assessed.filter(item=>!enough(item)||item.assessment.coverage==='منخفضة').length;
-    const reviewed=assessed.filter(item=>!!item.review).length;
-    const confirmed=assessed.filter(item=>item.review&&AI_REVIEW_ALERT.has(item.review.review_outcome)).length;
+    const highRisk=assessed.filter(x=>x.assessment.trackingAvailable&&x.assessment.risk>=65).length;
+    const highIntent=assessed.filter(x=>x.assessment.lead>=65).length;
+    const limited=assessed.filter(x=>x.assessment.coverage==='منخفضة').length;
+    const reviewed=assessed.filter(x=>!!x.review).length;
+    const confirmed=assessed.filter(x=>x.review&&AI_REVIEW_ALERT.has(x.review.review_outcome)).length;
     $('aiAnalyzedCount').textContent=fmt(assessed.length);
     $('aiHighRiskCount').textContent=fmt(highRisk);
     $('aiHighIntentCount').textContent=fmt(highIntent);
@@ -1175,48 +1593,38 @@
     const mode=$('aiVisitorFilter')?.value||aiVisitorFilterMode;
     aiVisitorFilterMode=mode;
     const filtered=assessed.filter(({profile,assessment,review})=>{
-      const adequate=assessment.trackingAvailable&&assessment.dataAdequate&&assessment.coverageScore>=30;
       if(query&&!String(profile.visitor_id||'').toLowerCase().includes(query))return false;
-      if(mode==='risk'&&!(adequate&&assessment.risk>=65))return false;
-      if(mode==='monitor'&&!(adequate&&assessment.risk>=35&&assessment.risk<65))return false;
-      if(mode==='lead'&&!(adequate&&assessment.lead!==null&&assessment.lead>=65))return false;
-      if(mode==='limited'&&adequate&&assessment.coverage!=='منخفضة')return false;
+      if(mode==='risk'&&!(assessment.trackingAvailable&&assessment.risk>=65))return false;
+      if(mode==='monitor'&&!(assessment.trackingAvailable&&assessment.risk>=35&&assessment.risk<65))return false;
+      if(mode==='lead'&&assessment.lead<65)return false;
+      if(mode==='limited'&&assessment.coverage!=='منخفضة')return false;
       if(mode==='unreviewed'&&review)return false;
       if(Object.prototype.hasOwnProperty.call(AI_REVIEW_OUTCOMES,mode)&&(!review||review.review_outcome!==mode))return false;
       return true;
     }).sort((a,b)=>{
-      const ar=a.assessment.trackingAvailable&&a.assessment.risk!==null?a.assessment.risk:-1;
-      const br=b.assessment.trackingAvailable&&b.assessment.risk!==null?b.assessment.risk:-1;
-      const al=a.assessment.lead===null?-1:a.assessment.lead;
-      const bl=b.assessment.lead===null?-1:b.assessment.lead;
-      return br-ar||bl-al||new Date(b.profile.last_seen_at||0)-new Date(a.profile.last_seen_at||0);
+      const ar=a.assessment.trackingAvailable?a.assessment.risk:-1,br=b.assessment.trackingAvailable?b.assessment.risk:-1;
+      return br-ar||b.assessment.lead-a.assessment.lead||new Date(b.profile.last_seen_at||0)-new Date(a.profile.last_seen_at||0);
     });
     $('aiResultsCount').textContent=`عرض ${fmt(filtered.length)} من ${fmt(assessed.length)} زائر`;
     if(!trackingEventsLoaded){$('aiVisitorCards').innerHTML=`<div class="empty">مصدر أحداث التفاعل غير متاح حاليًا؛ لا يمكن حساب درجة الخطورة السلوكية. ${esc(trackingEventsError||'تحقق من صلاحية تحميل الأحداث ثم حدّث البيانات.')}</div>`;return;}
     if(!filtered.length){$('aiVisitorCards').innerHTML='<div class="empty">لا توجد نتائج مطابقة لهذا الفلتر.</div>';return;}
     $('aiVisitorCards').innerHTML=filtered.map(({profile:p,assessment:a,review})=>{
-      const adequate=a.dataAdequate&&a.coverageScore>=30;
-      const riskValue=adequate&&a.risk!==null?`${a.risk}%`:'—';
-      const leadValue=adequate&&a.lead!==null?`${a.lead}%`:'—';
-      const riskClass=!adequate?'score-unavailable':a.risk>=65?'risk-high':a.risk>=35?'risk-medium':'risk-low';
-      const leadClass=!adequate?'score-unavailable':a.lead>=65?'lead-high':a.lead>=35?'lead-medium':'lead-low';
+      const riskClass=a.risk>=65?'risk-high':a.risk>=35?'risk-medium':'risk-low';
+      const leadClass=a.lead>=65?'lead-high':a.lead>=35?'lead-medium':'lead-low';
       const reasons=a.riskReasons.length?a.riskReasons.slice(0,2):['لا توجد إشارات احتيال سلوكية قوية في البيانات المتاحة.'];
-      const intent=a.leadReasons.length?a.leadReasons.slice(0,3):['لا توجد بعد إشارات كافية على اهتمام واضح.'];
+      const intent=a.leadReasons.length?a.leadReasons.slice(0,2):['لا توجد بعد إشارات كافية على اهتمام واضح.'];
       const reviewBadge=review?`<span class="ai-review-badge ${reviewBadgeTone(review.review_outcome)}">مراجعة: ${esc(reviewOutcomeLabel(review.review_outcome))}</span>`:'<span class="ai-review-badge">لم تتم المراجعة البشرية</span>';
-      const scoreHtml=`<div class="ai-score-pair"><div class="ai-score-block"><div class="ai-score-top"><small>درجة الخطورة</small><strong>${riskValue}</strong></div>${adequate?scoreBar(a.risk,'risk'):'<div class="ai-score-unavailable"><small class="count">بيانات غير كافية للتقييم</small></div>'}</div><div class="ai-score-block"><div class="ai-score-top"><small>اهتمام العميل</small><strong>${leadValue}</strong></div>${adequate?scoreBar(a.lead,'lead'):'<div class="ai-score-unavailable"><small class="count">بيانات غير كافية للتقييم</small></div>'}</div></div>`;
-      return `<article class="ai-visitor-card"><div class="ai-visitor-head"><div><span class="ai-visitor-id">${esc(p.visitor_id||'—')}</span><small class="ai-visitor-date">آخر ظهور: ${esc(dateFmt(p.last_seen_at))}</small></div><div class="ai-visitor-badges"><span class="ai-badge ${riskClass}">${esc(a.riskLabel)} · ${riskValue}</span><span class="ai-badge ${leadClass}">${esc(a.leadLabel)} · ${leadValue}</span></div></div>${scoreHtml}<div class="ai-card-meta"><span>${fmt(p.visit_count)} زيارة</span><span>${fmt(p.session_count)} جلسة</span><span>${fmt(a.eventCount)} حدث</span><span>${fmt(a.responses)} استجابة نموذج</span><span>${fmt(Math.round(a.engagementMs/1000))} ثانية تفاعل</span></div><div class="ai-reasons"><b>إشارات الخطورة:</b> ${esc(reasons.join(' · '))}<br><b>إشارات الاهتمام:</b> ${esc(intent.join(' · '))}</div><div class="ai-review-state">${reviewBadge}</div><div class="ai-card-actions"><span class="ai-confidence">كفاية البيانات: ${esc(a.coverage)} · ${fmt(a.coverageScore)}%</span><button class="btn small primary" type="button" data-open-ai-visitor="${esc(p.visitor_id)}">فتح ملف الزائر</button></div></article>`;
+      return `<article class="ai-visitor-card"><div class="ai-visitor-head"><div><span class="ai-visitor-id">${esc(p.visitor_id||'—')}</span><small class="ai-visitor-date">آخر ظهور: ${esc(dateFmt(p.last_seen_at))}</small></div><div class="ai-visitor-badges"><span class="ai-badge ${riskClass}">${esc(a.riskLabel)} · ${a.risk}</span><span class="ai-badge ${leadClass}">${esc(a.leadLabel)} · ${a.lead}</span></div></div><div class="ai-score-pair"><div class="ai-score-block"><div class="ai-score-top"><small>درجة الخطورة</small><strong>${a.risk}%</strong></div>${scoreBar(a.risk,'risk')}</div><div class="ai-score-block"><div class="ai-score-top"><small>اهتمام العميل</small><strong>${a.lead}%</strong></div>${scoreBar(a.lead,'lead')}</div></div><div class="ai-card-meta"><span>${fmt(p.visit_count)} زيارة</span><span>${fmt(p.session_count)} جلسة</span><span>${fmt(a.eventCount)} حدث</span><span>${fmt(a.responses)} استجابة نموذج</span><span>${fmt(Math.round(engagementMsFor(p)/1000))} ثانية تفاعل</span></div><div class="ai-reasons"><b>إشارات الخطورة:</b> ${esc(reasons.join(' · '))}<br><b>إشارات الاهتمام:</b> ${esc(intent.join(' · '))}</div><div class="ai-review-state">${reviewBadge}</div><div class="ai-card-actions"><span class="ai-confidence">كفاية البيانات: ${esc(a.coverage)}</span><button class="btn small primary" type="button" data-open-ai-visitor="${esc(p.visitor_id)}">فتح ملف الزائر</button></div></article>`;
     }).join('');
   }
   function renderDetailBehaviorAssessment(profile){
     const host=$('detailAiAssessment');if(!host)return;
     const a=behaviorAssessment(profile);
-    const adequate=a.trackingAvailable&&a.dataAdequate&&a.coverageScore>=30;
-    const riskText=adequate&&a.risk!==null?`${a.risk}%`:a.trackingAvailable?'—':'غير متاح';
-    const leadText=adequate&&a.lead!==null?`${a.lead}%`:a.trackingAvailable?'—':'غير متاح';
-    const riskDescription=adequate?a.riskLabel:'البيانات المتاحة لا تكفي لإصدار تقييم؛ لا نستنتج أن الزائر آمن أو محتال.';
-    const riskReasons=a.riskReasons.length?a.riskReasons:['لا توجد مؤشرات مراجعة قابلة للاعتماد حاليًا.'];
-    const leadReasons=a.leadReasons.length?a.leadReasons:['لم تتوفر بيانات كافية لإصدار درجة اهتمام.'];
-    host.innerHTML=`<article class="detail-ai-score"><header><span>درجة الخطورة</span><strong>${riskText}</strong></header>${adequate?scoreBar(a.risk,'risk'):''}<p>${esc(riskDescription)}</p></article><article class="detail-ai-score"><header><span>اهتمام العميل المحتمل</span><strong>${leadText}</strong></header>${adequate?scoreBar(a.lead,'lead'):''}<p>${esc(adequate?a.leadLabel:'بيانات غير كافية')}</p></article><div class="detail-ai-reasons"><b>لماذا ظهرت هذه النتيجة؟</b><ul>${riskReasons.map(x=>`<li>${esc(x)}</li>`).join('')}${leadReasons.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><div class="detail-ai-coverage">كفاية البيانات: ${esc(a.coverage)} (${fmt(a.coverageScore)}%) · ${fmt(a.eventCount)} حدث متاح. التقييم تجريبي وقابل للتفسير، وليس إثباتًا للاحتيال أو لكون الزائر عميلًا فعليًا. رد iframe لا يثبت حفظ الطلب. لا يتم الحظر تلقائيًا.</div>`;
+    const riskText=a.trackingAvailable?`${a.risk}%`:'غير متاح';
+    const riskDescription=a.trackingAvailable?a.riskLabel:'لم يتم تحميل سجل الأحداث؛ لا نستنتج أن الزائر آمن.';
+    const riskReasons=a.riskReasons.length?a.riskReasons:['لا توجد مؤشرات قوية مرصودة أو أن حجم البيانات لا يكفي.'];
+    const leadReasons=a.leadReasons.length?a.leadReasons:['لم تظهر بعد إشارات اهتمام واضحة.'];
+    host.innerHTML=`<article class="detail-ai-score"><header><span>درجة الخطورة</span><strong>${riskText}</strong></header>${a.trackingAvailable?scoreBar(a.risk,'risk'):''}<p>${esc(riskDescription)}</p></article><article class="detail-ai-score"><header><span>اهتمام العميل المحتمل</span><strong>${a.lead}%</strong></header>${scoreBar(a.lead,'lead')}<p>${esc(a.leadLabel)}</p></article><div class="detail-ai-reasons"><b>لماذا ظهرت هذه النتيجة؟</b><ul>${riskReasons.map(x=>`<li>${esc(x)}</li>`).join('')}${leadReasons.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><div class="detail-ai-coverage">كفاية البيانات: ${esc(a.coverage)} · ${fmt(a.eventCount)} حدث متاح. هذا تقدير تجريبي للمساعدة في المراجعة وليس إثباتًا للاحتيال أو لكون الزائر عميلًا فعليًا. لا يتم الحظر تلقائيًا.</div>`;
   }
 
   const CONVERSION_EVENT_NAMES = new Set(['phone_click','whatsapp_click','lead_form_submit_attempt','lead_form_response_received']);
@@ -1273,7 +1681,7 @@
     $('conversionLeadRows').innerHTML=reviewList.length?reviewList.slice(0,18).map(({visitorId,review})=>{
       const profile=profiles.find(item=>String(item.visitor_id)===visitorId);
       const assessment=profile?behaviorAssessment(profile):null;
-      return `<article class="conversion-lead-card"><div class="conversion-lead-main"><strong>${esc(reviewOutcomeLabel(review.review_outcome))}</strong><small>${esc(shortId(visitorId))} · ${esc(dateFmt(review.created_at))}${assessment&&assessment.lead!==null?` · اهتمام ${fmt(assessment.lead)}%` : ''}</small>${review.review_notes?`<small>${esc(review.review_notes)}</small>`:''}</div><button class="btn small" type="button" data-open-conversion-visitor="${esc(visitorId)}">ملف الزائر</button></article>`;
+      return `<article class="conversion-lead-card"><div class="conversion-lead-main"><strong>${esc(reviewOutcomeLabel(review.review_outcome))}</strong><small>${esc(shortId(visitorId))} · ${esc(dateFmt(review.created_at))}${assessment?` · اهتمام ${fmt(assessment.lead)}%` : ''}</small>${review.review_notes?`<small>${esc(review.review_notes)}</small>`:''}</div><button class="btn small" type="button" data-open-conversion-visitor="${esc(visitorId)}">ملف الزائر</button></article>`;
     }).join(''):'<div class="conversion-empty">لا توجد نتائج مراجعة بشرية ضمن الزوار الحاليين. راجع الزوار من قسم ذكاء الزيارات.</div>';
   }
 
@@ -1300,8 +1708,8 @@
     ].map(([label,value,note])=>`<article class="growth-signal"><span>${label}</span><strong>${value}</strong><small>${note}</small></article>`).join('');
 
     const assessed=profiles.map(profile=>({profile,assessment:behaviorAssessment(profile),review:aiReviewForVisitor(profile.visitor_id)}));
-    const highRisk=assessed.filter(item=>item.assessment.trackingAvailable&&item.assessment.dataAdequate&&item.assessment.risk!==null&&item.assessment.risk>=65&&!['confirmed_spam','confirmed_automation'].includes(item.review?.review_outcome));
-    const highIntent=assessed.filter(item=>item.assessment.dataAdequate&&item.assessment.lead!==null&&item.assessment.lead>=65&&!['not_interested','confirmed_spam','confirmed_automation'].includes(item.review?.review_outcome));
+    const highRisk=assessed.filter(item=>item.assessment.trackingAvailable&&item.assessment.risk>=65&&!['confirmed_spam','confirmed_automation'].includes(item.review?.review_outcome));
+    const highIntent=assessed.filter(item=>item.assessment.lead>=65&&!['not_interested','confirmed_spam','confirmed_automation'].includes(item.review?.review_outcome));
     const reviewedLeads=assessed.filter(item=>['qualified_lead','contacted'].includes(item.review?.review_outcome));
     const actions=[];
     if(highRisk.length)actions.push({tone:'warning',icon:'⌕',title:`راجع ${fmt(highRisk.length)} زائرًا لديهم إشارات سلوكية مرتفعة`,body:'هذه أولوية مراجعة فقط وليست دليلًا على الاحتيال. افتح سجل الأحداث وتأكد من وجود أكثر من إشارة مستقلة قبل أي إجراء.',page:'ai-intelligence',cta:'مراجعة الزوار'});
@@ -1318,7 +1726,7 @@
     }
     recommendations.innerHTML=actions.slice(0,4).map(item=>`<article class="growth-recommendation ${item.tone==='warning'?'is-warning':item.tone==='positive'?'is-positive':''}"><span class="growth-recommendation-icon">${item.icon}</span><div><strong>${esc(item.title)}</strong><p>${esc(item.body)}</p><button class="btn small" type="button" data-growth-page="${esc(item.page)}">${esc(item.cta)}</button></div></article>`).join('');
 
-    const ranked=assessed.filter(item=>item.assessment.dataAdequate&&item.assessment.lead!==null&&item.assessment.lead>=35&&!['not_interested','confirmed_spam','confirmed_automation'].includes(item.review?.review_outcome))
+    const ranked=assessed.filter(item=>item.assessment.lead>=35&&!['not_interested','confirmed_spam','confirmed_automation'].includes(item.review?.review_outcome))
       .sort((a,b)=>b.assessment.lead-a.assessment.lead||new Date(b.profile.last_seen_at||0)-new Date(a.profile.last_seen_at||0)).slice(0,5);
     leadQueue.innerHTML=ranked.length?ranked.map(({profile,assessment,review})=>`<button type="button" class="growth-lead-row" data-open-growth-visitor="${esc(profile.visitor_id)}"><span class="growth-lead-score">${assessment.lead}<small>%</small></span><span class="growth-lead-copy"><strong>${esc(shortId(profile.visitor_id))}</strong><small>${fmt(profile.visit_count)} زيارة · ${fmt(assessment.phone)} اتصال · ${fmt(assessment.whatsapp)} واتساب</small><small>${esc(review?reviewOutcomeLabel(review.review_outcome):'بانتظار مراجعة بشرية')}</small></span><span class="growth-lead-arrow">←</span></button>`).join(''):'<div class="growth-empty">لا توجد ملفات ذات اهتمام كافٍ ضمن الفترة الحالية. ستظهر هنا عند تسجيل إشارات تفاعل مناسبة.</div>';
     leadQueue.querySelectorAll('[data-open-growth-visitor]').forEach(button=>button.addEventListener('click',()=>openVisitor(button.dataset.openGrowthVisitor)));
@@ -1328,7 +1736,7 @@
     const headers=['visitor_id','risk_score','risk_status','lead_score','lead_status','data_coverage','visits','sessions','events','phone_clicks','whatsapp_clicks','form_attempts','form_frame_responses','human_review','risk_reasons','lead_reasons','last_seen_at'];
     const rows=profiles.map(profile=>{
       const a=behaviorAssessment(profile),review=aiReviewForVisitor(profile.visitor_id);
-      return [profile.visitor_id,a.trackingAvailable&&a.dataAdequate?a.risk:'',a.trackingAvailable?a.riskLabel:'unavailable',a.trackingAvailable&&a.dataAdequate?a.lead:'',a.leadLabel,a.coverage,profile.visit_count,profile.session_count,a.eventCount,a.phone,a.whatsapp,a.forms,a.responses,review?reviewOutcomeLabel(review.review_outcome):'unreviewed',a.riskReasons.join(' | '),a.leadReasons.join(' | '),profile.last_seen_at||''];
+      return [profile.visitor_id,a.trackingAvailable?a.risk:'',a.trackingAvailable?a.riskLabel:'unavailable',a.lead,a.leadLabel,a.coverage,profile.visit_count,profile.session_count,a.eventCount,a.phone,a.whatsapp,a.forms,a.responses,review?reviewOutcomeLabel(review.review_outcome):'unreviewed',a.riskReasons.join(' | '),a.leadReasons.join(' | '),profile.last_seen_at||''];
     });
     const csv='\uFEFF'+[headers,...rows].map(row=>row.map(value=>'"'+String(value??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
     const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
@@ -1364,14 +1772,14 @@
       if(mode==='phone'&&phoneCountFor(p)<1)return false;
       if(mode==='whatsapp'&&whatsappCountFor(p)<1)return false;
       if(mode==='active'&&!profileIsActive(p))return false;
-      if(mode==='risk'){const assessment=behaviorAssessment(p);if(!assessment.trackingAvailable||!assessment.dataAdequate||assessment.risk===null||assessment.risk<35)return false;}
+      if(mode==='risk'){const assessment=behaviorAssessment(p);if(!assessment.trackingAvailable||assessment.risk<35)return false;}
       return true;
     });
     $('rowsCount').textContent=`${fmt(filtered.length)} من ${fmt(profiles.length)} زائر`;
     if(!filtered.length){$('visitorRows').innerHTML='<tr><td colspan="12" class="empty">لا توجد نتائج مطابقة للفلاتر.</td></tr>';renderTrafficIntelligence();return;}
     $('visitorRows').innerHTML=filtered.map(p=>{
       const assessment=behaviorAssessment(p),risk=assessment.trackingAvailable?assessment.risk:null;
-      const riskLabel=risk===null?(assessment.trackingAvailable?'بيانات غير كافية':'غير متاح'):risk>=65?'مرتفع':risk>=35?'مراجعة':'لا توجد إشارات قوية';
+      const riskLabel=risk===null?'غير متاح':risk>=65?'مرتفع':risk>=35?'مراجعة':'منخفض';
       const active=profileIsActive(p);
       return `<tr data-visitor="${esc(p.visitor_id)}"><td class="id">${esc(p.visitor_id)}</td><td>${fmt(p.visit_count)}</td><td>${fmt(p.session_count)}</td><td>${esc(arr(p.device_types))}</td><td>${esc(arr([...(p.countries||[]),...(p.cities||[])]))}</td><td><span class="pill">${fmt(p.ip_count)}</span></td><td><span class="pill green">${fmt(p.ad_click_visits)}</span></td><td>${fmt(phoneCountFor(p))}</td><td>${fmt(whatsappCountFor(p))}</td><td><span class="pill ${risk===null?'gray':risk>=65?'gold':risk>=35?'gray':'green'}">${riskLabel}${risk===null?'':` · ${fmt(risk)}`}</span></td><td><span class="pill ${active?'green':'gray'}">${active?'نشط':'غير نشط'}</span></td><td>${esc(dateFmt(p.last_seen_at))}</td></tr>`;
     }).join('');
@@ -1415,7 +1823,7 @@
     renderDetailReviewPanel(p);
     const visitorId=String(p.visitor_id||'');
     const assessment=behaviorAssessment(p),risk=assessment.trackingAvailable?assessment.risk:null;
-    const riskLabel=risk===null?(assessment.trackingAvailable?'بيانات غير كافية':'بيانات الخطورة غير متاحة'):risk>=65?'مراجعة مرتفعة':risk>=35?'تحتاج مراجعة':'لا توجد إشارات قوية';
+    const riskLabel=risk===null?'بيانات الخطورة غير متاحة':risk>=65?'مراجعة مرتفعة':risk>=35?'تحتاج مراجعة':'لا توجد إشارات قوية';
     $('detailTitle').textContent='ملف الزائر';
     $('detailSubtitle').innerHTML=`<span class="visitor-id-code">${esc(visitorId)}</span><span class="visitor-status-pill ${risk===null?'':risk>=65?'high':risk>=35?'review':'normal'}">${esc(riskLabel)}${risk===null?'':` · ${fmt(risk)}%`}</span><span class="visitor-last-seen">آخر ظهور: ${esc(dateFmt(p.last_seen_at))}</span>`;
 
@@ -2002,6 +2410,7 @@
       const reportTask=selectedTrafficFilter==='non_campaign'?Promise.resolve():loadGoogleAdsCampaignReport();
       const insightsTask=selectedTrafficFilter==='campaigns'?loadGoogleAdsSearchInsights():Promise.resolve();
       await Promise.all([loadProfiles(),reportTask,insightsTask]);
+      if($('page-click-quality')?.classList.contains('active'))await loadClickQualityReport();
     }finally{
       $('applyGlobalFilters').disabled=false;
       if (window.matchMedia('(max-width: 1100px)').matches) {
@@ -2047,6 +2456,25 @@
   document.querySelectorAll('[data-close-google-ads-change]').forEach(button=>button.addEventListener('click',closeGoogleAdsChangeModal));
 
 
+  $('crmRefresh')?.addEventListener('click',loadCrmLeads);
+  $('crmAddLead')?.addEventListener('click',openCrmLeadModal);
+  $('crmLeadForm')?.addEventListener('submit',submitCrmLead);
+  document.querySelectorAll('[data-close-crm-modal]').forEach(button=>button.addEventListener('click',closeCrmLeadModal));
+  $('crmSearch')?.addEventListener('input',renderCrmLeads);
+  $('crmStatusFilter')?.addEventListener('change',renderCrmLeads);
+  $('crmRows')?.addEventListener('click',event=>{
+    const target=event.target instanceof Element?event.target:null;
+    const statusButton=target?.closest('[data-crm-save-status]');
+    const noteButton=target?.closest('[data-crm-add-note]');
+    if(statusButton)void updateCrmLeadStatus(statusButton.getAttribute('data-crm-save-status'),statusButton);
+    else if(noteButton)void addCrmLeadNote(noteButton.getAttribute('data-crm-add-note'),noteButton);
+  });
+  $('refreshClickQuality')?.addEventListener('click',loadClickQualityReport);
+  $('clickQualityPathFilter')?.addEventListener('change',renderClickQualitySummary);
+  $('generateClickQualityLetter')?.addEventListener('click',clickQualityGenerateMessage);
+  $('copyClickQualityLetter')?.addEventListener('click',async()=>{const text=$('clickQualityLetter')?.value||'';if(!text)return;try{await navigator.clipboard.writeText(text);clickQualityStatus('تم نسخ الرسالة.','success');}catch{clickQualityStatus('تعذر النسخ التلقائي؛ حدّد النص وانسخه يدويًا.','error');}});
+  $('exportClickQualityEvidence')?.addEventListener('click',exportClickQualityEvidence);
+  $('saveClickQualityReport')?.addEventListener('click',saveClickQualityReport);
   document.querySelectorAll('[data-page-link]').forEach(button=>button.addEventListener('click',()=>switchDashboardPage(button.dataset.pageLink)));
   document.querySelectorAll('[data-page-go]').forEach(button=>button.addEventListener('click',()=>switchDashboardPage(button.dataset.pageGo)));
   $('sidebarToggle').addEventListener('click',()=>{const open=$('dashboardSidebar').classList.toggle('open');$('sidebarBackdrop').classList.toggle('show',open);$('sidebarToggle').setAttribute('aria-expanded',String(open));});
@@ -2180,7 +2608,7 @@
   window.addEventListener('keydown',event=>{
     if(event.key!=='Escape')return;
     if(!$('detail').classList.contains('hide'))closeVisitorDetail();
-    destroySessionReplayPlayer();$('sessionDetailModal').classList.add('hide');$('ipExclusionModal').classList.add('hide');closeIpVisitorPicker();closeGoogleAdsChangeModal();
+    destroySessionReplayPlayer();$('sessionDetailModal').classList.add('hide');$('ipExclusionModal').classList.add('hide');$('crmLeadModal')?.classList.add('hide');closeIpVisitorPicker();closeGoogleAdsChangeModal();
   });
   $('copyVisitor').addEventListener('click',()=>selectedVisitorId&&clip(selectedVisitorId));
   $('viewVisitorSessions').addEventListener('click',async()=>{

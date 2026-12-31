@@ -770,3 +770,45 @@ tbody tr{cursor:pointer;transition:background .12s}tbody tr:hover{background:rgb
   #ipExclusionModal #applyIpExclusion:disabled{opacity:.45;cursor:not-allowed}
   #ipExclusionModal .ip-active-rule{padding:13px;border-radius:12px;background:linear-gradient(135deg,#102c29,#0f2029);border-color:#326251}
   @media(max-width:720px){.gads-current-account-id{max-width:none}.gads-current-account-actions .btn{flex:1}.ip-visitor-choice{align-items:stretch;flex-direction:column}.ip-visitor-choice .btn{width:100%}.visitor-detail-header-actions #viewVisitorSessions{order:-1}}
+
+
+/* NEXORA Growth Modules Phase 1 — additive Click Quality styling */
+.click-quality-filter-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:14px 16px 8px}
+.click-quality-filter-grid label{display:grid;gap:7px;color:var(--muted);font-size:11px;min-width:0}
+.click-quality-filter-grid .filter{min-width:0}
+.click-quality-meta{display:flex;gap:10px;flex-wrap:wrap;padding:4px 16px 14px;color:var(--muted);font-size:11px}
+.click-quality-stats{grid-template-columns:repeat(6,minmax(0,1fr));margin:12px 0 16px}
+.click-quality-stats .stat strong{font-size:clamp(19px,2vw,27px)}
+.click-quality-path-table{min-width:680px}
+.click-quality-path-table code,.click-quality-history-table code{font-family:ui-monospace,Consolas,monospace;direction:ltr;color:var(--nx-cyan);font-size:11px}
+.click-quality-letter-body{padding:14px 16px 16px}
+.click-quality-letter{display:block;min-height:320px;resize:vertical;direction:ltr;text-align:left;white-space:pre-wrap;line-height:1.65;font:12px/1.7 ui-monospace,Consolas,monospace;background:var(--nx-bg-elevated);color:var(--nx-text)}
+.click-quality-export-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:12px}
+.click-quality-check{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:11px}
+.click-quality-check input{accent-color:var(--nx-cyan)}
+.click-quality-history-table{min-width:680px}
+@media(max-width:1050px){.click-quality-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){.click-quality-filter-grid{grid-template-columns:1fr}.click-quality-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.click-quality-export-row{align-items:flex-start;flex-direction:column}.click-quality-export-row .row-actions{width:100%}.click-quality-export-row .row-actions .btn{flex:1}}
+
+
+/* NEXORA Growth Modules Phase 1 — CRM MVP, additive only */
+.crm-stats{grid-template-columns:repeat(5,minmax(0,1fr));margin:12px 0 16px}
+.crm-stats .stat strong{font-size:clamp(20px,2vw,27px)}
+.crm-filters{display:flex;align-items:center;gap:8px;min-width:min(100%,480px)}
+.crm-filters input{min-width:180px;flex:1}.crm-filters select{width:160px}
+.crm-table{min-width:1120px}.crm-table td{vertical-align:top;white-space:normal;max-width:260px}
+.crm-table td strong{display:block;color:var(--nx-text);font-size:12px;line-height:1.6}
+.crm-table td code{direction:ltr;display:inline-block;max-width:150px;overflow-wrap:anywhere;color:var(--nx-cyan);font:10px ui-monospace,Consolas,monospace}
+.crm-contact-cell span{display:block;direction:ltr;text-align:right;color:var(--nx-muted);font-size:11px;line-height:1.8;overflow-wrap:anywhere}
+.crm-lead-note{display:block;color:var(--nx-muted);font-size:10px;line-height:1.65;margin-top:5px;white-space:normal;overflow-wrap:anywhere;max-width:220px}
+.crm-deal-value{display:block;color:var(--nx-green);font-size:10px;margin-top:3px}
+.crm-row-actions{display:grid;gap:7px;min-width:180px}.crm-status-select{min-width:120px;padding:7px 9px;font-size:10px}
+.crm-note-entry{display:flex;gap:5px;min-width:0}.crm-note-entry input{min-width:0;width:120px;padding:7px 8px;font-size:10px}.crm-note-entry button{white-space:nowrap}
+.crm-lead-modal-card{width:min(760px,calc(100vw - 26px));max-height:min(90vh,900px)}
+.crm-lead-form{padding:16px;overflow:auto}.crm-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.crm-form-grid label,.crm-notes-label{display:grid;gap:7px;color:var(--nx-muted);font-size:11px;min-width:0}
+.crm-form-grid .filter,.crm-notes-label .filter{min-width:0;width:100%}
+.crm-notes-label{margin-top:12px}.crm-notes-label textarea{resize:vertical;min-height:82px}
+.crm-form-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:13px}
+@media(max-width:1050px){.crm-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){.crm-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.crm-filters{width:100%;min-width:0;flex-direction:column}.crm-filters input,.crm-filters select{width:100%}.crm-form-grid{grid-template-columns:1fr}.crm-form-foot{align-items:stretch;flex-direction:column}.crm-form-foot .row-actions{width:100%}.crm-form-foot .row-actions .btn{flex:1}}
