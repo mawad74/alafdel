@@ -1,0 +1,674 @@
+/* NEXORA Identity & Layout Repair v13
+   - Restores the balanced portal login composition from the pre-v12 design.
+   - Locks the analytics sidebar to the full viewport height on desktop.
+   - Replaces random greens and rainbow status fills in Light Mode with a restrained blue-led system.
+   - Dark content palette is untouched; only the requested fixed sidebar geometry and brand-blue active state apply in both modes.
+*/
+
+/* --------------------------------------------------------------------------
+   1. PORTAL LOGIN — restore the open two-column hero + distinct login card.
+   The v12 reference stylesheet accidentally painted the entire .auth-layout white.
+   -------------------------------------------------------------------------- */
+html[data-theme="light"] body.nexora-portal {
+  background: #eef2f7 !important;
+  color: #1f2d40 !important;
+}
+html[data-theme="light"] body.nexora-portal .shell {
+  width: min(1180px, calc(100% - 36px)) !important;
+  margin-inline: auto !important;
+  padding: 42px 0 36px !important;
+  background: transparent !important;
+}
+html[data-theme="light"] body.nexora-portal #authView.auth-layout {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1.05fr) minmax(370px, .85fr) !important;
+  gap: clamp(34px, 7vw, 104px) !important;
+  align-items: center !important;
+  width: min(1050px, 100%) !important;
+  max-width: 1050px !important;
+  min-height: min(710px, calc(100vh - 145px)) !important;
+  margin: 0 auto !important;
+  padding: 18px 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+html[data-theme="light"] body.nexora-portal .auth-intro {
+  align-self: center !important;
+  padding: 24px 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+html[data-theme="light"] body.nexora-portal .auth-intro .eyebrow,
+html[data-theme="light"] body.nexora-portal .auth-intro .mini-label {
+  color: #54789f !important;
+}
+html[data-theme="light"] body.nexora-portal .auth-intro h1 {
+  color: #17263a !important;
+  font-size: clamp(43px, 5.2vw, 68px) !important;
+  line-height: 1.16 !important;
+  letter-spacing: -.9px !important;
+  margin: 0 0 20px !important;
+}
+html[data-theme="light"] body.nexora-portal .auth-intro h1 em {
+  color: #3f6fa9 !important;
+}
+html[data-theme="light"] body.nexora-portal .auth-intro > p {
+  max-width: 470px !important;
+  color: #6b7c90 !important;
+  font-size: 15px !important;
+  line-height: 2 !important;
+}
+html[data-theme="light"] body.nexora-portal .intro-points {
+  color: #5b6d82 !important;
+  gap: 13px !important;
+  margin-top: 32px !important;
+}
+html[data-theme="light"] body.nexora-portal .intro-points b {
+  color: #3f6fa9 !important;
+}
+html[data-theme="light"] body.nexora-portal .auth-card {
+  width: 100% !important;
+  max-width: 430px !important;
+  justify-self: start !important;
+  padding: 28px !important;
+  border: 1px solid #dce4ed !important;
+  border-radius: 22px !important;
+  background: #ffffff !important;
+  color: #233247 !important;
+  box-shadow: 0 16px 42px rgba(38, 57, 82, .075) !important;
+}
+html[data-theme="light"] body.nexora-portal .auth-tabs {
+  background: #edf2f7 !important;
+  border: 1px solid #e0e7ef !important;
+  padding: 4px !important;
+}
+html[data-theme="light"] body.nexora-portal .auth-tab { color: #73849a !important; }
+html[data-theme="light"] body.nexora-portal .auth-tab.active {
+  background: #ffffff !important;
+  color: #26374b !important;
+  box-shadow: 0 2px 8px rgba(36, 54, 76, .08) !important;
+}
+html[data-theme="light"] body.nexora-portal .form-heading h2 { color: #1e2d40 !important; }
+html[data-theme="light"] body.nexora-portal .form-heading p { color: #7a899b !important; }
+html[data-theme="light"] body.nexora-portal .auth-form label { color: #5b6e83 !important; }
+html[data-theme="light"] body.nexora-portal .auth-form input {
+  background: #f2f6fb !important;
+  color: #26364a !important;
+  border: 1px solid #e0e7f0 !important;
+  border-radius: 11px !important;
+}
+html[data-theme="light"] body.nexora-portal .auth-form input:focus {
+  background: #ffffff !important;
+  border-color: #91b3e7 !important;
+  box-shadow: 0 0 0 3px rgba(52, 111, 190, .10) !important;
+}
+html[data-theme="light"] body.nexora-portal .auth-form .btn-primary {
+  background: #2864d9 !important;
+  border-color: #2864d9 !important;
+  color: #ffffff !important;
+  box-shadow: 0 5px 12px rgba(40, 100, 217, .15) !important;
+}
+html[data-theme="light"] body.nexora-portal .text-button { color: #557aa8 !important; }
+html[data-theme="light"] body.nexora-portal .fine-print { color: #8492a3 !important; }
+@media (max-width: 900px) {
+  html[data-theme="light"] body.nexora-portal #authView.auth-layout {
+    grid-template-columns: minmax(0, .95fr) minmax(330px, .9fr) !important;
+    gap: 30px !important;
+  }
+  html[data-theme="light"] body.nexora-portal .auth-intro h1 { font-size: clamp(38px, 5vw, 54px) !important; }
+}
+@media (max-width: 680px) {
+  html[data-theme="light"] body.nexora-portal .shell {
+    width: min(100% - 26px, 520px) !important;
+    padding-top: 26px !important;
+  }
+  html[data-theme="light"] body.nexora-portal #authView.auth-layout {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 16px !important;
+    min-height: 0 !important;
+    padding: 8px 0 24px !important;
+  }
+  html[data-theme="light"] body.nexora-portal .auth-intro { padding: 8px 0 !important; }
+  html[data-theme="light"] body.nexora-portal .auth-intro h1 { font-size: 40px !important; margin-bottom: 10px !important; }
+  html[data-theme="light"] body.nexora-portal .auth-intro > p { font-size: 12px !important; }
+  html[data-theme="light"] body.nexora-portal .intro-points { display: none !important; }
+  html[data-theme="light"] body.nexora-portal .auth-card { max-width: none !important; padding: 21px !important; }
+}
+
+/* --------------------------------------------------------------------------
+   2. ANALYTICS SIDEBAR — fixed full-height right rail, same navy in both modes.
+   Mobile keeps the existing off-canvas drawer behavior from dashboard.css.
+   -------------------------------------------------------------------------- */
+@media (min-width: 981px) {
+  body.nexora-dashboard.is-authenticated .wrap {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 18px 286px 48px 20px !important;
+  }
+  body.nexora-dashboard.is-authenticated .dashboard-shell {
+    display: block !important;
+    grid-template-columns: none !important;
+    gap: 0 !important;
+    min-height: calc(100vh - 24px) !important;
+  }
+  html[data-theme] body.nexora-dashboard.is-authenticated .dashboard-shell > .sidebar {
+    position: fixed !important;
+    top: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 266px !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    min-height: 100vh !important;
+    min-height: 100dvh !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    z-index: 1000 !important;
+    box-shadow: 0 12px 38px rgba(2, 8, 23, .28) !important;
+  }
+  body.nexora-dashboard.is-authenticated .dashboard-shell.sidebar-mini > .sidebar {
+    width: 82px !important;
+  }
+  body.nexora-dashboard.is-authenticated:has(.dashboard-shell.sidebar-mini) .wrap {
+    padding-right: 102px !important;
+  }
+}
+/* Preserve a single navy identity for the sidebar in both themes. */
+html[data-theme] body.nexora-dashboard .sidebar {
+  background: #0f172b !important;
+  background-image: none !important;
+  color: #e7eef8 !important;
+  border-color: #202d45 !important;
+}
+html[data-theme] body.nexora-dashboard .sidebar .sidebar-brand { border-bottom-color: rgba(148,163,184,.17) !important; }
+html[data-theme] body.nexora-dashboard .sidebar .sidebar-site {
+  background: #111e33 !important;
+  background-image: none !important;
+  border-color: #263750 !important;
+}
+html[data-theme] body.nexora-dashboard .sidebar .nav-item { color: #b4c1d1 !important; }
+html[data-theme] body.nexora-dashboard .sidebar .nav-item:hover {
+  background: #1a2b44 !important;
+  border-color: #2b4262 !important;
+  color: #ffffff !important;
+}
+/* The active state follows the NEXORA blue mark, not a green tint. */
+html[data-theme] body.nexora-dashboard .sidebar .nav-item.active {
+  background: #1b3c70 !important;
+  background-image: none !important;
+  border-color: #2d5da0 !important;
+  color: #ffffff !important;
+  box-shadow: inset -3px 0 #4f8df5 !important;
+}
+html[data-theme] body.nexora-dashboard .sidebar .nav-item.active .nav-icon {
+  background: #28569b !important;
+  color: #ffffff !important;
+}
+html[data-theme] body.nexora-dashboard .sidebar .nav-item.active .nav-copy small,
+html[data-theme] body.nexora-dashboard .sidebar .nav-arrow { color: #a8c9ff !important; }
+
+/* --------------------------------------------------------------------------
+   3. LIGHT MODE ONLY — NEXORA blue-led semantic system. Dark mode is unchanged.
+   -------------------------------------------------------------------------- */
+html[data-theme="light"] {
+  --nx-bg: #f2f5f9;
+  --nx-bg-elevated: #f7f9fc;
+  --nx-surface: #ffffff;
+  --nx-surface-2: #f7f9fc;
+  --nx-surface-3: #edf2f7;
+  --nx-line: #e1e7ef;
+  --nx-line-soft: #edf1f5;
+  --nx-text: #1f2d40;
+  --nx-muted: #66768b;
+  --nx-subtle: #94a1b2;
+  --nx-blue: #2864d9;
+  --nx-cyan: #168bb5;
+  --nx-violet: #7357ba;
+  --nx-green: #2864d9;
+  --nx-amber: #b77b2b;
+  --nx-red: #c45165;
+  --nx-success: #2864d9;
+  --success: #2864d9;
+  --conversion-accent: #2864d9;
+  --panel: #ffffff;
+  --panel2: #f7f9fc;
+  --accent: #2864d9;
+  --shadow: 0 4px 16px rgba(31, 48, 70, .055);
+  --nx-shadow: 0 4px 16px rgba(31, 48, 70, .055);
+}
+html[data-theme="light"] body.nexora-portal,
+html[data-theme="light"] body.nexora-dashboard {
+  background: #f2f5f9 !important;
+  color: #1f2d40 !important;
+}
+html[data-theme="light"] body.nexora-dashboard .sidebar {
+  /* Explicitly preserve the same dark rail in Light Mode. */
+  background: #0f172b !important;
+  color: #e7eef8 !important;
+}
+
+/* One restrained surface system across visitor, AI, session and conversion areas. */
+html[data-theme="light"] body.nexora-dashboard .ai-mode-notice,
+html[data-theme="light"] body.nexora-dashboard .ai-stat-card,
+html[data-theme="light"] body.nexora-dashboard .ai-visitor-card,
+html[data-theme="light"] body.nexora-dashboard .ai-score-block,
+html[data-theme="light"] body.nexora-dashboard .ai-reasons,
+html[data-theme="light"] body.nexora-dashboard .ai-method-grid article,
+html[data-theme="light"] body.nexora-dashboard .detail-ai-score,
+html[data-theme="light"] body.nexora-dashboard .detail-ai-reasons,
+html[data-theme="light"] body.nexora-dashboard .detail-ai-coverage,
+html[data-theme="light"] body.nexora-dashboard .visitor-review-panel,
+html[data-theme="light"] body.nexora-dashboard .visitor-review-history,
+html[data-theme="light"] body.nexora-dashboard .visitor-review-entry,
+html[data-theme="light"] body.nexora-dashboard .visitor-metric-card,
+html[data-theme="light"] body.nexora-dashboard .visitor-info-group,
+html[data-theme="light"] body.nexora-dashboard .visitor-info-item,
+html[data-theme="light"] body.nexora-dashboard .visitor-ip-card,
+html[data-theme="light"] body.nexora-dashboard .visitor-tab-panel,
+html[data-theme="light"] body.nexora-dashboard .visitor-row,
+html[data-theme="light"] body.nexora-dashboard .session-card,
+html[data-theme="light"] body.nexora-dashboard .session-timeline-item,
+html[data-theme="light"] body.nexora-dashboard .session-replay-viewer,
+html[data-theme="light"] body.nexora-dashboard .session-replay-placeholder,
+html[data-theme="light"] body.nexora-dashboard .conversion-stat,
+html[data-theme="light"] body.nexora-dashboard .conversion-event-card,
+html[data-theme="light"] body.nexora-dashboard .conversion-lead-card,
+html[data-theme="light"] body.nexora-dashboard .conversion-count-item,
+html[data-theme="light"] body.nexora-dashboard .conversion-disclaimer {
+  background: #ffffff !important;
+  background-image: none !important;
+  color: #33445a !important;
+  border-color: #e2e8f0 !important;
+  box-shadow: 0 3px 12px rgba(31, 48, 70, .035) !important;
+}
+html[data-theme="light"] body.nexora-dashboard .ai-mode-notice {
+  background: #f7f9fc !important;
+  border-color: #dfe7f0 !important;
+}
+html[data-theme="light"] body.nexora-dashboard .ai-mode-notice strong,
+html[data-theme="light"] body.nexora-dashboard .ai-method-grid b,
+html[data-theme="light"] body.nexora-dashboard .visitor-review-heading b,
+html[data-theme="light"] body.nexora-dashboard .visitor-review-history-head b,
+html[data-theme="light"] body.nexora-dashboard .visitor-info-group-heading h4,
+html[data-theme="light"] body.nexora-dashboard .conversion-event-top strong,
+html[data-theme="light"] body.nexora-dashboard .conversion-lead-main strong {
+  color: #23364d !important;
+}
+html[data-theme="light"] body.nexora-dashboard .ai-mode-notice p,
+html[data-theme="light"] body.nexora-dashboard .ai-method-grid p,
+html[data-theme="light"] body.nexora-dashboard .ai-stat-card small,
+html[data-theme="light"] body.nexora-dashboard .ai-stat-card span,
+html[data-theme="light"] body.nexora-dashboard .ai-score-top small,
+html[data-theme="light"] body.nexora-dashboard .ai-card-meta,
+html[data-theme="light"] body.nexora-dashboard .ai-confidence,
+html[data-theme="light"] body.nexora-dashboard .visitor-review-heading small,
+html[data-theme="light"] body.nexora-dashboard .visitor-review-entry p,
+html[data-theme="light"] body.nexora-dashboard .visitor-info-item span,
+html[data-theme="light"] body.nexora-dashboard .visitor-metric-card small,
+html[data-theme="light"] body.nexora-dashboard .conversion-stat small,
+html[data-theme="light"] body.nexora-dashboard .conversion-stat span,
+html[data-theme="light"] body.nexora-dashboard .conversion-event-main small,
+html[data-theme="light"] body.nexora-dashboard .conversion-lead-main small,
+html[data-theme="light"] body.nexora-dashboard .conversion-empty,
+html[data-theme="light"] body.nexora-dashboard .conversion-disclaimer {
+  color: #66768b !important;
+}
+html[data-theme="light"] body.nexora-dashboard .ai-stat-card strong,
+html[data-theme="light"] body.nexora-dashboard .visitor-metric-card strong,
+html[data-theme="light"] body.nexora-dashboard .conversion-stat strong,
+html[data-theme="light"] body.nexora-dashboard .conversion-count-item b {
+  color: #263a53 !important;
+}
+html[data-theme="light"] body.nexora-dashboard .ai-stat-card {
+  border-top: 2px solid #dbe6f5 !important;
+}
+html[data-theme="light"] body.nexora-dashboard .ai-stat-card.lead,
+html[data-theme="light"] body.nexora-dashboard .ai-stat-card.reviewed {
+  background: #ffffff !important;
+  border-top-color: #4c7fd0 !important;
+}
+html[data-theme="light"] body.nexora-dashboard .ai-stat-card.lead strong,
+html[data-theme="light"] body.nexora-dashboard .ai-stat-card.reviewed strong { color: #2864d9 !important; }
+html[data-theme="light"] body.nexora-dashboard .ai-stat-card.risk,
+html[data-theme="light"] body.nexora-dashboard .ai-stat-card.confirmed {
+  background: #ffffff !important;
+  border-top-color: #c86a79 !important;
+}
+html[data-theme="light"] body.nexora-dashboard .ai-stat-card.risk strong,
+html[data-theme="light"] body.nexora-dashboard .ai-stat-card.confirmed strong { color: #b54d60 !important; }
+html[data-theme="light"] body.nexora-dashboard .ai-stat-card.data { border-top-color: #a2afbf !important; }
+html[data-theme="light"] body.nexora-dashboard .ai-stat-card.data strong { color: #5f7187 !important; }
+
+/* AI badges: no green wash and no rainbow priority row. Use neutral chips with blue lead, red risk. */
+html[data-theme="light"] body.nexora-dashboard .ai-badge,
+html[data-theme="light"] body.nexora-dashboard .ai-review-badge,
+html[data-theme="light"] body.nexora-dashboard .visitor-status-pill {
+  background: #f2f5f9 !important;
+  color: #53657b !important;
+  border-color: #dfe6ee !important;
+}
+html[data-theme="light"] body.nexora-dashboard .ai-badge.lead-high,
+html[data-theme="light"] body.nexora-dashboard .ai-badge.lead-medium,
+html[data-theme="light"] body.nexora-dashboard .ai-review-badge.positive,
+html[data-theme="light"] body.nexora-dashboard .growth-recommendation.is-positive,
+html[data-theme="light"] body.nexora-dashboard .visitor-status-pill.normal {
+  background: #edf4ff !important;
+  color: #2b62b6 !important;
+  border-color: #d5e4fb !important;
+}
+html[data-theme="light"] body.nexora-dashboard .ai-badge.risk-high,
+html[data-theme="light"] body.nexora-dashboard .ai-review-badge.alert,
+html[data-theme="light"] body.nexora-dashboard .visitor-status-pill.high {
+  background: #fff3f4 !important;
+  color: #b94e61 !important;
+  border-color: #f0d9dd !important;
+}
+html[data-theme="light"] body.nexora-dashboard .ai-badge.risk-medium,
+html[data-theme="light"] body.nexora-dashboard .ai-review-badge.neutral,
+html[data-theme="light"] body.nexora-dashboard .visitor-status-pill.review,
+html[data-theme="light"] body.nexora-dashboard .ai-badge.risk-low,
+html[data-theme="light"] body.nexora-dashboard .ai-badge.lead-low {
+  background: #f2f5f9 !important;
+  color: #62748a !important;
+  border-color: #e0e6ee !important;
+}
+html[data-theme="light"] body.nexora-dashboard .ai-badge.reviewed,
+html[data-theme="light"] body.nexora-dashboard .ai-review-badge.reviewed,
+html[data-theme="light"] body.nexora-dashboard .visitor-status-pill.reviewed {
+  background: #f0effb !important;
+  color: #6858a9 !important;
+  border-color: #e1def5 !important;
+}
+html[data-theme="light"] body.nexora-dashboard .ai-score-track { background: #e8edf4 !important; }
+html[data-theme="light"] body.nexora-dashboard .ai-score-fill.lead { background: #3472d6 !important; }
+html[data-theme="light"] body.nexora-dashboard .ai-score-fill.risk { background: #c86a79 !important; }
+html[data-theme="light"] body.nexora-dashboard .risk-dot { background: #c86a79 !important; }
+html[data-theme="light"] body.nexora-dashboard .lead-dot { background: #3472d6 !important; }
+html[data-theme="light"] body.nexora-dashboard .data-dot { background: #94a3b8 !important; }
+html[data-theme="light"] body.nexora-dashboard .ai-reasons,
+html[data-theme="light"] body.nexora-dashboard .detail-ai-reasons,
+html[data-theme="light"] body.nexora-dashboard .detail-ai-score,
+html[data-theme="light"] body.nexora-dashboard .ai-score-block { background: #f7f9fc !important; }
+
+/* Visitor profile metrics: former .green and .cyan variants become calm NEXORA blue/cyan. */
+html[data-theme="light"] body.nexora-dashboard .visitor-metric-card.green,
+html[data-theme="light"] body.nexora-dashboard .visitor-metric-card.cyan {
+  background: #ffffff !important;
+  border-color: #dfe7f0 !important;
+}
+html[data-theme="light"] body.nexora-dashboard .visitor-metric-card.green .visitor-metric-icon,
+html[data-theme="light"] body.nexora-dashboard .visitor-metric-card.cyan .visitor-metric-icon,
+html[data-theme="light"] body.nexora-dashboard .quick-icon.green {
+  background: #eaf2ff !important;
+  color: #2d68c7 !important;
+  border-color: #d9e6fa !important;
+}
+html[data-theme="light"] body.nexora-dashboard .visitor-metric-card.violet .visitor-metric-icon,
+html[data-theme="light"] body.nexora-dashboard .quick-icon.violet {
+  background: #f0effb !important;
+  color: #705fb6 !important;
+  border-color: #e2def5 !important;
+}
+html[data-theme="light"] body.nexora-dashboard .visitor-metric-card.amber .visitor-metric-icon,
+html[data-theme="light"] body.nexora-dashboard .quick-icon.amber {
+  background: #f5f3ee !important;
+  color: #8d744c !important;
+  border-color: #e8e1d4 !important;
+}
+html[data-theme="light"] body.nexora-dashboard .visitor-info-group-heading,
+html[data-theme="light"] body.nexora-dashboard .visitor-metric-icon { color: #356ebf !important; }
+html[data-theme="light"] body.nexora-dashboard .growth-recommendation.is-positive {
+  background: #f4f8ff !important;
+  border-color: #dce8f8 !important;
+}
+html[data-theme="light"] body.nexora-dashboard .growth-recommendation.is-positive .growth-recommendation-icon,
+html[data-theme="light"] body.nexora-dashboard .growth-panel-mark.positive {
+  background: #eaf2ff !important;
+  color: #2d68c7 !important;
+}
+
+/* Conversion & customers: blue-led, clean, no emerald/green accents. */
+html[data-theme="light"] body.nexora-dashboard .conversion-stat {
+  background: #ffffff !important;
+  border-color: #e2e8f0 !important;
+  box-shadow: 0 3px 12px rgba(31,48,70,.035) !important;
+}
+html[data-theme="light"] body.nexora-dashboard .conversion-stat:after { background: #3472d6 !important; }
+html[data-theme="light"] body.nexora-dashboard .conversion-progress i {
+  background: #3472d6 !important;
+  box-shadow: 0 0 0 3px rgba(52,114,214,.12) !important;
+}
+html[data-theme="light"] body.nexora-dashboard .conversion-source-pill {
+  background: #f2f6fc !important;
+  color: #4c6687 !important;
+  border-color: #e0e8f2 !important;
+}
+html[data-theme="light"] body.nexora-dashboard .conversion-disclaimer { background: #f7f9fc !important; }
+html[data-theme="light"] body.nexora-dashboard .conversion-count-item { background: #fbfcfe !important; }
+html[data-theme="light"] body.nexora-dashboard .conversion-count-item b { color: #2a5fae !important; }
+html[data-theme="light"] body.nexora-dashboard .growth-lead-score,
+html[data-theme="light"] body.nexora-dashboard .ai-score-fill.lead { color: #2e67c4 !important; }
+html[data-theme="light"] body.nexora-dashboard .pill.green,
+html[data-theme="light"] body.nexora-dashboard .gads-status.success,
+html[data-theme="light"] body.nexora-dashboard .gads-report-status.success,
+html[data-theme="light"] body.nexora-dashboard .visitor-ip-state.excluded {
+  background: #edf4ff !important;
+  color: #2b62b6 !important;
+  border-color: #d5e4fb !important;
+}
+html[data-theme="light"] body.nexora-dashboard .success .sync-dot,
+html[data-theme="light"] body.nexora-dashboard .global-ads-connection.connected i,
+html[data-theme="light"] body.nexora-dashboard .site-live-dot,
+html[data-theme="light"] body.nexora-dashboard .secure-dot {
+  background: #3472d6 !important;
+  box-shadow: 0 0 0 3px rgba(52,114,214,.12) !important;
+}
+html[data-theme="light"] body.nexora-dashboard .global-ads-connection.connected {
+  background: #edf4ff !important; color: #2b62b6 !important; border-color: #d5e4fb !important;
+}
+html[data-theme="light"] body.nexora-dashboard .gads-connected-mark { background: #edf4ff !important; color: #2b62b6 !important; border-color: #d5e4fb !important; }
+html[data-theme="light"] body.nexora-dashboard .gads-status.success,
+html[data-theme="light"] body.nexora-dashboard .gads-report-status.success { color: #2b62b6 !important; }
+
+/* Portal: avoid a green status wash without changing dark-mode values. */
+html[data-theme="light"] body.nexora-portal .site-status:not(.pending),
+html[data-theme="light"] body.nexora-portal .sub-active,
+html[data-theme="light"] body.nexora-portal .current-subscription-badge,
+html[data-theme="light"] body.nexora-portal .table-btn:not(.reject) {
+  background: #edf4ff !important;
+  color: #2b62b6 !important;
+  border-color: #d5e4fb !important;
+}
+html[data-theme="light"] body.nexora-portal .connection.online i { background: #3472d6 !important; box-shadow: 0 0 0 3px rgba(52,114,214,.12) !important; }
+
+/* v13.1 final cascade fixes: collapsed rail + monochrome status chips + inline metric accents. */
+html[data-theme="light"] {
+  --green: #2864d9 !important;
+  --success: #2864d9 !important;
+}
+@media (min-width: 981px) {
+  html[data-theme] body.nexora-dashboard.is-authenticated .dashboard-shell.sidebar-mini > .sidebar {
+    width: 82px !important;
+  }
+}
+html[data-theme="light"] body.nexora-dashboard .ai-badge,
+html[data-theme="light"] body.nexora-dashboard .ai-review-badge,
+html[data-theme="light"] body.nexora-dashboard .visitor-status-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  background: #f2f5f9 !important;
+  color: #53657b !important;
+  border: 1px solid #e0e7ef !important;
+  box-shadow: none !important;
+}
+html[data-theme="light"] body.nexora-dashboard .ai-badge::before,
+html[data-theme="light"] body.nexora-dashboard .ai-review-badge::before,
+html[data-theme="light"] body.nexora-dashboard .visitor-status-pill::before {
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #8a9bb0;
+  flex: 0 0 5px;
+}
+html[data-theme="light"] body.nexora-dashboard .ai-badge.risk-high::before,
+html[data-theme="light"] body.nexora-dashboard .ai-review-badge.alert::before,
+html[data-theme="light"] body.nexora-dashboard .visitor-status-pill.high::before { background: #c45165 !important; }
+html[data-theme="light"] body.nexora-dashboard .ai-badge.lead-high::before,
+html[data-theme="light"] body.nexora-dashboard .ai-review-badge.positive::before,
+html[data-theme="light"] body.nexora-dashboard .visitor-status-pill.normal::before { background: #2864d9 !important; }
+html[data-theme="light"] body.nexora-dashboard .ai-badge.reviewed::before,
+html[data-theme="light"] body.nexora-dashboard .ai-review-badge.reviewed::before { background: #7357ba !important; }
+html[data-theme="light"] body.nexora-dashboard .ai-badge.risk-high,
+html[data-theme="light"] body.nexora-dashboard .ai-review-badge.alert,
+html[data-theme="light"] body.nexora-dashboard .visitor-status-pill.high { color: #ad4b5e !important; }
+html[data-theme="light"] body.nexora-dashboard .ai-badge.lead-high,
+html[data-theme="light"] body.nexora-dashboard .ai-review-badge.positive,
+html[data-theme="light"] body.nexora-dashboard .visitor-status-pill.normal { color: #2b62b6 !important; }
+html[data-theme="light"] body.nexora-dashboard .ai-badge.risk-medium,
+html[data-theme="light"] body.nexora-dashboard .ai-badge.risk-low,
+html[data-theme="light"] body.nexora-dashboard .ai-badge.lead-medium,
+html[data-theme="light"] body.nexora-dashboard .ai-badge.lead-low,
+html[data-theme="light"] body.nexora-dashboard .ai-review-badge.neutral,
+html[data-theme="light"] body.nexora-dashboard .visitor-status-pill.review { color: #607187 !important; }
+
+/* Inline style attributes on the original conversion cards are intentionally normalized here. */
+html[data-theme="light"] body.nexora-dashboard .conversion-stat {
+  --conversion-accent: #3472d6 !important;
+}
+html[data-theme="light"] body.nexora-dashboard .conversion-stat::after { background: #3472d6 !important; }
+html[data-theme="light"] body.nexora-dashboard .conversion-stat:nth-child(2)::after { background: #2588b8 !important; }
+html[data-theme="light"] body.nexora-dashboard .conversion-stat:nth-child(3)::after { background: #657fa5 !important; }
+html[data-theme="light"] body.nexora-dashboard .conversion-stat:nth-child(4)::after { background: #8a78bd !important; }
+html[data-theme="light"] body.nexora-dashboard .conversion-stat:nth-child(5)::after { background: #456fae !important; }
+html[data-theme="light"] body.nexora-dashboard .conversion-stat:nth-child(6)::after { background: #2588b8 !important; }
+
+/* Remaining light-mode green remnants use the same blue/cyan family. */
+html[data-theme="light"] body.nexora-dashboard .overview-site-chip b,
+html[data-theme="light"] body.nexora-dashboard .growth-signal strong,
+html[data-theme="light"] body.nexora-dashboard .growth-lead-score,
+html[data-theme="light"] body.nexora-dashboard .growth-panel-mark.positive,
+html[data-theme="light"] body.nexora-dashboard .ai-score-legend .lead-dot { color: #2864d9 !important; }
+html[data-theme="light"] body.nexora-dashboard .overview-site-chip .site-live-dot,
+html[data-theme="light"] body.nexora-dashboard .growth-center .sync-dot,
+html[data-theme="light"] body.nexora-dashboard .success .sync-dot,
+html[data-theme="light"] body.nexora-dashboard .global-ads-connection.connected i,
+html[data-theme="light"] body.nexora-dashboard .site-live-dot,
+html[data-theme="light"] body.nexora-dashboard .secure-dot,
+html[data-theme="light"] body.nexora-portal .connection.online i {
+  background: #3472d6 !important;
+  box-shadow: 0 0 0 3px rgba(52,114,214,.12) !important;
+}
+html[data-theme="light"] body.nexora-dashboard .growth-recommendation.is-positive .growth-recommendation-icon,
+html[data-theme="light"] body.nexora-dashboard .growth-panel-mark.positive,
+html[data-theme="light"] body.nexora-dashboard .quick-icon.green,
+html[data-theme="light"] body.nexora-dashboard .visitor-metric-card.green .visitor-metric-icon,
+html[data-theme="light"] body.nexora-dashboard .visitor-metric-card.cyan .visitor-metric-icon {
+  background: #eaf2ff !important;
+  color: #2864d9 !important;
+  border-color: #d7e5fb !important;
+}
+
+/* Growth Advisor: neutral cards + brand-blue action signals (remove the leftover green cast). */
+html[data-theme="light"] body.nexora-dashboard .growth-center {
+  background: #f7f9fc !important;
+  background-image: none !important;
+  border-color: #e1e7ef !important;
+  box-shadow: 0 4px 16px rgba(31,48,70,.045) !important;
+}
+html[data-theme="light"] body.nexora-dashboard .growth-center-heading h2,
+html[data-theme="light"] body.nexora-dashboard .growth-panel-heading h3 { color: #26384d !important; }
+html[data-theme="light"] body.nexora-dashboard .growth-center-heading p,
+html[data-theme="light"] body.nexora-dashboard .growth-center-footnote,
+html[data-theme="light"] body.nexora-dashboard .growth-signal span,
+html[data-theme="light"] body.nexora-dashboard .growth-signal small,
+html[data-theme="light"] body.nexora-dashboard .growth-lead-copy small,
+html[data-theme="light"] body.nexora-dashboard .growth-empty { color: #6b7c90 !important; }
+html[data-theme="light"] body.nexora-dashboard .growth-data-state {
+  background: #edf4ff !important;
+  color: #2b62b6 !important;
+  border-color: #d5e4fb !important;
+}
+html[data-theme="light"] body.nexora-dashboard .growth-data-state::before {
+  background: #3472d6 !important;
+  box-shadow: 0 0 0 3px rgba(52,114,214,.12) !important;
+}
+html[data-theme="light"] body.nexora-dashboard .growth-signal,
+html[data-theme="light"] body.nexora-dashboard .growth-panel,
+html[data-theme="light"] body.nexora-dashboard .growth-lead-row {
+  background: #ffffff !important;
+  background-image: none !important;
+  border-color: #e2e8f0 !important;
+  box-shadow: none !important;
+}
+html[data-theme="light"] body.nexora-dashboard .growth-signal strong,
+html[data-theme="light"] body.nexora-dashboard .growth-lead-score { color: #2864d9 !important; }
+html[data-theme="light"] body.nexora-dashboard .growth-lead-score {
+  background: #edf4ff !important;
+  border: 1px solid #d5e4fb !important;
+}
+html[data-theme="light"] body.nexora-dashboard .growth-lead-copy strong { color: #30465f !important; }
+html[data-theme="light"] body.nexora-dashboard .growth-panel-mark,
+html[data-theme="light"] body.nexora-dashboard .growth-panel-mark.positive {
+  background: #edf4ff !important;
+  color: #2864d9 !important;
+}
+html[data-theme="light"] body.nexora-dashboard .growth-kicker { color: #4c73a6 !important; }
+html[data-theme="light"] body.nexora-dashboard .sidebar .foot-icon {
+  background: #1b3154 !important;
+  color: #8db8f9 !important;
+}
+html[data-theme="light"] body.nexora-dashboard .workspace-env {
+  background: #edf4ff !important;
+  color: #2b62b6 !important;
+  border-color: #d5e4fb !important;
+}
+html[data-theme="light"] body.nexora-dashboard .sync-dot,
+html[data-theme="light"] body.nexora-dashboard .success .sync-dot {
+  background: #3472d6 !important;
+  box-shadow: 0 0 0 3px rgba(52,114,214,.12) !important;
+}
+html[data-theme="light"] body.nexora-dashboard .sidebar .sidebar-foot-card .foot-icon {
+  background: #1b3154 !important;
+  color: #8db8f9 !important;
+}
+
+/* Neutralize old olive-tinted dashboard captions left by earlier theme overrides. */
+html[data-theme="light"] body.nexora-dashboard .stat,
+html[data-theme="light"] body.nexora-dashboard .stat strong,
+html[data-theme="light"] body.nexora-dashboard .stat .label,
+html[data-theme="light"] body.nexora-dashboard .stat .hint,
+html[data-theme="light"] body.nexora-dashboard .section-heading h3,
+html[data-theme="light"] body.nexora-dashboard .workspace-topbar h2,
+html[data-theme="light"] body.nexora-dashboard .panel-head h2,
+html[data-theme="light"] body.nexora-dashboard .growth-center-heading h2 {
+  color: #263a53 !important;
+}
+html[data-theme="light"] body.nexora-dashboard .stat .hint,
+html[data-theme="light"] body.nexora-dashboard .stat .label,
+html[data-theme="light"] body.nexora-dashboard .section-heading p,
+html[data-theme="light"] body.nexora-dashboard .workspace-topbar p,
+html[data-theme="light"] body.nexora-dashboard .breadcrumb,
+html[data-theme="light"] body.nexora-dashboard .count,
+html[data-theme="light"] body.nexora-dashboard .tagline,
+html[data-theme="light"] body.nexora-dashboard .hint,
+html[data-theme="light"] body.nexora-dashboard .visitor-section-caption,
+html[data-theme="light"] body.nexora-dashboard .visitor-detail-subtitle,
+html[data-theme="light"] body.nexora-dashboard .visitor-info-item span,
+html[data-theme="light"] body.nexora-dashboard .session-card-meta,
+html[data-theme="light"] body.nexora-dashboard .growth-signal small,
+html[data-theme="light"] body.nexora-dashboard .growth-lead-copy small {
+  color: #68798d !important;
+}
