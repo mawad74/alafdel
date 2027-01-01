@@ -1,5 +1,20 @@
+const crypto = require('node:crypto');
 const SUPABASE_FUNCTION_URL = 'https://pdyrubccrwjgybhjdtzn.supabase.co/functions/v1/nexora-landing-pages';
 const ALLOWED_SLUG = /^[a-z0-9][a-z0-9-]{1,70}$/;
+const DEFAULT_ASSET_ORIGIN = 'https://alafdel.vercel.app';
+
+function getAssetOrigin() {
+  const configured = String(process.env.NEXORA_ASSET_ORIGIN || DEFAULT_ASSET_ORIGIN).trim();
+  try {
+    const url = new URL(configured);
+    if (url.protocol !== 'https:' || url.username || url.password || url.pathname !== '/' || url.search || url.hash) {
+      throw new Error('NEXORA_ASSET_ORIGIN must be an HTTPS origin without a path.');
+    }
+    return url.origin;
+  } catch (_) {
+    return DEFAULT_ASSET_ORIGIN;
+  }
+}
 
 // Supabase's Functions API gateway adds a sandbox CSP to direct function
 // responses. Fetch HTML server-to-server, then serve it from Vercel without
@@ -38,10 +53,38 @@ module.exports = async function landingPageProxy(req, res) {
     upstreamUrl.searchParams.set('domain', host);
     upstreamUrl.searchParams.set('slug', slug);
 
-    const upstream = await fetch(upstreamUrl.toString(), {
-      method: 'GET', headers: { Accept: 'text/html' }, redirect: 'follow'
-    });
-    const body = await upstream.text();
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 15000);
+    let upstream;
+    let body;
+    try {
+      upstream = await fetch(upstreamUrl.toString(), {
+        method: 'GET', headers: { Accept: 'text/html' }, redirect: 'error', signal: controller.signal
+      });
+      const contentType = String(upstream.headers.get('content-type') || '').toLowerCase();
+      if (upstream.ok && !contentType.includes('text/html')) {
+        res.statusCode = 502;
+        res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+        return res.end('Landing page service returned an unexpected content type.');
+      }
+      const declaredLength = Number(upstream.headers.get('content-length') || 0);
+      if (declaredLength > 2 * 1024 * 1024) {
+        res.statusCode = 502;
+        res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+        return res.end('Landing page response exceeded the allowed size.');
+      }
+      body = await upstream.text();
+      if (Buffer.byteLength(body, 'utf8') > 2 * 1024 * 1024) {
+        res.statusCode = 502;
+        res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+        return res.end('Landing page response exceeded the allowed size.');
+      }
+      // Bind inline scripts to this response only; avoid a blanket unsafe-inline script policy.
+      var scriptNonce = crypto.randomBytes(18).toString('base64');
+      body = body.replace(/<script\b(?![^>]*\bsrc\s*=)([^>]*)>/gi, `<script nonce="${scriptNonce}"$1>`);
+    } finally {
+      clearTimeout(timeout);
+    }
 
     res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
     res.setHeader('CDN-Cache-Control', 'no-store');
@@ -56,12 +99,13 @@ module.exports = async function landingPageProxy(req, res) {
     }
 
     // A page-specific CSP, without Supabase's sandbox directive.
+    const assetOrigin = getAssetOrigin();
     res.setHeader('Content-Security-Policy',
       "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; " +
       "img-src 'self' https: data: blob:; " +
       "style-src 'self' 'unsafe-inline' https:; " +
       "font-src 'self' https: data:; " +
-      "script-src 'self' 'unsafe-inline'; " +
+      `script-src 'self' 'nonce-${scriptNonce}' ${assetOrigin} https://cdn.rrweb.com; ` +
       "connect-src 'self' https://pdyrubccrwjgybhjdtzn.supabase.co; " +
       "form-action 'self' https:");
     res.statusCode = 200;

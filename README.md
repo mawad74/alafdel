@@ -1,60 +1,42 @@
-# NEXORA + Al Afdal — Organized Static Project
+# NEXORA + Al Afdal — Foundation Release
 
-Build: 20261231-quality-v5
+Release: `2027-01-01-foundation-v2`
 
-## Project boundaries
+## Project layout
 
-- `index.html` and `privacy-policy.html` are the public Al Afdal website.
-- `assets/alafdal/` contains only Al Afdal styles, scripts, and images.
-- `nexora/` contains NEXORA portal, analytics dashboard, and its own CSS, JavaScript, and images.
-- `nexora-portal.html` and `visitor-dashboard.html` are tiny compatibility redirects for old bookmarks. The real NEXORA pages are `nexora/portal.html` and `nexora/dashboard.html`.
+- `index.html`, `privacy-policy.html`, and `assets/alafdel/` are the public Al Afdal website.
+- `nexora/` contains the NEXORA portal, dashboard, analytics, tracking and landing-page builder UI.
+- `api/landing-page.js` and `vercel.json` route published path-based landing pages through the Supabase landing-page function.
+- `supabase/functions/` contains the 14 normalized Supabase Edge Functions.
+- `supabase/config.toml` records each function's gateway JWT setting; each handler retains its own authorization checks.
+- `supabase/schema.snapshot.sql` is a schema-only reference snapshot, not a migration.
+- `tests/` contains release integrity, visitor intelligence, click-quality evidence and static QA checks.
 
-## Theme
+## Architecture and safety boundaries
 
-NEXORA starts in Dark Mode. Use the sun/moon control in the portal or dashboard to switch theme. The selected theme is stored in this browser using `localStorage` (`nexora-theme-preference`) and synchronizes across NEXORA tabs on the same browser.
-- Light Mode v5 uses a soft sage/grey palette designed to reduce glare and keep text readable across portal, dashboard, visitors, sessions, visitor intelligence, Google Ads, cards, tables, and dialogs.
-- NEXORA brand assets switch between dark and light logo variants based on the selected theme.
-- Super Admin support WhatsApp number is loaded independently of customer workspace loading and saved through a restricted Supabase RPC.
-- Customers with an active subscription can open the upgrade dialog, choose an available public plan, submit an upgrade request, and open WhatsApp with a pre-filled message. Super Admin sees the request in the request table and receives an in-app Realtime alert while logged in.
-- Run `supabase/migrations/20261231_support_whatsapp_and_upgrade_requests.sql` once in Supabase SQL Editor before deploying the new frontend.
-- Date range filters use one Arabic RTL calendar component across analytics, Super Admin workspaces, and subscription audit. The component preserves the original input IDs/values so existing filter and query logic stays intact. Includes Today, Last 7 days, Last 30 days, This month, and Previous month presets.
+- Landing pages are served as paths on the same host (for example `/offer-name`), not as separate customer subdomains.
+- NEXORA tracking is installed once per site and the same site-bound tracker can be reused on path-based landing pages.
+- Visitor intelligence is an explainable `rules-v4.0` scoring module. It does not block visitors or create IP exclusions.
+- Geo exclusion is a separate queued worker, configured per site/customer/campaign. Unknown geography and shared-IP uncertainty are skipped rather than automatically excluded.
+- Phone/WhatsApp clicks are intent signals, not proof that a call connected or a message was sent.
+- Public browser code contains only public/publishable credentials. Never place service-role, secret API, Google OAuth client secrets, refresh tokens, or other credentials in browser code or Git.
 
-## Deploying this combined project
+## Test the release
 
-Deploy the repository root to Vercel as a static site. No build command is required. The main client website remains `index.html`; NEXORA is available under `/nexora/`.
+From the repository root (Python 3.11+, Node.js 18+, and TypeScript required):
 
-## Moving NEXORA into its own domain/repository later
+```powershell
+python -m pip install -r requirements-qa.txt
+npm install --global typescript
+python tests/run-release-qa.py
+```
 
-1. Copy the whole `nexora/` directory into the root of the new NEXORA repository. Its portal/dashboard pages and assets are self-contained in that folder.
-2. In `nexora/assets/js/portal.js`, update `NEXORA_TRACKER_BASE` to the new NEXORA domain.
-3. In the generated tracking snippet inside `portal.js`, change `/nexora/assets/js/tracker.js` to `/assets/js/tracker.js`.
-4. In `nexora/assets/js/tracker.js`, change `/nexora/assets/js/session-replay.js` to `/assets/js/session-replay.js`.
-5. Deploy the new repository root; `portal.html` is the customer portal and `dashboard.html` is the analytics page.
+The script checks JavaScript syntax, TypeScript syntax transpilation (not Deno type-checking), CSS parsing, HTML IDs and local assets, source/version consistency, schema RLS markers, per-function auth configuration, and the Node test suites.
 
-## Main files
+## Deploy
 
-- NEXORA theme controller: `nexora/assets/js/theme.js`
-- NEXORA shared light theme: `nexora/assets/css/theme.css`
-- Portal CSS/JS: `nexora/assets/css/portal.css`, `nexora/assets/js/portal.js`
-- Dashboard CSS/JS: `nexora/assets/css/dashboard.css`, `nexora/assets/js/dashboard.js`
-- Tracking scripts: `nexora/assets/js/tracker.js`, `nexora/assets/js/session-replay.js`
-- Al Afdal site CSS/JS: `assets/alafdal/css/site.css`, `assets/alafdal/js/site.js`
+See `DEPLOY-STEPS-AR.md` and `scripts/deploy-functions.ps1`. The deploy script requires a logged-in Supabase CLI and asks for explicit confirmation before deploying functions. It does not run SQL migrations or modify database data.
 
+## Database snapshot policy
 
-## Reference Palette v12
-- `nexora/assets/css/reference-palette-v12.css` applies the Marsood-inspired Light Mode palette to Portal and Analytics.
-- The dashboard sidebar intentionally retains one navy/teal identity in both Light and Dark modes.
-- No application JavaScript, Supabase schema, or database function changed in this release.
-
-
-## Identity Repair v13
-- Restores the portal login two-column layout after the v12 white parent-panel regression.
-- Fixes the desktop analytics rail to a full-height fixed right sidebar.
-- Adds `identity-repair-v13.css` to reduce green accents and simplify AI/visitor/conversion states in Light Mode.
-- See `IDENTITY-REPAIR-V13-AR.md` and `docs/brand/` for the full brand directions.
-
-## NEXORA Landing Pages — WordPress and Vercel routing repair
-- The repository now includes a root-level `vercel.json` for static-site path rewrites to NEXORA landing pages.
-- WordPress uses the NEXORA Path Pages 1.1.0 plugin as a 404 fallback; it does not register broad rewrite rules.
-- Deploy `supabase/functions/nexora-landing-pages` after setting `NEXORA_ASSET_ORIGIN` to the Vercel origin that hosts `/nexora/assets/`.
-- See `docs/NEXORA-WORDPRESS-VERCEL-REPAIR-AR.md` for deployment and diagnostics.
+`supabase/schema.snapshot.sql` is included only as a review reference. Do not run it against production. The source backup's `data.sql` is intentionally excluded from this release package because it contains private application data. Keep the original backup stored securely and never commit it.

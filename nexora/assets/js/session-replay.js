@@ -40,24 +40,27 @@
   let identity = null;
   const autoStart = true;
 
-  function allowed() {
+  function getPreference() {
+    try { return localStorage.getItem(SHARED_PREFERENCE_KEY) || localStorage.getItem(PREFERENCE_KEY); }
+    catch (_) { return null; }
+  }
+  function allowed() { return getPreference() === 'granted'; }
+  function savePreference(value) {
     try {
-      let preference = localStorage.getItem(SHARED_PREFERENCE_KEY);
-      if (!preference) {
-        preference = localStorage.getItem(PREFERENCE_KEY);
-        if (!preference) {
-          for (let i = 0; i < localStorage.length; i++) {
-            const key = localStorage.key(i);
-            if (key && /^nexora_[a-f0-9]{16}_replay_preference_v1$/.test(key)) {
-              preference = localStorage.getItem(key);
-              if (preference) break;
-            }
-          }
-        }
-        if (preference) localStorage.setItem(SHARED_PREFERENCE_KEY, preference);
-      }
-      return preference !== 'denied';
+      localStorage.setItem(SHARED_PREFERENCE_KEY, value);
+      localStorage.setItem(PREFERENCE_KEY, value);
     } catch (_) { return false; }
+    return true;
+  }
+  async function acceptConsent() {
+    if (!savePreference('granted')) return false;
+    await start();
+    return true;
+  }
+  async function declineConsent() {
+    savePreference('denied');
+    await stop();
+    return true;
   }
   function currentIdentity() {
     const value = window.NEXORA_TRACKING_IDENTITY;
@@ -174,7 +177,7 @@
       }
       if (!allowed()) throw new Error('Replay recording was disabled before the initial snapshot completed.');
 
-      await request({ action: 'start', processing_basis: 'legitimate_interest', privacy_notice_version: basisVersion, page_path: location.pathname || '/', viewport_width: innerWidth, viewport_height: innerHeight });
+      await request({ action: 'start', processing_basis: 'consent', privacy_notice_version: basisVersion, page_path: location.pathname || '/', viewport_width: innerWidth, viewport_height: innerHeight });
       serverRecordingCreated = true;
       started = true;
       void flush(false);
@@ -208,17 +211,12 @@
   function showSettings() {
     const enabled = allowed();
     const choice = window.confirm(enabled
-      ? 'تسجيل الجلسات يعمل على هذا الموقع. اضغط موافق لإيقاف التسجيل لهذا المتصفح، أو إلغاء للإبقاء عليه.'
-      : 'تسجيل الجلسات متوقف لهذا المتصفح. اضغط موافق لتشغيله مرة أخرى.');
-    try {
-      const preference = choice ? (enabled ? 'denied' : 'granted') : (enabled ? 'granted' : 'denied');
-      localStorage.setItem(SHARED_PREFERENCE_KEY, preference);
-      localStorage.setItem(PREFERENCE_KEY, preference);
-    } catch (_) {}
-    if (enabled && choice) void stop();
-    else if (!enabled && choice) void start();
+      ? 'تسجيل الجلسات مفعّل بموافقتك. اضغط موافق لسحب الموافقة وإيقاف التسجيل، أو إلغاء للإبقاء عليه.'
+      : 'تسجيل الجلسات متوقف. اضغط موافق للموافقة على تسجيل الجلسات، أو إلغاء للإبقاء عليه متوقفًا.');
+    if (choice && enabled) void declineConsent();
+    else if (choice && !enabled) void acceptConsent();
   }
-  window.NEXORA_REPLAY = { start, stop, showSettings, get active() { return started; } };
+  window.NEXORA_REPLAY = { start, stop, showSettings, acceptConsent, declineConsent, get active() { return started; }, get consentGranted() { return allowed(); } };
   document.getElementById('sessionReplayPrivacySettings')?.addEventListener('click', showSettings);
   if (autoStart && allowed()) {
     retryTimer = setInterval(() => { if (!started && !starting && allowed()) void start(); }, 1200);

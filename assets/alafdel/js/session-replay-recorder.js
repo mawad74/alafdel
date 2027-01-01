@@ -1,4 +1,4 @@
-/* NEXORA Session Replay v2.3 — automatic start with privacy-first masking and visitor opt-out. */
+/* NEXORA Session Replay v2.4 — explicit visitor consent, privacy-first masking. */
 const NEXORA_REPLAY = (() => {
   "use strict";
 
@@ -14,9 +14,7 @@ const NEXORA_REPLAY = (() => {
   const MAX_RECORDING_MS = 30 * 60 * 1000;
   const IDENTITY_RETRY_MS = 1200;
 
-  // Automatic start is enabled on public pages. A saved opt-out always takes priority.
-  // Confirm and document the lawful basis for each applicable jurisdiction before deployment.
-  const AUTO_RECORD_BY_DEFAULT = true;
+  // Recording is disabled until the visitor explicitly grants consent on this site.
 
   let stopRecording = null;
   let recordingTimer = null;
@@ -50,10 +48,7 @@ const NEXORA_REPLAY = (() => {
   }
 
   function recordingAllowed() {
-    const preference = getPreference();
-    if (preference === "granted") return true;
-    if (preference === "denied") return false;
-    return AUTO_RECORD_BY_DEFAULT;
+    return getPreference() === "granted";
   }
 
   function hideSettings() {
@@ -69,11 +64,11 @@ const NEXORA_REPLAY = (() => {
     const enabled = recordingAllowed();
     if (enableButton) {
       enableButton.disabled = enabled;
-      enableButton.textContent = enabled ? "التسجيل يعمل تلقائيًا" : "تشغيل تسجيل الجلسات";
+      enableButton.textContent = enabled ? "التسجيل مفعّل بموافقتك" : "الموافقة على تسجيل الجلسات";
     }
     if (disableButton) {
-      disableButton.disabled = !enabled;
-      disableButton.textContent = "إيقاف تسجيل الجلسات";
+      disableButton.disabled = !enabled && getPreference() === "denied";
+      disableButton.textContent = enabled ? "سحب الموافقة وإيقاف التسجيل" : "رفض تسجيل الجلسات";
     }
     banner.hidden = false;
     banner.setAttribute("aria-hidden", "false");
@@ -242,8 +237,8 @@ const NEXORA_REPLAY = (() => {
 
       await request({
         action: "start",
-        processing_basis: "legitimate_interest",
-        privacy_notice_version: 2,
+        processing_basis: "consent",
+        privacy_notice_version: 3,
         page_path: window.location.pathname || "/",
         viewport_width: window.innerWidth,
         viewport_height: window.innerHeight
@@ -308,8 +303,7 @@ const NEXORA_REPLAY = (() => {
     stopWhenStarted = false;
   }
 
-  // No floating badge or consent banner. Recording starts automatically on public pages;
-  // visitors can stop future recording at any time from the footer privacy settings.
+  // A first-time visitor sees the existing compact privacy panel and must opt in.
   acceptButton?.addEventListener("click", async () => {
     try { localStorage.setItem(PREFERENCE_KEY, "granted"); } catch (_) {}
     hideSettings();
@@ -324,11 +318,16 @@ const NEXORA_REPLAY = (() => {
 
   document.getElementById("sessionReplayCloseSettings")?.addEventListener("click", hideSettings);
   settingsButton?.addEventListener("click", showSettings);
-  hideSettings();
-
-  if (recordingAllowed()) {
-    void start();
+  if (getPreference() === null) {
+    if (banner) {
+      banner.hidden = false;
+      banner.setAttribute("aria-hidden", "false");
+    }
+  } else {
+    hideSettings();
   }
+
+  if (recordingAllowed()) void start();
 
   // Retry briefly if visitor/session IDs are initialized by the main tracker later in page load.
   identityRetryTimer = window.setInterval(() => {
