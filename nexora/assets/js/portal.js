@@ -11,25 +11,6 @@
   });
 
   const $ = (id) => document.getElementById(id);
-  const PORTAL_BOOT_MIN_DURATION_MS = 2700;
-
-  function showPortalBoot() {
-    const overlay = $('portalEntryBoot');
-    if (!overlay) return 0;
-    overlay.classList.remove('hide');
-    overlay.setAttribute('aria-hidden', 'false');
-    return Date.now();
-  }
-
-  async function hidePortalBoot(startedAt) {
-    const remaining = Math.max(0, PORTAL_BOOT_MIN_DURATION_MS - (Date.now() - startedAt));
-    if (remaining) await new Promise((resolve) => window.setTimeout(resolve, remaining));
-    const overlay = $('portalEntryBoot');
-    if (overlay) {
-      overlay.classList.add('hide');
-      overlay.setAttribute('aria-hidden', 'true');
-    }
-  }
   // A missing optional control must never stop the rest of the portal from wiring up.
   function bind(id, eventName, handler) {
     const element = $(id);
@@ -75,8 +56,6 @@
     element.classList.remove('hidden');
   }
   function showAuth(tab = 'login') {
-    $('portalEntryBoot')?.classList.add('hide');
-    $('portalEntryBoot')?.setAttribute('aria-hidden', 'true');
     $('authView').classList.remove('hidden');
     $('appView').classList.add('hidden');
     $('signOutBtn').classList.add('hidden');
@@ -812,8 +791,6 @@
     if (state.entryPromise && state.entryUserId === user.id) return state.entryPromise;
     state.entryUserId = user.id;
     state.entryPromise = (async () => {
-      const bootStartedAt = showPortalBoot();
-      try {
       state.user = user;
       const welcomeName = $('welcomeName');
       if (welcomeName) welcomeName.textContent = user.user_metadata?.full_name || user.email?.split('@')[0] || 'بك';
@@ -896,9 +873,6 @@
         const clean = new URL(window.location.href);
         clean.searchParams.delete('access');
         history.replaceState({}, document.title, clean.pathname + clean.search + clean.hash);
-      }
-      } finally {
-        await hidePortalBoot(bootStartedAt);
       }
     })();
     try {

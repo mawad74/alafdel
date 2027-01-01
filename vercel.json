@@ -1,0 +1,13 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    {
+      "source": "/:slug([a-z0-9][a-z0-9-]{1,70})",
+      "destination": "https://pdyrubccrwjgybhjdtzn.supabase.co/functions/v1/nexora-landing-pages?action=html&slug=:slug"
+    },
+    {
+      "source": "/:slug([a-z0-9][a-z0-9-]{1,70})/",
+      "destination": "https://pdyrubccrwjgybhjdtzn.supabase.co/functions/v1/nexora-landing-pages?action=html&slug=:slug"
+    }
+  ]
+}

@@ -858,10 +858,3 @@ tbody tr{cursor:pointer;transition:background .12s}tbody tr:hover{background:rgb
 .click-quality-letter[readonly]{opacity:1;cursor:text}
 @media(max-width:1050px){.click-quality-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.click-quality-filter-grid{grid-template-columns:1fr}.click-quality-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.click-quality-table-tools{align-items:stretch;flex-direction:column}.click-quality-table-tools select{width:100%;min-width:0}.click-quality-letter-actions .panel-head{align-items:flex-start;flex-direction:column}.click-quality-letter-actions .panel-head .row-actions{width:100%}.click-quality-letter-actions .panel-head .btn{flex:1}.click-quality-letter-actions .click-quality-export-row{align-items:flex-start;flex-direction:column}.click-quality-letter-actions .click-quality-export-row .row-actions{width:100%}.click-quality-letter-actions .click-quality-export-row .btn{flex:1}.click-quality-letter-modal-card .modal-body{padding:10px}.click-quality-letter{min-height:300px}}
-
-/* Growth Phase 2: small local additions only; the existing dark/light systems remain untouched. */
-.cq-review-window-note{font-size:11px;color:var(--muted,#778197);}
-.cq-review-window-note.is-warning{color:var(--warning,#b7791f);font-weight:700;}
-.crm-follow-up-meta{display:block;margin-top:5px;font-size:11px;color:var(--muted,#778197);}
-.crm-follow-up-meta.is-overdue{color:var(--danger,#c2414b);font-weight:700;}
-.crm-row-actions [data-crm-edit]{white-space:nowrap;}
