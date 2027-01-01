@@ -1,4 +1,4 @@
-/* NEXORA Universal Tracker v1.1
+/* NEXORA Universal Tracker v1.2
  * One lightweight snippet per website. The public site key is scoped to the registered HTTPS origin.
  * Do not add form values, passwords, payment data, or other sensitive content to custom event labels.
  */
@@ -18,6 +18,9 @@
   const prefix = `nexora_${siteKey.slice(3, 19)}`;
   const VISITOR_KEY = `${prefix}_visitor_v1`;
   const SESSION_KEY = `${prefix}_session_v1`;
+  const EVENT_QUEUE_KEY = `${prefix}_event_queue_v1`;
+  const DIAGNOSTICS_KEY = `${prefix}_diagnostics_v1`;
+  const CLIENT_VISIT_ID = uuid();
   // Path pages use an internal site-bound key, but share identity with the
   // customer's existing tracker on the same host (same-domain, not subdomain).
   const sharedPrefix = `nexora_shared_${location.hostname.toLowerCase().replace(/[^a-z0-9.-]/g, '_')}`;
@@ -25,6 +28,11 @@
   const SHARED_SESSION_KEY = `${sharedPrefix}_session_v1`;
   const ALLOWED_EVENTS = new Set(['phone_click','whatsapp_click','section_navigation','internal_link_click','external_link_click','lead_form_submit_attempt','lead_form_response_received','scroll_depth','page_engagement','button_click']);
   let eventQueue = [];
+  try {
+    const savedQueue = JSON.parse(sessionStorage.getItem(EVENT_QUEUE_KEY) || '[]');
+    if (Array.isArray(savedQueue)) eventQueue = savedQueue.filter(row => row && typeof row.client_event_id === 'string').slice(-100);
+  } catch (_) {}
+  let diagnosticsFlushing = false;
   let flushTimer = null;
   let presenceTimer = null;
   let replayLoaded = false;
@@ -97,16 +105,84 @@
     return { device_type: mobile ? 'mobile' : 'desktop', operating_system: os, browser };
   }
   function pagePath() { return `${location.pathname || '/'}${location.hash || ''}`.slice(0, 800); }
+  function persistEventQueue() {
+    try { sessionStorage.setItem(EVENT_QUEUE_KEY, JSON.stringify(eventQueue.slice(-100))); } catch (_) {}
+  }
+  function readDiagnostics() {
+    try { const rows = JSON.parse(localStorage.getItem(DIAGNOSTICS_KEY) || '[]'); return Array.isArray(rows) ? rows.slice(-8) : []; }
+    catch (_) { return []; }
+  }
+  function rememberDiagnostic(action, error) {
+    if (!['visit','events','presence'].includes(action)) return;
+    const status = Number(error?.status) || null;
+    const code = `${action}_${status ? 'http' : 'network'}_error`;
+    const rows = readDiagnostics();
+    const path = pagePath();
+    const key = `${code}|${path}`;
+    const existing = rows.find(row => `${row.error_code}|${row.page_path}` === key);
+    if (existing) { existing.http_status = status; existing.last_seen = Date.now(); }
+    else rows.push({ id: uuid(), error_code: code, page_path: path, http_status: status, last_seen: Date.now() });
+    try { localStorage.setItem(DIAGNOSTICS_KEY, JSON.stringify(rows.slice(-8))); } catch (_) {}
+  }
+  async function flushPendingDiagnostics() {
+    if (diagnosticsFlushing) return;
+    const rows = readDiagnostics();
+    if (!rows.length) return;
+    diagnosticsFlushing = true;
+    try {
+      const response = await fetch(TRACK_URL, {
+        method: 'POST', mode: 'cors', credentials: 'omit', keepalive: true,
+        headers: { apikey: PUBLISHABLE_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ site_key: siteKey, action: 'diagnostics', diagnostics: rows.map(row => ({
+          error_code: row.error_code, page_path: row.page_path, http_status: row.http_status
+        })) })
+      });
+      const result = await response.json().catch(() => null);
+      if (response.ok && result?.success) {
+        const sent = new Set(rows.map(row => row.id));
+        const remaining = readDiagnostics().filter(row => !sent.has(row.id));
+        try { localStorage.setItem(DIAGNOSTICS_KEY, JSON.stringify(remaining)); } catch (_) {}
+      }
+    } catch (_) { /* Keep diagnostics locally until a later successful request. */ }
+    finally { diagnosticsFlushing = false; }
+  }
+  async function rawPost(payload, keepalive = false) {
+    const controller = new AbortController();
+    const timeout = keepalive ? null : setTimeout(() => controller.abort(), 9000);
+    try {
+      const response = await fetch(TRACK_URL, {
+        method: 'POST', mode: 'cors', credentials: 'omit', keepalive,
+        headers: { apikey: PUBLISHABLE_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ site_key: siteKey, ...payload }),
+        signal: controller.signal
+      });
+      let result = null;
+      try { result = await response.json(); } catch (_) {}
+      if (!response.ok || !result?.success) {
+        const error = new Error(result?.error || `NEXORA returned ${response.status}`);
+        error.status = response.status;
+        throw error;
+      }
+      return result;
+    } finally { if (timeout) clearTimeout(timeout); }
+  }
   async function post(payload, keepalive = false) {
-    const response = await fetch(TRACK_URL, {
-      method: 'POST', mode: 'cors', credentials: 'omit', keepalive,
-      headers: { apikey: PUBLISHABLE_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ site_key: siteKey, ...payload })
-    });
-    let result = null;
-    try { result = await response.json(); } catch (_) {}
-    if (!response.ok || !result?.success) throw new Error(result?.error || `NEXORA returned ${response.status}`);
-    return result;
+    const retryable = !keepalive && ['visit','events','presence'].includes(payload.action);
+    const maxAttempts = retryable ? 2 : 1;
+    let lastError = null;
+    for (let attempt = 0; attempt < maxAttempts; attempt++) {
+      try {
+        const result = await rawPost(payload, keepalive);
+        if (payload.action !== 'diagnostics') void flushPendingDiagnostics();
+        return result;
+      } catch (error) {
+        lastError = error;
+        if (attempt + 1 >= maxAttempts || (error?.status && error.status < 500 && error.status !== 429)) break;
+        await new Promise(resolve => setTimeout(resolve, 350 * (attempt + 1)));
+      }
+    }
+    rememberDiagnostic(payload.action, lastError);
+    throw lastError || new Error('NEXORA request failed');
   }
   function campaignData() {
     const query = new URLSearchParams(location.search);
@@ -126,6 +202,8 @@
       engagement_ms: meta.engagement_ms || null
     };
     eventQueue.push(row);
+    if (eventQueue.length > 100) eventQueue = eventQueue.slice(-100);
+    persistEventQueue();
     if (eventQueue.length >= 10) void flushEvents();
     else if (!flushTimer) flushTimer = setTimeout(() => { flushTimer = null; void flushEvents(); }, 1400);
   }
@@ -134,9 +212,11 @@
     if (flushTimer) clearTimeout(flushTimer);
     flushTimer = null;
     const batch = eventQueue.splice(0, 15);
-    try { await post({ action: 'events', events: batch }, keepalive); }
+    persistEventQueue();
+    try { await post({ action: 'events', events: batch }, keepalive); persistEventQueue(); }
     catch (error) {
       eventQueue = batch.concat(eventQueue).slice(0, 100);
+      persistEventQueue();
       if (!keepalive && !flushTimer) flushTimer = setTimeout(() => { flushTimer = null; void flushEvents(); }, 5000);
       console.debug('[NEXORA] Event batch was not accepted.', error?.message || error);
     }
@@ -157,11 +237,12 @@
   async function start() {
     try {
       const result = await post({
-        action: 'visit', visitor_id: ids.visitor_id, session_id: ids.session_id,
+        action: 'visit', client_visit_id: CLIENT_VISIT_ID, visitor_id: ids.visitor_id, session_id: ids.session_id,
         page_path: pagePath(), referrer: document.referrer || null,
         ...deviceInfo(), ...campaignData()
       });
       if (result.replay_enabled === true) loadReplay(true);
+      if (eventQueue.length) void flushEvents();
     } catch (error) { console.warn('[NEXORA] Visit could not be recorded.', error?.message || error); }
     try { await post({ action: 'presence', visitor_id: ids.visitor_id, session_id: ids.session_id, page_path: pagePath(), ...deviceInfo() }); } catch (_) {}
   }
@@ -187,6 +268,19 @@
       } catch (_) {}
     } else if (target.matches('button,[role="button"]') || target.hasAttribute('data-nexora-event')) {
       eventRow('button_click', { target_label: label, target_type: 'button' });
+    }
+  }, true);
+  document.addEventListener('error', (event) => {
+    const target = event.target;
+    const src = target && (target.src || target.href) ? String(target.src || target.href) : '';
+    if (src && src.startsWith(location.origin) && /\/nexora\/assets\//i.test(new URL(src, location.href).pathname)) {
+      const rows = readDiagnostics();
+      const key = `asset_load_error|${pagePath()}`;
+      if (!rows.some(row => `${row.error_code}|${row.page_path}` === key)) {
+        rows.push({ id: uuid(), error_code: 'asset_load_error', page_path: pagePath(), http_status: null, last_seen: Date.now() });
+        try { localStorage.setItem(DIAGNOSTICS_KEY, JSON.stringify(rows.slice(-8))); } catch (_) {}
+      }
+      void flushPendingDiagnostics();
     }
   }, true);
   document.addEventListener('submit', (event) => {
@@ -226,7 +320,8 @@
     lastEngagementAt = now;
     if (document.visibilityState === 'visible') post({ action: 'presence', visitor_id: ids.visitor_id, session_id: ids.session_id, page_path: pagePath(), ...deviceInfo() }).catch(() => {});
   }, 30000);
-  window.addEventListener('pagehide', () => { void flushEvents(true); }, { capture: true });
+  window.addEventListener('online', () => { void flushPendingDiagnostics(); void flushEvents(); });
+  window.addEventListener('pagehide', () => { persistEventQueue(); void flushEvents(true); }, { capture: true });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') void flushEvents(true); });
 
   void start();

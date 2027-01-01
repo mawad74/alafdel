@@ -706,7 +706,7 @@
     const domain = result.domain || '';
     $('siteSetupTitle').textContent = `تم تجهيز ${result.site_name || domain}`;
     $('siteSetupDomain').textContent = domain;
-    $('siteSetupCode').value = `<script async src="${NEXORA_TRACKER_BASE}/nexora/assets/js/tracker.js?v=20261231-responsive-filters-v8" data-site-key="${result.site_key}"></script>`;
+    $('siteSetupCode').value = `<script async src="${NEXORA_TRACKER_BASE}/nexora/assets/js/tracker.js?v=20270101-tracker-v43" data-site-key="${result.site_key}"></script>`;
     $('siteSetupDialog').showModal();
   }
 

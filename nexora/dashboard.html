@@ -21,7 +21,7 @@
   <link rel="stylesheet" href="assets/css/light-global-v11.css?v=20261231-light-global-v11">
   <link rel="stylesheet" href="assets/css/reference-palette-v12.css?v=20261231-reference-palette-v12">
   <link rel="stylesheet" href="assets/css/identity-repair-v14.css?v=20261231-identity-repair-v14">
-  <link rel="stylesheet" href="assets/css/landing-builder.css?v=20270101-builder-v3">
+  <link rel="stylesheet" href="assets/css/landing-builder.css?v=20270101-builder-v43">
 </head>
 <body class="nexora-dashboard">
 <div class="wrap">
@@ -455,6 +455,14 @@
           <div class="landing-connector-actions"><span id="landingConnectorMessage" class="gads-status" role="status" aria-live="polite"></span><button id="saveLandingConnector" class="btn small primary" type="button">حفظ نوع الاستضافة</button></div>
         </section>
 
+        <section class="panel landing-health-panel" aria-labelledby="landingHealthTitle">
+          <div class="panel-head"><div><h2 id="landingHealthTitle">صحة التتبع واستقرار النشر</h2><span class="count">فحص الاتصال والجداول وأخطاء التتبع الأخيرة للموقع الحالي</span></div><button id="refreshTrackingHealth" class="btn small" type="button">فحص الآن</button></div>
+          <div id="trackingHealthSummary" class="landing-health-summary" role="status" aria-live="polite">لم يتم إجراء الفحص بعد.</div>
+          <div id="trackingHealthChecks" class="landing-health-checks"></div>
+          <div class="landing-diagnostics-head"><strong>سجل مشكلات التتبع</strong><small>تُسجل رموز الأخطاء فقط، دون حفظ رسائل العملاء أو بيانات النماذج.</small></div>
+          <div id="trackingDiagnosticsList" class="landing-diagnostics-list"><div class="landing-health-empty">جارٍ تحميل حالة التتبع…</div></div>
+        </section>
+
         <div class="landing-builder-layout">
           <section class="panel landing-form-panel">
             <div class="panel-head"><div><h2 id="landingFormTitle">إنشاء صفحة خدمة جديدة</h2><span class="count">5 بيانات أساسية فقط — والباقي إعداد تلقائي</span></div><button id="landingFormReset" class="btn small" type="button">صفحة جديدة</button></div>
@@ -642,7 +650,7 @@
 </div>
 
 <script src="assets/js/visitor-intelligence.js?v=20261231-rules-v3.0"></script>
-  <script src="assets/js/landing-builder.js?v=20270101-builder-v4"></script>
+  <script src="assets/js/landing-builder.js?v=20270101-builder-v43"></script>
 <script src="assets/js/dashboard.js?v=20261231-click-quality-ui-v2"></script>
 </body>
 </html>

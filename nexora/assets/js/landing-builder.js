@@ -77,7 +77,7 @@
     'المدينة المنورة':['ينبع'],
     'المدينة':['ينبع']
   };
-  let pages=[],settings=null,loading=false,selectedPageId=null,selectedAreas=[],selectedServices=[],serviceSelectionInitialized=false,slugTouched=false,waTouched=false;
+  let pages=[],settings=null,loading=false,healthLoading=false,selectedPageId=null,selectedAreas=[],selectedServices=[],serviceSelectionInitialized=false,slugTouched=false,waTouched=false;
   const val=id=>(byId(id)?.value||'').trim();
   const safe=value=>(ctx()?.escape||(x=>String(x??'')))(value);
   const profile=()=>PROFILES[val('landingServiceType')]||PROFILES.general;
@@ -208,7 +208,65 @@
       setMessage('landingPagesStatus',pages.length?`تم تحميل ${pages.length} صفحة تابعة للموقع الحالي.`:'لا توجد صفحات حتى الآن. أدخل الخدمة والمدينة لإنشاء أول صفحة.','success');
       if(!selectedPageId){updateGeneratedFields(true);}
     }catch(error){setMessage('landingPagesStatus',`تعذر تحميل منشئ الصفحات: ${error?.message||error}`,'error');}
-    finally{loading=false;}
+    finally{loading=false;void loadTrackingHealth();}
+  }
+  const HEALTH_LABELS={
+    supabase_url_configured:'رابط مشروع Supabase',service_role_configured:'مفتاح الخدمة على الخادم',
+    asset_origin_configured:'عنوان استضافة ملفات NEXORA',assets_reachable:'ملفات الاستضافة قابلة للوصول',
+    database_connected:'الاتصال بقاعدة البيانات',workspace_accessible:'صلاحية قراءة مساحات العمل',
+    landing_tables_ready:'جداول صفحات الهبوط',tracking_tables_ready:'جداول الزيارات والأحداث',
+    diagnostics_table_ready:'سجل تشخيصات التتبع'
+  };
+  const DIAGNOSTIC_LABELS={
+    visit_network_error:'تعذر إرسال تسجيل الزيارة بسبب اتصال الشبكة',visit_http_error:'رفض خادم التتبع طلب تسجيل الزيارة',
+    events_network_error:'تعذر إرسال دفعة التفاعلات بسبب اتصال الشبكة',events_http_error:'رفض خادم التتبع دفعة التفاعلات',
+    presence_network_error:'تعذر تحديث حالة الزائر النشط بسبب اتصال الشبكة',presence_http_error:'رفض خادم التتبع تحديث حالة الزائر',
+    asset_load_error:'تعذر تحميل أحد ملفات NEXORA الثابتة',replay_load_error:'تعذر تحميل ملف تسجيل الجلسة'
+  };
+  function renderHealthChecks(checks){
+    const node=byId('trackingHealthChecks');if(!node)return;
+    node.innerHTML=Object.entries(HEALTH_LABELS).map(([key,label])=>{
+      const ok=checks?.[key]===true;
+      const exists=typeof checks?.[key]==='boolean';
+      const value=exists?(ok?'سليم':'يحتاج مراجعة'):'لم يتم الفحص';
+      return `<div class="landing-health-check ${ok?'is-ok':exists?'is-error':'is-unknown'}"><span class="landing-health-dot"></span><span>${safe(label)}</span><strong>${value}</strong></div>`;
+    }).join('');
+  }
+  async function loadTrackingHealth(){
+    const button=byId('refreshTrackingHealth'),summary=byId('trackingHealthSummary'),list=byId('trackingDiagnosticsList');
+    const client=ctx()?.supabase,siteId=ctx()?.siteId;
+    if(!client||!siteId||!summary||!list||healthLoading)return;
+    healthLoading=true;
+    setBusy(button,true,'جارٍ الفحص…');
+    summary.textContent='جارٍ فحص إعدادات الاتصال والجداول…';
+    try{
+      const [healthResult,diagnosticsResult]=await Promise.allSettled([
+        fetch(`${EDGE}?action=health&_=${Date.now()}`,{method:'GET',cache:'no-store',headers:{Accept:'application/json'}}).then(async response=>({status:response.status,data:await response.json()})),
+        client.from('tracking_diagnostics').select('id,component,error_code,page_path,last_http_status,severity,status,occurrence_count,last_seen_at').eq('site_id',siteId).order('last_seen_at',{ascending:false}).limit(8)
+      ]);
+      let health=null;
+      if(healthResult.status==='fulfilled'){
+        health=healthResult.value.data;renderHealthChecks(health?.checks||{});
+        const ok=healthResult.value.status===200&&health?.ok===true;
+        summary.textContent=ok?'فحص البنية الأساسية ناجح. راجع سجل التتبع أدناه لأي مشكلات سابقة.':'بعض فحوصات النظام تحتاج مراجعة. راجع الحالات غير السليمة أدناه.';
+        summary.classList.toggle('is-ok',ok);summary.classList.toggle('is-error',!ok);
+      }else{
+        renderHealthChecks({});summary.textContent='تعذر الوصول إلى فحص صحة Supabase. تحقق من الاتصال ثم أعد المحاولة.';summary.classList.remove('is-ok');summary.classList.add('is-error');
+      }
+      if(diagnosticsResult.status==='fulfilled'&&!diagnosticsResult.value.error){
+        const rows=diagnosticsResult.value.data||[];
+        list.innerHTML=rows.length?rows.map(row=>{
+          const title=DIAGNOSTIC_LABELS[row.error_code]||'مشكلة تتبع غير معروفة';
+          const status=row.status==='resolved'?'تم رصدها ثم عادت الخدمة':'تحتاج متابعة';
+          const date=row.last_seen_at?new Date(row.last_seen_at).toLocaleString('ar-EG'):'—';
+          return `<article class="landing-diagnostic-row"><div><strong>${safe(title)}</strong><span dir="ltr">${safe(row.page_path||'/')}</span><small>${safe(date)} · تكررت ${Number(row.occurrence_count)||1} مرة${row.last_http_status?` · HTTP ${Number(row.last_http_status)}`:''}</small></div><b class="${row.status==='resolved'?'is-resolved':'is-open'}">${status}</b></article>`;
+        }).join(''):'<div class="landing-health-empty">لا توجد مشكلات تتبع مسجلة لهذا الموقع حتى الآن. هذا يعني عدم وجود أخطاء مسجلة، وليس ضمانًا بأن كل زيارة مستقبلية ستنجح.</div>';
+      }else{
+        const message=diagnosticsResult.status==='fulfilled'?diagnosticsResult.value.error?.message:'تعذر تحميل سجل المشكلات.';
+        list.innerHTML=`<div class="landing-health-empty">تعذر قراءة سجل التشخيصات. تأكد من تطبيق ترقية V4.3 SQL ومن صلاحيات حسابك. ${safe(message||'')}</div>`;
+      }
+    }catch(error){summary.textContent=`تعذر إكمال الفحص: ${error?.message||error}`;summary.classList.add('is-error');}
+    finally{healthLoading=false;setBusy(button,false,'فحص الآن');}
   }
   function renderConnector(type){
     const chosen=type||val('landingConnectorType')||settings?.connector_type||'manual';
@@ -309,7 +367,7 @@
     byId('landingFullPreviewButton')?.addEventListener('click',()=>{preview();fullPreview();});byId('landingPreviewClose')?.addEventListener('click',closeFullPreview);byId('landingPreviewModal')?.addEventListener('click',event=>{if(event.target===byId('landingPreviewModal'))closeFullPreview();});
     byId('landingPublishCurrent').addEventListener('click',()=>{const id=val('landingEditingId');if(id)void publish(id);else setMessage('landingFormStatus','احفظ الصفحة كمسودة أولًا قبل النشر.','error');});
     byId('landingOpenCurrent').addEventListener('click',()=>{const page=pages.find(x=>x.id===selectedPageId);if(page?.status==='published')window.open(`https://${ctx()?.siteDomain}/${page.slug}`,'_blank','noopener');});
-    byId('landingPagesList').addEventListener('click',handleListClick);byId('landingRefresh')?.addEventListener('click',load);byId('saveLandingConnector').addEventListener('click',saveConnector);
+    byId('landingPagesList').addEventListener('click',handleListClick);byId('landingRefresh')?.addEventListener('click',load);byId('refreshTrackingHealth')?.addEventListener('click',loadTrackingHealth);byId('saveLandingConnector').addEventListener('click',saveConnector);
     byId('landingConnectorOptions')?.addEventListener('click',event=>{const button=event.target.closest('[data-landing-connector]');if(!button)return;renderConnector(button.dataset.landingConnector);setMessage('landingConnectorMessage','اضغط «حفظ نوع الاستضافة» لتسجيل اختيارك.');});
     byId('landingServiceType').addEventListener('change',()=>{selectedServices=[];serviceSelectionInitialized=false;updateGeneratedFields(true);});
     byId('landingCity').addEventListener('input',()=>updateGeneratedFields(true));
