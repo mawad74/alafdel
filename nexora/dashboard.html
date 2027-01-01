@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="assets/images/nexora-app-icon.png">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   
-  <link rel="stylesheet" href="assets/css/dashboard.css?v=20270101-visitor-geo-favorites-v2">
+  <link rel="stylesheet" href="assets/css/dashboard.css?v=20270101-geo-worker-visitor-history-v3">
   <link rel="stylesheet" href="assets/css/theme.css?v=20261231-responsive-filters-v8">
   <link rel="stylesheet" href="assets/css/brand-system.css?v=20261231-responsive-filters-v8">
   <link rel="stylesheet" href="assets/css/light-refinement.css?v=20261231-light-only-v10">
@@ -352,7 +352,7 @@
                 <button class="tab" type="button" data-tab="timelinePane" role="tab" aria-selected="false">السجل الزمني</button>
               </div>
               <div id="visitsPane" class="visitor-tab-panel">
-                <div class="visitor-subhead"><div><h4>كل زيارة على حدة</h4><span id="visitsCount" class="count">—</span></div></div>
+                <div class="visitor-subhead"><div><h4>كل زيارة على حدة</h4><span id="visitsCount" class="count">—</span></div><button id="toggleAllVisitorHistory" class="btn small" type="button" aria-pressed="false">عرض كل تاريخ هذا الزائر</button></div>
                 <div id="visitList" class="visit-list"><div class="empty">جارٍ تحميل الزيارات...</div></div>
                 <div class="visitor-load-more"><button id="moreVisits" class="btn small" type="button">تحميل زيارات أقدم</button><span id="visitsPageStatus" class="count"></span></div>
               </div>
@@ -578,13 +578,14 @@
         <div class="page-intro"><div><span class="eyebrow">جودة الزيارات</span><h3>مراجعة عناوين IP</h3><p>مؤشرات الزيارات حسب عنوان IP.</p></div><span class="page-context-pill" id="ipPageCount">— عنوان</span></div>
         <section class="panel geo-auto-panel" id="geoAutoExclusionPanel">
           <div class="panel-head"><div><h2>الاستبعاد الجغرافي التلقائي</h2><span class="count">قاعدة اختيارية لكل حملة — لا تعمل إلا بعد تفعيلها وحفظها</span></div><span class="geo-auto-state" id="geoAutoState">متوقف</span></div>
-          <div class="geo-auto-notice"><strong>كيف تعمل؟</strong><p>تراجع NEXORA الزيارات المرتبطة بالحملة، وتقارن الدولة والمدينة بالنطاق المسموح. عند العثور على عنوان IP عام موثوق خارج النطاق، تطلب استبعاده من <b>هذه الحملة فقط</b>. لا يتم استبعاد Visitor ID مباشرة، ولا نعتمد على موقع غير معروف أو IP غير صالح.</p><small>التنفيذ التلقائي يتم عند تحديث لوحة NEXORA أو فتحها (وأثناء بقائها مفتوحة مع التحديث الدوري)، وليس خدمة خلفية تعمل واللوحة مغلقة. يتطلب صلاحية مالك/مدير للحساب الإعلاني.</small></div>
+          <div class="geo-auto-notice"><strong>كيف تعمل؟</strong><p>عند تسجيل زيارة جديدة مرتبطة بالحملة، يضيفها الخادم إلى طابور المعالجة فورًا، ثم يطلب استبعاد IP العام من <b>هذه الحملة فقط</b> عندما تكون بيانات الموقع واضحة والعنوان غير مشترك وفق سجل آخر 30 يومًا. لا يتم استبعاد Visitor ID مباشرة، ولا نعتمد على موقع غير معروف أو IP غير صالح.</p><small>تعمل المعالجة على الخادم حتى عند إغلاق لوحة NEXORA؛ يبدأ الفحص فور تسجيل الزيارة، ويعيد المجدول المحاولة كل دقيقة عند التأخير أو الخطأ. يلزم أن يمرر رابط الإعلان معرف الحملة بصيغة campaignid={campaignid} في Final URL suffix، مع بقاء أي معاملات حالية كما هي. لا يمكن منع النقرة التي حدثت بالفعل؛ الاستبعاد يمنع الظهور/النقرات اللاحقة من العنوان نفسه عند تطبيق Google Ads. لتقليل النقرات الخارجية من البداية، اضبط Location options في الحملة على Presence: الأشخاص الموجودون أو المتواجدون بانتظام في المواقع المستهدفة.</small></div>
           <div class="geo-auto-controls">
             <label>الحملة<select id="geoAutoCampaign" class="filter"><option value="">حمّل الحملات أولًا</option></select></label>
             <label>المدن / المناطق المسموح بها<input id="geoAutoCities" class="filter" type="text" value="الدمام, الخبر, الظهران, القطيف, الجبيل, الأحساء, المنطقة الشرقية, Dammam, Al Khobar, Khobar, Dhahran, Qatif, Jubail, Al Ahsa, Eastern Province" placeholder="افصل بين المدن بفاصلة"></label>
           </div>
-          <div class="geo-auto-actions"><label class="geo-auto-enable"><input id="geoAutoEnabled" type="checkbox"><span>تفعيل الاستبعاد الجغرافي التلقائي لهذه الحملة</span></label><div class="row-actions"><button id="saveGeoAutoSettings" class="btn primary" type="button">حفظ القاعدة</button><button id="runGeoAutoNow" class="btn small" type="button">فحص الآن</button></div></div>
+          <div class="geo-auto-actions"><label class="geo-auto-enable"><input id="geoAutoEnabled" type="checkbox"><span>تفعيل الاستبعاد الجغرافي التلقائي لهذه الحملة</span></label><div class="row-actions"><button id="saveGeoAutoSettings" class="btn primary" type="button">حفظ القاعدة</button><button id="runGeoAutoNow" class="btn small" type="button">تحديث حالة المعالجة</button></div></div>
           <div class="geo-auto-status" id="geoAutoStatus" role="status" aria-live="polite">اختر حملة وحدد المدن المستهدفة، ثم احفظ القاعدة.</div>
+          <div class="geo-auto-worker-status" id="geoWorkerStatus" role="status" aria-live="polite">حالة طابور المعالجة ستظهر هنا.</div>
         </section>
         <section class="panel">
       <div class="panel-head"><h2>ملخص عناوين IP للمراجعة</h2><div class="row-actions"><button id="exportIps" class="btn small">تصدير CSV</button><span id="ipRowsCount" class="count">—</span></div></div>
@@ -725,6 +726,6 @@
 
 <script src="assets/js/visitor-intelligence.js?v=20270101-rules-v4.0"></script>
   <script src="assets/js/landing-builder.js?v=20270101-tracking-recovery-ui-v1"></script>
-<script src="assets/js/dashboard.js?v=20270101-visitor-geo-favorites-v2"></script>
+<script src="assets/js/dashboard.js?v=20270101-geo-worker-visitor-history-v3"></script>
 </body>
 </html>

@@ -325,14 +325,29 @@ document.getElementById("year").textContent =
         return typeof value === "string" && /^[a-zA-Z0-9_-]{8,100}$/.test(value);
       }
 
-      // Persists across browser restarts so a return visit can be linked to this browser.
-      // It is a pseudonymous browser identifier, not a real-world identity or hardware ID.
+      function readVisitorCookie() {
+        try {
+          const part = document.cookie.split(";").map(value => value.trim()).find(value => value.startsWith("nexora_visitor_v1="));
+          return part ? decodeURIComponent(part.slice("nexora_visitor_v1=".length)) : null;
+        } catch (_) { return null; }
+      }
+      function writeVisitorCookie(visitorId) {
+        try {
+          document.cookie = "nexora_visitor_v1=" + encodeURIComponent(visitorId) + "; Path=/; Max-Age=31536000; SameSite=Lax; Secure";
+        } catch (_) {}
+      }
+      // First-party pseudonymous browser-profile ID. Cookie fallback improves
+      // continuity when localStorage is unavailable; it is not a MAC address,
+      // physical-device serial, or verified real-world identity.
       function getOrCreateVisitorId() {
-        let visitorId = safeGet(localStorage, VISITOR_KEY);
+        let visitorId = null;
+        try { visitorId = window.localStorage.getItem(VISITOR_KEY); } catch (_) {}
         if (!validId(visitorId)) {
-          visitorId = makeId("visitor");
-          safeSet(localStorage, VISITOR_KEY, visitorId);
+          const cookieId = readVisitorCookie();
+          visitorId = validId(cookieId) ? cookieId : makeId("visitor");
+          try { window.localStorage.setItem(VISITOR_KEY, visitorId); } catch (_) {}
         }
+        writeVisitorCookie(visitorId);
         return visitorId;
       }
 
@@ -583,8 +598,13 @@ document.getElementById("year").textContent =
 
   function readIdentity() {
     try {
-      const visitorId = localStorage.getItem(VISITOR_KEY);
-      const rawSession = localStorage.getItem(SESSION_KEY);
+      let visitorId = null;
+      try { visitorId = window.localStorage.getItem(VISITOR_KEY); } catch (_) {}
+      if (!visitorId) {
+        const part = document.cookie.split(";").map(value => value.trim()).find(value => value.startsWith("nexora_visitor_v1="));
+        if (part) visitorId = decodeURIComponent(part.slice("nexora_visitor_v1=".length));
+      }
+      const rawSession = window.localStorage.getItem(SESSION_KEY);
       const session = rawSession ? JSON.parse(rawSession) : null;
       if (!visitorId || !session || !session.id) return null;
       return { visitor_id: visitorId, session_id: session.id };
