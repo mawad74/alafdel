@@ -14,14 +14,14 @@
   <link rel="apple-touch-icon" href="assets/images/nexora-app-icon.png">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   
-  <link rel="stylesheet" href="assets/css/dashboard.css?v=20270101-geo-worker-visitor-history-v3">
+  <link rel="stylesheet" href="assets/css/dashboard.css?v=20270101-geo-targeting-v1">
   <link rel="stylesheet" href="assets/css/theme.css?v=20261231-responsive-filters-v8">
   <link rel="stylesheet" href="assets/css/brand-system.css?v=20261231-responsive-filters-v8">
   <link rel="stylesheet" href="assets/css/light-refinement.css?v=20261231-light-only-v10">
   <link rel="stylesheet" href="assets/css/light-global-v11.css?v=20261231-light-global-v11">
   <link rel="stylesheet" href="assets/css/reference-palette-v12.css?v=20261231-reference-palette-v12">
   <link rel="stylesheet" href="assets/css/identity-repair-v14.css?v=20261231-identity-repair-v14">
-  <link rel="stylesheet" href="assets/css/landing-builder.css?v=20270101-tracking-recovery-ui-v1">
+  <link rel="stylesheet" href="assets/css/landing-builder.css?v=20270101-builder-v44">
 </head>
 <body class="nexora-dashboard">
 <div class="wrap">
@@ -281,12 +281,12 @@
         <div class="page-intro"><div><span class="eyebrow">الجمهور</span><h3>ملفات الزوار</h3><p>استكشف الزوار وافتح تفاصيل كل ملف.</p></div><span class="page-context-pill" id="visitorPageCount">الزوار المسجلون</span></div>
         <div class="toolbar">
       <input id="search" class="search" placeholder="ابحث بالـ Visitor ID أو IP أو الجهاز أو المتصفح...">
-      <select id="filter" class="filter"><option value="all">كل الزوار</option><option value="favorites">المميزون بنجمة</option><option value="leads">عملاء محتملون — ضغطوا اتصال</option><option value="visits_only">زيارة فقط — بدون اتصال</option><option value="returning">زوار متكررون</option><option value="ads">زيارات مرتبطة بحملة / إعلان</option><option value="multiip">أكثر من عنوان IP</option><option value="phone">ضغطوا اتصال</option><option value="whatsapp">ضغطوا واتساب</option><option value="active">نشطون الآن</option><option value="risk">تحتاج مراجعة</option></select>
+      <select id="filter" class="filter"><option value="all">كل الزوار</option><option value="returning">زوار متكررون</option><option value="ads">زيارات مرتبطة بحملة / إعلان</option><option value="multiip">أكثر من عنوان IP</option><option value="phone">ضغطوا اتصال</option><option value="whatsapp">ضغطوا واتساب</option><option value="active">نشطون الآن</option><option value="risk">تحتاج مراجعة</option></select>
       <button id="resetFilters" class="btn">مسح الفلاتر</button><span id="updatedAt" class="tagline">لم يتم التحديث بعد</span>
     </div>
         <section class="panel">
-      <div class="panel-head"><div><h2>ملفات الزوار</h2><small class="count">الكلمة المطابقة من الإعلان ليست بالضرورة عبارة البحث المكتوبة حرفيًا؛ تقرير عبارات البحث من Google Ads تجميعي.</small></div><span id="rowsCount" class="count">—</span></div>
-      <div class="table-wrap"><table class="visitor-profile-table"><thead><tr><th>تمييز</th><th>معرف الزائر</th><th>الكلمة المسجلة</th><th>تصنيف العميل</th><th>الزيارات</th><th>الجلسات</th><th>الجهاز</th><th>الدولة / المدينة</th><th>عناوين IP</th><th>زيارات مرتبطة بحملة</th><th>اتصال</th><th>واتساب</th><th>الاشتباه</th><th>الحضور</th><th>آخر ظهور</th></tr></thead><tbody id="visitorRows"><tr><td colspan="15" class="empty">جارٍ التحميل...</td></tr></tbody></table></div>
+      <div class="panel-head"><h2>ملفات الزوار</h2><span id="rowsCount" class="count">—</span></div>
+      <div class="table-wrap"><table><thead><tr><th>معرف الزائر</th><th>الزيارات</th><th>الجلسات</th><th>الجهاز</th><th>الدولة / المدينة</th><th>عناوين IP</th><th>زيارات مرتبطة بحملة</th><th>اتصال</th><th>واتساب</th><th>الاشتباه</th><th>الحضور</th><th>آخر ظهور</th></tr></thead><tbody id="visitorRows"><tr><td colspan="12" class="empty">جارٍ التحميل...</td></tr></tbody></table></div>
     </section>
         <button type="button" id="visitorDetailBackdrop" class="visitor-detail-backdrop" aria-label="إغلاق تفاصيل الزائر"></button>
         <section id="detail" class="visitor-detail-drawer hide" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
@@ -300,7 +300,7 @@
               </div>
             </div>
             <div class="visitor-detail-header-actions">
-              <button id="toggleVisitorFavorite" class="btn small visitor-favorite-action" type="button" aria-pressed="false" title="تمييز الزائر">☆ تمييز</button><button id="viewVisitorSessions" class="btn small primary" type="button">مشاهدة جلسات الزائر</button>
+              <button id="viewVisitorSessions" class="btn small primary" type="button">مشاهدة جلسات الزائر</button>
               <button id="copyVisitor" class="btn small" type="button"><span aria-hidden="true">▢</span> نسخ المعرّف</button>
               <button id="closeDetail" class="btn small visitor-close-btn" type="button" aria-label="إغلاق التفاصيل">إغلاق <span aria-hidden="true">✕</span></button>
             </div>
@@ -352,7 +352,7 @@
                 <button class="tab" type="button" data-tab="timelinePane" role="tab" aria-selected="false">السجل الزمني</button>
               </div>
               <div id="visitsPane" class="visitor-tab-panel">
-                <div class="visitor-subhead"><div><h4>كل زيارة على حدة</h4><span id="visitsCount" class="count">—</span></div><button id="toggleAllVisitorHistory" class="btn small" type="button" aria-pressed="false">عرض كل تاريخ هذا الزائر</button></div>
+                <div class="visitor-subhead"><div><h4>كل زيارة على حدة</h4><span id="visitsCount" class="count">—</span></div></div>
                 <div id="visitList" class="visit-list"><div class="empty">جارٍ تحميل الزيارات...</div></div>
                 <div class="visitor-load-more"><button id="moreVisits" class="btn small" type="button">تحميل زيارات أقدم</button><span id="visitsPageStatus" class="count"></span></div>
               </div>
@@ -443,24 +443,17 @@
         </div>
         <div class="landing-builder-notice"><span class="landing-notice-icon">✦</span><div><strong>أدخل الأساسيات فقط — NEXORA تتولى الباقي</strong><p>سنقترح الخدمات والمميزات ونصوص الصفحة والأسئلة الشائعة ومناطق التغطية والصور تلقائيًا حسب الخدمة والمدينة. راجع المقترحات قبل النشر.</p></div></div>
 
-        <details class="panel landing-connector-panel" id="landingConnectorDetails">
-          <summary class="landing-connector-summary">
-            <span class="landing-connector-summary-icon">↗</span>
-            <span class="landing-connector-summary-copy"><strong>ربط الموقع مرة واحدة</strong><small>اختَر الاستضافة لعرض خطوات الربط الخاصة بها فقط.</small></span>
-            <span class="landing-connector-status" id="landingConnectorStatus">لم يتم اختيار الاستضافة</span>
-            <span class="landing-connector-chevron" aria-hidden="true">⌄</span>
-          </summary>
-          <div class="landing-connector-content">
-            <input type="hidden" id="landingConnectorType" value="manual">
-            <div class="landing-connector-options" id="landingConnectorOptions">
-              <button type="button" class="landing-connector-option" data-landing-connector="wordpress" aria-pressed="false"><span class="landing-connector-logo">W</span><span><strong>WordPress</strong><small>إضافة ZIP تُثبت مرة واحدة</small></span><span class="landing-connector-check">✓</span></button>
-              <button type="button" class="landing-connector-option" data-landing-connector="vercel" aria-pressed="false"><span class="landing-connector-logo">▲</span><span><strong>Vercel</strong><small>Proxy + Rewrite على نفس الدومين</small></span><span class="landing-connector-check">✓</span></button>
-            </div>
-            <div class="landing-connector-help"><strong id="landingConnectorTitle">اختر طريقة استضافة موقعك</strong><p id="landingConnectorHelp">لن تظهر تعليمات طويلة إلا بعد اختيار WordPress أو Vercel.</p></div>
-            <div id="landingConnectorInstructions" class="landing-connector-instructions" hidden></div>
-            <div class="landing-connector-actions" id="landingConnectorActions" hidden><span id="landingConnectorMessage" class="gads-status" role="status" aria-live="polite"></span><button id="saveLandingConnector" class="btn small primary" type="button">حفظ نوع الاستضافة</button></div>
+        <section class="panel landing-connector-panel">
+          <div class="panel-head"><div><h2>ربط الموقع مرة واحدة</h2><span class="count">كيف سيعرض موقعك صفحات NEXORA على مساراته الحالية؟</span></div><span class="landing-connector-status" id="landingConnectorStatus">لم يتم اختيار الاستضافة</span></div>
+          <input type="hidden" id="landingConnectorType" value="manual">
+          <div class="landing-connector-options" id="landingConnectorOptions">
+            <button type="button" class="landing-connector-option" data-landing-connector="wordpress" aria-pressed="false"><span class="landing-connector-logo">W</span><span><strong>WordPress</strong><small>تثبيت إضافة ZIP مرة واحدة على الموقع</small></span><span class="landing-connector-check">✓</span></button>
+            <button type="button" class="landing-connector-option" data-landing-connector="vercel" aria-pressed="false"><span class="landing-connector-logo">▲</span><span><strong>Vercel</strong><small>دمج إعداد Rewrite في vercel.json مرة واحدة</small></span><span class="landing-connector-check">✓</span></button>
           </div>
-        </details>
+          <div class="landing-connector-help"><strong id="landingConnectorTitle">اختر طريقة استضافة موقعك</strong><p id="landingConnectorHelp">هذا الربط مطلوب لعرض الصفحات المنشأة على example.com/page. اختيار الاستضافة هنا لا يثبت الموصل تلقائيًا.</p></div>
+          <div id="landingConnectorInstructions" class="landing-connector-instructions" hidden></div>
+          <div class="landing-connector-actions"><span id="landingConnectorMessage" class="gads-status" role="status" aria-live="polite"></span><button id="saveLandingConnector" class="btn small primary" type="button">حفظ نوع الاستضافة</button></div>
+        </section>
 
         <section class="panel landing-health-panel" aria-labelledby="landingHealthTitle">
           <div class="panel-head"><div><h2 id="landingHealthTitle">صحة التتبع واستقرار النشر</h2><span class="count">فحص الاتصال والجداول وأخطاء التتبع الأخيرة للموقع الحالي</span></div><button id="refreshTrackingHealth" class="btn small" type="button">فحص الآن</button></div>
@@ -472,8 +465,7 @@
 
         <div class="landing-builder-layout">
           <section class="panel landing-form-panel">
-            <div class="panel-head landing-form-panel-head"><div><span class="landing-form-eyebrow">PAGE BUILDER</span><h2 id="landingFormTitle">إنشاء صفحة خدمة جديدة</h2><span class="count">أدخل معلومات النشاط والتواصل، وسنجهز محتوى الصفحة ومعاينتها تلقائيًا.</span></div><button id="landingFormReset" class="btn small" type="button">＋ صفحة جديدة</button></div>
-            <div class="landing-form-progress" aria-label="خطوات إنشاء الصفحة"><span class="is-active"><b>1</b><small>الأساسيات</small></span><i></i><span><b>2</b><small>التواصل</small></span><i></i><span><b>3</b><small>التصميم</small></span><i></i><span><b>4</b><small>المراجعة والنشر</small></span></div>
+            <div class="panel-head"><div><h2 id="landingFormTitle">إنشاء صفحة خدمة جديدة</h2><span class="count">5 بيانات أساسية فقط — والباقي إعداد تلقائي</span></div><button id="landingFormReset" class="btn small" type="button">صفحة جديدة</button></div>
             <form id="landingPageForm" class="landing-form">
               <input id="landingEditingId" type="hidden">
               <div class="landing-form-section-title"><b>01</b><span>بيانات النشاط والصفحة</span></div>
@@ -508,18 +500,13 @@
               </div>
 
               <div class="landing-form-section-title"><b>05</b><span>الخدمات والمحتوى والصور</span></div>
-              <div class="landing-generated-box"><div class="landing-generated-head"><strong>محتوى يتم إنشاؤه تلقائيًا</strong><small>يتغير عند تعديل نوع الخدمة أو المدينة. يمكنك استبعاد أي خدمة لا تقدمها.</small></div><div id="landingServiceSuggestions" class="landing-chip-list"></div><div class="landing-auto-summary" id="landingAutoSummary"></div><div class="landing-image-pick"><img id="landingImagePreview" alt="الصورة المختارة للخدمة" loading="lazy"><div><strong id="landingImageTitle">صورة مناسبة للخدمة</strong><small id="landingImageCredit">صورة فوتوغرافية مقترحة — يمكنك مراجعتها قبل النشر</small></div></div></div>
+              <div class="landing-generated-box"><div class="landing-generated-head"><strong>محتوى يتم إنشاؤه تلقائيًا</strong><small>يتغير عند تعديل نوع الخدمة أو المدينة. يمكنك استبعاد أي خدمة لا تقدمها.</small></div><div id="landingServiceSuggestions" class="landing-chip-list"></div><div class="landing-auto-summary" id="landingAutoSummary"></div><div class="landing-image-pick"><img id="landingImagePreview" alt="الصورة المختارة للخدمة" loading="lazy"><div><strong id="landingImageTitle">صورة مناسبة للخدمة</strong><small id="landingImageCredit">صورة توضيحية من مكتبة صور مجانية</small></div></div></div>
 
-              <details class="landing-advanced-settings">
-                <summary><span><b>إعدادات متقدمة</b><small>ربط حملة Google Ads وتحسين ظهور الصفحة في البحث — اختيارية</small></span><i>＋</i></summary>
-                <div class="landing-advanced-grid">
-                  <div><div class="landing-form-section-title"><b>06</b><span>ربط الحملة الإعلانية</span></div>
-                    <label class="landing-campaign-label">اختر حملة Google Ads<select id="landingCampaignId" class="filter"><option value="">بدون ربط حملة الآن</option></select></label>
-                    <p class="landing-field-explain">يساعد الربط في قراءة أداء الصفحة مقابل الحملة. لا يغيّر Final URL أو ميزانية الإعلان تلقائيًا.</p>
-                  </div>
-                  <details class="landing-seo-details"><summary>إعدادات SEO</summary><p>نولّد عنوان ووصف الصفحة حسب الخدمة والمدينة. التعديل اختياري ولا يضمن ترتيبًا معينًا في Google.</p><label>عنوان صفحة البحث<input id="landingSeoTitle" class="filter" type="text" maxlength="180"></label><label>وصف صفحة البحث<textarea id="landingSeoDescription" class="filter" rows="2" maxlength="300"></textarea></label></details>
-                </div>
-              </details>
+              <div class="landing-form-section-title"><b>06</b><span>ربط الحملة الإعلانية (اختياري)</span></div>
+              <label class="landing-campaign-label">اختر حملة Google Ads<select id="landingCampaignId" class="filter"><option value="">بدون ربط حملة الآن</option></select></label>
+              <p class="landing-field-explain">الربط يساعد NEXORA على تحليل أداء هذه الصفحة مقابل الحملة المختارة. لا يغيّر رابط الإعلان داخل Google Ads تلقائيًا؛ تحديث Final URL يتم بخطوة مستقلة وموافقة منك.</p>
+
+              <details class="landing-seo-details"><summary>إعدادات SEO — مجهزة تلقائيًا (اختياري)</summary><p>عنوان ووصف SEO هما النصان اللذان قد يظهران في نتائج البحث. نولدهما حسب الخدمة والمدينة؛ تعديلهما اختياري ولا يضمن ترتيبًا معينًا في Google.</p><label>عنوان صفحة البحث<input id="landingSeoTitle" class="filter" type="text" maxlength="180"></label><label>وصف صفحة البحث<textarea id="landingSeoDescription" class="filter" rows="2" maxlength="300"></textarea></label></details>
 
               <div class="landing-form-actions"><span id="landingFormStatus" class="gads-status" role="status" aria-live="polite"></span><div class="row-actions"><button class="btn" type="button" id="landingFullPreviewButton">معاينة كاملة</button><button class="btn primary" type="submit" id="landingSaveButton">حفظ كمسودة</button></div></div>
             </form>
@@ -534,58 +521,59 @@
 
         <section class="panel landing-pages-list-panel"><div class="panel-head"><div><h2>صفحات الموقع</h2><span class="count">كل صفحة تستخدم الدومين الحالي ونفس تثبيت التتبع</span></div><span class="count" id="landingPagesCount">—</span></div><div class="landing-pages-list" id="landingPagesList"><div class="empty">جارٍ تحميل صفحات الموقع...</div></div><div id="landingPagesStatus" class="gads-status" role="status" aria-live="polite"></div></section>
         <section class="panel landing-analytics-panel" aria-labelledby="landingAnalyticsTitle">
-          <div class="panel-head"><div><h2 id="landingAnalyticsTitle">تحليلات صفحات الهبوط</h2><span class="count">اختر صفحة واحدة لعرض أرقامها، أو افتح ملخص الموقع للمقارنة الشاملة.</span></div><button id="landingAnalyticsRefresh" class="btn small" type="button">تحديث التحليلات</button></div>
-          <div class="landing-page-analytics-focus">
-            <div class="landing-analytics-page-picker">
-              <label for="landingAnalyticsPageSelect">الصفحة المطلوب تحليلها</label>
-              <select id="landingAnalyticsPageSelect" class="filter"><option value="">جارٍ تحميل الصفحات…</option></select>
-              <small id="landingAnalyticsPageMeta">اختر صفحة هبوط لعرض أدائها بشكل مستقل.</small>
-            </div>
-            <div id="landingSelectedPageStats" class="landing-selected-page-stats">
-              <div class="landing-analytics-empty">اختر صفحة من القائمة لعرض الزيارات والعملاء ومؤشرات التواصل الخاصة بها.</div>
-            </div>
-            <div id="landingSelectedPageRecommendations" class="landing-growth-recommendations"></div>
+          <div class="panel-head"><div><h2 id="landingAnalyticsTitle">تحليلات صفحات الهبوط</h2><span class="count">آخر 30 يومًا · ملخص الموقع وتفاصيل كل صفحة ومعدلات التحويل</span></div><button id="landingAnalyticsRefresh" class="btn small" type="button">تحديث التحليلات</button></div>
+          <div class="landing-analytics-stats">
+            <article><small>زيارات الموقع</small><strong id="lpSiteVisits">—</strong></article>
+            <article><small>زوار فريدون</small><strong id="lpSiteVisitors">—</strong></article>
+            <article><small>زيارات بإسناد إعلاني (مؤشرات مدفوعة)</small><strong id="lpSitePaidVisits">—</strong></article>
+            <article><small>زيارات تحمل GCLID</small><strong id="lpSiteGclidVisits">—</strong></article>
+            <article><small>نقرات اتصال</small><strong id="lpSitePhoneClicks">—</strong></article>
+            <article><small>نقرات واتساب</small><strong id="lpSiteWhatsappClicks">—</strong></article>
+            <article><small>سجلات CRM المرتبطة</small><strong id="lpSiteCrmLeads">—</strong></article>
+            <article><small>عملاء مؤهلون</small><strong id="lpSiteQualifiedLeads">—</strong></article>
+            <article><small>عملاء فعليون مؤكدون</small><strong id="lpSiteWonCustomers">—</strong></article>
+            <article><small>معدل تسجيل CRM</small><strong id="lpSiteCrmRate">—</strong></article>
+            <article><small>معدل تأهيل العملاء</small><strong id="lpSiteQualifiedRate">—</strong></article>
+            <article><small>معدل العملاء الفعليين</small><strong id="lpSiteWonRate">—</strong></article>
           </div>
-          <details class="landing-analytics-secondary">
-            <summary><span><strong>إجمالي أداء الموقع</strong><small>كل الصفحات والمسارات المرتبطة بالموقع نفسه — آخر 30 يومًا</small></span><i>＋</i></summary>
-            <div class="landing-analytics-stats">
-              <article><small>زيارات الموقع</small><strong id="lpSiteVisits">—</strong></article>
-              <article><small>زوار فريدون</small><strong id="lpSiteVisitors">—</strong></article>
-              <article><small>زيارات بإسناد إعلاني</small><strong id="lpSitePaidVisits">—</strong></article>
-              <article><small>زيارات تحمل GCLID</small><strong id="lpSiteGclidVisits">—</strong></article>
-              <article><small>نقرات اتصال</small><strong id="lpSitePhoneClicks">—</strong></article>
-              <article><small>نقرات واتساب</small><strong id="lpSiteWhatsappClicks">—</strong></article>
-              <article><small>سجلات CRM المرتبطة</small><strong id="lpSiteCrmLeads">—</strong></article>
-              <article><small>عملاء مؤهلون</small><strong id="lpSiteQualifiedLeads">—</strong></article>
-              <article><small>عملاء فعليون مؤكدون</small><strong id="lpSiteWonCustomers">—</strong></article>
-              <article><small>معدل تسجيل CRM</small><strong id="lpSiteCrmRate">—</strong></article>
-              <article><small>معدل تأهيل العملاء</small><strong id="lpSiteQualifiedRate">—</strong></article>
-              <article><small>معدل العملاء الفعليين</small><strong id="lpSiteWonRate">—</strong></article>
-            </div>
-          </details>
-          <details class="landing-analytics-secondary">
-            <summary><span><strong>مقارنة جميع صفحات الموقع</strong><small>جدول مقارنة صفحة بصفحة — افتحه عند الحاجة</small></span><i>＋</i></summary>
-            <div class="table-wrap landing-analytics-table-wrap"><table class="landing-analytics-table"><thead><tr><th>الصفحة</th><th>الحالة</th><th>الزيارات</th><th>زوار الصفحة</th><th>زيارات إعلانية</th><th>GCLID</th><th>اتصال</th><th>واتساب</th><th>نقرات تواصل / 100 زيارة</th><th>التفاعل (ث)</th><th>CRM</th><th>مؤهلون</th><th>عملاء فعليون</th><th>معدل CRM</th><th>معدل التأهيل</th><th>معدل الفوز</th></tr></thead><tbody id="landingAnalyticsRows"><tr><td colspan="16" class="empty">جارٍ تحميل تحليلات الصفحات...</td></tr></tbody></table></div>
-          </details>
-          <div class="landing-recommendations-head"><strong>ملاحظات التحسين</strong><small>توصيات مبنية على بيانات الصفحة المختارة فقط. لا تغييرات أو استبعادات تلقائية.</small></div>
-          <div id="landingGrowthRecommendations" class="landing-growth-recommendations"><div class="empty">ستظهر التوصيات بعد اختيار صفحة وتحميل بياناتها.</div></div>
+          <div class="table-wrap landing-analytics-table-wrap"><table class="landing-analytics-table"><thead><tr><th>الصفحة</th><th>الحالة</th><th>الزيارات</th><th>زوار الصفحة</th><th>زيارات إعلانية</th><th>GCLID</th><th>اتصال</th><th>واتساب</th><th>نقرات تواصل / 100 زيارة</th><th>التفاعل (ث)</th><th>CRM</th><th>مؤهلون</th><th>عملاء فعليون</th><th>معدل CRM</th><th>معدل التأهيل</th><th>معدل الفوز</th></tr></thead><tbody id="landingAnalyticsRows"><tr><td colspan="16" class="empty">جارٍ تحميل تحليلات الصفحات...</td></tr></tbody></table></div>
+          <div class="landing-recommendations-head"><strong>توصيات تحسين مبنية على البيانات</strong><small>اقتراحات قابلة للمراجعة فقط — لا يتم تغيير الحملات أو استبعاد الزيارات تلقائيًا.</small></div>
+          <div id="landingGrowthRecommendations" class="landing-growth-recommendations"><div class="empty">ستظهر التوصيات بعد تحميل بيانات كافية.</div></div>
           <div id="landingAnalyticsStatus" class="gads-status" role="status" aria-live="polite"></div>
         </section>
       </section>
       <div class="landing-full-preview-modal" id="landingPreviewModal" hidden role="dialog" aria-modal="true" aria-label="معاينة صفحة الهبوط"><div class="landing-full-preview-shell"><div class="landing-full-preview-head"><strong>معاينة كاملة — غير منشورة</strong><button type="button" class="btn small" id="landingPreviewClose">إغلاق المعاينة</button></div><iframe id="landingPreviewFrame" title="معاينة صفحة الهبوط" sandbox="allow-same-origin"></iframe></div></div>
 
       <section class="dashboard-page" id="page-ip-review" data-page="ip-review">
-        <div class="page-intro"><div><span class="eyebrow">جودة الزيارات</span><h3>مراجعة عناوين IP</h3><p>مؤشرات الزيارات حسب عنوان IP.</p></div><span class="page-context-pill" id="ipPageCount">— عنوان</span></div>
-        <section class="panel geo-auto-panel" id="geoAutoExclusionPanel">
-          <div class="panel-head"><div><h2>الاستبعاد الجغرافي التلقائي</h2><span class="count">قاعدة اختيارية لكل حملة — لا تعمل إلا بعد تفعيلها وحفظها</span></div><span class="geo-auto-state" id="geoAutoState">متوقف</span></div>
-          <div class="geo-auto-notice"><strong>كيف تعمل؟</strong><p>عند تسجيل زيارة جديدة مرتبطة بالحملة، يضيفها الخادم إلى طابور المعالجة فورًا، ثم يطلب استبعاد IP العام من <b>هذه الحملة فقط</b> عندما تكون بيانات الموقع واضحة والعنوان غير مشترك وفق سجل آخر 30 يومًا. لا يتم استبعاد Visitor ID مباشرة، ولا نعتمد على موقع غير معروف أو IP غير صالح.</p><small>تعمل المعالجة على الخادم حتى عند إغلاق لوحة NEXORA؛ يبدأ الفحص فور تسجيل الزيارة، ويعيد المجدول المحاولة كل دقيقة عند التأخير أو الخطأ. يلزم أن يمرر رابط الإعلان معرف الحملة بصيغة campaignid={campaignid} في Final URL suffix، مع بقاء أي معاملات حالية كما هي. لا يمكن منع النقرة التي حدثت بالفعل؛ الاستبعاد يمنع الظهور/النقرات اللاحقة من العنوان نفسه عند تطبيق Google Ads. لتقليل النقرات الخارجية من البداية، اضبط Location options في الحملة على Presence: الأشخاص الموجودون أو المتواجدون بانتظام في المواقع المستهدفة.</small></div>
-          <div class="geo-auto-controls">
-            <label>الحملة<select id="geoAutoCampaign" class="filter"><option value="">حمّل الحملات أولًا</option></select></label>
-            <label>المدن / المناطق المسموح بها<input id="geoAutoCities" class="filter" type="text" value="الدمام, الخبر, الظهران, القطيف, الجبيل, الأحساء, المنطقة الشرقية, Dammam, Al Khobar, Khobar, Dhahran, Qatif, Jubail, Al Ahsa, Eastern Province" placeholder="افصل بين المدن بفاصلة"></label>
+        <div class="page-intro"><div><span class="eyebrow">جودة الزيارات</span><h3>مراجعة عناوين IP</h3><p>مؤشرات الزيارات وإدارة قواعد الاستبعاد الجغرافي لكل حملة.</p></div><span class="page-context-pill" id="ipPageCount">— عنوان</span></div>
+        <section class="panel geo-targeting-panel" id="geoTargetingPanel">
+          <div class="panel-head"><div><h2>الاستبعاد الجغرافي التلقائي</h2><span class="count">نطاق مستقل لكل حملة — لا توجد مدينة ثابتة في NEXORA</span></div><button id="geoReloadSettings" class="btn small" type="button">تحديث القواعد</button></div>
+          <p class="geo-targeting-intro">لكل حملة قاعدة مستقلة: اختر البلد، ثم اسمح بكل مدن الدولة أو حدّد المدن/المناطق المطلوبة فقط. يمكن لحملة استهداف الرياض، وأخرى الدمام، وثالثة كل السعودية دون أن تؤثر قواعدها على بعضها. الزيارات خارج النطاق تدخل طابور المعالجة الخلفي حتى لو أغلقت لوحة التحكم.</p>
+          <div class="geo-targeting-grid">
+            <label class="geo-field">الحساب الإعلاني
+              <input id="geoAccountLabel" class="filter" type="text" readonly value="لا يوجد حساب مرتبط">
+            </label>
+            <label class="geo-field">الحملة المستهدفة
+              <select id="geoCampaignSelect" class="filter"><option value="">حمّل حملات Google Ads أولًا</option></select>
+            </label>
+            <label class="geo-field">رمز الدولة (ISO-2)
+              <input id="geoCountryCode" class="filter" type="text" value="SA" maxlength="2" autocomplete="off" placeholder="SA">
+              <small>SA السعودية · EG مصر · AE الإمارات · KW الكويت</small>
+            </label>
+            <label class="geo-field">نطاق الاستهداف
+              <select id="geoAllowMode" class="filter"><option value="country">كل مدن الدولة المحددة</option><option value="places">مدن أو مناطق محددة فقط</option></select>
+            </label>
+            <label class="geo-field geo-places-field" id="geoPlacesField">المدن / المناطق المسموح بها
+              <textarea id="geoAllowedPlaces" class="filter" rows="3" maxlength="3000" placeholder="مثال: الرياض، جدة، مكة أو Riyadh, Jeddah, Makkah"></textarea>
+              <small>اكتب كل مدينة أو منطقة في سطر أو افصل بينها بفاصلة. الأسماء الشائعة مدعومة بالعربية والإنجليزية؛ ولأي مدينة أخرى استخدم تهجئتها كما تظهر في بيانات تحديد الموقع.</small>
+            </label>
           </div>
-          <div class="geo-auto-actions"><label class="geo-auto-enable"><input id="geoAutoEnabled" type="checkbox"><span>تفعيل الاستبعاد الجغرافي التلقائي لهذه الحملة</span></label><div class="row-actions"><button id="saveGeoAutoSettings" class="btn primary" type="button">حفظ القاعدة</button><button id="runGeoAutoNow" class="btn small" type="button">تحديث حالة المعالجة</button></div></div>
-          <div class="geo-auto-status" id="geoAutoStatus" role="status" aria-live="polite">اختر حملة وحدد المدن المستهدفة، ثم احفظ القاعدة.</div>
-          <div class="geo-auto-worker-status" id="geoWorkerStatus" role="status" aria-live="polite">حالة طابور المعالجة ستظهر هنا.</div>
+          <div class="geo-targeting-controls">
+            <label class="geo-enable-toggle"><input id="geoRuleEnabled" type="checkbox"><span><strong>تفعيل الاستبعاد التلقائي لهذه الحملة</strong><small>الحفظ وحده لا يفعّل القاعدة إلا عند تحديد هذا الخيار.</small></span></label>
+            <div class="geo-targeting-actions"><span id="geoSettingsStatus" class="gads-status" role="status" aria-live="polite"></span><button id="geoSaveSettings" class="btn primary" type="button">حفظ قاعدة الحملة</button></div>
+          </div>
+          <div class="geo-safety-note"><strong>مهم:</strong> الاستبعاد يكون بعنوان IP عام فقط، وليس بمعرّف الزائر أو MAC Address. العناوين المشتركة أو المواقع غير الدقيقة تُتجاوز للمراجعة بدل حظرها تلقائيًا. Google Ads يفرض حدًا أقصى قدره 500 عنوان IP لكل حملة.</div>
+          <div class="geo-rules-summary"><div class="subhead"><h3>قواعد الحملات في الحساب المرتبط</h3><span id="geoRulesCount" class="count">—</span></div><div class="table-wrap"><table style="min-width:720px"><thead><tr><th>الحملة</th><th>الدولة</th><th>النطاق المسموح</th><th>الحالة</th><th>آخر تحديث</th></tr></thead><tbody id="geoRulesRows"><tr><td colspan="5" class="empty">جارٍ تحميل قواعد الاستبعاد...</td></tr></tbody></table></div></div>
         </section>
         <section class="panel">
       <div class="panel-head"><h2>ملخص عناوين IP للمراجعة</h2><div class="row-actions"><button id="exportIps" class="btn small">تصدير CSV</button><span id="ipRowsCount" class="count">—</span></div></div>
@@ -724,8 +712,8 @@
   </div>
 </div>
 
-<script src="assets/js/visitor-intelligence.js?v=20270101-rules-v4.0"></script>
-  <script src="assets/js/landing-builder.js?v=20270101-tracking-recovery-ui-v1"></script>
-<script src="assets/js/dashboard.js?v=20270101-geo-worker-visitor-history-v3"></script>
+<script src="assets/js/visitor-intelligence.js?v=20261231-rules-v3.0"></script>
+  <script src="assets/js/landing-builder.js?v=20270101-builder-v44"></script>
+<script src="assets/js/dashboard.js?v=20270101-geo-targeting-v1"></script>
 </body>
 </html>

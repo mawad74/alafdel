@@ -156,8 +156,8 @@
       const id=String(visit.visitor_id||'');if(!id)continue;
       let row=grouped.get(id);
       if(!row){
-        row={...(baseMap.get(id)||{}),visitor_id:id,visit_count:0,session_count:0,ip_addresses:[],ip_count:0,device_types:[],operating_systems:[],browsers:[],countries:[],cities:[],regions:[],isps:[],campaign_ids:[],ad_keywords:[],utm_terms:[],ad_sources:[],ad_click_visits:0,first_visit_at:null,last_seen_at:null,active_session_count:0};
-        row._sessions=new Set();row._ips=new Set();row._devices=new Set();row._oses=new Set();row._browsers=new Set();row._countries=new Set();row._cities=new Set();row._regions=new Set();row._isps=new Set();row._campaigns=new Set();row._keywords=new Set();row._utmTerms=new Set();row._adSources=new Set();
+        row={...(baseMap.get(id)||{}),visitor_id:id,visit_count:0,session_count:0,ip_addresses:[],ip_count:0,device_types:[],operating_systems:[],browsers:[],countries:[],cities:[],isps:[],campaign_ids:[],ad_keywords:[],ad_sources:[],ad_click_visits:0,first_visit_at:null,last_seen_at:null,active_session_count:0};
+        row._sessions=new Set();row._ips=new Set();row._devices=new Set();row._oses=new Set();row._browsers=new Set();row._countries=new Set();row._cities=new Set();row._isps=new Set();row._campaigns=new Set();row._keywords=new Set();row._adSources=new Set();
         grouped.set(id,row);
       }
       row.visit_count++;
@@ -168,8 +168,6 @@
       if(visit.browser)row._browsers.add(visit.browser);
       if(visit.country)row._countries.add(visit.country);
       if(visit.city)row._cities.add(visit.city);
-      if(visit.region)row._regions.add(visit.region);
-      if(visit.utm_term)row._utmTerms.add(String(visit.utm_term));
       if(visit.isp)row._isps.add(visit.isp);
       if(visit.campaign_id)row._campaigns.add(String(visit.campaign_id));
       if(visit.ad_keyword)row._keywords.add(String(visit.ad_keyword));
@@ -193,9 +191,9 @@
       row.session_count=row._sessions.size;
       row.ip_addresses=[...row._ips];row.ip_count=row._ips.size;
       row.device_types=[...row._devices];row.operating_systems=[...row._oses];row.browsers=[...row._browsers];
-      row.countries=[...row._countries];row.cities=[...row._cities];row.regions=[...row._regions];row.isps=[...row._isps];row.campaign_ids=[...row._campaigns];row.ad_keywords=[...row._keywords];row.utm_terms=[...row._utmTerms];row.ad_sources=[...row._adSources];
+      row.countries=[...row._countries];row.cities=[...row._cities];row.isps=[...row._isps];row.campaign_ids=[...row._campaigns];row.ad_keywords=[...row._keywords];row.ad_sources=[...row._adSources];
       row.active_session_count=liveByVisitor.get(row.visitor_id)||0;
-      for(const key of ['_sessions','_ips','_devices','_oses','_browsers','_countries','_cities','_regions','_isps','_campaigns','_keywords','_utmTerms','_adSources'])delete row[key];
+      for(const key of ['_sessions','_ips','_devices','_oses','_browsers','_countries','_cities','_isps','_campaigns','_keywords','_adSources'])delete row[key];
       return row;
     }).sort((a,b)=>new Date(b.last_seen_at||0)-new Date(a.last_seen_at||0));
   }
@@ -222,8 +220,6 @@
   let trackingEvents = [], trackingEventsLoaded = false, trackingEventsError = null;
   let aiVisitorFilterMode = 'all';
   let aiVisitorReviews = [], aiVisitorReviewIndex = new Map(), aiReviewsLoaded = false, aiReviewsLoadError = null, aiReviewSaving = false;
-  let currentAuthUserId = null, favoriteVisitorIds = new Set(), favoritesLoaded = false, favoritesLoadError = null, favoriteMutationInFlight = new Set();
-  let geoAutoSettings = null, allVisitorHistoryMode = false;
   const AI_REVIEW_OUTCOMES = {
     qualified_lead:'عميل محتمل مؤهل', contacted:'تم التواصل معه', converted_customer:'عميل فعلي / أتم الخدمة',
     not_interested:'غير مهتم', suspicious_activity:'نشاط مشبوه — غير مؤكد', confirmed_spam:'سبام مؤكد',
@@ -231,7 +227,7 @@
   };
   const AI_REVIEW_POSITIVE = new Set(['qualified_lead','contacted','converted_customer']);
   const AI_REVIEW_ALERT = new Set(['confirmed_spam','confirmed_automation']);
-  const AI_REVIEW_VERSION = 'rules-v4.0';
+  const AI_REVIEW_VERSION = 'rules-v3.0';
   const eventsByVisitor = new Map();
   let sessionSummaries = [], sessionSummaryError = null, ipAuditRows = [], currentExclusionIp = null;
   let activeIpExclusions = [], ipExclusionsSynced = false, ipExclusionsLastSyncedAt = null, ipExclusionsSyncInFlight = null;
@@ -245,6 +241,7 @@
   let clickQualityLoadedFor = '';
   let crmLeads = [], crmActivities = [], crmLoading = false;
   let googleAdsConnectionState = 'unknown';
+  let geoSettingsRows = [], geoSettingsBusy = false;
   const eventCountsByVisitor = new Map(), eventCountsByIp = new Map();
   const blankEventCounts = () => ({ total:0, phone:0, whatsapp:0, forms:0, formResponses:0, pageViews:0, scroll:0, engagement:0, engagementMs:0, buttons:0 });
   const normalizedIp = value => String(value || '').trim().replace(/\/(32|128)$/, '');
@@ -300,7 +297,7 @@
     let rawError=null;
     try{
       const rows=await fetchPagedRows('visit_events','visitor_id,session_id,ip_address,event_name,target_type,target_path,target_label,target_key,page_path,created_at,engagement_ms',query=>addGlobalDateFilter(query,'created_at'));
-      const needsSessionScope=!allVisitorHistoryMode&&(selectedAdsCampaignId!=='all'||selectedTrafficFilter!=='all');
+      const needsSessionScope=selectedAdsCampaignId!=='all'||selectedTrafficFilter!=='all';
       const scoped=needsSessionScope?rows.filter(row=>scopedSessionIds.has(String(row.session_id||''))):rows;
       if(scoped.length||!rows.length){rebuildEventAggregates(scoped);return;}
       rawError=new Error('لا توجد أحداث للحملة والفترة المحددتين.');
@@ -894,7 +891,7 @@
     if(page==='ai-intelligence') renderTrafficIntelligence();
     if(page==='conversions') renderConversionIntelligence();
     if(page==='sessions') renderSessionRows();
-    if(page==='ip-review') renderIpAuditRows();
+    if(page==='ip-review'){renderIpAuditRows();void loadGeoExclusionSettings();}
     if(page==='click-quality') void loadClickQualityReport();
     if(page==='crm') void loadCrmLeads();
     if(page==='landing-pages') window.NEXORA_LANDING_BUILDER?.load?.();
@@ -964,14 +961,126 @@
       const sourceLabel=(s.source_labels||'مباشر / غير محدد').replaceAll('google_ads','Google Ads').replaceAll('google_referral','إحالة Google').replaceAll('direct_or_unknown','مباشر');
       const interactions=Number(s.phone_clicks||0)+Number(s.whatsapp_clicks||0);
       const actions=Number(s.button_clicks||0)+Number(s.form_attempts||0);
-      const durationSeconds=Math.max(Number(s.observed_span_seconds||0),Number(s.engaged_seconds||0));
       return `<article class="session-card">
         <div class="session-card-head"><div><span class="session-card-date">${esc(dateFmt(s.session_started_at))}</span><strong class="session-card-visitor">${esc(shortId(s.visitor_id||''))}</strong></div><span class="session-source">${esc(sourceLabel)}</span></div>
         <div class="session-card-meta">${s.campaign_ids?`<span>الحملة: ${esc(s.campaign_ids)}</span>`:''}${s.keyword_terms?`<span>الكلمات: ${esc(s.keyword_terms)}</span>`:''}<span class="session-id-sub">Session ID: ${esc(shortId(s.session_id||''))}</span></div>
-        <div class="session-card-stats"><div><small>المدة المرصودة</small><b>${esc(durationLabel(durationSeconds))}</b></div><div><small>وقت التفاعل</small><b>${esc(durationLabel(s.engaged_seconds))}</b></div><div><small>الصفحات</small><b>${fmt(s.page_views)}</b></div><div><small>الزيارات</small><b>${fmt(s.visits_count)}</b></div></div>
-        <div class="session-card-actions"><span class="pill green">${fmt(s.phone_clicks)} اتصال</span><span class="pill green">${fmt(s.whatsapp_clicks)} واتساب</span><span class="pill">${fmt(s.button_clicks)} أزرار</span><span class="pill gold">${fmt(s.form_attempts)} نماذج</span><span class="session-card-spacer"></span><button class="btn small session-favorite-btn" type="button" data-session-visitor-star="${esc(s.visitor_id||'')}" aria-pressed="${String(isVisitorFavorite(s.visitor_id))}" title="${isVisitorFavorite(s.visitor_id)?'إزالة من المفضلة':'إضافة للمفضلة'}">${isVisitorFavorite(s.visitor_id)?'★':'☆'} مفضلة</button><button class="btn small primary" type="button" data-open-session-detail="${esc(s.session_id||'')}" data-session-visitor="${esc(s.visitor_id||'')}">عرض الجلسة</button><button class="btn small" type="button" data-open-session-visitor="${esc(s.visitor_id||'')}">ملف الزائر</button></div>
+        <div class="session-card-stats"><div><small>المدة المرصودة</small><b>${esc(durationLabel(s.observed_span_seconds))}</b></div><div><small>وقت التفاعل</small><b>${esc(durationLabel(s.engaged_seconds))}</b></div><div><small>الصفحات</small><b>${fmt(s.page_views)}</b></div><div><small>الزيارات</small><b>${fmt(s.visits_count)}</b></div></div>
+        <div class="session-card-actions"><span class="pill green">${fmt(s.phone_clicks)} اتصال</span><span class="pill green">${fmt(s.whatsapp_clicks)} واتساب</span><span class="pill">${fmt(s.button_clicks)} أزرار</span><span class="pill gold">${fmt(s.form_attempts)} نماذج</span><span class="session-card-spacer"></span><button class="btn small primary" type="button" data-open-session-detail="${esc(s.session_id||'')}" data-session-visitor="${esc(s.visitor_id||'')}">عرض الجلسة</button><button class="btn small" type="button" data-open-session-visitor="${esc(s.visitor_id||'')}">ملف الزائر</button></div>
       </article>`;
     }).join('');
+  }
+  function geoNormalizePlace(value){
+    return String(value||'').trim().toLocaleLowerCase().normalize('NFKC')
+      .replace(/[\u064B-\u065F\u0670]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه')
+      .replace(/[._-]+/g,' ').replace(/[^\p{L}\p{N} ]/gu,' ').replace(/\s+/g,' ').trim();
+  }
+  function geoCampaignRows(){
+    return (lastGoogleAdsReport?.campaigns||[]).filter(row=>
+      ['SEARCH','DISPLAY'].includes(String(row.channel_type||'').toUpperCase()) &&
+      String(row.channel_sub_type||'').toUpperCase()!=='SMART_DISPLAY' &&
+      String(row.status||'').toUpperCase()!=='REMOVED' && campaignIdOf(row)
+    );
+  }
+  function geoSetStatus(message='',kind=''){
+    const node=$('geoSettingsStatus');if(!node)return;
+    node.textContent=message;node.classList.toggle('error',kind==='error');node.classList.toggle('success',kind==='success');node.classList.toggle('loading',kind==='loading');
+  }
+  function geoParsePlaces(value){
+    return [...new Set(String(value||'').split(/[\n\r,،;؛|]+/).map(item=>item.trim()).filter(Boolean))].slice(0,80);
+  }
+  function geoSelectedCampaign(){
+    const id=String($('geoCampaignSelect')?.value||'');
+    return geoCampaignRows().find(row=>campaignIdOf(row)===id)||null;
+  }
+  function renderGeoSettingsSummary(){
+    const host=$('geoRulesRows');if(!host)return;
+    const rows=geoSettingsRows.slice().sort((a,b)=>String(a.campaign_name||a.campaign_id).localeCompare(String(b.campaign_name||b.campaign_id),'ar'));
+    if($('geoRulesCount'))$('geoRulesCount').textContent=`${fmt(rows.length)} قاعدة`;
+    if(!rows.length){host.innerHTML='<tr><td colspan="5" class="empty">لا توجد قواعد محفوظة لهذا الحساب حتى الآن.</td></tr>';return;}
+    host.innerHTML=rows.map(row=>{
+      const scope=Array.isArray(row.allowed_cities)&&row.allowed_cities.length?row.allowed_cities.join('، '):'كل مدن الدولة';
+      return `<tr><td>${esc(row.campaign_name||row.campaign_id)}</td><td dir="ltr">${esc(row.allowed_country_code||'SA')}</td><td>${esc(scope)}</td><td><span class="pill ${row.enabled?'green':'gray'}">${row.enabled?'مفعّلة':'متوقفة'}</span></td><td>${esc(dateFmt(row.updated_at||row.created_at))}</td></tr>`;
+    }).join('');
+  }
+  function renderGeoSettingsForm(){
+    const campaign=geoSelectedCampaign();
+    const mode=$('geoAllowMode')?.value||'country';
+    $('geoPlacesField')?.classList.toggle('hide',mode!=='places');
+    const saved=geoSettingsRows.find(row=>String(row.campaign_id)===String(campaign?campaignIdOf(campaign):''));
+    if(saved){
+      $('geoCountryCode').value=String(saved.allowed_country_code||'SA').toUpperCase();
+      $('geoAllowMode').value=Array.isArray(saved.allowed_cities)&&saved.allowed_cities.length?'places':'country';
+      $('geoAllowedPlaces').value=Array.isArray(saved.allowed_cities)?saved.allowed_cities.join('\n'):'';
+      $('geoRuleEnabled').checked=!!saved.enabled;
+    }else{
+      $('geoCountryCode').value='SA';$('geoAllowMode').value='country';$('geoAllowedPlaces').value='';$('geoRuleEnabled').checked=false;
+    }
+    $('geoPlacesField')?.classList.toggle('hide',$('geoAllowMode')?.value!=='places');
+    $('geoSaveSettings').disabled=!campaign||!selectedGoogleAdsAccount||geoSettingsBusy;
+    if(campaign)geoSetStatus(saved?'تم تحميل إعدادات هذه الحملة.':'لم تُحفظ قاعدة لهذه الحملة بعد. اختر النطاق ثم احفظ.');
+    else geoSetStatus(selectedGoogleAdsAccount?'حمّل تقرير الحملات، ثم اختر حملة مدعومة.':'اربط حساب Google Ads بهذا الموقع أولًا.');
+  }
+  async function loadGeoExclusionSettings(){
+    if(!$('geoCampaignSelect'))return;
+    if(!SITE_ID_IS_VALID||!selectedGoogleAdsAccount){
+      geoSettingsRows=[];
+      $('geoAccountLabel').value='لا يوجد حساب مرتبط';
+      $('geoCampaignSelect').innerHTML='<option value="">اربط حساب Google Ads أولًا</option>';
+      $('geoSaveSettings').disabled=true;renderGeoSettingsSummary();renderGeoSettingsForm();return;
+    }
+    $('geoAccountLabel').value=`${selectedGoogleAdsAccount.descriptive_name||'Google Ads'} · ${selectedGoogleAdsAccount.customer_id}`;
+    const campaigns=geoCampaignRows();
+    const current=String($('geoCampaignSelect').value||'');
+    $('geoCampaignSelect').innerHTML=campaigns.length?campaigns.map(row=>`<option value="${esc(campaignIdOf(row))}">${esc(campaignOptionName(row))} · ${esc(reportChannelLabel(row.channel_type))}</option>`).join(''):'<option value="">لا توجد حملات Search أو Display مدعومة في التقرير الحالي</option>';
+    if(campaigns.some(row=>campaignIdOf(row)===current))$('geoCampaignSelect').value=current;
+    else if(campaigns.length)$('geoCampaignSelect').value=campaignIdOf(campaigns[0]);
+    if(!campaigns.length){geoSettingsRows=[];renderGeoSettingsSummary();renderGeoSettingsForm();return;}
+    geoSettingsBusy=true;$('geoSaveSettings').disabled=true;geoSetStatus('جارٍ تحميل قواعد هذا الحساب...','loading');
+    try{
+      const customerId=String(selectedGoogleAdsAccount.customer_id||'').replace(/\D/g,'');
+      const {data,error}=await client.from('google_ads_geo_exclusion_settings')
+        .select('id,site_id,customer_id,campaign_id,campaign_name,allowed_country_code,allowed_cities,enabled,created_at,updated_at')
+        .eq('site_id',SITE_ID).eq('customer_id',customerId).order('updated_at',{ascending:false});
+      if(error)throw error;
+      geoSettingsRows=data||[];renderGeoSettingsSummary();renderGeoSettingsForm();
+    }catch(error){
+      geoSettingsRows=[];renderGeoSettingsSummary();renderGeoSettingsForm();geoSetStatus(`تعذر تحميل القواعد: ${error.message}`,'error');
+    }finally{geoSettingsBusy=false;$('geoSaveSettings').disabled=!geoSelectedCampaign()||!selectedGoogleAdsAccount;}
+  }
+  async function saveGeoExclusionSettings(){
+    const campaign=geoSelectedCampaign();
+    if(!campaign||!selectedGoogleAdsAccount){geoSetStatus('اختر حملة واربط حساب Google Ads أولًا.','error');return;}
+    const countryCode=String($('geoCountryCode').value||'').trim().toUpperCase();
+    if(!/^[A-Z]{2}$/.test(countryCode)){geoSetStatus('اكتب رمز دولة صحيحًا من حرفين، مثل SA أو EG أو AE.','error');return;}
+    const mode=$('geoAllowMode').value;
+    const places=mode==='places'?geoParsePlaces($('geoAllowedPlaces').value):[];
+    if(mode==='places'&&!places.length){geoSetStatus('اكتب مدينة أو منطقة واحدة على الأقل، أو اختر كل مدن الدولة.','error');return;}
+    const {data:userResult,error:userError}=await client.auth.getUser();
+    if(userError||!userResult?.user?.id){geoSetStatus('انتهت جلسة الدخول. سجّل الدخول مرة أخرى.','error');return;}
+    const customerId=String(selectedGoogleAdsAccount.customer_id||'').replace(/\D/g,'');
+    if(!/^\d{10}$/.test(customerId)){geoSetStatus('رقم حساب Google Ads غير صالح في إعدادات الموقع.','error');return;}
+    const campaignId=campaignIdOf(campaign);
+    const existing=geoSettingsRows.find(row=>String(row.campaign_id)===campaignId);
+    const payload={
+      site_id:SITE_ID,customer_id:customerId,campaign_id:campaignId,campaign_name:campaignOptionName(campaign),
+      allowed_country_code:countryCode,allowed_cities:places,enabled:!!$('geoRuleEnabled').checked,
+      updated_by_user_id:userResult.user.id,updated_at:new Date().toISOString()
+    };
+    geoSettingsBusy=true;$('geoSaveSettings').disabled=true;geoSetStatus('جارٍ حفظ قاعدة الحملة...','loading');
+    try{
+      let result;
+      if(existing){
+        result=await client.from('google_ads_geo_exclusion_settings').update(payload).eq('id',existing.id).eq('site_id',SITE_ID).select('id').single();
+      }else{
+        result=await client.from('google_ads_geo_exclusion_settings').insert({...payload,created_by_user_id:userResult.user.id}).select('id').single();
+      }
+      if(result.error)throw result.error;
+      await loadGeoExclusionSettings();
+      geoSetStatus(payload.enabled?'تم حفظ القاعدة وتفعيلها. الزيارات الجديدة والزيارات القابلة للربط من آخر 7 أيام دخلت طابور المراجعة.':'تم حفظ القاعدة وهي متوقفة؛ لن يحدث استبعاد حتى تفعيلها.','success');
+    }catch(error){
+      const message=String(error?.message||'تعذر حفظ إعدادات الحملة.');
+      geoSetStatus(message.includes('row-level security')||message.includes('permission')?'حسابك لا يملك صلاحية مالك أو مدير لحفظ قواعد الاستبعاد.':`تعذر الحفظ: ${message}`,'error');
+    }finally{geoSettingsBusy=false;$('geoSaveSettings').disabled=!geoSelectedCampaign()||!selectedGoogleAdsAccount;}
   }
   function renderIpAuditRows(){
     if(!$('ipAuditRows'))return;
@@ -1151,8 +1260,8 @@
   function renderSessionReplayRecordings(rows,error){
     const node=$('sessionReplayList');if(!node)return;
     destroySessionReplayPlayer();
-    if(error){node.innerHTML=`<div class="session-replay-note"><strong>تعذر تحميل إعادة مشاهدة الشاشة لهذه الجلسة.</strong><p>هذا لا يحذف الزيارة ولا خط الأحداث؛ راجع ملخص الجلسة وخط سيرها أسفل هذا الجزء.</p><small>تفاصيل الخطأ: ${esc(error.message||'مصدر إعادة المشاهدة غير متاح')}</small></div>`;return;}
-    if(!rows.length){node.innerHTML='<div class="session-replay-note"><strong>الزيارة محفوظة، لكن إعادة مشاهدة الشاشة غير متاحة لهذه الجلسة.</strong><p>قد تنتهي الزيارة القصيرة قبل تحميل لقطة الشاشة الأساسية. ستجد الزيارة وأحداثها ومدتها في خط سير الجلسة أسفل هذا القسم؛ عدم وجود Replay لا يعني فقدان الزيارة.</p></div>';return;}
+    if(error){node.innerHTML=`<div class="empty">تعذر تحميل تسجيلات الجلسة. تأكد من تنفيذ Migration الخاصة بـ Session Replay وسياسات القراءة.</div>`;return;}
+    if(!rows.length){node.innerHTML='<div class="empty">لا يوجد تسجيل مرئي لهذه الجلسة بعد. تظهر التسجيلات الجديدة بعد بدء تسجيل الجلسة.</div>';return;}
     node.innerHTML=rows.map((row,index)=>{
       const duration=durationLabel(Math.round(Number(row.duration_ms||0)/1000));
       const status=row.recording_status==='completed'?'مكتمل':'تسجيل جزئي';
@@ -1171,7 +1280,7 @@
       if(error)throw error;
       const rawEvents=(data||[]).flatMap(row=>Array.isArray(row.events)?row.events:[]);
       const events=rawEvents.map((event,index)=>({event,index})).filter(({event})=>event&&typeof event==='object'&&Number.isFinite(Number(event.type))&&Number.isFinite(Number(event.timestamp))).sort((a,b)=>Number(a.event.timestamp)-Number(b.event.timestamp)||a.index-b.index).map(item=>item.event);
-      if(!events.length){target.innerHTML='<div class="session-replay-note"><strong>بيانات إعادة المشاهدة غير مكتملة.</strong><p>الزيارة وأحداثها الأساسية محفوظة في خط سير الجلسة، لكن بيانات الشاشة لا تكفي لإعادة بنائها.</p></div>';return;}
+      if(!events.length){target.innerHTML='<div class="empty" style="color:#526176;padding:24px">التسجيل لا يحتوي أحداث rrweb صالحة. جرّب جلسة جديدة بعد التأكد من اكتمال رفع التسجيل.</div>';return;}
       const typeCounts=events.reduce((acc,event)=>{const type=String(event.type);acc[type]=(acc[type]||0)+1;return acc;},{});
       const hasFullSnapshot=events.some(event=>Number(event.type)===2);
       if(!hasFullSnapshot){target.innerHTML=`<div class="replay-diagnostic"><strong>هذا التسجيل لا يحتوي على لقطة الصفحة الأساسية (Full Snapshot).</strong><p>عدد الأحداث المحفوظة: ${events.length} · أنواع الأحداث: ${esc(JSON.stringify(typeCounts))}.</p><p>لا يمكن إعادة بناء هذا التسجيل. بعد تحديث كود NEXORA على الموقع، افتح زيارة جديدة وانتظر حتى يكتمل التسجيل ثم أعد المحاولة. التسجيلات الناقصة السابقة ستظل غير قابلة للاستعادة.</p></div>`;return;}
@@ -1328,28 +1437,26 @@
     try{
       const [eventResult,visitResult,replayResult]=await Promise.all([
         client.from('visit_events').select('created_at,event_name,page_path,target_type,target_path,target_label,target_key,scroll_percent,engagement_ms,ip_address').eq('site_id',SITE_ID).eq('visitor_id',visitorId).eq('session_id',sessionId).order('created_at',{ascending:true}).limit(500),
-        client.from('visits').select('created_at,page_url,landing_path,traffic_source,campaign_id,ad_group_id,ad_keyword,utm_term,ad_match_type,device_type,browser,operating_system,country,city').eq('site_id',SITE_ID).eq('visitor_id',visitorId).eq('session_id',sessionId).order('created_at',{ascending:true}).limit(500),
+        client.from('visits').select('created_at,page_url,landing_path,traffic_source,campaign_id,ad_group_id,ad_keyword,ad_match_type,device_type,browser,operating_system,country,city').eq('site_id',SITE_ID).eq('visitor_id',visitorId).eq('session_id',sessionId).order('created_at',{ascending:true}).limit(500),
         client.from('session_replay_recordings').select('id,page_path,started_at,ended_at,duration_ms,event_count,chunk_count,recording_status').eq('site_id',SITE_ID).eq('visitor_id',visitorId).eq('session_id',sessionId).order('started_at',{ascending:true}).limit(100)
       ]);
+      if(eventResult.error)throw eventResult.error;
+      if(visitResult.error)throw visitResult.error;
       renderSessionReplayRecordings(replayResult.data||[],replayResult.error);
-      const eventData=eventResult.error?[]:(eventResult.data||[]);
-      const visitData=visitResult.error?[]:(visitResult.data||[]);
-      const events=eventData.map(row=>({...row,record_type:'event'}));
-      const visits=visitData.map(row=>({...row,record_type:'visit',event_name:'page_visit',page_path:row.landing_path||pathOnly(row.page_url),target_label:'دخول صفحة'}));
+      const events=(eventResult.data||[]).map(row=>({...row,record_type:'event'}));
+      const visits=(visitResult.data||[]).map(row=>({...row,record_type:'visit',event_name:'page_visit',page_path:row.landing_path||pathOnly(row.page_url),target_label:'دخول صفحة'}));
       const rows=[...visits,...events].sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
-      const engaged=eventData.filter(x=>x.event_name==='page_engagement').reduce((sum,x)=>sum+Number(x.engagement_ms||0),0);
-      const clicks=eventData.filter(x=>['phone_click','whatsapp_click','button_click','lead_form_submit_attempt'].includes(x.event_name)).length;
+      const engaged=(eventResult.data||[]).filter(x=>x.event_name==='page_engagement').reduce((sum,x)=>sum+Number(x.engagement_ms||0),0);
+      const clicks=(eventResult.data||[]).filter(x=>['phone_click','whatsapp_click','button_click','lead_form_submit_attempt'].includes(x.event_name)).length;
       const first=rows[0]?.created_at||null,last=rows[rows.length-1]?.created_at||null;
-      const timestampSpan=first&&last?Math.max(0,Math.round((new Date(last)-new Date(first))/1000)):0;
-      const observed=Math.max(timestampSpan,Math.round(engaged/1000));
-      const sourceErrors=[eventResult.error&&'الأحداث',visitResult.error&&'الزيارات'].filter(Boolean);
+      const observed=first&&last?Math.max(0,Math.round((new Date(last)-new Date(first))/1000)):0;
       $('sessionDetailSummary').innerHTML=[
-        ['مدة الجلسة المرصودة',durationLabel(observed)],['وقت التفاعل النشط',durationLabel(Math.round(engaged/1000))],['عدد الأحداث',fmt(events.length)],['الضغطات ومحاولات النماذج',fmt(clicks)],['الزيارات',fmt(visits.length)],['الجهاز',arr(visitData.map(x=>x.device_type))],['الدولة / المدينة',arr(visitData.flatMap(x=>[x.country,x.city]))],['مصدر الزيارة',arr(visitData.map(x=>x.traffic_source))]
-      ].map(([k,v])=>`<div class="mini"><span>${esc(k)}</span><b>${esc(v||'—')}</b></div>`).join('')+(sourceErrors.length?`<div class="session-detail-warning">بعض مصادر البيانات لم تُقرأ: ${esc(sourceErrors.join(' و '))}. تم عرض السجلات المتاحة.</div>`:'');
+        ['الفترة المرصودة',durationLabel(observed)],['وقت الصفحة المرئي',durationLabel(Math.round(engaged/1000))],['عدد الأحداث',fmt(events.length)],['الضغطات ومحاولات النماذج',fmt(clicks)],['الزيارات',fmt(visits.length)],['الجهاز',arr((visitResult.data||[]).map(x=>x.device_type))],['الدولة / المدينة',arr((visitResult.data||[]).flatMap(x=>[x.country,x.city]))],['مصدر الزيارة',arr((visitResult.data||[]).map(x=>x.traffic_source))]
+      ].map(([k,v])=>`<div class="mini"><span>${esc(k)}</span><b>${esc(v||'—')}</b></div>`).join('');
       $('sessionDetailRows').innerHTML=rows.length?rows.map((row,index)=>{
         const label=row.record_type==='visit'?'زيارة صفحة':eventLabel(row.event_name);
         const target=row.target_label||row.target_path||row.target_key||(row.scroll_percent!=null?`وصل التمرير إلى ${row.scroll_percent}%`:row.engagement_ms!=null?`${Math.round(row.engagement_ms/1000)} ثانية تفاعل`:'تفاعل مسجل');
-        const source=row.record_type==='visit'?[row.traffic_source,row.campaign_id,row.ad_group_id,row.ad_keyword?`الكلمة المطابقة: ${row.ad_keyword}`:'',row.utm_term?`UTM Term: ${row.utm_term}`:''].filter(Boolean).join(' · '):row.ip_address||'';
+        const source=row.record_type==='visit'?[row.traffic_source,row.campaign_id,row.ad_group_id,row.ad_keyword].filter(Boolean).join(' · '):row.ip_address||'';
         const typeClass=row.record_type==='visit'?'visit':(['phone_click','whatsapp_click'].includes(row.event_name)?'conversion':'event');
         return `<article class="session-timeline-item"><span class="session-timeline-index">${fmt(index+1)}</span><div class="session-timeline-content"><div class="session-timeline-top"><strong>${esc(label)}</strong><time>${esc(dateFmt(row.created_at))}</time></div><div class="session-timeline-page">${esc(row.page_path||'/')}</div><p>${esc(target)}</p>${source?`<small>${esc(source)}</small>`:''}</div><span class="session-event-mark ${typeClass}"></span></article>`;
       }).join(''):'<div class="empty">لا توجد أحداث أو زيارات لهذه الجلسة.</div>';
@@ -1428,8 +1535,6 @@
     if (selectedGoogleAdsAccount) {
       await syncGoogleAdsIpExclusions();
       await loadGoogleAdsCampaignReport();
-      populateGeoAutoCampaigns();
-      await loadGeoAutoSettings();
     } else {
       lastGoogleAdsReport = null;
       setGoogleAdsReportStatus('اربط حساب Google Ads بهذا الموقع لعرض بيانات الحملات.');
@@ -1443,7 +1548,7 @@
   async function loadProfiles(){
     $('refresh').classList.add('loading');
     setStatus('جارٍ تحميل البيانات للفترة المحددة...');
-    const visitColumns='visitor_id,session_id,ip_address,device_type,operating_system,browser,country,country_code,region,city,isp,traffic_source,ad_source,ad_keyword,utm_source,utm_medium,utm_campaign,utm_term,gclid,gbraid,wbraid,campaign_id,created_at';
+    const visitColumns='visitor_id,session_id,ip_address,device_type,operating_system,browser,country,city,isp,traffic_source,ad_source,ad_keyword,utm_source,utm_medium,utm_campaign,gclid,gbraid,wbraid,campaign_id,created_at';
     const [profileResult,presenceResult,ipResult,visitsResult] = await Promise.all([
       client.from('nexora_visitor_profiles_by_site').select('*').eq('site_id',SITE_ID).order('last_seen_at',{ascending:false}).limit(1000),
       client.from('visitor_presence').select('site_id,visitor_id,session_id,last_seen_at').eq('site_id',SITE_ID).gte('last_seen_at',new Date(Date.now()-120000).toISOString()).limit(2000),
@@ -1462,7 +1567,7 @@
     if(profileResult?.error){
       $('refresh').classList.remove('loading');
       profiles=[];renderStats();
-      $('visitorRows').innerHTML=`<tr><td colspan="15" class="empty">تعذر تحميل البيانات: ${esc(profileResult.error.message)}<br>تحقق من صلاحيات الإدارة وسياسات RLS.</td></tr>`;
+      $('visitorRows').innerHTML=`<tr><td colspan="12" class="empty">تعذر تحميل البيانات: ${esc(profileResult.error.message)}<br>تحقق من صلاحيات الإدارة وسياسات RLS.</td></tr>`;
       setStatus('فشل تحميل ملفات الزوار',true);return;
     }
     allProfileRows=profileResult?.data||[];
@@ -1477,10 +1582,7 @@
     scopedSessionIds=new Set(scopedVisitRows.map(row=>String(row.session_id||'')).filter(Boolean));
     profiles=buildScopedProfiles(allProfileRows,scopedVisitRows,livePresence);
     ipRows=buildScopedIpRows(scopedVisitRows,allIpSummaryRows);
-    await Promise.all([loadTrackingEvents(),loadSessionSummaries(),loadIpExclusionAudit(),syncGoogleAdsIpExclusions(),loadAiVisitorReviews(),loadVisitorFavorites()]);
-    mergeSavedFavoriteProfiles();
-    renderSessionRows();
-    if(selectedGoogleAdsAccount?.customer_id&&$('geoAutoCampaign')?.value){await loadGeoAutoSettings();}
+    await Promise.all([loadTrackingEvents(),loadSessionSummaries(),loadIpExclusionAudit(),syncGoogleAdsIpExclusions(),loadAiVisitorReviews()]);
     $('refresh').classList.remove('loading');
     renderStats();renderProfiles();renderIpRows();renderTrafficIntelligence();renderConversionIntelligence();renderGrowthCenter();
     if(presenceResult?.error)console.warn('Presence query unavailable:',presenceResult.error.message);
@@ -1523,7 +1625,7 @@
   function behaviorAssessment(profile){
     const events=behaviorEventsFor(profile);
     const unavailable={
-      version:'rules-v4.0',trackingAvailable:false,dataAdequate:false,
+      version:'rules-v3.0',trackingAvailable:false,dataAdequate:false,
       risk:null,lead:null,coverage:'منخفضة',coverageScore:0,
       riskLabel:'غير متاح',leadLabel:'غير متاح',
       riskReasons:['مصدر أحداث التفاعل غير متاح؛ لا يمكن حساب درجة موثوقة.'],
@@ -1544,185 +1646,6 @@
     }
     aiVisitorReviewIndex=index;
   }
-  async function loadVisitorFavorites(){
-    favoritesLoaded=false;favoritesLoadError=null;favoriteVisitorIds=new Set();
-    try{
-      const {data:userData,error:userError}=await client.auth.getUser();
-      if(userError||!userData?.user)throw new Error('تعذر تحديد المستخدم الحالي.');
-      currentAuthUserId=userData.user.id;
-      const {data,error}=await client.from('visitor_favorites').select('visitor_id').eq('site_id',SITE_ID).eq('user_id',currentAuthUserId).limit(5000);
-      if(error)throw error;
-      favoriteVisitorIds=new Set((data||[]).map(row=>String(row.visitor_id||'')).filter(Boolean));
-      favoritesLoaded=true;
-      renderSessionRows();
-    }catch(error){
-      favoritesLoadError=error?.message||'تعذر تحميل الزوار المميزين';
-      console.warn('[NEXORA] Visitor favorites unavailable. Apply the visitor-quality migration first.',favoritesLoadError);
-    }
-  }
-  function isVisitorFavorite(visitorId){return favoriteVisitorIds.has(String(visitorId||''));}
-  // Keep starred visitors reachable even when their last visit is outside the active date/campaign filters.
-  function mergeSavedFavoriteProfiles(){
-    const known=new Set(profiles.map(row=>String(row.visitor_id||'')));
-    const arrayFields=['ip_addresses','device_types','operating_systems','browsers','countries','cities','regions','isps','campaign_ids','ad_keywords','traffic_sources','ad_sources','risk_reasons'];
-    for(const source of allProfileRows||[]){
-      const id=String(source.visitor_id||'');
-      if(!id||known.has(id)||!favoriteVisitorIds.has(id))continue;
-      const row={...source,last_seen_at:source.last_seen_at||source.last_visit_at||source.last_presence_at||source.last_event_at||null};
-      for(const key of arrayFields)if(!Array.isArray(row[key]))row[key]=row[key]==null?[]:[String(row[key])];
-      row.ip_count=Number(row.ip_count??row.ip_addresses.length??0);
-      row.visit_count=Number(row.visit_count||0);row.session_count=Number(row.session_count||0);
-      row.active_session_count=Number(row.active_session_count||0);row.ad_click_visits=Number(row.ad_click_visits||0);
-      profiles.push(row);known.add(id);
-    }
-    profiles.sort((a,b)=>new Date(b.last_seen_at||0)-new Date(a.last_seen_at||0));
-  }
-  async function toggleVisitorFavorite(visitorId){
-    const id=String(visitorId||'');if(!id||favoriteMutationInFlight.has(id))return;
-    if(!favoritesLoaded){setStatus(`ميزة النجمة غير جاهزة: ${favoritesLoadError||'نفّذ تحديث قاعدة البيانات أولًا.'}`,true);return;}
-    favoriteMutationInFlight.add(id);
-    try{
-      if(!currentAuthUserId){const {data,error}=await client.auth.getUser();if(error||!data?.user)throw new Error('سجّل الدخول مجددًا.');currentAuthUserId=data.user.id;}
-      if(isVisitorFavorite(id)){
-        const {error}=await client.from('visitor_favorites').delete().eq('site_id',SITE_ID).eq('visitor_id',id).eq('user_id',currentAuthUserId);
-        if(error)throw error;
-        favoriteVisitorIds.delete(id);
-      }else{
-        const {error}=await client.from('visitor_favorites').insert({site_id:SITE_ID,visitor_id:id,user_id:currentAuthUserId});
-        if(error)throw error;
-        favoriteVisitorIds.add(id);
-      }
-      renderProfiles();renderSessionRows();
-      const button=$('toggleVisitorFavorite');
-      if(button&&selectedVisitorId===id){const active=isVisitorFavorite(id);button.textContent=active?'★ مميز':'☆ تمييز';button.setAttribute('aria-pressed',String(active));button.title=active?'إزالة التمييز':'تمييز الزائر';}
-      setStatus(isVisitorFavorite(id)?'تمت إضافة الزائر إلى قائمة المميزين.':'تمت إزالة النجمة من ملف الزائر.');
-    }catch(error){setStatus(`تعذر حفظ النجمة: ${error?.message||error}`,true);}
-    finally{favoriteMutationInFlight.delete(id);}
-  }
-  function visitorLeadStatus(profile){
-    if(!trackingEventsLoaded){
-      const cached=Number(profile?.phone_click_count||0)>0;
-      return cached?{label:'إشارة اتصال',tone:'lead',title:'ملخص قديم يسجل ضغط اتصال؛ تحقق من الأحداث.'}:{label:'غير محسوم',tone:'unknown',title:'أحداث التفاعل لم تُقرأ بعد؛ لا يمكن الجزم.'};
-    }
-    return phoneCountFor(profile)>0
-      ?{label:'مرشح محتمل · ضغط اتصال',tone:'lead',title:'تم تسجيل ضغط على رابط الاتصال؛ لا يثبت ذلك أن المكالمة اتصلت أو اكتملت.'}
-      :{label:'زيارة فقط · بلا اتصال',tone:'visit',title:'لا يوجد حدث phone_click مسجل؛ لا يُحسب كعميل محتمل.'};
-  }
-  function normalizeGeoValue(value){
-    return String(value||'').trim().toLowerCase().normalize('NFKC')
-      .replace(/[\u064B-\u065F\u0670]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه')
-      .replace(/[._-]+/g,' ').replace(/[^\p{L}\p{N} ]/gu,' ').replace(/\s+/g,' ').trim();
-  }
-  const GEO_CITY_ALIASES={
-    'dammam':'الدمام','ad dammam':'الدمام','دمام':'الدمام','الدمام':'الدمام',
-    'al khobar':'الخبر','khobar':'الخبر','alkhobar':'الخبر','الخبر':'الخبر',
-    'dhahran':'الظهران','ad dhahran':'الظهران','ظهران':'الظهران','الظهران':'الظهران',
-    'qatif':'القطيف','al qatif':'القطيف','القطيف':'القطيف',
-    'jubail':'الجبيل','al jubail':'الجبيل','الجبيل':'الجبيل',
-    'al ahsa':'الاحساء','alhasa':'الاحساء','ahsa':'الاحساء','hofuf':'الاحساء','الهفوف':'الاحساء','الاحساء':'الاحساء',
-    'eastern province':'المنطقه الشرقيه','ash sharqiyah':'المنطقه الشرقيه','eastern region':'المنطقه الشرقيه','المنطقه الشرقيه':'المنطقه الشرقيه','الشرقيه':'المنطقه الشرقيه'
-  };
-  function canonicalGeoValue(value){const normalized=normalizeGeoValue(value);return GEO_CITY_ALIASES[normalized]||normalized;}
-  function parseGeoAllowedCities(value){return [...new Set(String(value||'').split(/[,،;|\n]+/).map(canonicalGeoValue).filter(Boolean))];}
-  function isPublicIpv4(value){
-    const ip=normalizedIp(value),parts=ip.split('.');
-    if(parts.length!==4||parts.some(part=>!/^\d{1,3}$/.test(part)||Number(part)>255))return false;
-    const [a,b]=parts.map(Number);
-    if(a===0||a===10||a===127||a>=224)return false;
-    if(a===169&&b===254)return false;
-    if(a===172&&b>=16&&b<=31)return false;
-    if(a===192&&b===168)return false;
-    if(a===100&&b>=64&&b<=127)return false;
-    if(a===192&&b===0)return false;
-    if(a===198&&(b===18||b===19))return false;
-    if(a===198&&b===51&&parts[2]==='100')return false;
-    if(a===203&&b===0&&parts[2]==='113')return false;
-    return true;
-  }
-  function visitIsOutsideGeoTarget(visit,allowedCities){
-    const code=String(visit?.country_code||'').trim().toUpperCase();
-    const country=normalizeGeoValue(visit?.country||'');
-    const isSaudi=code==='SA'||(!code&&['saudi arabia','المملكه العربيه السعوديه','السعوديه'].includes(country));
-    if(code&&code!=='SA')return {outside:true,place:visit?.city||visit?.country||code,confidence:'country'};
-    if(!isSaudi)return {outside:false,unknown:true,place:visit?.city||visit?.region||'غير معروف'};
-    const cityRaw=visit?.city||'';
-    const regionRaw=visit?.region||'';
-    if(!String(cityRaw).trim()&&!String(regionRaw).trim())return {outside:false,unknown:true,place:'مدينة / منطقة غير معروفة'};
-    const city=canonicalGeoValue(cityRaw);
-    const region=canonicalGeoValue(regionRaw);
-    const matchedCity=!!city&&allowedCities.includes(city);
-    const matchedRegion=!!region&&allowedCities.includes(region);
-    return {outside:!(matchedCity||matchedRegion),place:[cityRaw,regionRaw].filter(Boolean).join(' — ')||'موقع غير معروف',confidence:matchedCity?'city':matchedRegion?'region':'city'};
-  }
-  function populateGeoAutoCampaigns(){
-    const select=$('geoAutoCampaign');if(!select)return;
-    const campaigns=eligibleIpCampaigns();
-    const previous=select.value;
-    select.innerHTML='<option value="">اختر حملة متوافقة</option>'+campaigns.map(c=>`<option value="${esc(c.campaign_id)}">${esc(c.name||c.campaign_id)} · ${esc(reportChannelLabel(c.channel_type))}</option>`).join('');
-    const desired=selectedAdsCampaignId!=='all'?selectedAdsCampaignId:previous;
-    if(desired&&campaigns.some(c=>String(c.campaign_id)===String(desired)))select.value=desired;
-    else if(previous&&campaigns.some(c=>String(c.campaign_id)===String(previous)))select.value=previous;
-    else if(campaigns.length===1)select.value=String(campaigns[0].campaign_id);
-    if(!campaigns.length)select.innerHTML='<option value="">لا توجد حملات مدعومة للاستبعاد</option>';
-  }
-  async function loadGeoAutoSettings(){
-    const select=$('geoAutoCampaign');
-    if(!select||!selectedGoogleAdsAccount?.customer_id||!select.value){geoAutoSettings=null;if($('geoWorkerStatus'))$('geoWorkerStatus').textContent='اختر حملة لعرض حالة المعالجة الخلفية.';return null;}
-    try{
-      const {data,error}=await client.from('google_ads_geo_exclusion_settings').select('id,site_id,customer_id,campaign_id,campaign_name,allowed_country_code,allowed_cities,enabled,updated_at').eq('site_id',SITE_ID).eq('customer_id',selectedGoogleAdsAccount.customer_id).eq('campaign_id',select.value).maybeSingle();
-      if(error)throw error;
-      geoAutoSettings=data||null;
-      $('geoAutoEnabled').checked=!!data?.enabled;
-      $('geoAutoCities').value=Array.isArray(data?.allowed_cities)&&data.allowed_cities.length?data.allowed_cities.join(', '):'الدمام, الخبر, الظهران, القطيف, الجبيل, الأحساء, المنطقة الشرقية, Dammam, Al Khobar, Khobar, Dhahran, Qatif, Jubail, Al Ahsa, Eastern Province';
-      $('geoAutoState').textContent=data?.enabled?'مفعّل بالخلفية':'متوقف';
-      $('geoAutoState').classList.toggle('enabled',!!data?.enabled);
-      $('geoAutoStatus').textContent=data?.enabled?'القاعدة مفعّلة على الخادم؛ لا تحتاج إلى إبقاء لوحة NEXORA مفتوحة.':'لا توجد قاعدة مفعّلة لهذه الحملة.';
-      await loadGeoWorkerStatus();
-      return geoAutoSettings;
-    }catch(error){
-      geoAutoSettings=null;
-      $('geoAutoState').textContent='قاعدة غير متاحة';$('geoAutoState').classList.remove('enabled');
-      $('geoAutoStatus').textContent=`تعذر قراءة القاعدة: ${error?.message||error}. تأكد من تنفيذ Migration جودة الزوار.`;
-      return null;
-    }
-  }
-  async function loadGeoWorkerStatus(){
-    const node=$('geoWorkerStatus');if(!node)return;
-    const campaignId=String($('geoAutoCampaign')?.value||'');
-    if(!campaignId||!selectedGoogleAdsAccount?.customer_id){node.textContent='اختر حملة لعرض حالة طابور الاستبعاد.';return;}
-    try{
-      const {data,error}=await client.from('google_ads_geo_exclusion_queue')
-        .select('status,result_message,updated_at,ip_address')
-        .eq('site_id',SITE_ID).eq('customer_id',selectedGoogleAdsAccount.customer_id).eq('campaign_id',campaignId)
-        .order('updated_at',{ascending:false}).limit(500);
-      if(error)throw error;
-      const rows=data||[];const counts={pending:0,processing:0,excluded:0,already_excluded:0,failed:0,skipped_shared_ip:0,other_skipped:0};
-      for(const row of rows){if(Object.prototype.hasOwnProperty.call(counts,row.status))counts[row.status]++;else if(String(row.status||'').startsWith('skipped_'))counts.other_skipped++;}
-      const latest=rows[0];
-      node.textContent=`الخادم: ${fmt(counts.pending)} انتظار · ${fmt(counts.processing)} قيد التنفيذ · ${fmt(counts.excluded)} استبعاد ناجح · ${fmt(counts.failed)} أخطاء · ${fmt(counts.skipped_shared_ip)} عناوين مشتركة تم حمايتها · ${fmt(counts.other_skipped+counts.already_excluded)} حالات متجاهلة. ${latest?.updated_at?`آخر معالجة: ${dateFmt(latest.updated_at)}.`:''}${latest?.result_message?` آخر نتيجة: ${latest.result_message}`:''}`;
-      node.classList.toggle('error',counts.failed>0);
-    }catch(error){node.textContent=`تعذر قراءة طابور المعالجة: ${error?.message||error}. تأكد من تشغيل Migration العامل الخلفي.`;node.classList.add('error');}
-  }
-  async function saveGeoAutoSettings(){
-    const campaignId=String($('geoAutoCampaign')?.value||'');
-    if(!selectedGoogleAdsAccount?.customer_id){$('geoAutoStatus').textContent='اربط حساب Google Ads بهذا الموقع أولًا.';return;}
-    if(!campaignId){$('geoAutoStatus').textContent='اختر حملة مدعومة أولًا.';return;}
-    const cities=parseGeoAllowedCities($('geoAutoCities')?.value||'');
-    if(!cities.length){$('geoAutoStatus').textContent='أدخل مدينة أو منطقة واحدة على الأقل.';return;}
-    const campaign=(lastGoogleAdsReport?.campaigns||[]).find(item=>String(item.campaign_id)===campaignId);
-    const button=$('saveGeoAutoSettings');button.disabled=true;$('geoAutoStatus').textContent='جارٍ حفظ قاعدة النطاق الجغرافي...';
-    try{
-      if(!currentAuthUserId){const {data,error}=await client.auth.getUser();if(error||!data?.user)throw new Error('انتهت جلسة الدخول.');currentAuthUserId=data.user.id;}
-      const payload={site_id:SITE_ID,customer_id:selectedGoogleAdsAccount.customer_id,campaign_id:campaignId,campaign_name:campaign?.name||campaignId,allowed_country_code:'SA',allowed_cities:cities,enabled:!!$('geoAutoEnabled').checked,created_by_user_id:currentAuthUserId,updated_by_user_id:currentAuthUserId,updated_at:new Date().toISOString()};
-      const {data,error}=await client.from('google_ads_geo_exclusion_settings').upsert(payload,{onConflict:'site_id,customer_id,campaign_id'}).select('id,site_id,customer_id,campaign_id,campaign_name,allowed_country_code,allowed_cities,enabled,updated_at').single();
-      if(error)throw error;
-      geoAutoSettings=data;$('geoAutoState').textContent=data.enabled?'مفعّل بالخلفية':'متوقف';$('geoAutoState').classList.toggle('enabled',!!data.enabled);
-      $('geoAutoStatus').textContent=data.enabled?'تم حفظ القاعدة. الزيارات الجديدة ستدخل طابور الخادم فور تسجيلها، والعامل المجدول يعيد المحاولة كل دقيقة.':'تم حفظ القاعدة وهي متوقفة.';
-      await loadGeoWorkerStatus();
-    }catch(error){$('geoAutoStatus').textContent=`تعذر حفظ القاعدة: ${error?.message||error}. يتطلب التفعيل صلاحية مالك أو مدير.`;}
-    finally{button.disabled=false;}
-  }
-
   async function loadAiVisitorReviews(){
     aiReviewsLoaded=false;aiReviewsLoadError=null;
     const {data,error}=await client.from('ai_visitor_reviews')
@@ -1773,13 +1696,12 @@
     try{
       const {data:userData,error:userError}=await client.auth.getUser();
       if(userError||!userData?.user)throw new Error('انتهت جلسة الدخول أو تعذر التحقق من حساب المراجع. سجّل الدخول مجددًا.');
-      currentAuthUserId=userData.user.id;
       const assessment=behaviorAssessment(profile);
       const record={
         site_id:SITE_ID,visitor_id:visitorId,reviewer_user_id:userData.user.id,review_outcome:outcome,
         review_notes:notes||null,
         risk_score:assessment.trackingAvailable&&assessment.dataAdequate?assessment.risk:null,
-        lead_score:assessment.trackingAvailable&&assessment.lead!==null?assessment.lead:null,data_coverage:assessment.coverage,
+        lead_score:assessment.trackingAvailable&&assessment.dataAdequate?assessment.lead:null,data_coverage:assessment.coverage,
         risk_reasons:assessment.riskReasons,lead_reasons:assessment.leadReasons,
         algorithm_version:AI_REVIEW_VERSION
       };
@@ -1821,7 +1743,7 @@
       if(query&&!String(profile.visitor_id||'').toLowerCase().includes(query))return false;
       if(mode==='risk'&&!(adequate&&assessment.risk>=65))return false;
       if(mode==='monitor'&&!(adequate&&assessment.risk>=35&&assessment.risk<65))return false;
-      if(mode==='lead'&&!(assessment.trackingAvailable&&assessment.phoneSessions>0))return false;
+      if(mode==='lead'&&!(adequate&&assessment.lead!==null&&assessment.lead>=65))return false;
       if(mode==='limited'&&adequate&&assessment.coverage!=='منخفضة')return false;
       if(mode==='unreviewed'&&review)return false;
       if(Object.prototype.hasOwnProperty.call(AI_REVIEW_OUTCOMES,mode)&&(!review||review.review_outcome!==mode))return false;
@@ -1839,13 +1761,13 @@
     $('aiVisitorCards').innerHTML=filtered.map(({profile:p,assessment:a,review})=>{
       const adequate=a.dataAdequate&&a.coverageScore>=30;
       const riskValue=adequate&&a.risk!==null?`${a.risk}%`:'—';
-      const leadValue=a.trackingAvailable&&a.lead!==null?`${a.lead}%`:'—';
+      const leadValue=adequate&&a.lead!==null?`${a.lead}%`:'—';
       const riskClass=!adequate?'score-unavailable':a.risk>=65?'risk-high':a.risk>=35?'risk-medium':'risk-low';
-      const leadClass=!a.trackingAvailable?'score-unavailable':a.lead>=65?'lead-high':a.lead>=35?'lead-medium':'lead-low';
+      const leadClass=!adequate?'score-unavailable':a.lead>=65?'lead-high':a.lead>=35?'lead-medium':'lead-low';
       const reasons=a.riskReasons.length?a.riskReasons.slice(0,2):['لا توجد إشارات احتيال سلوكية قوية في البيانات المتاحة.'];
       const intent=a.leadReasons.length?a.leadReasons.slice(0,3):['لا توجد بعد إشارات كافية على اهتمام واضح.'];
       const reviewBadge=review?`<span class="ai-review-badge ${reviewBadgeTone(review.review_outcome)}">مراجعة: ${esc(reviewOutcomeLabel(review.review_outcome))}</span>`:'<span class="ai-review-badge">لم تتم المراجعة البشرية</span>';
-      const scoreHtml=`<div class="ai-score-pair"><div class="ai-score-block"><div class="ai-score-top"><small>درجة الخطورة</small><strong>${riskValue}</strong></div>${adequate?scoreBar(a.risk,'risk'):'<div class="ai-score-unavailable"><small class="count">بيانات غير كافية للتقييم</small></div>'}</div><div class="ai-score-block"><div class="ai-score-top"><small>اهتمام العميل</small><strong>${leadValue}</strong></div>${a.trackingAvailable?scoreBar(a.lead,'lead'):'<div class="ai-score-unavailable"><small class="count">مصدر الأحداث غير متاح</small></div>'}</div></div>`;
+      const scoreHtml=`<div class="ai-score-pair"><div class="ai-score-block"><div class="ai-score-top"><small>درجة الخطورة</small><strong>${riskValue}</strong></div>${adequate?scoreBar(a.risk,'risk'):'<div class="ai-score-unavailable"><small class="count">بيانات غير كافية للتقييم</small></div>'}</div><div class="ai-score-block"><div class="ai-score-top"><small>اهتمام العميل</small><strong>${leadValue}</strong></div>${adequate?scoreBar(a.lead,'lead'):'<div class="ai-score-unavailable"><small class="count">بيانات غير كافية للتقييم</small></div>'}</div></div>`;
       return `<article class="ai-visitor-card"><div class="ai-visitor-head"><div><span class="ai-visitor-id">${esc(p.visitor_id||'—')}</span><small class="ai-visitor-date">آخر ظهور: ${esc(dateFmt(p.last_seen_at))}</small></div><div class="ai-visitor-badges"><span class="ai-badge ${riskClass}">${esc(a.riskLabel)} · ${riskValue}</span><span class="ai-badge ${leadClass}">${esc(a.leadLabel)} · ${leadValue}</span></div></div>${scoreHtml}<div class="ai-card-meta"><span>${fmt(p.visit_count)} زيارة</span><span>${fmt(p.session_count)} جلسة</span><span>${fmt(a.eventCount)} حدث</span><span>${fmt(a.responses)} استجابة نموذج</span><span>${fmt(Math.round(a.engagementMs/1000))} ثانية تفاعل</span></div><div class="ai-reasons"><b>إشارات الخطورة:</b> ${esc(reasons.join(' · '))}<br><b>إشارات الاهتمام:</b> ${esc(intent.join(' · '))}</div><div class="ai-review-state">${reviewBadge}</div><div class="ai-card-actions"><span class="ai-confidence">كفاية البيانات: ${esc(a.coverage)} · ${fmt(a.coverageScore)}%</span><button class="btn small primary" type="button" data-open-ai-visitor="${esc(p.visitor_id)}">فتح ملف الزائر</button></div></article>`;
     }).join('');
   }
@@ -1854,11 +1776,11 @@
     const a=behaviorAssessment(profile);
     const adequate=a.trackingAvailable&&a.dataAdequate&&a.coverageScore>=30;
     const riskText=adequate&&a.risk!==null?`${a.risk}%`:a.trackingAvailable?'—':'غير متاح';
-    const leadText=a.trackingAvailable&&a.lead!==null?`${a.lead}%`:'غير متاح';
+    const leadText=adequate&&a.lead!==null?`${a.lead}%`:a.trackingAvailable?'—':'غير متاح';
     const riskDescription=adequate?a.riskLabel:'البيانات المتاحة لا تكفي لإصدار تقييم؛ لا نستنتج أن الزائر آمن أو محتال.';
     const riskReasons=a.riskReasons.length?a.riskReasons:['لا توجد مؤشرات مراجعة قابلة للاعتماد حاليًا.'];
     const leadReasons=a.leadReasons.length?a.leadReasons:['لم تتوفر بيانات كافية لإصدار درجة اهتمام.'];
-    host.innerHTML=`<article class="detail-ai-score"><header><span>درجة الخطورة</span><strong>${riskText}</strong></header>${adequate?scoreBar(a.risk,'risk'):''}<p>${esc(riskDescription)}</p></article><article class="detail-ai-score"><header><span>اهتمام العميل المحتمل</span><strong>${leadText}</strong></header>${a.trackingAvailable?scoreBar(a.lead,'lead'):''}<p>${esc(a.trackingAvailable?a.leadLabel:'بيانات غير كافية')}</p></article><div class="detail-ai-reasons"><b>لماذا ظهرت هذه النتيجة؟</b><ul>${riskReasons.map(x=>`<li>${esc(x)}</li>`).join('')}${leadReasons.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><div class="detail-ai-coverage">كفاية البيانات: ${esc(a.coverage)} (${fmt(a.coverageScore)}%) · ${fmt(a.eventCount)} حدث متاح. التقييم تجريبي وقابل للتفسير، وليس إثباتًا للاحتيال أو لكون الزائر عميلًا فعليًا. رد iframe لا يثبت حفظ الطلب. لا يتم الحظر تلقائيًا.</div>`;
+    host.innerHTML=`<article class="detail-ai-score"><header><span>درجة الخطورة</span><strong>${riskText}</strong></header>${adequate?scoreBar(a.risk,'risk'):''}<p>${esc(riskDescription)}</p></article><article class="detail-ai-score"><header><span>اهتمام العميل المحتمل</span><strong>${leadText}</strong></header>${adequate?scoreBar(a.lead,'lead'):''}<p>${esc(adequate?a.leadLabel:'بيانات غير كافية')}</p></article><div class="detail-ai-reasons"><b>لماذا ظهرت هذه النتيجة؟</b><ul>${riskReasons.map(x=>`<li>${esc(x)}</li>`).join('')}${leadReasons.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><div class="detail-ai-coverage">كفاية البيانات: ${esc(a.coverage)} (${fmt(a.coverageScore)}%) · ${fmt(a.eventCount)} حدث متاح. التقييم تجريبي وقابل للتفسير، وليس إثباتًا للاحتيال أو لكون الزائر عميلًا فعليًا. رد iframe لا يثبت حفظ الطلب. لا يتم الحظر تلقائيًا.</div>`;
   }
 
   const CONVERSION_EVENT_NAMES = new Set(['phone_click','whatsapp_click','lead_form_submit_attempt','lead_form_response_received']);
@@ -1960,7 +1882,7 @@
     }
     recommendations.innerHTML=actions.slice(0,4).map(item=>`<article class="growth-recommendation ${item.tone==='warning'?'is-warning':item.tone==='positive'?'is-positive':''}"><span class="growth-recommendation-icon">${item.icon}</span><div><strong>${esc(item.title)}</strong><p>${esc(item.body)}</p><button class="btn small" type="button" data-growth-page="${esc(item.page)}">${esc(item.cta)}</button></div></article>`).join('');
 
-    const ranked=assessed.filter(item=>item.assessment.trackingAvailable&&item.assessment.phoneSessions>0&&!['not_interested','confirmed_spam','confirmed_automation'].includes(item.review?.review_outcome))
+    const ranked=assessed.filter(item=>item.assessment.dataAdequate&&item.assessment.lead!==null&&item.assessment.lead>=35&&!['not_interested','confirmed_spam','confirmed_automation'].includes(item.review?.review_outcome))
       .sort((a,b)=>b.assessment.lead-a.assessment.lead||new Date(b.profile.last_seen_at||0)-new Date(a.profile.last_seen_at||0)).slice(0,5);
     leadQueue.innerHTML=ranked.length?ranked.map(({profile,assessment,review})=>`<button type="button" class="growth-lead-row" data-open-growth-visitor="${esc(profile.visitor_id)}"><span class="growth-lead-score">${assessment.lead}<small>%</small></span><span class="growth-lead-copy"><strong>${esc(shortId(profile.visitor_id))}</strong><small>${fmt(profile.visit_count)} زيارة · ${fmt(assessment.phone)} اتصال · ${fmt(assessment.whatsapp)} واتساب</small><small>${esc(review?reviewOutcomeLabel(review.review_outcome):'بانتظار مراجعة بشرية')}</small></span><span class="growth-lead-arrow">←</span></button>`).join(''):'<div class="growth-empty">لا توجد ملفات ذات اهتمام كافٍ ضمن الفترة الحالية. ستظهر هنا عند تسجيل إشارات تفاعل مناسبة.</div>';
     leadQueue.querySelectorAll('[data-open-growth-visitor]').forEach(button=>button.addEventListener('click',()=>openVisitor(button.dataset.openGrowthVisitor)));
@@ -1970,7 +1892,7 @@
     const headers=['visitor_id','risk_score','risk_status','lead_score','lead_status','data_coverage','visits','sessions','events','phone_clicks','whatsapp_clicks','form_attempts','form_frame_responses','human_review','risk_reasons','lead_reasons','last_seen_at'];
     const rows=profiles.map(profile=>{
       const a=behaviorAssessment(profile),review=aiReviewForVisitor(profile.visitor_id);
-      return [profile.visitor_id,a.trackingAvailable&&a.dataAdequate?a.risk:'',a.trackingAvailable?a.riskLabel:'unavailable',a.trackingAvailable&&a.lead!==null?a.lead:'',a.leadLabel,a.coverage,profile.visit_count,profile.session_count,a.eventCount,a.phone,a.whatsapp,a.forms,a.responses,review?reviewOutcomeLabel(review.review_outcome):'unreviewed',a.riskReasons.join(' | '),a.leadReasons.join(' | '),profile.last_seen_at||''];
+      return [profile.visitor_id,a.trackingAvailable&&a.dataAdequate?a.risk:'',a.trackingAvailable?a.riskLabel:'unavailable',a.trackingAvailable&&a.dataAdequate?a.lead:'',a.leadLabel,a.coverage,profile.visit_count,profile.session_count,a.eventCount,a.phone,a.whatsapp,a.forms,a.responses,review?reviewOutcomeLabel(review.review_outcome):'unreviewed',a.riskReasons.join(' | '),a.leadReasons.join(' | '),profile.last_seen_at||''];
     });
     const csv='\uFEFF'+[headers,...rows].map(row=>row.map(value=>'"'+String(value??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
     const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
@@ -1998,11 +1920,8 @@
   function renderProfiles(){
     const q=$('search').value.trim().toLowerCase(),mode=$('filter').value;
     const filtered=profiles.filter(p=>{
-      const text=[p.visitor_id,...(p.ip_addresses||[]),...(p.device_types||[]),...(p.operating_systems||[]),...(p.browsers||[]),...(p.countries||[]),...(p.cities||[]),...(p.regions||[]),...(p.campaign_ids||[]),...(p.ad_keywords||[]),...(p.utm_terms||[])].join(' ').toLowerCase();
+      const text=[p.visitor_id,...(p.ip_addresses||[]),...(p.device_types||[]),...(p.operating_systems||[]),...(p.browsers||[]),...(p.countries||[]),...(p.cities||[]),...(p.campaign_ids||[]),...(p.ad_keywords||[])].join(' ').toLowerCase();
       if(q&&!text.includes(q))return false;
-      if(mode==='favorites'&&!isVisitorFavorite(p.visitor_id))return false;
-      if(mode==='leads'&&phoneCountFor(p)<1)return false;
-      if(mode==='visits_only'&&phoneCountFor(p)>0)return false;
       if(mode==='returning'&&Number(p.visit_count||0)<2)return false;
       if(mode==='ads'&&Number(p.ad_click_visits||0)<1)return false;
       if(mode==='multiip'&&Number(p.ip_count||0)<2)return false;
@@ -2013,24 +1932,14 @@
       return true;
     });
     $('rowsCount').textContent=`${fmt(filtered.length)} من ${fmt(profiles.length)} زائر`;
-    if(!filtered.length){$('visitorRows').innerHTML='<tr><td colspan="15" class="empty">لا توجد نتائج مطابقة للفلاتر.</td></tr>';renderTrafficIntelligence();return;}
+    if(!filtered.length){$('visitorRows').innerHTML='<tr><td colspan="12" class="empty">لا توجد نتائج مطابقة للفلاتر.</td></tr>';renderTrafficIntelligence();return;}
     $('visitorRows').innerHTML=filtered.map(p=>{
       const assessment=behaviorAssessment(p),risk=assessment.trackingAvailable?assessment.risk:null;
       const riskLabel=risk===null?(assessment.trackingAvailable?'بيانات غير كافية':'غير متاح'):risk>=65?'مرتفع':risk>=35?'مراجعة':'لا توجد إشارات قوية';
-      const active=profileIsActive(p),favorite=isVisitorFavorite(p.visitor_id),lead=visitorLeadStatus(p);
-      const allKeywords=[...(p.ad_keywords||[]),...(p.utm_terms||[])].filter(Boolean);
-      const keyword=allKeywords[0]||'';
-      const keywordType=p.ad_keywords?.length?'الكلمة المطابقة':p.utm_terms?.length?'UTM Term':'غير مسجلة';
-      const keywordTooltip=[...(p.ad_keywords||[]).map(value=>`كلمة مطابقة: ${value}`),...(p.utm_terms||[]).map(value=>`UTM Term: ${value}`)].join(' | ');
-      return `<tr data-visitor="${esc(p.visitor_id)}"><td><button class="visitor-star-btn ${favorite?'is-favorite':''}" type="button" data-visitor-star="${esc(p.visitor_id)}" aria-pressed="${String(favorite)}" aria-label="${favorite?'إزالة التمييز':'تمييز الزائر'}" title="${favorite?'مميز بنجمة':'تمييز الزائر'}">${favorite?'★':'☆'}</button></td><td class="id">${esc(p.visitor_id)}</td><td><span class="visitor-keyword" title="${esc(keywordTooltip||keywordType)}">${esc(keyword||'—')}</span><small class="visitor-keyword-type">${esc(keywordType)}</small></td><td><span class="visitor-lead-pill ${lead.tone}" title="${esc(lead.title)}">${esc(lead.label)}</span></td><td>${fmt(p.visit_count)}</td><td>${fmt(p.session_count)}</td><td>${esc(arr(p.device_types))}</td><td>${esc(arr([...(p.countries||[]),...(p.cities||[])]))}</td><td><span class="pill">${fmt(p.ip_count)}</span></td><td><span class="pill green">${fmt(p.ad_click_visits)}</span></td><td>${fmt(phoneCountFor(p))}</td><td>${fmt(whatsappCountFor(p))}</td><td><span class="pill ${risk===null?'gray':risk>=65?'gold':risk>=35?'gray':'green'}">${riskLabel}${risk===null?'':` · ${fmt(risk)}`}</span></td><td><span class="pill ${active?'green':'gray'}">${active?'نشط':'غير نشط'}</span></td><td>${esc(dateFmt(p.last_seen_at))}</td></tr>`;
+      const active=profileIsActive(p);
+      return `<tr data-visitor="${esc(p.visitor_id)}"><td class="id">${esc(p.visitor_id)}</td><td>${fmt(p.visit_count)}</td><td>${fmt(p.session_count)}</td><td>${esc(arr(p.device_types))}</td><td>${esc(arr([...(p.countries||[]),...(p.cities||[])]))}</td><td><span class="pill">${fmt(p.ip_count)}</span></td><td><span class="pill green">${fmt(p.ad_click_visits)}</span></td><td>${fmt(phoneCountFor(p))}</td><td>${fmt(whatsappCountFor(p))}</td><td><span class="pill ${risk===null?'gray':risk>=65?'gold':risk>=35?'gray':'green'}">${riskLabel}${risk===null?'':` · ${fmt(risk)}`}</span></td><td><span class="pill ${active?'green':'gray'}">${active?'نشط':'غير نشط'}</span></td><td>${esc(dateFmt(p.last_seen_at))}</td></tr>`;
     }).join('');
-    document.querySelectorAll('tr[data-visitor]').forEach(row=>row.addEventListener('click',event=>{
-      if(event.target instanceof Element&&event.target.closest('[data-visitor-star]'))return;
-      openVisitor(row.dataset.visitor);
-    }));
-    document.querySelectorAll('[data-visitor-star]').forEach(button=>button.addEventListener('click',event=>{
-      event.stopPropagation();void toggleVisitorFavorite(button.dataset.visitorStar);
-    }));
+    document.querySelectorAll('tr[data-visitor]').forEach(row=>row.addEventListener('click',()=>openVisitor(row.dataset.visitor)));
     renderTrafficIntelligence();
   }
   function renderIpRows(){
@@ -2069,18 +1978,14 @@
     renderDetailBehaviorAssessment(p);
     renderDetailReviewPanel(p);
     const visitorId=String(p.visitor_id||'');
-    const lifetimeProfile=(allProfileRows||[]).find(row=>String(row.visitor_id||'')===visitorId)||p;
-    const lifetimeVisitCount=Number(lifetimeProfile.visit_count??p.visit_count??0);
-    const lifetimeSessionCount=Number(lifetimeProfile.session_count??p.session_count??0);
     const assessment=behaviorAssessment(p),risk=assessment.trackingAvailable?assessment.risk:null;
     const riskLabel=risk===null?(assessment.trackingAvailable?'بيانات غير كافية':'بيانات الخطورة غير متاحة'):risk>=65?'مراجعة مرتفعة':risk>=35?'تحتاج مراجعة':'لا توجد إشارات قوية';
     $('detailTitle').textContent='ملف الزائر';
-    const favoriteButton=$('toggleVisitorFavorite');if(favoriteButton){const favorite=isVisitorFavorite(visitorId);favoriteButton.textContent=favorite?'★ مميز':'☆ تمييز';favoriteButton.setAttribute('aria-pressed',String(favorite));favoriteButton.title=favorite?'إزالة التمييز':'تمييز الزائر';}
-    $('detailSubtitle').innerHTML=`<span class="visitor-id-code">${esc(visitorId)}</span><span class="visitor-status-pill ${risk===null?'':risk>=65?'high':risk>=35?'review':'normal'}">${esc(riskLabel)}${risk===null?'':` · ${fmt(risk)}%`}</span><span class="visitor-last-seen">آخر ظهور: ${esc(dateFmt(lifetimeProfile.last_visit_at||lifetimeProfile.last_seen_at||p.last_seen_at))}</span>`;
+    $('detailSubtitle').innerHTML=`<span class="visitor-id-code">${esc(visitorId)}</span><span class="visitor-status-pill ${risk===null?'':risk>=65?'high':risk>=35?'review':'normal'}">${esc(riskLabel)}${risk===null?'':` · ${fmt(risk)}%`}</span><span class="visitor-last-seen">آخر ظهور: ${esc(dateFmt(p.last_seen_at))}</span>`;
 
     const metrics=[
-      ['إجمالي الزيارات بكل الفترات',fmt(lifetimeVisitCount),'▤','blue'],
-      ['إجمالي الجلسات بكل الفترات',fmt(lifetimeSessionCount),'◷','violet'],
+      ['الزيارات',fmt(p.visit_count),'▤','blue'],
+      ['الجلسات',fmt(p.session_count),'◷','violet'],
       ['الأحداث',fmt(totalEventsFor(p)),'⌁','cyan'],
       ['ضغطات الاتصال',fmt(phoneCountFor(p)),'☎','green'],
       ['ضغطات واتساب',fmt(whatsappCountFor(p)),'◉','green'],
@@ -2090,14 +1995,14 @@
 
     const reasons=assessment.trackingAvailable?assessment.riskReasons:(Array.isArray(p.risk_reasons)?p.risk_reasons:[]);
     const groups=[
-      {title:'هوية المتصفح والجهاز والموقع',icon:'⌖',items:[
-        ['Visitor ID / معرّف المتصفح',visitorId],['طريقة التعرّف','معرّف أولي عشوائي محفوظ في Cookie وLocal Storage؛ لا يعتمد على IP ولا يكشف MAC Address.'],['الأجهزة',arr(p.device_types)],['أنظمة التشغيل',arr(p.operating_systems)],['المتصفحات',arr(p.browsers)],['الدول',arr(p.countries)],['المدن',arr(p.cities)],['مزودو الإنترنت',arr(p.isps)],['عدد عناوين IP',fmt(p.ip_count)]
+      {title:'الجهاز والموقع',icon:'⌖',items:[
+        ['الأجهزة',arr(p.device_types)],['أنظمة التشغيل',arr(p.operating_systems)],['المتصفحات',arr(p.browsers)],['الدول',arr(p.countries)],['المدن',arr(p.cities)],['مزودو الإنترنت',arr(p.isps)],['عدد عناوين IP',fmt(p.ip_count)]
       ]},
       {title:'مصدر الزيارة والإعلانات',icon:'↗',items:[
-        ['أول زيارة مسجلة',dateFmt(lifetimeProfile.first_visit_at||p.first_visit_at)],['زيارات مرتبطة بحملة / إعلان (حسب الفلاتر)',fmt(p.ad_click_visits)],['مصادر الإعلان',arr(p.ad_sources)],['الحملات',arr(p.campaign_ids)],['الكلمة المطابقة من الإعلان',arr(p.ad_keywords)],['UTM Term (إن وُجد)',arr(p.utm_terms)]
+        ['أول زيارة',dateFmt(p.first_visit_at)],['زيارات مرتبطة بحملة / إعلان',fmt(p.ad_click_visits)],['مصادر الإعلان',arr(p.ad_sources)],['الحملات',arr(p.campaign_ids)],['الكلمات',arr(p.ad_keywords)]
       ]},
       {title:'التفاعل والتحويلات',icon:'⌁',items:[
-        ['تصنيف العميل',visitorLeadStatus(p).label],['سبب التصنيف',visitorLeadStatus(p).title],['محاولات إرسال النماذج',fmt(leadFormsFor(p))],['أحداث التمرير',fmt(scrollEventsFor(p))],['استجابات إطار النموذج',fmt(leadFormResponsesFor(p))],['جلسات نشطة الآن',fmt(p.active_session_count)]
+        ['محاولات إرسال النماذج',fmt(leadFormsFor(p))],['أحداث التمرير',fmt(scrollEventsFor(p))],['استجابات إطار النموذج',fmt(leadFormResponsesFor(p))],['جلسات نشطة الآن',fmt(p.active_session_count)]
       ]},
       {title:'مؤشرات جودة الزيارة',icon:'◇',items:[
         ['درجة المراجعة',fmt(risk)],['الحالة',riskLabel],['ملاحظات المراجعة',reasons.length?reasons.join(' · '):'لا توجد مؤشرات مراجعة حالية']
@@ -2128,7 +2033,7 @@
     if($('visitorDetailScroll'))$('visitorDetailScroll').scrollTop=0;
     await syncGoogleAdsIpExclusions();
     renderDetail(p);setPageTab('visitsPane');
-    visitsOffset=0;timelineOffset=0;visitsTotal=null;timelineTotal=null;currentVisits=[];currentTimeline=[];allVisitorHistoryMode=false;updateVisitorHistoryButton();
+    visitsOffset=0;timelineOffset=0;visitsTotal=null;timelineTotal=null;currentVisits=[];currentTimeline=[];
     $('visitList').innerHTML='<div class="empty">جارٍ تحميل الزيارات...</div>';
     $('timeline').innerHTML='<div class="empty">جارٍ تحميل السجل...</div>';
     await Promise.all([loadVisits(true),loadTimeline(true)]);
@@ -2140,42 +2045,26 @@
     $('moreVisits').disabled=true;
     const cols='id,visitor_id,session_id,ip_address,country,country_code,region,city,isp,timezone,device_type,operating_system,browser,page_url,landing_path,referrer,traffic_source,ad_source,utm_source,utm_medium,utm_campaign,utm_term,utm_content,gclid,gbraid,wbraid,campaign_id,ad_group_id,ad_keyword,ad_match_type,ad_creative_id,ad_device,ad_network,ad_placement,ad_target_id,ad_feed_item_id,ad_extension_id,search_term_match_type,created_at';
     let visitQuery=client.from('visits').select(cols,{count:'exact'}).eq('site_id',SITE_ID).eq('visitor_id',selectedVisitorId).order('created_at',{ascending:false}).order('id',{ascending:false});
-    if(!allVisitorHistoryMode){
-      visitQuery=addGlobalDateFilter(visitQuery,'created_at');
-      if(selectedAdsCampaignId!=='all')visitQuery=visitQuery.eq('campaign_id',selectedAdsCampaignId);
-    }
+    visitQuery=addGlobalDateFilter(visitQuery,'created_at');
+    if(selectedAdsCampaignId!=='all')visitQuery=visitQuery.eq('campaign_id',selectedAdsCampaignId);
     const {data,error,count}=await visitQuery.range(from,to);
     if(error){if(reset)$('visitList').innerHTML=`<div class="empty">تعذر تحميل الزيارات: ${esc(error.message)}</div>`;$('moreVisits').disabled=true;$('visitsCount').textContent='';return;}
     const rawRows=data||[];
-    const rows=allVisitorHistoryMode?rawRows:rawRows.filter(visit=>selectedTrafficFilter==='all'||(selectedTrafficFilter==='campaigns'?isCampaignAttributedVisit(visit):!isCampaignAttributedVisit(visit)));
+    const rows=rawRows.filter(visit=>selectedTrafficFilter==='all'||(selectedTrafficFilter==='campaigns'?isCampaignAttributedVisit(visit):!isCampaignAttributedVisit(visit)));
     currentVisits=reset?rows:currentVisits.concat(rows);
-    const clientSourceFilter=!allVisitorHistoryMode&&selectedTrafficFilter!=='all'&&selectedAdsCampaignId==='all';
+    const clientSourceFilter=selectedTrafficFilter!=='all'&&selectedAdsCampaignId==='all';
     visitsTotal=clientSourceFilter?null:(count??(visitsTotal??currentVisits.length));
     visitsOffset+=rawRows.length;
-    $('visitsCount').textContent=allVisitorHistoryMode?`${fmt(visitsTotal)} زيارة عبر كل الفترات والحملات`:clientSourceFilter?`${fmt(currentVisits.length)} زيارة مطابقة`:`${fmt(visitsTotal)} زيارة مسجلة`;
-    $('visitsPageStatus').textContent=allVisitorHistoryMode?`سجل كامل لهذا المعرّف دون فلاتر التاريخ أو الحملة — تم عرض ${fmt(currentVisits.length)} من ${fmt(visitsTotal)}`:clientSourceFilter?`تم تحميل ${fmt(currentVisits.length)} زيارة مطابقة ضمن الفلاتر`:`تم عرض ${fmt(currentVisits.length)} من ${fmt(visitsTotal)}`;
+    $('visitsCount').textContent=clientSourceFilter?`${fmt(currentVisits.length)} زيارة مطابقة`:`${fmt(visitsTotal)} زيارة مسجلة`;
+    $('visitsPageStatus').textContent=clientSourceFilter?`تم تحميل ${fmt(currentVisits.length)} زيارة مطابقة ضمن الفلاتر`:`تم عرض ${fmt(currentVisits.length)} من ${fmt(visitsTotal)}`;
     $('moreVisits').disabled=rawRows.length<VISIT_PAGE_SIZE||(!clientSourceFilter&&currentVisits.length>=visitsTotal);
     renderVisits();
-  }
-  function updateVisitorHistoryButton(){
-    const button=$('toggleAllVisitorHistory');if(!button)return;
-    button.textContent=allVisitorHistoryMode?'العودة لفلاتر التقرير':'عرض كل تاريخ هذا الزائر';
-    button.setAttribute('aria-pressed',String(allVisitorHistoryMode));
-    button.title=allVisitorHistoryMode?'إعادة تطبيق فلاتر التاريخ والحملة الحالية':'عرض كل الزيارات حتى لو كانت خارج فترة التقرير أو الحملة المختارة';
-  }
-  async function toggleAllVisitorHistory(){
-    if(!selectedVisitorId)return;
-    allVisitorHistoryMode=!allVisitorHistoryMode;
-    updateVisitorHistoryButton();
-    $('visitList').innerHTML='<div class="empty">جارٍ تحميل سجل الزائر...</div>';
-    $('timeline').innerHTML='<div class="empty">جارٍ تحميل الخط الزمني...</div>';
-    await Promise.all([loadVisits(true),loadTimeline(true)]);
   }
   function renderVisits(){
     if(!currentVisits.length){$('visitList').innerHTML='<div class="empty">لا توجد زيارات مسجلة لهذا الزائر.</div>';return;}
     $('visitList').innerHTML=currentVisits.map(v=>{
       const source=sourceInfo(v),meta=adMeta(v),clickId=v.gclid||v.gbraid||v.wbraid||null;
-      const fields=[['IP',v.ip_address],['الدولة',v.country],['المنطقة',v.region],['المدينة',v.city],['مزود الإنترنت',v.isp],['المنطقة الزمنية',v.timezone],['الجهاز',v.device_type],['نظام التشغيل',v.operating_system],['المتصفح',v.browser],['الصفحة',pathOnly(v.page_url)],['المصدر',source.label],['Referrer',v.referrer?(()=>{try{return new URL(v.referrer).hostname;}catch{return 'إحالة';}})():'—'],['معرف الحملة',meta.campaignId],['المجموعة الإعلانية',meta.adGroupId],['الكلمة المطابقة من الإعلان',v.ad_keyword||meta.keyword],['UTM Term (إن وُجد)',v.utm_term],['نوع المطابقة',meta.matchType],['Creative ID',meta.creative],['جهاز الإعلان',meta.device],['شبكة الإعلان',meta.network],['موضع الإعلان',meta.placement],['معرف الاستهداف',meta.targetId],['مصدر الإعلان',meta.adSource],['UTM Campaign',meta.utmCampaign],['UTM Content',meta.utmContent]];
+      const fields=[['IP',v.ip_address],['الدولة',v.country],['المنطقة',v.region],['المدينة',v.city],['مزود الإنترنت',v.isp],['المنطقة الزمنية',v.timezone],['الجهاز',v.device_type],['نظام التشغيل',v.operating_system],['المتصفح',v.browser],['الصفحة',pathOnly(v.page_url)],['المصدر',source.label],['Referrer',v.referrer?(()=>{try{return new URL(v.referrer).hostname;}catch{return 'إحالة';}})():'—'],['معرف الحملة',meta.campaignId],['المجموعة الإعلانية',meta.adGroupId],['الكلمة المفتاحية',meta.keyword],['نوع المطابقة',meta.matchType],['Creative ID',meta.creative],['جهاز الإعلان',meta.device],['شبكة الإعلان',meta.network],['موضع الإعلان',meta.placement],['معرف الاستهداف',meta.targetId],['مصدر الإعلان',meta.adSource],['UTM Campaign',meta.utmCampaign],['UTM Content',meta.utmContent]];
       const clickHtml=clickId?`<div class="visit-field"><span>معرّف النقرة</span><div class="id-row"><b class="id-value">${esc(shortId(clickId))}</b><button class="btn small" data-copy-click="${esc(clickId)}">نسخ</button></div></div>`:'';
       return `<article class="visit-card"><div class="visit-top"><div><strong>${esc(dateFmt(v.created_at))}</strong> <span class="pill ${source.kind==='ads'?'green':'gray'}">${esc(source.kind==='ads'?'إعلان Google':source.kind==='utm'?'UTM':source.kind==='google'?'إحالة Google':source.kind==='referral'?'إحالة':'مباشر / غير محدد')}</span></div><span class="count">Session: <span class="id-value">${esc(shortId(v.session_id))}</span></span></div><div class="visit-grid">${fields.map(([k,val])=>`<div class="visit-field"><span>${esc(k)}</span><b>${esc(val||'—')}</b></div>`).join('')}${clickHtml}</div></article>`;
     }).join('');
@@ -2187,12 +2076,12 @@
     const from=timelineOffset,to=from+TIMELINE_PAGE_SIZE-1;
     $('moreTimeline').disabled=true;
     let timelineQuery=client.from('nexora_visitor_activity_timeline_by_site').select('*',{count:'exact'}).eq('site_id',SITE_ID).eq('visitor_id',selectedVisitorId).order('created_at',{ascending:false}).order('activity_id',{ascending:false});
-    if(!allVisitorHistoryMode)timelineQuery=addGlobalDateFilter(timelineQuery,'created_at');
+    timelineQuery=addGlobalDateFilter(timelineQuery,'created_at');
     const {data,error,count}=await timelineQuery.range(from,to);
 
     if(error){if(reset)$('timeline').innerHTML=`<div class="empty">تعذر تحميل السجل: ${esc(error.message)}</div>`;$('moreTimeline').disabled=true;$('timelineCount').textContent='';return;}
     let rows=data||[];
-    const needsSessionScope=!allVisitorHistoryMode&&(selectedAdsCampaignId!=='all'||selectedTrafficFilter!=='all');
+    const needsSessionScope=selectedAdsCampaignId!=='all'||selectedTrafficFilter!=='all';
     if(needsSessionScope)rows=rows.filter(item=>{
       const sid=String(item.session_id||item.details?.session_id||'');
       if(sid)return scopedSessionIds.has(sid);
@@ -2441,6 +2330,7 @@
 
   function renderGoogleAdsReport(report){
     lastGoogleAdsReport=report;
+    void loadGeoExclusionSettings();
     renderGrowthCenter();
     updateGlobalCampaignOptions();
     updateGoogleAdsOverview();
@@ -2804,7 +2694,6 @@
     if(lastGoogleAdsReport)renderGoogleAdsReport(lastGoogleAdsReport);
     renderFilteredGoogleAdsInsights();
     updateGoogleAdsOverview();
-    if($('geoAutoCampaign')&&selectedAdsCampaignId!=='all')$('geoAutoCampaign').value=selectedAdsCampaignId;
     void loadProfiles();
     void loadGoogleAdsSearchInsights();
   });
@@ -2835,8 +2724,6 @@
   $('sessionSourceFilter').addEventListener('change',renderSessionRows);
   $('refreshSessions').addEventListener('click',loadSessionSummaries);
   $('sessionRows').addEventListener('click',event=>{
-    const star=event.target instanceof Element?event.target.closest('[data-session-visitor-star]'):null;
-    if(star){event.stopPropagation();void toggleVisitorFavorite(star.dataset.sessionVisitorStar);return;}
     const detail=event.target instanceof Element?event.target.closest('[data-open-session-detail]'):null;
     if(detail){openSessionDetail(detail.dataset.sessionVisitor,detail.dataset.openSessionDetail);return;}
     const button=event.target instanceof Element?event.target.closest('[data-open-session-visitor]'):null;
@@ -2857,9 +2744,10 @@
     if(button)removeIpExclusion(button.dataset.scope,button.dataset.campaignId||null);
   });
   $('refreshIpExclusions').addEventListener('click',async()=>{await syncGoogleAdsIpExclusions(true);await loadIpExclusionAudit();});
-  $('geoAutoCampaign').addEventListener('change',async()=>{geoAutoSettings=null;await loadGeoAutoSettings();await loadGeoWorkerStatus();});
-  $('saveGeoAutoSettings').addEventListener('click',saveGeoAutoSettings);
-  $('runGeoAutoNow').addEventListener('click',loadGeoWorkerStatus);
+  $('geoCampaignSelect')?.addEventListener('change',renderGeoSettingsForm);
+  $('geoAllowMode')?.addEventListener('change',()=>{$('geoPlacesField')?.classList.toggle('hide',$('geoAllowMode').value!=='places');});
+  $('geoSaveSettings')?.addEventListener('click',saveGeoExclusionSettings);
+  $('geoReloadSettings')?.addEventListener('click',loadGeoExclusionSettings);
   $('ipExclusionScope').addEventListener('change',()=>{
     const account=$('ipExclusionScope').value==='ACCOUNT';
     $('ipCampaignWrap').classList.toggle('hide',account);
@@ -2898,7 +2786,6 @@
     destroySessionReplayPlayer();$('sessionDetailModal').classList.add('hide');$('ipExclusionModal').classList.add('hide');$('crmLeadModal')?.classList.add('hide');clickQualityCloseLetterModal();closeIpVisitorPicker();closeGoogleAdsChangeModal();
   });
   $('copyVisitor').addEventListener('click',()=>selectedVisitorId&&clip(selectedVisitorId));
-  $('toggleVisitorFavorite').addEventListener('click',()=>selectedVisitorId&&void toggleVisitorFavorite(selectedVisitorId));
   $('viewVisitorSessions').addEventListener('click',async()=>{
     const visitorId=selectedVisitorId;
     if(!visitorId)return;
@@ -2907,10 +2794,9 @@
     $('sessionSearch').value=visitorId;
     $('sessionSourceFilter').value='all';
     await loadSessionSummaries();
-    if(!sessionSummaries.some(row=>String(row.visitor_id||'')===String(visitorId)))setStatus('لا توجد جلسات لهذا الزائر ضمن الفترة الحالية. افتح ملفه واستخدم «عرض كل تاريخ هذا الزائر» لقراءة كل زياراته السابقة.');
+    if(!sessionSummaries.some(row=>String(row.visitor_id||'')===String(visitorId)))setStatus('لا توجد جلسات ظاهرة لهذا الزائر ضمن الفترة المحددة. جرّب توسيع الفترة من الفلتر العام.');
   });
   $('moreVisits').addEventListener('click',()=>loadVisits(false));
-  $('toggleAllVisitorHistory').addEventListener('click',toggleAllVisitorHistory);
   $('moreTimeline').addEventListener('click',()=>loadTimeline(false));
   $('exportIps').addEventListener('click',exportIpCsv);
   document.querySelectorAll('[data-tab]').forEach(btn=>btn.addEventListener('click',()=>setPageTab(btn.dataset.tab)));
