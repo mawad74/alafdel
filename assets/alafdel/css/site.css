@@ -1,12 +1,4 @@
-.replay-consent{position:fixed;z-index:9999;left:18px;right:18px;bottom:18px;margin:auto;width:min(720px,calc(100vw - 36px));display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;padding:16px 18px;border:1px solid #29455b;border-radius:16px;background:#0b1c2af5;color:#f1f6fa;box-shadow:0 18px 55px #06131dcc;backdrop-filter:blur(14px);direction:rtl}
-    .replay-consent[hidden]{display:none}
-    .replay-consent strong{display:block;font-size:13px;margin-bottom:5px}
-    .replay-consent p{font-size:11px;line-height:1.8;color:#b7c7d3;margin:0}
-    .replay-consent-actions{display:flex;gap:7px;flex-wrap:wrap}
-    .replay-consent button{border:1px solid #38566c;border-radius:9px;padding:9px 12px;background:#132d40;color:#eff7fb;font:12px Tahoma,Arial,sans-serif}
-    .replay-consent button.primary{background:#b98c3c;border-color:#d2a452;color:#101820;font-weight:bold}
     .footer-policy-link{cursor:pointer}
-    @media(max-width:640px){.replay-consent{grid-template-columns:1fr;bottom:10px;left:10px;right:10px;width:auto;padding:13px}.replay-consent-actions button{flex:1}}
     :root {
       --navy:#102b3f;
       --navy2:#173d54;

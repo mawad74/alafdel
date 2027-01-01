@@ -470,9 +470,9 @@
       <span>© <span id="year"></span> شركة الأفضل — جميع الحقوق محفوظة</span>
       <span>العزل وكشف تسربات المياه | الدمام</span>
       <span>هاتف: 0596600434</span>
-      <span style="font-size:11px;line-height:1.7;opacity:.82">تسجيل إعادة بناء الجلسات اختياري، ولا يبدأ إلا بعد موافقتك. يمكنك سحب الموافقة من إعدادات الخصوصية.</span>
+      <span style="font-size:11px;line-height:1.7;opacity:.82">قد نستخدم إعادة بناء تفاعلات التصفح تلقائيًا لتحسين الموقع، مع إخفاء حقول الإدخال والنماذج.</span>
       <a class="footer-policy-link" href="/privacy-policy.html">سياسة الخصوصية</a>
-      <button class="footer-policy-link" id="sessionReplayPrivacySettings" type="button" style="border:0;background:transparent;color:inherit;padding:0;font:inherit">إعدادات الخصوصية</button>
+      <button class="footer-policy-link" id="sessionReplayStop" type="button" style="border:0;background:transparent;color:inherit;padding:0;font:inherit">إيقاف تسجيل الجلسة على هذا المتصفح</button>
 
     </div>
   </footer>
@@ -493,19 +493,7 @@
 
   <script src="/assets/alafdel/js/site.js?v=20270101-cookie-visitor-id-v4"></script>
 
-  <section class="replay-consent" id="sessionReplayConsent" role="dialog" aria-modal="false" aria-label="اختيار تسجيل الجلسات" aria-hidden="true" hidden>
-    <div>
-      <strong>اختيار الخصوصية — تسجيل الجلسات</strong>
-      <p>ميزة اختيارية تساعدنا على فهم طريقة استخدام الصفحات وتحسينها. لا يبدأ تسجيل إعادة بناء الجلسة إلا بعد موافقتك. تُخفى حقول الإدخال ويُحجب محتوى النماذج، ولا تُسجل شاشة نظام التشغيل أو الكاميرا أو الميكروفون. يمكنك رفض التسجيل أو سحب موافقتك لاحقًا من إعدادات الخصوصية. <a href="/privacy-policy.html" style="color:#d6b36d;text-decoration:underline">تفاصيل سياسة الخصوصية</a>.</p>
-    </div>
-    <div class="replay-consent-actions">
-      <button class="primary" id="sessionReplayAccept" type="button">الموافقة على تسجيل الجلسات</button>
-      <button id="sessionReplayDecline" type="button">رفض تسجيل الجلسات</button>
-      <button id="sessionReplayCloseSettings" type="button">إغلاق</button>
-    </div>
-  </section>
-
-  <script type="module" src="/assets/alafdel/js/session-replay-recorder.js?v=20270101-explicit-consent-v2"></script>
+  <script type="module" src="/assets/alafdel/js/session-replay-recorder.js?v=20270101-auto-replay-v3"></script>
 
 </body>
 </html>

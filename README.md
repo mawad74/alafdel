@@ -1,6 +1,6 @@
 # NEXORA + Al Afdal — Foundation Release
 
-Release: `2027-01-01-foundation-v2`
+Release: `2027-01-01-foundation-v3-auto-replay`
 
 ## Project layout
 
@@ -19,6 +19,7 @@ Release: `2027-01-01-foundation-v2`
 - Visitor intelligence is an explainable `rules-v4.0` scoring module. It does not block visitors or create IP exclusions.
 - Geo exclusion is a separate queued worker, configured per site/customer/campaign. Unknown geography and shared-IP uncertainty are skipped rather than automatically excluded.
 - Phone/WhatsApp clicks are intent signals, not proof that a call connected or a message was sent.
+- Session Replay auto-starts on public pages only when enabled for a verified site, masks input values, blocks forms and sensitive sections, and skips account/payment/admin routes. No first-visit consent popup is displayed; site owners remain responsible for a suitable lawful basis and a clear privacy notice.
 - Public browser code contains only public/publishable credentials. Never place service-role, secret API, Google OAuth client secrets, refresh tokens, or other credentials in browser code or Git.
 
 ## Test the release
@@ -35,7 +36,7 @@ The script checks JavaScript syntax, TypeScript syntax transpilation (not Deno t
 
 ## Deploy
 
-See `DEPLOY-STEPS-AR.md` and `scripts/deploy-functions.ps1`. The deploy script requires a logged-in Supabase CLI and asks for explicit confirmation before deploying functions. It does not run SQL migrations or modify database data.
+See `DEPLOY-STEPS-AR.md`, `SESSION-REPLAY-AUTOSTART-AR.md`, and `scripts/deploy-functions.ps1`. The deploy script requires a logged-in Supabase CLI and asks for explicit confirmation before deploying functions. It does not run SQL migrations or modify database data.
 
 ## Database snapshot policy
 
