@@ -46,7 +46,7 @@ const NEXORA_REPLAY = (() => {
 
   function getPreference() {
     try { return localStorage.getItem(PREFERENCE_KEY); }
-    catch (_) { return null; }
+    catch (_) { return "denied"; }
   }
 
   function recordingAllowed() {

@@ -174,6 +174,13 @@
     const phoneSessions = uniqueSessionCount(events, 'phone_click');
     const whatsappSessions = uniqueSessionCount(events, 'whatsapp_click');
     const formSessions = uniqueSessionCount(events, 'lead_form_submit_attempt');
+    const contactIntentSessionsSet = new Set();
+    for (const event of events) {
+      if (!['phone_click', 'whatsapp_click'].includes(event.event_name)) continue;
+      const sessionId = String(event.session_id || '').trim();
+      if (sessionId) contactIntentSessionsSet.add(sessionId);
+    }
+    const contactIntentSessions = contactIntentSessionsSet.size;
     const coverageScore = Math.min(100,
       Math.min(visits, 5) * 6 +
       Math.min(sessions, 4) * 8 +
@@ -200,38 +207,40 @@
     let lead = 0;
     const leadReasons = [];
 
-    // NEXORA's lead definition is intentionally strict: a visitor is only a
-    // potential phone lead after a recorded click-to-call event. Time on page,
-    // repeat visits, scrolling, WhatsApp opens, and form attempts are context,
-    // never substitutes for the phone-click signal requested by the operator.
-    if (phoneSessions > 0) {
-      lead = 55 + Math.min(2, Math.max(0, phoneSessions - 1)) * 15;
-      leadReasons.push(`${phoneSessions} جلسة تضمنت ضغطًا على رابط الاتصال؛ هذه نية تواصل وليست إثباتًا لاتصال مكتمل`);
+    // Phone and WhatsApp are separate contact-intent channels. A click is only
+    // an intent signal; it never proves that a call connected or a message was sent.
+    if (contactIntentSessions > 0) {
+      lead = 55 + Math.min(2, Math.max(0, contactIntentSessions - 1)) * 15;
+      if (phoneSessions > 0) {
+        leadReasons.push(`${phoneSessions} جلسة تضمنت ضغطًا على رابط الاتصال؛ هذه نية اتصال وليست إثباتًا لمكالمة مكتملة`);
+      }
       if (whatsappSessions > 0) {
+        leadReasons.push(`${whatsappSessions} جلسة تضمنت فتح واتساب؛ هذه نية تواصل وليست إثباتًا لإرسال رسالة أو بدء محادثة`);
+      }
+      if (phoneSessions > 0 && whatsappSessions > 0) {
         lead += 8;
-        leadReasons.push(`${whatsappSessions} جلسة تضمنت فتح واتساب؛ لا يثبت ذلك إرسال رسالة`);
+        leadReasons.push('استخدم الزائر قناتي الاتصال وواتساب؛ هذا يعزز إشارة النية ولا يؤكد نجاح التواصل');
       }
       if (formSessions > 0) {
-        lead += 8;
+        lead += 5;
         leadReasons.push(`${formSessions} جلسة تضمنت محاولة إرسال نموذج؛ لا يثبت ذلك حفظ الطلب`);
       }
       if (engagement >= 120_000) {
         lead += 5;
-        leadReasons.push('تفاعل نشط مسجل لأكثر من دقيقتين بعد وجود إشارة اتصال');
+        leadReasons.push('تفاعل نشط مسجل لأكثر من دقيقتين مع وجود إشارة تواصل');
       }
       if (visits >= 2) {
         lead += 4;
-        leadReasons.push('عاد إلى الموقع مرة أخرى بعد تسجيل نية الاتصال');
+        leadReasons.push('عاد إلى الموقع مرة أخرى بعد تسجيل نية التواصل');
       }
       if (uniquePages >= 3) {
         lead += 3;
-        leadReasons.push('استكشف أكثر من صفحة بعد تسجيل نية الاتصال');
+        leadReasons.push('استكشف أكثر من صفحة بعد تسجيل نية التواصل');
       }
     } else {
       lead = 0;
-      leadReasons.push('زيارة فقط — لم يُسجل ضغط على زر الاتصال؛ مدة الزيارة أو التصفح وحدهما لا يجعلان الزائر عميلًا محتملًا.');
-      if (whatsappSessions > 0) leadReasons.push('تم فتح واتساب، لكن لم يتم تسجيل ضغط اتصال؛ تُعرض كإشارة منفصلة ولا تُحتسب ضمن العملاء المحتملين وفق قاعدة الموقع.');
-      if (formSessions > 0) leadReasons.push('تم تسجيل محاولة نموذج، لكن لم يتم تسجيل ضغط اتصال؛ تحتاج مراجعة منفصلة ولا تُحتسب كعميل محتمل تلقائيًا.');
+      leadReasons.push('زيارة فقط — لم تُسجل إشارة ضغط على الاتصال أو واتساب؛ التصفح وحده لا يجعل الزائر عميلًا محتملًا.');
+      if (formSessions > 0) leadReasons.push('تم تسجيل محاولة نموذج، لكنها تحتاج تأكيدًا ولا تُحتسب وحدها كعميل محتمل محفوظ.');
     }
 
     // An iframe load is not an acknowledgement from Google Apps Script.
@@ -246,10 +255,11 @@
       : risk >= 65 ? 'مراجعة مرتفعة'
       : risk >= 35 ? 'تحت المراقبة'
       : 'لا توجد إشارات قوية مرصودة';
-    const leadLabel = phoneSessions === 0 ? 'زيارة فقط — بدون ضغط اتصال'
-      : leadScore >= 75 ? 'عميل محتمل — نية اتصال قوية'
-      : leadScore >= 55 ? 'عميل محتمل — ضغط اتصال'
-      : 'إشارة اتصال تحتاج مراجعة';
+    const leadLabel = !dataAdequate ? 'بيانات غير كافية'
+      : contactIntentSessions === 0 ? (formSessions > 0 ? 'محاولة تواصل تحتاج تأكيدًا' : 'زيارة فقط — بدون نية تواصل')
+      : phoneSessions > 0 && whatsappSessions > 0 ? 'عميل محتمل — نية اتصال وواتساب غير مؤكدة'
+      : phoneSessions > 0 ? (leadScore >= 75 ? 'عميل محتمل — نية اتصال متكررة' : 'عميل محتمل — ضغط اتصال غير مؤكد')
+      : 'عميل محتمل — نية تواصل عبر واتساب غير مؤكدة';
 
     if (!riskAnalysis.reasons.length && dataAdequate) {
       riskAnalysis.reasons.push('لا توجد أنماط آلية قوية ضمن الأحداث المتاحة؛ هذا لا يثبت أن الزيارة بشرية.');
@@ -264,14 +274,14 @@
 
     return {
       version: VERSION, trackingAvailable: true, dataAdequate,
-      risk, lead: leadScore, coverage, coverageScore,
+      risk, lead: dataAdequate ? leadScore : null, coverage, coverageScore,
       riskLabel, leadLabel,
       riskReasons: riskAnalysis.reasons,
       leadReasons,
       eventCount, phone, whatsapp, forms, responses,
       pageViews: pageEvents.length, uniquePages, scrolls,
       engagementMs: engagement,
-      phoneSessions, whatsappSessions, formSessions,
+      phoneSessions, whatsappSessions, formSessions, contactIntentSessions,
       riskSignals: riskAnalysis.signals,
       riskDiagnostics: {
         strongestBurst: riskAnalysis.strongestBurst,

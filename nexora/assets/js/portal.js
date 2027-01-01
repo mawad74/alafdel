@@ -706,7 +706,7 @@
     const domain = result.domain || '';
     $('siteSetupTitle').textContent = `تم تجهيز ${result.site_name || domain}`;
     $('siteSetupDomain').textContent = domain;
-    $('siteSetupCode').value = `<script async src="${NEXORA_TRACKER_BASE}/nexora/assets/js/tracker.js?v=20270101-tracker-v43" data-site-key="${result.site_key}"></script>`;
+    $('siteSetupCode').value = `<script async src="${NEXORA_TRACKER_BASE}/nexora/assets/js/tracker.js?v=20270101-foundation-v1" data-site-key="${result.site_key}"></script>`;
     $('siteSetupDialog').showModal();
   }
 
@@ -936,22 +936,11 @@
       if (error) throw error;
       if (data.session && data.user) {
         await enterApp(data.user);
+      } else if (data.user) {
+        // Keep email verification enabled when the Supabase project requires it.
+        setMessage('تم إنشاء الحساب بنجاح. افتح رسالة التأكيد في بريدك الإلكتروني، ثم ارجع إلى NEXORA وسجّل الدخول. راجع مجلد الرسائل غير المرغوب فيها إذا لم تجد الرسالة.', false);
       } else {
-        // Supabase returns a user without a session when email confirmation is enabled.
-        // The website cannot safely disable this project-level Auth setting from the browser.
-        const { data: loginData, error: loginError } = await client.auth.signInWithPassword({
-          email: $('signupEmail').value.trim(),
-          password: $('signupPassword').value
-        });
-        if (!loginError && loginData?.session?.user) {
-          await enterApp(loginData.session.user);
-        } else if (/email not confirmed/i.test(loginError?.message || '')) {
-          setMessage('الحساب اتسجل، لكن تأكيد البريد ما زال مفعّلًا في Supabase. لتسجيل الدخول مباشرة بدون رسالة تأكيد: افتح Supabase → Authentication → Sign In / Providers → Email، ثم عطّل Confirm email واحفظ الإعداد. الحسابات الجديدة ستدخل مباشرة بعد ذلك. الحساب الذي أُنشئ بالفعل يحتاج تأكيده أو ضبطه من Auth → Users.', true);
-        } else if (/invalid login credentials/i.test(loginError?.message || '')) {
-          setMessage('Supabase لم يفتح جلسة دخول بعد إنشاء الحساب. راجع إعداد Confirm email في مزود Email، وتأكد من حالة الحساب داخل Authentication → Users قبل إعادة المحاولة.', true);
-        } else {
-          setMessage(`تم إرسال طلب إنشاء الحساب لكن لم تُفتح جلسة دخول. ${friendlyError(loginError || 'راجع إعداد Confirm email في Supabase.')}`, true);
-        }
+        setMessage('لم يؤكد Supabase إنشاء الحساب. راجع البيانات وحاول مرة أخرى.', true);
       }
     } catch (error) { setMessage(friendlyError(error), true); }
     finally { button.disabled = false; }

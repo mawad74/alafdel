@@ -57,7 +57,7 @@
         if (preference) localStorage.setItem(SHARED_PREFERENCE_KEY, preference);
       }
       return preference !== 'denied';
-    } catch (_) { return true; }
+    } catch (_) { return false; }
   }
   function currentIdentity() {
     const value = window.NEXORA_TRACKING_IDENTITY;

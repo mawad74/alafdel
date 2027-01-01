@@ -227,7 +227,7 @@
   };
   const AI_REVIEW_POSITIVE = new Set(['qualified_lead','contacted','converted_customer']);
   const AI_REVIEW_ALERT = new Set(['confirmed_spam','confirmed_automation']);
-  const AI_REVIEW_VERSION = 'rules-v3.0';
+  const AI_REVIEW_VERSION = 'rules-v4.0';
   const eventsByVisitor = new Map();
   let sessionSummaries = [], sessionSummaryError = null, ipAuditRows = [], currentExclusionIp = null;
   let activeIpExclusions = [], ipExclusionsSynced = false, ipExclusionsLastSyncedAt = null, ipExclusionsSyncInFlight = null;
@@ -1625,7 +1625,7 @@
   function behaviorAssessment(profile){
     const events=behaviorEventsFor(profile);
     const unavailable={
-      version:'rules-v3.0',trackingAvailable:false,dataAdequate:false,
+      version:'rules-v4.0',trackingAvailable:false,dataAdequate:false,
       risk:null,lead:null,coverage:'منخفضة',coverageScore:0,
       riskLabel:'غير متاح',leadLabel:'غير متاح',
       riskReasons:['مصدر أحداث التفاعل غير متاح؛ لا يمكن حساب درجة موثوقة.'],

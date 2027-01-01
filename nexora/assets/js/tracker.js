@@ -1,4 +1,4 @@
-/* NEXORA Universal Tracker v1.2
+/* NEXORA Universal Tracker v1.3
  * One lightweight snippet per website. The public site key is scoped to the registered HTTPS origin.
  * Do not add form values, passwords, payment data, or other sensitive content to custom event labels.
  */
@@ -13,7 +13,7 @@
   const SUPABASE_URL = 'https://pdyrubccrwjgybhjdtzn.supabase.co';
   const PUBLISHABLE_KEY = 'sb_publishable_xzD3ZUaJ5Z_GKi1ukMZA1g_TeLynxAC';
   const TRACK_URL = `${SUPABASE_URL}/functions/v1/nexora-track`;
-  const REPLAY_URL = `${trackerBase}/nexora/assets/js/session-replay.js?v=20261231-theme-refactor`;
+  const REPLAY_URL = `${trackerBase}/nexora/assets/js/session-replay.js?v=20270101-foundation-v1`;
   const IDLE_SESSION_MS = 30 * 60 * 1000;
   const prefix = `nexora_${siteKey.slice(3, 19)}`;
   const VISITOR_KEY = `${prefix}_visitor_v1`;
@@ -26,6 +26,8 @@
   const sharedPrefix = `nexora_shared_${location.hostname.toLowerCase().replace(/[^a-z0-9.-]/g, '_')}`;
   const SHARED_VISITOR_KEY = `${sharedPrefix}_visitor_v1`;
   const SHARED_SESSION_KEY = `${sharedPrefix}_session_v1`;
+  const SHARED_ATTRIBUTION_KEY = `${sharedPrefix}_attribution_v1`;
+  const ATTRIBUTION_TTL_MS = 90 * 24 * 60 * 60 * 1000;
   const ALLOWED_EVENTS = new Set(['phone_click','whatsapp_click','section_navigation','internal_link_click','external_link_click','lead_form_submit_attempt','lead_form_response_received','scroll_depth','page_engagement','button_click']);
   let eventQueue = [];
   try {
@@ -34,6 +36,7 @@
   } catch (_) {}
   let diagnosticsFlushing = false;
   let flushTimer = null;
+  let eventFlushPromise = null;
   let presenceTimer = null;
   let replayLoaded = false;
   let lastActivityAt = Date.now();
@@ -185,11 +188,59 @@
     throw lastError || new Error('NEXORA request failed');
   }
   function campaignData() {
-    const query = new URLSearchParams(location.search);
-    const keys = ['gclid','gbraid','wbraid','utm_source','utm_medium','utm_campaign','utm_term','utm_content'];
-    const out = {};
-    keys.forEach(key => { const value = query.get(key); if (value) out[key] = value.slice(0, 500); });
-    return out;
+    const query = new URLSearchParams(location.search || '');
+    const aliases = {
+      gclid: ['gclid'], gbraid: ['gbraid'], wbraid: ['wbraid'],
+      utm_source: ['utm_source'], utm_medium: ['utm_medium'],
+      utm_campaign: ['utm_campaign'], utm_term: ['utm_term'], utm_content: ['utm_content'],
+      campaign_id: ['campaignid', 'gad_campaignid', 'campaign_id'],
+      ad_group_id: ['adgroupid', 'ad_group_id'],
+      ad_keyword: ['keyword', 'ad_keyword'],
+      ad_match_type: ['matchtype', 'ad_match_type'],
+      ad_creative_id: ['creative', 'ad_creative_id'],
+      ad_device: ['device', 'ad_device'],
+      ad_network: ['network', 'ad_network'],
+      ad_placement: ['placement', 'ad_placement'],
+      ad_target_id: ['targetid', 'ad_target_id'],
+      ad_feed_item_id: ['feeditemid', 'ad_feed_item_id'],
+      ad_extension_id: ['extensionid', 'ad_extension_id'],
+      search_term_match_type: ['search_term_matchtype', 'search_term_match_type'],
+      ad_source: ['gad_source', 'ad_source']
+    };
+    const limits = {
+      utm_source: 200, utm_medium: 200, utm_campaign: 200, utm_term: 250, utm_content: 200,
+      ad_keyword: 250, ad_placement: 250
+    };
+    const incoming = {};
+    for (const [field, names] of Object.entries(aliases)) {
+      for (const name of names) {
+        const value = query.get(name);
+        if (value && value.trim()) {
+          incoming[field] = value.trim().slice(0, limits[field] || 500);
+          break;
+        }
+      }
+    }
+
+    let saved = {};
+    try {
+      const raw = localStorage.getItem(SHARED_ATTRIBUTION_KEY);
+      const parsed = raw ? JSON.parse(raw) : null;
+      if (parsed && parsed.values && typeof parsed.values === 'object' &&
+          Date.now() - Number(parsed.captured_at || 0) <= ATTRIBUTION_TTL_MS) {
+        saved = parsed.values;
+      }
+    } catch (_) { /* Attribution is optional; never block the visit when storage is unavailable. */ }
+
+    // A fresh campaign URL replaces stale campaign data. Pages without campaign
+    // parameters reuse the most recent known touch for same-domain path tracking.
+    const hasFreshCampaign = Object.keys(incoming).length > 0;
+    const result = hasFreshCampaign ? { ...incoming } : { ...saved };
+    if (result.gclid || result.gbraid || result.wbraid) result.ad_source = result.ad_source || 'google_ads';
+    if (hasFreshCampaign) {
+      try { localStorage.setItem(SHARED_ATTRIBUTION_KEY, JSON.stringify({ captured_at: Date.now(), values: result })); } catch (_) {}
+    }
+    return result;
   }
   function eventRow(eventName, meta = {}) {
     if (!ALLOWED_EVENTS.has(eventName)) return;
@@ -208,19 +259,38 @@
     else if (!flushTimer) flushTimer = setTimeout(() => { flushTimer = null; void flushEvents(); }, 1400);
   }
   async function flushEvents(keepalive = false) {
+    if (eventFlushPromise) {
+      await eventFlushPromise;
+      if (keepalive && eventQueue.length) return flushEvents(true);
+      return;
+    }
     if (!eventQueue.length) return;
     if (flushTimer) clearTimeout(flushTimer);
     flushTimer = null;
-    const batch = eventQueue.splice(0, 15);
-    persistEventQueue();
-    try { await post({ action: 'events', events: batch }, keepalive); persistEventQueue(); }
-    catch (error) {
-      eventQueue = batch.concat(eventQueue).slice(0, 100);
+
+    eventFlushPromise = (async () => {
+      const failedBatches = [];
+      const maxBatches = keepalive ? 7 : 1; // API accepts 15 events per request; queue is capped at 100.
+      for (let index = 0; index < maxBatches && eventQueue.length; index += 1) {
+        const batch = eventQueue.splice(0, 15);
+        persistEventQueue();
+        try {
+          await post({ action: 'events', events: batch }, keepalive);
+        } catch (error) {
+          failedBatches.push(batch);
+          console.debug('[NEXORA] Event batch was not accepted.', error?.message || error);
+          break;
+        }
+      }
+      if (failedBatches.length) eventQueue = failedBatches.flat().concat(eventQueue).slice(0, 100);
       persistEventQueue();
-      if (!keepalive && !flushTimer) flushTimer = setTimeout(() => { flushTimer = null; void flushEvents(); }, 5000);
-      console.debug('[NEXORA] Event batch was not accepted.', error?.message || error);
+    })();
+
+    try { await eventFlushPromise; }
+    finally { eventFlushPromise = null; }
+    if (eventQueue.length && !keepalive && !flushTimer) {
+      flushTimer = setTimeout(() => { flushTimer = null; void flushEvents(); }, 1000);
     }
-    if (eventQueue.length && !keepalive) void flushEvents();
   }
   function loadReplay(enabled) {
     if (!enabled || replayLoaded || window.__NEXORA_REPLAY_SCRIPT_LOADING__) return;
@@ -314,8 +384,13 @@
   setInterval(() => {
     const now = Date.now();
     if (document.visibilityState === 'visible' && now - lastActivityAt < 60000) {
-      engagedMs += Math.min(30000, Math.max(0, now - lastEngagementAt));
-      eventRow('page_engagement', { engagement_ms: Math.min(3600000, engagedMs) });
+      const elapsedMs = Math.min(30000, Math.max(0, now - lastEngagementAt));
+      const creditedMs = Math.min(elapsedMs, Math.max(0, 3600000 - engagedMs));
+      if (creditedMs > 0) {
+        engagedMs += creditedMs;
+        // Store an interval delta, not a cumulative total: analytics sum event values.
+        eventRow('page_engagement', { engagement_ms: creditedMs });
+      }
     }
     lastEngagementAt = now;
     if (document.visibilityState === 'visible') post({ action: 'presence', visitor_id: ids.visitor_id, session_id: ids.session_id, page_path: pagePath(), ...deviceInfo() }).catch(() => {});
