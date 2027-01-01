@@ -21,7 +21,7 @@
   <link rel="stylesheet" href="assets/css/light-global-v11.css?v=20261231-light-global-v11">
   <link rel="stylesheet" href="assets/css/reference-palette-v12.css?v=20261231-reference-palette-v12">
   <link rel="stylesheet" href="assets/css/identity-repair-v14.css?v=20261231-identity-repair-v14">
-  <link rel="stylesheet" href="assets/css/landing-builder.css?v=20270101-path-builder-v1">
+  <link rel="stylesheet" href="assets/css/landing-builder.css?v=20270101-builder-v2">
 </head>
 <body class="nexora-dashboard">
 <div class="wrap">
@@ -437,72 +437,69 @@
       </section>
 
       <section class="dashboard-page" id="page-landing-pages" data-page="landing-pages">
-        <div class="page-intro"><div><span class="eyebrow">NEXORA LANDING PAGE BUILDER</span><h3>منشئ صفحات الهبوط</h3><p>أنشئ صفحات خدمات وحملات على نفس الدومين، بدون إضافة موقع جديد أو تثبيت كود تتبع لكل صفحة.</p></div><div class="row-actions"><span class="page-context-pill" id="landingSiteDomain">الدومين: —</span><button id="landingRefresh" class="btn small" type="button">تحديث الصفحات</button></div></div>
-        <div class="ai-mode-notice landing-builder-notice"><span class="ai-mode-icon">i</span><div><strong>موقع واحد — صفحات متعددة</strong><p>كل صفحة ستستخدم نفس الموقع وبيانات التتبع. مثال: <b>example.com/leak-detection</b>. الاتصال وواتساب ونموذج التواصل ستكون جزءًا أساسيًا من كل صفحة.</p></div></div>
+        <div class="page-intro landing-page-intro">
+          <div><span class="eyebrow">NEXORA LANDING PAGE BUILDER</span><h3>منشئ صفحات الهبوط</h3><p>حوّل بيانات نشاطك إلى صفحة خدمة متكاملة على نفس الدومين، جاهزة لاستقبال المكالمات وطلبات العملاء.</p></div>
+          <div class="landing-site-identity"><span>الموقع الحالي</span><strong id="landingSiteName">—</strong><b id="landingSiteDomain">—</b></div>
+        </div>
+        <div class="landing-builder-notice"><span class="landing-notice-icon">✦</span><div><strong>أدخل الأساسيات فقط — NEXORA تتولى الباقي</strong><p>سنقترح الخدمات والمميزات ونصوص الصفحة والأسئلة الشائعة ومناطق التغطية والصور تلقائيًا حسب الخدمة والمدينة. راجع المقترحات قبل النشر.</p></div></div>
+
         <section class="panel landing-connector-panel">
-          <div class="panel-head"><div><h2>ربط المسارات بالدومين</h2><span class="count">اختر موصل الاستضافة مرة واحدة للموقع الحالي</span></div><span class="landing-connector-status" id="landingConnectorStatus">لم يتم ضبط الموصل</span></div>
-          <div class="landing-connector-grid">
-            <label>نوع الاستضافة<select class="filter" id="landingConnectorType"><option value="manual">لم أحدد بعد</option><option value="vercel">Vercel</option><option value="wordpress">WordPress</option></select></label>
-            <div class="landing-connector-help"><strong id="landingConnectorTitle">اختر استضافتك</strong><p id="landingConnectorHelp">الموصل يتيح للدومين عرض الصفحات المنشأة من NEXORA على مسارات مثل /offer. هذا إعداد واحد للموقع، وليس تثبيتًا لكل صفحة.</p></div>
-            <button id="saveLandingConnector" class="btn small primary" type="button">حفظ إعداد الموصل</button>
+          <div class="panel-head"><div><h2>ربط الموقع مرة واحدة</h2><span class="count">كيف سيعرض موقعك صفحات NEXORA على مساراته الحالية؟</span></div><span class="landing-connector-status" id="landingConnectorStatus">لم يتم اختيار الاستضافة</span></div>
+          <input type="hidden" id="landingConnectorType" value="manual">
+          <div class="landing-connector-options" id="landingConnectorOptions">
+            <button type="button" class="landing-connector-option" data-landing-connector="wordpress" aria-pressed="false"><span class="landing-connector-logo">W</span><span><strong>WordPress</strong><small>تثبيت إضافة ZIP مرة واحدة على الموقع</small></span><span class="landing-connector-check">✓</span></button>
+            <button type="button" class="landing-connector-option" data-landing-connector="vercel" aria-pressed="false"><span class="landing-connector-logo">▲</span><span><strong>Vercel</strong><small>دمج إعداد Rewrite في vercel.json مرة واحدة</small></span><span class="landing-connector-check">✓</span></button>
           </div>
+          <div class="landing-connector-help"><strong id="landingConnectorTitle">اختر طريقة استضافة موقعك</strong><p id="landingConnectorHelp">هذا الربط مطلوب لعرض الصفحات المنشأة على example.com/page. اختيار الاستضافة هنا لا يثبت الموصل تلقائيًا.</p></div>
           <div id="landingConnectorInstructions" class="landing-connector-instructions" hidden></div>
-          <div id="landingConnectorMessage" class="gads-status" role="status" aria-live="polite"></div>
+          <div class="landing-connector-actions"><span id="landingConnectorMessage" class="gads-status" role="status" aria-live="polite"></span><button id="saveLandingConnector" class="btn small primary" type="button">حفظ نوع الاستضافة</button></div>
         </section>
+
         <div class="landing-builder-layout">
           <section class="panel landing-form-panel">
-            <div class="panel-head"><div><h2 id="landingFormTitle">إنشاء صفحة هبوط جديدة</h2><span class="count">املأ بيانات النشاط وسيتم تجهيز نصوص الصفحة وهيكلها تلقائيًا</span></div><button id="landingFormReset" class="btn small" type="button">تفريغ النموذج</button></div>
+            <div class="panel-head"><div><h2 id="landingFormTitle">إنشاء صفحة خدمة جديدة</h2><span class="count">5 بيانات أساسية فقط — والباقي إعداد تلقائي</span></div><button id="landingFormReset" class="btn small" type="button">صفحة جديدة</button></div>
             <form id="landingPageForm" class="landing-form">
               <input id="landingEditingId" type="hidden">
-              <div class="landing-form-section-title"><b>1</b><span>بيانات الصفحة والنشاط</span></div>
+              <div class="landing-form-section-title"><b>01</b><span>بيانات النشاط والصفحة</span></div>
               <div class="landing-form-grid">
-                <label>اسم الشركة<input id="landingBusinessName" class="filter" type="text" maxlength="140" required placeholder="مثال: شركة القوة الرابعة"></label>
-                <label>نوع الخدمة<select id="landingServiceType" class="filter"><option value="leak">كشف تسربات المياه</option><option value="roof">عزل الأسطح</option><option value="tank">عزل الخزانات</option><option value="foam">العزل بالفوم</option><option value="plumbing">خدمات السباكة</option><option value="general">خدمات أخرى</option></select></label>
-                <label class="landing-field-wide">عنوان الصفحة<input id="landingPageTitle" class="filter" type="text" maxlength="180" required placeholder="مثال: كشف تسربات المياه بالدمام"></label>
-                <label>اسم المسار (بالإنجليزية)<input id="landingSlug" class="filter" type="text" maxlength="72" pattern="[a-z0-9][a-z0-9-]{1,70}" required placeholder="leak-detection" dir="ltr"></label>
-                <label>المدينة الرئيسية<input id="landingCity" class="filter" type="text" maxlength="100" required placeholder="الدمام"></label>
+                <label>اسم الشركة المسجل في NEXORA<input id="landingBusinessName" class="filter" type="text" maxlength="140" readonly aria-readonly="true"></label>
+                <label>نوع الخدمة<select id="landingServiceType" class="filter"><option value="leak">كشف تسربات المياه</option><option value="roof">عزل الأسطح</option><option value="tank">عزل خزانات المياه</option><option value="foam">العزل بالفوم</option><option value="plumbing">خدمات السباكة</option><option value="general">خدمة أخرى</option></select></label>
+                <label>المدينة الرئيسية<input id="landingCity" class="filter" type="text" maxlength="100" required placeholder="اكتب المدينة التي تقدم فيها الخدمة"></label>
+                <label>رابط الصفحة<input id="landingSlug" class="filter" type="text" maxlength="72" pattern="[a-z0-9][a-z0-9-]{1,70}" required dir="ltr" autocomplete="off"></label>
               </div>
-              <div class="landing-url-preview" dir="ltr"><span id="landingUrlDomain">example.com</span><strong>/</strong><b id="landingUrlSlug">leak-detection</b></div>
-              <div class="landing-form-section-title"><b>2</b><span>الاتصال والمناطق والخدمات</span></div>
+              <div class="landing-url-card"><div><small>رابط الصفحة الناتج</small><strong dir="ltr"><span id="landingUrlDomain">your-domain.com</span><em>/</em><b id="landingUrlSlug">service-city</b></strong></div><span class="landing-url-lock">نفس الموقع · نفس كود التتبع</span></div>
+
+              <div class="landing-form-section-title"><b>02</b><span>بيانات التواصل — أهم جزء</span></div>
               <div class="landing-form-grid">
-                <label>رقم الاتصال (بمفتاح الدولة)<input id="landingPhone" class="filter" type="tel" maxlength="32" autocomplete="tel" required placeholder="+9665XXXXXXXX" dir="ltr"></label>
-                <label>رقم واتساب (بمفتاح الدولة)<input id="landingWhatsapp" class="filter" type="tel" maxlength="32" autocomplete="tel" required placeholder="+9665XXXXXXXX" dir="ltr"></label>
-                <label class="landing-field-wide">مناطق الخدمة (افصل بينها بفاصلة)<input id="landingAreas" class="filter" type="text" maxlength="500" placeholder="الدمام، الخبر، الظهران، القطيف"></label>
-                <label class="landing-field-wide">الخدمات المقدمة (كل خدمة في سطر أو افصل بفاصلة)<textarea id="landingServices" class="filter" rows="3" maxlength="1000" placeholder="كشف تسربات المياه
-عزل الأسطح
-عزل الخزانات"></textarea></label>
+                <label>رقم الاتصال<input id="landingPhone" class="filter" type="tel" maxlength="32" autocomplete="tel" required placeholder="+9665XXXXXXXX" dir="ltr"></label>
+                <label>رقم واتساب<input id="landingWhatsapp" class="filter" type="tel" maxlength="32" autocomplete="tel" required placeholder="سيتم نسخه من رقم الاتصال تلقائيًا" dir="ltr"></label>
               </div>
-              <div class="landing-form-section-title"><b>3</b><span>المحتوى والصور</span></div>
-              <div class="landing-form-grid">
-                <label class="landing-field-wide">العنوان الرئيسي للزائر<input id="landingHeroTitle" class="filter" type="text" maxlength="180" placeholder="يتم إنشاؤه تلقائيًا من نوع الخدمة والمدينة"></label>
-                <label class="landing-field-wide">وصف مختصر للخدمة<textarea id="landingHeroSubtitle" class="filter" rows="2" maxlength="500" placeholder="اكتب وصفًا واضحًا للخدمة وما يميز الشركة"></textarea></label>
-                <label class="landing-field-wide">تفاصيل عن الشركة والخدمة<textarea id="landingAbout" class="filter" rows="4" maxlength="2200" placeholder="اكتب تفاصيل الخدمة وطريقة العمل والضمانات الحقيقية... سيتم اقتراح نص افتراضي إذا تركت الحقل فارغًا."></textarea></label>
-                <label>الصورة الرئيسية<select id="landingImagePreset" class="filter"><option value="leak">كشف تسربات المياه</option><option value="roof">عزل الأسطح</option><option value="tank">خزانات المياه</option><option value="plumbing">أعمال السباكة</option></select></label>
-                <label>رابط صورة بديلة (اختياري)<input id="landingCustomImage" class="filter" type="url" maxlength="1000" dir="ltr" placeholder="https://..."></label>
-                <label class="landing-field-wide">مميزات الخدمة (افصل بينها بفاصلة)<textarea id="landingBenefits" class="filter" rows="2" maxlength="700" placeholder="سرعة الاستجابة، معاينة دقيقة، خدمة بالمناطق المحددة"></textarea></label>
-              </div>
-              <div class="landing-form-section-title"><b>4</b><span>ربط الحملة وتحسين الظهور</span></div>
-              <div class="landing-form-grid">
-                <label>حملة Google Ads<input id="landingCampaignSearch" class="filter" type="search" list="landingCampaignOptions" placeholder="ابحث باسم الحملة أو اخترها"></label>
-                <datalist id="landingCampaignOptions"></datalist>
-                <label>Campaign ID<input id="landingCampaignId" class="filter" type="text" maxlength="100" dir="ltr" placeholder="يتم ملؤه عند اختيار حملة متاحة"></label>
-                <label class="landing-field-wide">عنوان SEO<input id="landingSeoTitle" class="filter" type="text" maxlength="180" placeholder="عنوان يظهر في نتائج البحث"></label>
-                <label class="landing-field-wide">وصف SEO<textarea id="landingSeoDescription" class="filter" rows="2" maxlength="300" placeholder="وصف مختصر لصفحة الخدمة"></textarea></label>
-              </div>
-              <div class="landing-form-actions"><span id="landingFormStatus" class="gads-status" role="status" aria-live="polite"></span><div class="row-actions"><button class="btn" type="button" id="landingPreviewButton">تحديث المعاينة</button><button class="btn primary" type="submit" id="landingSaveButton">حفظ كمسودة</button></div></div>
+              <div class="landing-contact-reminder"><span>☎</span> سيظهر زر اتصال مباشر وزر واتساب بشكل واضح في أعلى الصفحة، وداخل قسم التواصل، وثابتين أسفل شاشة الهاتف.</div>
+
+              <div class="landing-form-section-title"><b>03</b><span>نطاق الخدمة المقترح</span></div>
+              <div class="landing-generated-box"><div class="landing-generated-head"><strong>مناطق تغطية مقترحة</strong><small>اختر المناطق التي تخدمها فعليًا؛ المدينة الرئيسية محددة تلقائيًا.</small></div><div id="landingAreaSuggestions" class="landing-chip-list"></div></div>
+
+              <div class="landing-form-section-title"><b>04</b><span>الخدمات والمحتوى والصور</span></div>
+              <div class="landing-generated-box"><div class="landing-generated-head"><strong>محتوى يتم إنشاؤه تلقائيًا</strong><small>يتغير عند تعديل نوع الخدمة أو المدينة. يمكنك استبعاد أي خدمة لا تقدمها.</small></div><div id="landingServiceSuggestions" class="landing-chip-list"></div><div class="landing-auto-summary" id="landingAutoSummary"></div><div class="landing-image-pick"><img id="landingImagePreview" alt="الصورة المختارة للخدمة" loading="lazy"><div><strong id="landingImageTitle">صورة مناسبة للخدمة</strong><small id="landingImageCredit">صورة توضيحية من مكتبة صور مجانية</small></div></div></div>
+
+              <div class="landing-form-section-title"><b>05</b><span>ربط الحملة الإعلانية (اختياري)</span></div>
+              <label class="landing-campaign-label">اختر حملة Google Ads<select id="landingCampaignId" class="filter"><option value="">بدون ربط حملة الآن</option></select></label>
+              <p class="landing-field-explain">الربط يساعد NEXORA على تحليل أداء هذه الصفحة مقابل الحملة المختارة. لا يغيّر رابط الإعلان داخل Google Ads تلقائيًا؛ تحديث Final URL يتم بخطوة مستقلة وموافقة منك.</p>
+
+              <details class="landing-seo-details"><summary>إعدادات SEO — مجهزة تلقائيًا (اختياري)</summary><p>عنوان ووصف SEO هما النصان اللذان قد يظهران في نتائج البحث. نولدهما حسب الخدمة والمدينة؛ تعديلهما اختياري ولا يضمن ترتيبًا معينًا في Google.</p><label>عنوان صفحة البحث<input id="landingSeoTitle" class="filter" type="text" maxlength="180"></label><label>وصف صفحة البحث<textarea id="landingSeoDescription" class="filter" rows="2" maxlength="300"></textarea></label></details>
+
+              <div class="landing-form-actions"><span id="landingFormStatus" class="gads-status" role="status" aria-live="polite"></span><div class="row-actions"><button class="btn" type="button" id="landingFullPreviewButton">معاينة كاملة</button><button class="btn primary" type="submit" id="landingSaveButton">حفظ كمسودة</button></div></div>
             </form>
           </section>
+
           <section class="panel landing-preview-panel">
-            <div class="panel-head"><div><h2>معاينة الصفحة</h2><span class="count">تصور مباشر للمحتوى وأزرار التواصل</span></div><span class="landing-preview-badge">معاينة</span></div>
-            <div id="landingBuilderPreview" class="landing-preview-canvas"></div>
+            <div class="panel-head"><div><h2>شكل الصفحة للزائر</h2><span class="count">معاينة قريبة من قالب شركة الأفضل</span></div><span class="landing-preview-badge">تتحدث تلقائيًا</span></div>
+            <iframe id="landingBuilderPreviewFrame" class="landing-preview-iframe" title="معاينة صفحة الهبوط كما ستظهر للزائر" sandbox="allow-same-origin"></iframe>
             <div class="landing-preview-actions"><button id="landingPublishCurrent" class="btn primary" type="button" disabled>نشر الصفحة الحالية</button><button id="landingOpenCurrent" class="btn" type="button" disabled>فتح الصفحة المنشورة</button></div>
           </section>
         </div>
-        <section class="panel landing-pages-list-panel">
-          <div class="panel-head"><div><h2>صفحات الموقع</h2><span class="count">كل صفحة لها مسار مستقل لكنها تظل تابعة للموقع الحالي</span></div><span class="count" id="landingPagesCount">—</span></div>
-          <div class="landing-pages-list" id="landingPagesList"><div class="empty">جارٍ تحميل صفحات الموقع...</div></div>
-          <div id="landingPagesStatus" class="gads-status" role="status" aria-live="polite"></div>
-        </section>
+
+        <section class="panel landing-pages-list-panel"><div class="panel-head"><div><h2>صفحات الموقع</h2><span class="count">كل صفحة تستخدم الدومين الحالي ونفس تثبيت التتبع</span></div><span class="count" id="landingPagesCount">—</span></div><div class="landing-pages-list" id="landingPagesList"><div class="empty">جارٍ تحميل صفحات الموقع...</div></div><div id="landingPagesStatus" class="gads-status" role="status" aria-live="polite"></div></section>
       </section>
       <div class="landing-full-preview-modal" id="landingPreviewModal" hidden role="dialog" aria-modal="true" aria-label="معاينة صفحة الهبوط"><div class="landing-full-preview-shell"><div class="landing-full-preview-head"><strong>معاينة كاملة — غير منشورة</strong><button type="button" class="btn small" id="landingPreviewClose">إغلاق المعاينة</button></div><iframe id="landingPreviewFrame" title="معاينة صفحة الهبوط" sandbox="allow-same-origin"></iframe></div></div>
 
@@ -645,7 +642,7 @@
 </div>
 
 <script src="assets/js/visitor-intelligence.js?v=20261231-rules-v3.0"></script>
-  <script src="assets/js/landing-builder.js?v=20270101-path-builder-v1"></script>
+  <script src="assets/js/landing-builder.js?v=20270101-builder-v2"></script>
 <script src="assets/js/dashboard.js?v=20261231-click-quality-ui-v2"></script>
 </body>
 </html>
