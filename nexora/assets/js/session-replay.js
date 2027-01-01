@@ -19,6 +19,7 @@
   const basisVersion = 3;
   const prefix = `nexora_${siteKey.slice(3,19)}`;
   const PREFERENCE_KEY = `${prefix}_replay_preference_v1`;
+  const SHARED_PREFERENCE_KEY = `nexora_shared_${location.hostname.toLowerCase().replace(/[^a-z0-9.-]/g, '_')}_replay_preference_v1`;
   const EXCLUDED_PATH = /(^|\/)(login|log-in|register|checkout|payment|billing|account|profile|admin|dashboard)(\/|$)/i;
 
   let recorderStop = null;
@@ -40,8 +41,23 @@
   const autoStart = true;
 
   function allowed() {
-    try { return localStorage.getItem(PREFERENCE_KEY) !== 'denied'; }
-    catch (_) { return true; }
+    try {
+      let preference = localStorage.getItem(SHARED_PREFERENCE_KEY);
+      if (!preference) {
+        preference = localStorage.getItem(PREFERENCE_KEY);
+        if (!preference) {
+          for (let i = 0; i < localStorage.length; i++) {
+            const key = localStorage.key(i);
+            if (key && /^nexora_[a-f0-9]{16}_replay_preference_v1$/.test(key)) {
+              preference = localStorage.getItem(key);
+              if (preference) break;
+            }
+          }
+        }
+        if (preference) localStorage.setItem(SHARED_PREFERENCE_KEY, preference);
+      }
+      return preference !== 'denied';
+    } catch (_) { return true; }
   }
   function currentIdentity() {
     const value = window.NEXORA_TRACKING_IDENTITY;
@@ -194,7 +210,11 @@
     const choice = window.confirm(enabled
       ? 'تسجيل الجلسات يعمل على هذا الموقع. اضغط موافق لإيقاف التسجيل لهذا المتصفح، أو إلغاء للإبقاء عليه.'
       : 'تسجيل الجلسات متوقف لهذا المتصفح. اضغط موافق لتشغيله مرة أخرى.');
-    try { localStorage.setItem(PREFERENCE_KEY, choice ? (enabled ? 'denied' : 'granted') : (enabled ? 'granted' : 'denied')); } catch (_) {}
+    try {
+      const preference = choice ? (enabled ? 'denied' : 'granted') : (enabled ? 'granted' : 'denied');
+      localStorage.setItem(SHARED_PREFERENCE_KEY, preference);
+      localStorage.setItem(PREFERENCE_KEY, preference);
+    } catch (_) {}
     if (enabled && choice) void stop();
     else if (!enabled && choice) void start();
   }

@@ -18,6 +18,11 @@
   const prefix = `nexora_${siteKey.slice(3, 19)}`;
   const VISITOR_KEY = `${prefix}_visitor_v1`;
   const SESSION_KEY = `${prefix}_session_v1`;
+  // Path pages use an internal site-bound key, but share identity with the
+  // customer's existing tracker on the same host (same-domain, not subdomain).
+  const sharedPrefix = `nexora_shared_${location.hostname.toLowerCase().replace(/[^a-z0-9.-]/g, '_')}`;
+  const SHARED_VISITOR_KEY = `${sharedPrefix}_visitor_v1`;
+  const SHARED_SESSION_KEY = `${sharedPrefix}_session_v1`;
   const ALLOWED_EVENTS = new Set(['phone_click','whatsapp_click','section_navigation','internal_link_click','external_link_click','lead_form_submit_attempt','lead_form_response_received','scroll_depth','page_engagement','button_click']);
   let eventQueue = [];
   let flushTimer = null;
@@ -40,19 +45,31 @@
     let visitorId = null;
     let session = null;
     try {
-      visitorId = localStorage.getItem(VISITOR_KEY);
-      if (!visitorId || !/^[A-Za-z0-9_-]{8,100}$/.test(visitorId)) {
-        visitorId = `v_${uuid().replace(/-/g, '')}`;
-        localStorage.setItem(VISITOR_KEY, visitorId);
+      visitorId = localStorage.getItem(SHARED_VISITOR_KEY) || localStorage.getItem(VISITOR_KEY);
+      // Migrate an identity created by an older version of the original site tracker.
+      if (!visitorId) {
+        for (let i = 0; i < localStorage.length; i++) {
+          const key = localStorage.key(i);
+          if (key && /^nexora_[a-f0-9]{16}_visitor_v1$/.test(key)) {
+            const candidate = localStorage.getItem(key);
+            if (candidate && /^[A-Za-z0-9_-]{8,100}$/.test(candidate)) { visitorId = candidate; break; }
+          }
+        }
       }
-      session = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+      if (!visitorId || !/^[A-Za-z0-9_-]{8,100}$/.test(visitorId)) visitorId = `v_${uuid().replace(/-/g, '')}`;
+      localStorage.setItem(SHARED_VISITOR_KEY, visitorId);
+      localStorage.setItem(VISITOR_KEY, visitorId);
+
+      const rawSession = localStorage.getItem(SHARED_SESSION_KEY) || localStorage.getItem(SESSION_KEY);
+      session = JSON.parse(rawSession || 'null');
       if (!session || !session.id || Date.now() - Number(session.last_seen || 0) > IDLE_SESSION_MS) {
         session = { id: `s_${uuid().replace(/-/g, '')}`, last_seen: Date.now() };
       } else session.last_seen = Date.now();
+      localStorage.setItem(SHARED_SESSION_KEY, JSON.stringify(session));
       localStorage.setItem(SESSION_KEY, JSON.stringify(session));
     } catch (_) {
-      visitorId = `v_${uuid().replace(/-/g, '')}`;
-      session = { id: `s_${uuid().replace(/-/g, '')}`, last_seen: Date.now() };
+      visitorId = visitorId || `v_${uuid().replace(/-/g, '')}`;
+      session = session && session.id ? session : { id: `s_${uuid().replace(/-/g, '')}`, last_seen: Date.now() };
     }
     return { visitor_id: visitorId, session_id: session.id };
   }

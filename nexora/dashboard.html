@@ -21,6 +21,7 @@
   <link rel="stylesheet" href="assets/css/light-global-v11.css?v=20261231-light-global-v11">
   <link rel="stylesheet" href="assets/css/reference-palette-v12.css?v=20261231-reference-palette-v12">
   <link rel="stylesheet" href="assets/css/identity-repair-v14.css?v=20261231-identity-repair-v14">
+  <link rel="stylesheet" href="assets/css/landing-builder.css?v=20270101-path-builder-v1">
 </head>
 <body class="nexora-dashboard">
 <div class="wrap">
@@ -96,6 +97,7 @@
         <button class="nav-item" type="button" data-page-link="activity"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h3l2.2-6 4.1 12 2.4-7 1.3 3H21"/></svg></span><span class="nav-copy"><b>النشاط والأحداث</b><small>التفاعلات والتحركات</small></span><span class="nav-badge" id="navEventCount">—</span></button>
         <button class="nav-item" type="button" data-page-link="conversions"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18V9m8 9V5m8 13v-6"/><path d="m3 6 5-3 5 4 7-5"/></svg></span><span class="nav-copy"><b>التحويلات والعملاء</b><small>إشارات التواصل وجودة العملاء</small></span><span class="nav-badge" id="navConversionCount">—</span></button>
         <button class="nav-item" type="button" data-page-link="crm"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20v-1a6 6 0 0 1 12 0v1M17 8h4m-2-2v4M17 15h4"/></svg></span><span class="nav-copy"><b>إدارة العملاء CRM</b><small>العملاء والمراحل والمتابعات</small></span><span class="nav-badge" id="navCrmCount">—</span></button>
+        <button class="nav-item" type="button" data-page-link="landing-pages"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v5m8-5v5M7 14h4m-4 3h7"/></svg></span><span class="nav-copy"><b>منشئ صفحات الهبوط</b><small>إنشاء صفحات حملات على نفس الدومين</small></span><span class="nav-badge" id="navLandingPagesCount">—</span></button>
       </nav>
       <div class="nav-caption">جودة الزيارات</div>
       <nav class="side-nav">
@@ -428,11 +430,81 @@
           <article class="stat"><span class="label">مغلقة / غير مؤهلة</span><strong id="crmClosedCount">—</strong><span class="hint">خسارة أو سبام</span></article>
         </section>
         <section class="panel crm-list-panel">
-          <div class="panel-head"><div><h2>سجل العملاء</h2><span class="count" id="crmRowsCount">—</span></div><div class="crm-filters"><input id="crmSearch" class="filter" type="search" placeholder="ابحث بالاسم أو الهاتف أو البريد أو Visitor ID" aria-label="البحث في العملاء"><select id="crmStatusFilter" class="filter" aria-label="تصفية حسب مرحلة العميل"><option value="all">كل المراحل</option><option value="new">جديد</option><option value="qualified">مؤهل</option><option value="contacted">تم التواصل</option><option value="won">تم البيع</option><option value="lost">لم تتم الصفقة</option><option value="spam">سبام</option></select><select id="crmFollowUpFilter" class="filter" aria-label="تصفية حسب موعد المتابعة"><option value="all">كل مواعيد المتابعة</option><option value="overdue">متابعات متأخرة</option><option value="today">متابعة اليوم</option><option value="upcoming">خلال 7 أيام</option><option value="none">بدون موعد متابعة</option></select></div></div>
+          <div class="panel-head"><div><h2>سجل العملاء</h2><span class="count" id="crmRowsCount">—</span></div><div class="crm-filters"><input id="crmSearch" class="filter" type="search" placeholder="ابحث بالاسم أو الهاتف أو البريد أو Visitor ID" aria-label="البحث في العملاء"><select id="crmStatusFilter" class="filter" aria-label="تصفية حسب مرحلة العميل"><option value="all">كل المراحل</option><option value="new">جديد</option><option value="qualified">مؤهل</option><option value="contacted">تم التواصل</option><option value="won">تم البيع</option><option value="lost">لم تتم الصفقة</option><option value="spam">سبام</option></select></div></div>
           <div class="table-wrap"><table class="crm-table"><thead><tr><th>العميل</th><th>بيانات التواصل</th><th>مرحلة العميل</th><th>مصدر / Visitor ID</th><th>آخر متابعة</th><th>إجراءات</th></tr></thead><tbody id="crmRows"><tr><td colspan="6" class="empty">جارٍ تحميل العملاء...</td></tr></tbody></table></div>
           <div id="crmStatusMessage" class="gads-status" role="status" aria-live="polite"></div>
         </section>
       </section>
+
+      <section class="dashboard-page" id="page-landing-pages" data-page="landing-pages">
+        <div class="page-intro"><div><span class="eyebrow">NEXORA LANDING PAGE BUILDER</span><h3>منشئ صفحات الهبوط</h3><p>أنشئ صفحات خدمات وحملات على نفس الدومين، بدون إضافة موقع جديد أو تثبيت كود تتبع لكل صفحة.</p></div><div class="row-actions"><span class="page-context-pill" id="landingSiteDomain">الدومين: —</span><button id="landingRefresh" class="btn small" type="button">تحديث الصفحات</button></div></div>
+        <div class="ai-mode-notice landing-builder-notice"><span class="ai-mode-icon">i</span><div><strong>موقع واحد — صفحات متعددة</strong><p>كل صفحة ستستخدم نفس الموقع وبيانات التتبع. مثال: <b>example.com/leak-detection</b>. الاتصال وواتساب ونموذج التواصل ستكون جزءًا أساسيًا من كل صفحة.</p></div></div>
+        <section class="panel landing-connector-panel">
+          <div class="panel-head"><div><h2>ربط المسارات بالدومين</h2><span class="count">اختر موصل الاستضافة مرة واحدة للموقع الحالي</span></div><span class="landing-connector-status" id="landingConnectorStatus">لم يتم ضبط الموصل</span></div>
+          <div class="landing-connector-grid">
+            <label>نوع الاستضافة<select class="filter" id="landingConnectorType"><option value="manual">لم أحدد بعد</option><option value="vercel">Vercel</option><option value="wordpress">WordPress</option></select></label>
+            <div class="landing-connector-help"><strong id="landingConnectorTitle">اختر استضافتك</strong><p id="landingConnectorHelp">الموصل يتيح للدومين عرض الصفحات المنشأة من NEXORA على مسارات مثل /offer. هذا إعداد واحد للموقع، وليس تثبيتًا لكل صفحة.</p></div>
+            <button id="saveLandingConnector" class="btn small primary" type="button">حفظ إعداد الموصل</button>
+          </div>
+          <div id="landingConnectorInstructions" class="landing-connector-instructions" hidden></div>
+          <div id="landingConnectorMessage" class="gads-status" role="status" aria-live="polite"></div>
+        </section>
+        <div class="landing-builder-layout">
+          <section class="panel landing-form-panel">
+            <div class="panel-head"><div><h2 id="landingFormTitle">إنشاء صفحة هبوط جديدة</h2><span class="count">املأ بيانات النشاط وسيتم تجهيز نصوص الصفحة وهيكلها تلقائيًا</span></div><button id="landingFormReset" class="btn small" type="button">تفريغ النموذج</button></div>
+            <form id="landingPageForm" class="landing-form">
+              <input id="landingEditingId" type="hidden">
+              <div class="landing-form-section-title"><b>1</b><span>بيانات الصفحة والنشاط</span></div>
+              <div class="landing-form-grid">
+                <label>اسم الشركة<input id="landingBusinessName" class="filter" type="text" maxlength="140" required placeholder="مثال: شركة القوة الرابعة"></label>
+                <label>نوع الخدمة<select id="landingServiceType" class="filter"><option value="leak">كشف تسربات المياه</option><option value="roof">عزل الأسطح</option><option value="tank">عزل الخزانات</option><option value="foam">العزل بالفوم</option><option value="plumbing">خدمات السباكة</option><option value="general">خدمات أخرى</option></select></label>
+                <label class="landing-field-wide">عنوان الصفحة<input id="landingPageTitle" class="filter" type="text" maxlength="180" required placeholder="مثال: كشف تسربات المياه بالدمام"></label>
+                <label>اسم المسار (بالإنجليزية)<input id="landingSlug" class="filter" type="text" maxlength="72" pattern="[a-z0-9][a-z0-9-]{1,70}" required placeholder="leak-detection" dir="ltr"></label>
+                <label>المدينة الرئيسية<input id="landingCity" class="filter" type="text" maxlength="100" required placeholder="الدمام"></label>
+              </div>
+              <div class="landing-url-preview" dir="ltr"><span id="landingUrlDomain">example.com</span><strong>/</strong><b id="landingUrlSlug">leak-detection</b></div>
+              <div class="landing-form-section-title"><b>2</b><span>الاتصال والمناطق والخدمات</span></div>
+              <div class="landing-form-grid">
+                <label>رقم الاتصال (بمفتاح الدولة)<input id="landingPhone" class="filter" type="tel" maxlength="32" autocomplete="tel" required placeholder="+9665XXXXXXXX" dir="ltr"></label>
+                <label>رقم واتساب (بمفتاح الدولة)<input id="landingWhatsapp" class="filter" type="tel" maxlength="32" autocomplete="tel" required placeholder="+9665XXXXXXXX" dir="ltr"></label>
+                <label class="landing-field-wide">مناطق الخدمة (افصل بينها بفاصلة)<input id="landingAreas" class="filter" type="text" maxlength="500" placeholder="الدمام، الخبر، الظهران، القطيف"></label>
+                <label class="landing-field-wide">الخدمات المقدمة (كل خدمة في سطر أو افصل بفاصلة)<textarea id="landingServices" class="filter" rows="3" maxlength="1000" placeholder="كشف تسربات المياه
+عزل الأسطح
+عزل الخزانات"></textarea></label>
+              </div>
+              <div class="landing-form-section-title"><b>3</b><span>المحتوى والصور</span></div>
+              <div class="landing-form-grid">
+                <label class="landing-field-wide">العنوان الرئيسي للزائر<input id="landingHeroTitle" class="filter" type="text" maxlength="180" placeholder="يتم إنشاؤه تلقائيًا من نوع الخدمة والمدينة"></label>
+                <label class="landing-field-wide">وصف مختصر للخدمة<textarea id="landingHeroSubtitle" class="filter" rows="2" maxlength="500" placeholder="اكتب وصفًا واضحًا للخدمة وما يميز الشركة"></textarea></label>
+                <label class="landing-field-wide">تفاصيل عن الشركة والخدمة<textarea id="landingAbout" class="filter" rows="4" maxlength="2200" placeholder="اكتب تفاصيل الخدمة وطريقة العمل والضمانات الحقيقية... سيتم اقتراح نص افتراضي إذا تركت الحقل فارغًا."></textarea></label>
+                <label>الصورة الرئيسية<select id="landingImagePreset" class="filter"><option value="leak">كشف تسربات المياه</option><option value="roof">عزل الأسطح</option><option value="tank">خزانات المياه</option><option value="plumbing">أعمال السباكة</option></select></label>
+                <label>رابط صورة بديلة (اختياري)<input id="landingCustomImage" class="filter" type="url" maxlength="1000" dir="ltr" placeholder="https://..."></label>
+                <label class="landing-field-wide">مميزات الخدمة (افصل بينها بفاصلة)<textarea id="landingBenefits" class="filter" rows="2" maxlength="700" placeholder="سرعة الاستجابة، معاينة دقيقة، خدمة بالمناطق المحددة"></textarea></label>
+              </div>
+              <div class="landing-form-section-title"><b>4</b><span>ربط الحملة وتحسين الظهور</span></div>
+              <div class="landing-form-grid">
+                <label>حملة Google Ads<input id="landingCampaignSearch" class="filter" type="search" list="landingCampaignOptions" placeholder="ابحث باسم الحملة أو اخترها"></label>
+                <datalist id="landingCampaignOptions"></datalist>
+                <label>Campaign ID<input id="landingCampaignId" class="filter" type="text" maxlength="100" dir="ltr" placeholder="يتم ملؤه عند اختيار حملة متاحة"></label>
+                <label class="landing-field-wide">عنوان SEO<input id="landingSeoTitle" class="filter" type="text" maxlength="180" placeholder="عنوان يظهر في نتائج البحث"></label>
+                <label class="landing-field-wide">وصف SEO<textarea id="landingSeoDescription" class="filter" rows="2" maxlength="300" placeholder="وصف مختصر لصفحة الخدمة"></textarea></label>
+              </div>
+              <div class="landing-form-actions"><span id="landingFormStatus" class="gads-status" role="status" aria-live="polite"></span><div class="row-actions"><button class="btn" type="button" id="landingPreviewButton">تحديث المعاينة</button><button class="btn primary" type="submit" id="landingSaveButton">حفظ كمسودة</button></div></div>
+            </form>
+          </section>
+          <section class="panel landing-preview-panel">
+            <div class="panel-head"><div><h2>معاينة الصفحة</h2><span class="count">تصور مباشر للمحتوى وأزرار التواصل</span></div><span class="landing-preview-badge">معاينة</span></div>
+            <div id="landingBuilderPreview" class="landing-preview-canvas"></div>
+            <div class="landing-preview-actions"><button id="landingPublishCurrent" class="btn primary" type="button" disabled>نشر الصفحة الحالية</button><button id="landingOpenCurrent" class="btn" type="button" disabled>فتح الصفحة المنشورة</button></div>
+          </section>
+        </div>
+        <section class="panel landing-pages-list-panel">
+          <div class="panel-head"><div><h2>صفحات الموقع</h2><span class="count">كل صفحة لها مسار مستقل لكنها تظل تابعة للموقع الحالي</span></div><span class="count" id="landingPagesCount">—</span></div>
+          <div class="landing-pages-list" id="landingPagesList"><div class="empty">جارٍ تحميل صفحات الموقع...</div></div>
+          <div id="landingPagesStatus" class="gads-status" role="status" aria-live="polite"></div>
+        </section>
+      </section>
+      <div class="landing-full-preview-modal" id="landingPreviewModal" hidden role="dialog" aria-modal="true" aria-label="معاينة صفحة الهبوط"><div class="landing-full-preview-shell"><div class="landing-full-preview-head"><strong>معاينة كاملة — غير منشورة</strong><button type="button" class="btn small" id="landingPreviewClose">إغلاق المعاينة</button></div><iframe id="landingPreviewFrame" title="معاينة صفحة الهبوط" sandbox="allow-same-origin"></iframe></div></div>
 
       <section class="dashboard-page" id="page-ip-review" data-page="ip-review">
         <div class="page-intro"><div><span class="eyebrow">جودة الزيارات</span><h3>مراجعة عناوين IP</h3><p>مؤشرات الزيارات حسب عنوان IP.</p></div><span class="page-context-pill" id="ipPageCount">— عنوان</span></div>
@@ -455,7 +527,7 @@
             <label>صفحة الموقع (اختياري)<select id="clickQualityPathFilter" class="filter"><option value="">كل صفحات الموقع</option></select></label>
             <label>الحساب الإعلاني<input id="clickQualityCustomer" class="filter" type="text" readonly value="لم يتم تحديد الحساب"></label>
           </div>
-          <div class="click-quality-meta"><span id="clickQualityCampaignLabel">الحملة: كل الحملات</span><span id="clickQualityDateLabel">الفترة: —</span><span id="clickQualityIdMeta">معرفات النقر: —</span><span id="clickQualityReviewWindowNotice" class="cq-review-window-note">نطاق مراجعة Google</span></div>
+          <div class="click-quality-meta"><span id="clickQualityCampaignLabel">الحملة: كل الحملات</span><span id="clickQualityDateLabel">الفترة: —</span><span id="clickQualityIdMeta">معرفات النقر: —</span></div>
         </section>
         <section class="stats click-quality-stats">
           <article class="stat"><span class="label">زيارات مرتبطة بإعلانات Google</span><strong id="cqPaidVisits">—</strong><span class="hint">الزيارات التي أمكن إسنادها للإعلانات</span></article>
@@ -470,17 +542,17 @@
             <select id="clickQualityTypeFilter" class="filter" aria-label="تصفية حسب نوع المؤشر"><option value="all">كل الزيارات</option><option value="after_exclusion">بعد استبعاد مسجل</option><option value="high_risk">خطورة مرتفعة / آلي</option><option value="repeated_ip">عنوان IP متكرر</option><option value="no_signal">بدون مؤشر مرتفع</option></select>
           </div>
           <div class="click-quality-chip-row" aria-label="ملخص التصنيفات"><span class="cq-chip cq-chip-neutral" id="cqAllChip">الكل —</span><span class="cq-chip cq-chip-danger" id="cqExcludedChip">بعد الاستبعاد —</span><span class="cq-chip cq-chip-warning" id="cqRiskChip">خطورة مرتفعة —</span><span class="cq-chip cq-chip-muted" id="cqRepeatedChip">IP متكرر —</span></div>
-          <div class="table-wrap"><table class="click-quality-click-table"><thead><tr><th>التوقيت</th><th>IP / سجل الاستبعاد</th><th>GCLID / Click ID</th><th>الموقع والمنطقة الزمنية</th><th>مسار الصفحة</th><th>الخطورة</th><th>المدة المرصودة</th><th>تفاعلات الموقع</th><th>تصنيف الدليل</th></tr></thead><tbody id="clickQualityClickRows"><tr><td colspan="9" class="empty">جارٍ تحميل بيانات النقرات...</td></tr></tbody></table></div>
+          <div class="table-wrap"><table class="click-quality-click-table"><thead><tr><th>التوقيت</th><th>IP / سجل الاستبعاد</th><th>GCLID / Click ID</th><th>الموقع والمنطقة الزمنية</th><th>مسار الصفحة</th><th>الخطورة</th><th>تصنيف الدليل</th></tr></thead><tbody id="clickQualityClickRows"><tr><td colspan="7" class="empty">جارٍ تحميل بيانات النقرات...</td></tr></tbody></table></div>
         </section>
         <section class="panel">
           <div class="panel-head"><div><h2>أداء مسارات صفحات الموقع</h2><span class="count">تثبيت واحد — صفحات متعددة داخل الدومين نفسه</span></div><span class="count" id="clickQualityPathCount">—</span></div>
-          <div class="table-wrap"><table class="click-quality-path-table"><thead><tr><th>مسار الصفحة</th><th>إجمالي الزيارات</th><th>زيارات الإعلانات</th><th>تفاعلات</th><th>مكالمات</th><th>واتساب</th><th>محاولات النماذج</th><th>نماذج مؤكدة</th><th>مؤشرات خطورة عالية</th><th>GCLID فريد</th></tr></thead><tbody id="clickQualityPathRows"><tr><td colspan="10" class="empty">اضغط تحديث التقرير لتحميل المسارات.</td></tr></tbody></table></div>
+          <div class="table-wrap"><table class="click-quality-path-table"><thead><tr><th>مسار الصفحة</th><th>إجمالي الزيارات</th><th>زيارات الإعلانات</th><th>مؤشرات خطورة عالية</th><th>GCLID فريد</th></tr></thead><tbody id="clickQualityPathRows"><tr><td colspan="5" class="empty">اضغط تحديث التقرير لتحميل المسارات.</td></tr></tbody></table></div>
         </section>
         <section class="panel click-quality-letter-actions">
           <div class="panel-head"><div><h2>طلب مراجعة Google Ads</h2><span class="count">الرسالة تُنشأ تلقائيًا من الموقع والحساب والفترة والبيانات الحالية، ولا تظهر إلا عند طلب عرضها.</span></div><div class="row-actions"><button id="copyClickQualityLetter" class="btn primary" type="button" disabled>نسخ الرسالة</button><button id="viewClickQualityLetter" class="btn small" type="button" disabled>عرض الرسالة</button></div></div>
           <div class="click-quality-export-row">
             <label class="click-quality-check"><input type="checkbox" id="clickQualityIncludeFullIp"> تضمين عناوين IP كاملة في ملف CSV</label>
-            <div class="row-actions"><button id="exportClickQualityEvidence" class="btn small" type="button" disabled>تصدير CSV بنموذج المراجعة</button><button id="saveClickQualityReport" class="btn small" type="button" disabled>حفظ التقرير</button></div>
+            <div class="row-actions"><button id="exportClickQualityEvidence" class="btn small" type="button" disabled>تصدير الأدلة CSV</button><button id="saveClickQualityReport" class="btn small" type="button" disabled>حفظ التقرير</button></div>
           </div>
           <div class="click-quality-inline-note">راجع بيانات التقرير ثم افتح <a href="https://support.google.com/google-ads/contact/click_quality" target="_blank" rel="noopener noreferrer">نموذج Google Ads Click Quality</a> وقدّم الرسالة وملف الأدلة. لا ترسل الملف إلى أي جهة غير موثوقة.</div>
           <div id="clickQualityStatus" class="gads-status" role="status" aria-live="polite"></div>
@@ -519,7 +591,7 @@
         <label>البريد الإلكتروني<input id="crmLeadEmail" class="filter" type="email" maxlength="254" autocomplete="email" placeholder="name@example.com"></label>
         <label>Visitor ID (اختياري)<input id="crmLeadVisitorId" class="filter" type="text" maxlength="100" placeholder="معرف الزائر المسجل في الموقع"></label>
         <label>مرحلة العميل<select id="crmLeadStatus" class="filter"><option value="new">جديد</option><option value="qualified">مؤهل</option><option value="contacted">تم التواصل</option><option value="won">تم البيع</option><option value="lost">لم تتم الصفقة</option><option value="spam">سبام</option></select></label>
-        <label>قيمة الصفقة (اختياري)<input id="crmLeadValue" class="filter" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></label><label>موعد المتابعة التالي<input id="crmLeadFollowUp" class="filter" type="datetime-local"></label>
+        <label>قيمة الصفقة (اختياري)<input id="crmLeadValue" class="filter" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></label>
       </div>
       <label class="crm-notes-label">ملاحظات أولية<textarea id="crmLeadNotes" class="filter" rows="3" maxlength="2000" placeholder="تفاصيل الطلب أو احتياج العميل..."></textarea></label>
       <div class="crm-form-foot"><span id="crmLeadFormStatus" class="gads-status" role="status" aria-live="polite"></span><div class="row-actions"><button class="btn primary" type="submit" id="crmLeadSave">حفظ العميل</button><button class="btn" type="button" data-close-crm-modal>إلغاء</button></div></div>
@@ -573,7 +645,7 @@
 </div>
 
 <script src="assets/js/visitor-intelligence.js?v=20261231-rules-v3.0"></script>
-<script src="assets/js/click-quality-evidence.js?v=20261231-export-v3"></script>
-<script src="assets/js/dashboard.js?v=20261231-growth-phase2"></script>
+  <script src="assets/js/landing-builder.js?v=20270101-path-builder-v1"></script>
+<script src="assets/js/dashboard.js?v=20261231-click-quality-ui-v2"></script>
 </body>
 </html>
