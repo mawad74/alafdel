@@ -262,22 +262,35 @@
     if(!recs.length)recs.push({title:'لا توجد توصية قوية حاليًا',body:'استمر في جمع البيانات وراجع النتائج مع فلاتر الفترة والحملات قبل إجراء تغييرات.',evidence:'لا توجد إشارة كافية لتوصية محددة'});
     host.innerHTML=recs.map(r=>`<article class="landing-growth-recommendation"><b>${safe(r.title)}</b><p>${safe(r.body)}</p><small>${safe(r.evidence)}</small></article>`).join('');
   }
+  function renderSelectedLandingPage(){
+    const select=byId('landingAnalyticsPageSelect'),host=byId('landingSelectedPageStats'),meta=byId('landingAnalyticsPageMeta');
+    const recHost=byId('landingGrowthRecommendations');if(!select||!host)return;
+    const row=pageAnalytics.find(item=>(item.page_id||item.id)===select.value||item.slug===select.value);
+    if(!row){host.innerHTML='<div class="landing-analytics-empty">اختر صفحة من القائمة لعرض الزيارات والعملاء ومؤشرات التواصل الخاصة بها.</div>';if(meta)meta.textContent=pageAnalytics.length?'اختر صفحة واحدة؛ إجمالي الموقع متاح في القسم التالي.':'لا توجد صفحات هبوط مسجلة لهذا الموقع.';if(recHost)recHost.innerHTML='<div class="landing-analytics-empty">اختر صفحة لعرض توصيات مرتبطة بأرقامها فقط.</div>';return;}
+    const visits=Number(row.visits)||0,phone=Number(row.phone_clicks)||0,wa=Number(row.whatsapp_clicks)||0,leads=Number(row.crm_leads)||0,qualified=Number(row.qualified_leads)||0,won=Number(row.won_customers)||0;
+    const rate=value=>visits?(Number(value||0)/visits*100).toFixed(1)+'%':'0.0%';
+    const metrics=[['الزيارات',row.visits],['زوار فريدون',row.unique_visitors],['زيارات Google Ads / مدفوعة',row.paid_visits],['زيارات تحمل GCLID',row.gclid_visits],['نقرات اتصال',phone],['نقرات واتساب',wa],['سجلات CRM',leads],['عملاء مؤهلون',qualified],['صفقات ناجحة مسجلة',won],['متوسط التفاعل',`${Number(row.average_engagement_seconds||0).toFixed(1)} ث`],['معدل تسجيل CRM',rate(leads)],['معدل الفوز',rate(won)]];
+    host.innerHTML=metrics.map(([label,value])=>`<article class="landing-selected-metric"><small>${safe(label)}</small><strong>${typeof value==='string'?safe(value):fmtNumber(value)}</strong></article>`).join('');
+    if(meta)meta.textContent=`/${row.slug} · ${row.page_status==='published'?'منشورة':row.page_status==='draft'?'مسودة':'مؤرشفة'} · ${row.campaign_name||'بدون حملة مرتبطة'} · آخر زيارة: ${row.last_visit_at?new Date(row.last_visit_at).toLocaleString('ar-EG'):'لا توجد زيارة مسجلة'}`;
+    renderLandingRecommendations([row],{visits:row.visits,phone_clicks:phone,whatsapp_clicks:wa,paid_visits:row.paid_visits,gclid_visits:row.gclid_visits,crm_leads:leads,qualified_leads:qualified,won_customers:won});
+  }
   function renderLandingAnalytics(rows,summary){
     pageAnalytics=Array.isArray(rows)?rows:[];siteAnalytics=Array.isArray(summary)?summary[0]||{}:summary||{};
     const s=siteAnalytics||{};
     [['lpSiteVisits',s.visits],['lpSiteVisitors',s.unique_visitors],['lpSitePaidVisits',s.paid_visits],['lpSiteGclidVisits',s.gclid_visits],['lpSitePhoneClicks',s.phone_clicks],['lpSiteWhatsappClicks',s.whatsapp_clicks],['lpSiteCrmLeads',s.crm_leads],['lpSiteQualifiedLeads',s.qualified_leads],['lpSiteWonCustomers',s.won_customers]].forEach(([id,value])=>{if(byId(id))byId(id).textContent=fmtNumber(value);});
     const siteVisits=Number(s.visits)||0;[['lpSiteCrmRate',s.crm_leads],['lpSiteQualifiedRate',s.qualified_leads],['lpSiteWonRate',s.won_customers]].forEach(([id,value])=>{if(byId(id))byId(id).textContent=`${siteVisits?((Number(value)||0)/siteVisits*100).toFixed(2):'0.00'}%`;});
+    const select=byId('landingAnalyticsPageSelect');
+    if(select){const prior=select.value;select.innerHTML='<option value="">اختر صفحة هبوط…</option>'+pageAnalytics.map(row=>`<option value="${safe(row.page_id||row.id||row.slug)}">${safe(row.page_title||row.slug)} — /${safe(row.slug)}</option>`).join('');const next=pageAnalytics.some(row=>String(row.page_id||row.id||row.slug)===prior)?prior:((pageAnalytics.find(row=>row.page_status==='published')?.page_id||pageAnalytics.find(row=>row.page_status==='published')?.id)||(pageAnalytics[0]?.page_id||pageAnalytics[0]?.id||pageAnalytics[0]?.slug||''));select.value=next;}
     const host=byId('landingAnalyticsRows');if(host){
       if(!pageAnalytics.length)host.innerHTML='<tr><td colspan="16" class="empty">لا توجد صفحات مسجلة في منشئ الصفحات لهذا الموقع.</td></tr>';
       else host.innerHTML=pageAnalytics.map(row=>{
         const path=`/${row.slug||''}`,status=row.page_status==='published'?'منشورة':row.page_status==='draft'?'مسودة':'مؤرشفة';
-        const contact=Number(row.phone_clicks||0)+Number(row.whatsapp_clicks||0);
-        const visits=Number(row.visits)||0,contactRate=visits?(contact/visits)*100:0;
-        const crmRate=visits?(Number(row.crm_leads)||0)/visits*100:0,qualifiedRate=visits?(Number(row.qualified_leads)||0)/visits*100:0,wonRate=visits?(Number(row.won_customers)||0)/visits*100:0;
+        const contact=Number(row.phone_clicks||0)+Number(row.whatsapp_clicks||0),visits=Number(row.visits)||0;
+        const contactRate=visits?(contact/visits)*100:0,crmRate=visits?(Number(row.crm_leads)||0)/visits*100:0,qualifiedRate=visits?(Number(row.qualified_leads)||0)/visits*100:0,wonRate=visits?(Number(row.won_customers)||0)/visits*100:0;
         return `<tr><td><strong>${safe(row.page_title||row.slug)}</strong><small>${safe(path)}</small><small>${safe(row.campaign_name||'بدون حملة مرتبطة')}</small></td><td>${safe(status)}</td><td>${fmtNumber(row.visits)}</td><td>${fmtNumber(row.unique_visitors)}</td><td>${fmtNumber(row.paid_visits)}</td><td>${fmtNumber(row.gclid_visits)}</td><td>${fmtNumber(row.phone_clicks)}</td><td>${fmtNumber(row.whatsapp_clicks)}</td><td>${contactRate.toFixed(1)}%</td><td>${Number(row.average_engagement_seconds||0).toFixed(1)}</td><td>${fmtNumber(row.crm_leads)}</td><td>${fmtNumber(row.qualified_leads)}</td><td>${fmtNumber(row.won_customers)}</td><td>${crmRate.toFixed(2)}%</td><td>${qualifiedRate.toFixed(2)}%</td><td>${wonRate.toFixed(2)}%</td></tr>`;
       }).join('');
     }
-    renderLandingRecommendations(pageAnalytics,s);
+    renderSelectedLandingPage();
     if(byId('landingAnalyticsStatus'))byId('landingAnalyticsStatus').textContent='نقرات الهاتف وواتساب مؤشرات نية تواصل فقط؛ أرقام CRM والعملاء المؤهلين والمبيعات تُحسب من سجلات CRM بعد المراجعة البشرية.';
   }
   async function loadPageAnalytics(){
@@ -355,25 +368,33 @@
     }catch(error){summary.textContent=`تعذر إكمال الفحص: ${error?.message||error}`;summary.classList.add('is-error');}
     finally{healthLoading=false;setBusy(button,false,'فحص الآن');}
   }
-  function renderConnector(type){
+  function renderConnector(type, revealInstructions=false){
     const chosen=type||val('landingConnectorType')||settings?.connector_type||'manual';
     if(byId('landingConnectorType'))byId('landingConnectorType').value=chosen;
     document.querySelectorAll('[data-landing-connector]').forEach(button=>{const active=button.dataset.landingConnector===chosen;button.setAttribute('aria-pressed',String(active));button.classList.toggle('is-selected',active);});
-    const badge=byId('landingConnectorStatus');if(badge){badge.textContent=chosen==='manual'?'لم يتم اختيار الاستضافة':chosen==='wordpress'?'WordPress — بانتظار التثبيت':'Vercel — بانتظار دمج Rewrite';badge.classList.toggle('is-ready',Boolean(settings?.connector_verified_at));}
+    const badge=byId('landingConnectorStatus');
+    if(badge){badge.textContent=chosen==='manual'?'لم يتم اختيار الاستضافة':chosen==='wordpress'?'WordPress — '+(settings?.connector_verified_at?'متصل':'تم اختيار النوع'):'Vercel — '+(settings?.connector_verified_at?'متصل':'تم اختيار النوع');badge.classList.toggle('is-ready',Boolean(settings?.connector_verified_at));}
     const title=chosen==='vercel'?'استضافة Vercel':chosen==='wordpress'?'استضافة WordPress':'اختر طريقة استضافة موقعك';
-    const help=chosen==='vercel'?'سنجهز لك قاعدة Rewrite لتدمجها داخل vercel.json في مشروع موقع العميل، مع الحفاظ على قواعده الحالية.':chosen==='wordpress'?'ستثبت إضافة NEXORA Path Pages ZIP مرة واحدة من لوحة WordPress، ثم ستعمل كل المسارات المنشورة من NEXORA.':'اختيار الاستضافة مطلوب لتحديد الموصل الذي سيعرض الصفحات على الدومين الرئيسي.';
-    if(byId('landingConnectorTitle'))byId('landingConnectorTitle').textContent=title;if(byId('landingConnectorHelp'))byId('landingConnectorHelp').textContent=help;
-    const box=byId('landingConnectorInstructions');if(!box)return;
+    const help=chosen==='vercel'?'تم اختيار Vercel. اضغط الاختيار مرة أخرى أو اختره لعرض تعليمات الربط المختصرة.':chosen==='wordpress'?'تم اختيار WordPress. اعرض خطوات تثبيت الإضافة مرة واحدة عند الحاجة.':'اختر نوع الاستضافة؛ ستظهر تعليمات هذه الاستضافة فقط بعد الاختيار.';
+    if(byId('landingConnectorTitle'))byId('landingConnectorTitle').textContent=title;
+    if(byId('landingConnectorHelp'))byId('landingConnectorHelp').textContent=help;
+    const box=byId('landingConnectorInstructions'),actions=byId('landingConnectorActions');
+    if(!box)return;
+    if(!revealInstructions||!['vercel','wordpress'].includes(chosen)){
+      box.hidden=true;box.innerHTML='';if(actions)actions.hidden=true;return;
+    }
+    if(actions)actions.hidden=false;
     if(chosen==='vercel'){
-      const domain=ctx()?.siteDomain||'your-domain.com';
-      const routeRule=`{\n  "source": "/:slug([a-z0-9][a-z0-9-]{1,70})",\n  "destination": "https://pdyrubccrwjgybhjdtzn.supabase.co/functions/v1/nexora-landing-pages?action=html&domain=${domain}&slug=:slug"\n}`;
-      const nextRule=`{\n  source: '/:slug([a-z0-9][a-z0-9-]{1,70})',\n  destination: 'https://pdyrubccrwjgybhjdtzn.supabase.co/functions/v1/nexora-landing-pages?action=html&domain=${domain}&slug=:slug',\n}`;
-      box.hidden=false;box.innerHTML=`<strong>خطوة Vercel التالية</strong><p><b>لو مشروعك Static أو غير Next.js:</b> افتح <code>vercel.json</code> في جذر مشروع العميل، وأضف الكائن التالي كعنصر داخل <code>rewrites</code> الموجودة. لا تستبدل الملف أو تمسح قواعده الحالية.</p><pre><code>${safe(routeRule)}</code></pre><button class="btn small" type="button" id="copyLandingConnectorSnippet">نسخ قاعدة vercel.json</button><p><b>لو مشروعك Next.js:</b> استخدم قاعدة داخل <code>fallback</code> في دالة <code>rewrites()</code> الموجودة في <code>next.config.js</code> بدلًا من إضافة قاعدة عامة في vercel.json، حتى تظل صفحات وRoutes المشروع الحالية لها الأولوية.</p><pre><code>${safe(nextRule)}</code></pre><button class="btn small" type="button" id="copyLandingNextSnippet">نسخ قاعدة Next.js</button><p class="landing-connector-warning">قاعدة التوجيه وحدها لا تنشر الصفحة ولا تغيّر Final URL في Google Ads. بعد الدمج اعمل Commit وDeploy واختبر مسارًا جديدًا غير مستخدم.</p>`;
-      byId('copyLandingConnectorSnippet')?.addEventListener('click',()=>navigator.clipboard.writeText(routeRule).then(()=>setMessage('landingConnectorMessage','تم نسخ قاعدة vercel.json.','success')).catch(()=>setMessage('landingConnectorMessage','تعذر النسخ من المتصفح.','error')));
-      byId('copyLandingNextSnippet')?.addEventListener('click',()=>navigator.clipboard.writeText(nextRule).then(()=>setMessage('landingConnectorMessage','تم نسخ قاعدة Next.js.','success')).catch(()=>setMessage('landingConnectorMessage','تعذر النسخ من المتصفح.','error')));
-    }else if(chosen==='wordpress'){
-      box.hidden=false;box.innerHTML='<strong>خطوة WordPress التالية</strong><p>نزّل إضافة NEXORA Path Pages بصيغة ZIP، ثم من لوحة WordPress افتح إضافات ← أضف جديدًا ← رفع إضافة، وارفع الملف وفعّله. ثبّت الإضافة مرة واحدة فقط لكل موقع.</p><p>بعد التفعيل اختبر مسار صفحة منشورة من NEXORA. الصفحات الموجودة في WordPress تحتفظ بأولويتها.</p>';
-    }else{box.hidden=true;box.innerHTML='';}
+      const routeRule=`{\n  "source": "/:slug([a-z0-9][a-z0-9-]{1,70})",\n  "destination": "/api/landing-page?slug=:slug"\n}`;
+      const nextRule=`{\n  source: '/:slug([a-z0-9][a-z0-9-]{1,70})',\n  destination: '/api/landing-page?slug=:slug',\n}`;
+      box.hidden=false;
+      box.innerHTML=`<strong>ربط Vercel — مسار آمن على نفس الدومين</strong><p>أضف قاعدة Rewrite إلى <code>vercel.json</code> الموجود، ولا تستبدل قواعدك الحالية:</p><pre><code>${safe(routeRule)}</code></pre><button class="btn small" type="button" id="copyLandingConnectorSnippet">نسخ قاعدة Vercel</button><p>تأكد أن مشروع العميل يحتوي أيضًا على وسيط NEXORA في <code>api/landing-page.js</code>؛ هذا الوسيط هو الذي يجلب HTML من Supabase ويزيل سياسة Sandbox المقيدة. لا توجّه المتصفح مباشرة إلى رابط Supabase.</p><p><b>Next.js:</b> أنشئ API route مكافئًا على المسار <code>/api/landing-page</code> ثم اجعل fallback rewrite يشير إليه:</p><pre><code>${safe(nextRule)}</code></pre><button class="btn small" type="button" id="copyLandingNextSnippet">نسخ قاعدة Next.js</button><p class="landing-connector-warning">التوجيه لا يغيّر Final URL في Google Ads. بعد النشر اختبر مسارًا فعليًا على الدومين نفسه.</p>`;
+      byId('copyLandingConnectorSnippet')?.addEventListener('click',()=>navigator.clipboard.writeText(routeRule).then(()=>setMessage('landingConnectorMessage','تم نسخ قاعدة Vercel.','success')).catch(()=>setMessage('landingConnectorMessage','تعذر النسخ.','error')));
+      byId('copyLandingNextSnippet')?.addEventListener('click',()=>navigator.clipboard.writeText(nextRule).then(()=>setMessage('landingConnectorMessage','تم نسخ قاعدة Next.js.','success')).catch(()=>setMessage('landingConnectorMessage','تعذر النسخ.','error')));
+    }else{
+      box.hidden=false;
+      box.innerHTML='<strong>ربط WordPress</strong><ol><li>نزّل إضافة NEXORA Path Pages بصيغة ZIP.</li><li>من لوحة WordPress افتح إضافات ← أضف جديدًا ← رفع إضافة.</li><li>ارفع الإضافة وفعّلها مرة واحدة على الموقع.</li><li>ارجع إلى NEXORA واختبر مسار صفحة منشورة.</li></ol><p class="landing-connector-warning">لا تعِد تثبيت الإضافة عند إنشاء كل صفحة. كل الصفحات تستخدم نفس الموقع ونفس تثبيت التتبع.</p>';
+    }
   }
   function renderList(){
     const node=byId('landingPagesList');if(!node)return;
@@ -444,7 +465,7 @@
   async function saveConnector(){
     const client=ctx()?.supabase,siteId=ctx()?.siteId,type=val('landingConnectorType');if(!client||!siteId)return;if(!['vercel','wordpress'].includes(type)){setMessage('landingConnectorMessage','اختار WordPress أو Vercel أولًا.','error');return;}
     setBusy(byId('saveLandingConnector'),true,'جارٍ الحفظ...');
-    try{const {error}=await client.from('site_landing_settings').upsert({site_id:siteId,connector_type:type,updated_by:(await client.auth.getUser()).data.user?.id},{onConflict:'site_id'});if(error)throw error;settings={...(settings||{}),connector_type:type,connector_verified_at:null};renderConnector(type);setMessage('landingConnectorMessage','تم حفظ نوع الاستضافة فقط. يجب تثبيت الموصل ونجاح اختبار المسار قبل النشر.','success');}
+    try{const {error}=await client.from('site_landing_settings').upsert({site_id:siteId,connector_type:type,updated_by:(await client.auth.getUser()).data.user?.id},{onConflict:'site_id'});if(error)throw error;settings={...(settings||{}),connector_type:type,connector_verified_at:null};renderConnector(type,true);setMessage('landingConnectorMessage','تم حفظ نوع الاستضافة فقط. يجب تثبيت الموصل ونجاح اختبار المسار قبل النشر.','success');}
     catch(error){setMessage('landingConnectorMessage',`تعذر حفظ نوع الاستضافة: ${error.message}`,'error');}
     finally{setBusy(byId('saveLandingConnector'),false,'حفظ نوع الاستضافة');}
   }
@@ -456,7 +477,7 @@
     byId('landingPublishCurrent').addEventListener('click',()=>{const id=val('landingEditingId');if(id)void publish(id);else setMessage('landingFormStatus','احفظ الصفحة كمسودة أولًا قبل النشر.','error');});
     byId('landingOpenCurrent').addEventListener('click',()=>{const page=pages.find(x=>x.id===selectedPageId);if(page?.status==='published')window.open(`https://${ctx()?.siteDomain}/${page.slug}`,'_blank','noopener');});
     byId('landingPagesList').addEventListener('click',handleListClick);byId('landingRefresh')?.addEventListener('click',load);byId('refreshTrackingHealth')?.addEventListener('click',loadTrackingHealth);byId('saveLandingConnector').addEventListener('click',saveConnector);
-    byId('landingConnectorOptions')?.addEventListener('click',event=>{const button=event.target.closest('[data-landing-connector]');if(!button)return;renderConnector(button.dataset.landingConnector);setMessage('landingConnectorMessage','اضغط «حفظ نوع الاستضافة» لتسجيل اختيارك.');});
+    byId('landingConnectorOptions')?.addEventListener('click',event=>{const button=event.target.closest('[data-landing-connector]');if(!button)return;renderConnector(button.dataset.landingConnector,true);const details=byId('landingConnectorDetails');if(details)details.open=true;setMessage('landingConnectorMessage','اضغط «حفظ نوع الاستضافة» لتسجيل اختيارك.');});
     byId('landingServiceType').addEventListener('change',()=>{selectedServices=[];serviceSelectionInitialized=false;updateGeneratedFields(true);});
     byId('landingCity').addEventListener('input',()=>updateGeneratedFields(true));
     byId('landingSlug').addEventListener('input',()=>{slugTouched=true;preview();});
@@ -466,9 +487,9 @@
     byId('landingCampaignId')?.addEventListener('change',preview);
     byId('landingTemplateKey')?.addEventListener('change',preview);
     byId('landingSectionOrder')?.addEventListener('click',event=>{const button=event.target.closest('[data-section-move]');if(button)moveSection(button.dataset.sectionMove,button.dataset.direction);});
-    byId('landingAnalyticsRefresh')?.addEventListener('click',loadPageAnalytics);
+    byId('landingAnalyticsRefresh')?.addEventListener('click',loadPageAnalytics);byId('landingAnalyticsPageSelect')?.addEventListener('change',renderSelectedLandingPage);
   }
-  function init(){bind();sectionOrder=[...DEFAULT_SECTION_ORDER];renderSectionOrder();syncSiteIdentity();populateCampaigns();updateGeneratedFields(true);}
+  function init(){bind();sectionOrder=[...DEFAULT_SECTION_ORDER];renderSectionOrder();syncSiteIdentity();const connector=byId('landingConnectorDetails');if(connector)connector.open=false;renderConnector(settings?.connector_type||'manual',false);populateCampaigns();updateGeneratedFields(true);}
   window.NEXORA_LANDING_BUILDER={load,init};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();

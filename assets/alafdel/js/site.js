@@ -312,6 +312,15 @@ document.getElementById("year").textContent =
         return prefix + "_" + value;
       }
 
+      function makeUuidV4() {
+        if (window.crypto && typeof window.crypto.randomUUID === "function") return window.crypto.randomUUID();
+        return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
+          const r = Math.random() * 16 | 0;
+          return (c === "x" ? r : (r & 0x3 | 0x8)).toString(16);
+        });
+      }
+      const CLIENT_VISIT_ID = makeUuidV4();
+
       function validId(value) {
         return typeof value === "string" && /^[a-zA-Z0-9_-]{8,100}$/.test(value);
       }
@@ -481,6 +490,7 @@ document.getElementById("year").textContent =
         const referrer = getReferrerOrigin();
         const currentPath = window.location.origin + (window.location.pathname || "/");
         const payload = {
+          client_visit_id: CLIENT_VISIT_ID,
           visitor_id: visitorId,
           session_id: sessionId,
           device_type: device.device_type,
@@ -513,16 +523,31 @@ document.getElementById("year").textContent =
           search_term_match_type: attribution.search_term_match_type || ""
         };
 
-        try {
-          const response = await fetch(TRACKING_URL, {
-            method: "POST", mode: "cors", credentials: "omit", keepalive: true,
-            headers: { "apikey": SUPABASE_PUBLISHABLE_KEY, "Content-Type": "application/json" },
-            body: JSON.stringify(payload)
-          });
-          if (!response.ok) console.warn("Visitor analytics request was not accepted:", response.status);
-        } catch (_) {
-          // Tracking failures never interrupt the customer-facing site.
+        let lastError = null;
+        for (let attempt = 0; attempt < 3; attempt += 1) {
+          try {
+            const response = await fetch(TRACKING_URL, {
+              method: "POST", mode: "cors", credentials: "omit", keepalive: true,
+              headers: { "apikey": SUPABASE_PUBLISHABLE_KEY, "Content-Type": "application/json" },
+              body: JSON.stringify(payload)
+            });
+            const result = await response.json().catch(() => null);
+            if (!response.ok || result?.success !== true) {
+              const error = new Error(result?.error || `HTTP ${response.status}`);
+              error.status = response.status;
+              throw error;
+            }
+            window.dispatchEvent(new CustomEvent("nexora:visit-recording-result", { detail: { success: true } }));
+            return;
+          } catch (error) {
+            lastError = error;
+            const status = Number(error?.status) || 0;
+            if (attempt >= 2 || (status > 0 && status < 500 && status !== 429)) break;
+            await new Promise(resolve => setTimeout(resolve, 350 * (attempt + 1)));
+          }
         }
+        console.warn("NEXORA visit was not accepted:", lastError?.status || "network", lastError?.message || "tracking request failed");
+        window.dispatchEvent(new CustomEvent("nexora:visit-recording-result", { detail: { success: false, status: lastError?.status || null } }));
       }
 
       ["pointerdown", "keydown", "scroll", "touchstart", "focus"].forEach(function (eventName) {
