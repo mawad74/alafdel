@@ -21,7 +21,7 @@
   <link rel="stylesheet" href="assets/css/light-global-v11.css?v=20261231-light-global-v11">
   <link rel="stylesheet" href="assets/css/reference-palette-v12.css?v=20261231-reference-palette-v12">
   <link rel="stylesheet" href="assets/css/identity-repair-v14.css?v=20261231-identity-repair-v14">
-  <link rel="stylesheet" href="assets/css/landing-builder.css?v=20270101-builder-v43">
+  <link rel="stylesheet" href="assets/css/landing-builder.css?v=20270101-builder-v44">
 </head>
 <body class="nexora-dashboard">
 <div class="wrap">
@@ -487,10 +487,22 @@
               <div class="landing-form-section-title"><b>03</b><span>نطاق الخدمة المقترح</span></div>
               <div class="landing-generated-box"><div class="landing-generated-head"><strong>مناطق تغطية مقترحة</strong><small>اختر المناطق التي تخدمها فعليًا؛ المدينة الرئيسية محددة تلقائيًا.</small></div><div id="landingAreaSuggestions" class="landing-chip-list"></div></div>
 
-              <div class="landing-form-section-title"><b>04</b><span>الخدمات والمحتوى والصور</span></div>
+              <div class="landing-form-section-title"><b>04</b><span>قالب التصميم وترتيب الأقسام</span></div>
+              <div class="landing-generated-box landing-layout-controls">
+                <label>قالب الصفحة<select id="landingTemplateKey" class="filter">
+                  <option value="premium_service">Premium Service — خدمات احترافية</option>
+                  <option value="gallery_focus">Visual Gallery — معرض بصري</option>
+                  <option value="trust_first">Trust First — إبراز الثقة</option>
+                  <option value="editorial">Editorial — محتوى تحريري</option>
+                </select></label>
+                <div class="landing-generated-head"><strong>ترتيب أقسام الصفحة</strong><small>استخدم السهمين لتقديم القسم أو تأخيره. الترتيب يُحفظ مع الصفحة.</small></div>
+                <ol id="landingSectionOrder" class="landing-section-order" aria-label="ترتيب أقسام صفحة الهبوط"></ol>
+              </div>
+
+              <div class="landing-form-section-title"><b>05</b><span>الخدمات والمحتوى والصور</span></div>
               <div class="landing-generated-box"><div class="landing-generated-head"><strong>محتوى يتم إنشاؤه تلقائيًا</strong><small>يتغير عند تعديل نوع الخدمة أو المدينة. يمكنك استبعاد أي خدمة لا تقدمها.</small></div><div id="landingServiceSuggestions" class="landing-chip-list"></div><div class="landing-auto-summary" id="landingAutoSummary"></div><div class="landing-image-pick"><img id="landingImagePreview" alt="الصورة المختارة للخدمة" loading="lazy"><div><strong id="landingImageTitle">صورة مناسبة للخدمة</strong><small id="landingImageCredit">صورة توضيحية من مكتبة صور مجانية</small></div></div></div>
 
-              <div class="landing-form-section-title"><b>05</b><span>ربط الحملة الإعلانية (اختياري)</span></div>
+              <div class="landing-form-section-title"><b>06</b><span>ربط الحملة الإعلانية (اختياري)</span></div>
               <label class="landing-campaign-label">اختر حملة Google Ads<select id="landingCampaignId" class="filter"><option value="">بدون ربط حملة الآن</option></select></label>
               <p class="landing-field-explain">الربط يساعد NEXORA على تحليل أداء هذه الصفحة مقابل الحملة المختارة. لا يغيّر رابط الإعلان داخل Google Ads تلقائيًا؛ تحديث Final URL يتم بخطوة مستقلة وموافقة منك.</p>
 
@@ -508,6 +520,27 @@
         </div>
 
         <section class="panel landing-pages-list-panel"><div class="panel-head"><div><h2>صفحات الموقع</h2><span class="count">كل صفحة تستخدم الدومين الحالي ونفس تثبيت التتبع</span></div><span class="count" id="landingPagesCount">—</span></div><div class="landing-pages-list" id="landingPagesList"><div class="empty">جارٍ تحميل صفحات الموقع...</div></div><div id="landingPagesStatus" class="gads-status" role="status" aria-live="polite"></div></section>
+        <section class="panel landing-analytics-panel" aria-labelledby="landingAnalyticsTitle">
+          <div class="panel-head"><div><h2 id="landingAnalyticsTitle">تحليلات صفحات الهبوط</h2><span class="count">آخر 30 يومًا · ملخص الموقع وتفاصيل كل صفحة ومعدلات التحويل</span></div><button id="landingAnalyticsRefresh" class="btn small" type="button">تحديث التحليلات</button></div>
+          <div class="landing-analytics-stats">
+            <article><small>زيارات الموقع</small><strong id="lpSiteVisits">—</strong></article>
+            <article><small>زوار فريدون</small><strong id="lpSiteVisitors">—</strong></article>
+            <article><small>زيارات بإسناد إعلاني (مؤشرات مدفوعة)</small><strong id="lpSitePaidVisits">—</strong></article>
+            <article><small>زيارات تحمل GCLID</small><strong id="lpSiteGclidVisits">—</strong></article>
+            <article><small>نقرات اتصال</small><strong id="lpSitePhoneClicks">—</strong></article>
+            <article><small>نقرات واتساب</small><strong id="lpSiteWhatsappClicks">—</strong></article>
+            <article><small>سجلات CRM المرتبطة</small><strong id="lpSiteCrmLeads">—</strong></article>
+            <article><small>عملاء مؤهلون</small><strong id="lpSiteQualifiedLeads">—</strong></article>
+            <article><small>عملاء فعليون مؤكدون</small><strong id="lpSiteWonCustomers">—</strong></article>
+            <article><small>معدل تسجيل CRM</small><strong id="lpSiteCrmRate">—</strong></article>
+            <article><small>معدل تأهيل العملاء</small><strong id="lpSiteQualifiedRate">—</strong></article>
+            <article><small>معدل العملاء الفعليين</small><strong id="lpSiteWonRate">—</strong></article>
+          </div>
+          <div class="table-wrap landing-analytics-table-wrap"><table class="landing-analytics-table"><thead><tr><th>الصفحة</th><th>الحالة</th><th>الزيارات</th><th>زوار الصفحة</th><th>زيارات إعلانية</th><th>GCLID</th><th>اتصال</th><th>واتساب</th><th>نقرات تواصل / 100 زيارة</th><th>التفاعل (ث)</th><th>CRM</th><th>مؤهلون</th><th>عملاء فعليون</th><th>معدل CRM</th><th>معدل التأهيل</th><th>معدل الفوز</th></tr></thead><tbody id="landingAnalyticsRows"><tr><td colspan="16" class="empty">جارٍ تحميل تحليلات الصفحات...</td></tr></tbody></table></div>
+          <div class="landing-recommendations-head"><strong>توصيات تحسين مبنية على البيانات</strong><small>اقتراحات قابلة للمراجعة فقط — لا يتم تغيير الحملات أو استبعاد الزيارات تلقائيًا.</small></div>
+          <div id="landingGrowthRecommendations" class="landing-growth-recommendations"><div class="empty">ستظهر التوصيات بعد تحميل بيانات كافية.</div></div>
+          <div id="landingAnalyticsStatus" class="gads-status" role="status" aria-live="polite"></div>
+        </section>
       </section>
       <div class="landing-full-preview-modal" id="landingPreviewModal" hidden role="dialog" aria-modal="true" aria-label="معاينة صفحة الهبوط"><div class="landing-full-preview-shell"><div class="landing-full-preview-head"><strong>معاينة كاملة — غير منشورة</strong><button type="button" class="btn small" id="landingPreviewClose">إغلاق المعاينة</button></div><iframe id="landingPreviewFrame" title="معاينة صفحة الهبوط" sandbox="allow-same-origin"></iframe></div></div>
 
@@ -595,6 +628,7 @@
         <label>رقم الهاتف<input id="crmLeadPhone" class="filter" type="tel" maxlength="40" autocomplete="tel" placeholder="رقم التواصل"></label>
         <label>البريد الإلكتروني<input id="crmLeadEmail" class="filter" type="email" maxlength="254" autocomplete="email" placeholder="name@example.com"></label>
         <label>Visitor ID (اختياري)<input id="crmLeadVisitorId" class="filter" type="text" maxlength="100" placeholder="معرف الزائر المسجل في الموقع"></label>
+        <label>صفحة المصدر (اختياري)<select id="crmLeadLandingPage" class="filter"><option value="">بدون ربط صفحة</option></select></label>
         <label>مرحلة العميل<select id="crmLeadStatus" class="filter"><option value="new">جديد</option><option value="qualified">مؤهل</option><option value="contacted">تم التواصل</option><option value="won">تم البيع</option><option value="lost">لم تتم الصفقة</option><option value="spam">سبام</option></select></label>
         <label>قيمة الصفقة (اختياري)<input id="crmLeadValue" class="filter" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></label>
       </div>
@@ -650,7 +684,7 @@
 </div>
 
 <script src="assets/js/visitor-intelligence.js?v=20261231-rules-v3.0"></script>
-  <script src="assets/js/landing-builder.js?v=20270101-builder-v43"></script>
-<script src="assets/js/dashboard.js?v=20261231-click-quality-ui-v2"></script>
+  <script src="assets/js/landing-builder.js?v=20270101-builder-v44"></script>
+<script src="assets/js/dashboard.js?v=20270101-growth-suite-v44"></script>
 </body>
 </html>

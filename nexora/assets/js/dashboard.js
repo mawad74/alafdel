@@ -663,7 +663,7 @@
     crmLoading=true;crmStatusText('crmStatusMessage','جارٍ تحميل سجل العملاء...');
     try{
       const [leadResult,activityResult]=await Promise.all([
-        client.from('crm_leads').select('id,site_id,visitor_id,source_visit_id,full_name,phone,email,status,qualification_status,deal_value,currency_code,notes,assigned_user_id,created_at,updated_at').eq('site_id',SITE_ID).order('updated_at',{ascending:false}).limit(1000),
+        client.from('crm_leads').select('id,site_id,visitor_id,source_visit_id,source_landing_page_id,landing_path,source_campaign_id,source_campaign_name,full_name,phone,email,status,qualification_status,deal_value,currency_code,notes,assigned_user_id,created_at,updated_at').eq('site_id',SITE_ID).order('updated_at',{ascending:false}).limit(1000),
         client.from('crm_lead_activities').select('id,lead_id,activity_type,description,occurred_at,created_at').eq('site_id',SITE_ID).order('occurred_at',{ascending:false}).limit(1500)
       ]);
       if(leadResult.error)throw leadResult.error;
@@ -703,11 +703,13 @@
       const contact=[lead.phone,lead.email].filter(Boolean).map(value=>`<span>${esc(value)}</span>`).join('');
       const options=Object.entries(CRM_STATUS_LABELS).map(([key,label])=>`<option value="${key}" ${lead.status===key?'selected':''}>${label}</option>`).join('');
       const value=lead.deal_value!=null?`<small class="crm-deal-value">${esc(reportMoney(lead.deal_value,lead.currency_code||'SAR'))}</small>`:'';
-      return `<tr data-crm-lead-row="${esc(lead.id)}"><td><strong>${esc(customer)}</strong>${value}${lead.notes?`<small class="crm-lead-note">${esc(lead.notes)}</small>`:''}</td><td class="crm-contact-cell">${contact||'—'}</td><td><select class="filter crm-status-select" data-crm-status>${options}</select></td><td><code>${esc(lead.visitor_id||'غير مربوط')}</code></td><td><strong>${esc(dateFmt(activity?.occurred_at||lead.updated_at||lead.created_at))}</strong>${activity?`<small class="crm-lead-note">${esc(activity.description)}</small>`:'<small class="crm-lead-note">لا توجد متابعة مسجلة</small>'}</td><td><div class="crm-row-actions"><button class="btn small" type="button" data-crm-save-status="${esc(lead.id)}">حفظ المرحلة</button><div class="crm-note-entry"><input class="filter" type="text" maxlength="1000" placeholder="ملاحظة متابعة..." data-crm-note><button class="btn small" type="button" data-crm-add-note="${esc(lead.id)}">إضافة</button></div></div></td></tr>`;
+      return `<tr data-crm-lead-row="${esc(lead.id)}"><td><strong>${esc(customer)}</strong>${value}${lead.notes?`<small class="crm-lead-note">${esc(lead.notes)}</small>`:''}</td><td class="crm-contact-cell">${contact||'—'}</td><td><select class="filter crm-status-select" data-crm-status>${options}</select></td><td>${lead.landing_path?`<strong>${esc(lead.landing_path)}</strong>`:'—'}${lead.source_campaign_name?`<small class="crm-lead-note">${esc(lead.source_campaign_name)}</small>`:''}<small class="crm-lead-note"><code>${esc(lead.visitor_id||'غير مربوط')}</code></small></td><td><strong>${esc(dateFmt(activity?.occurred_at||lead.updated_at||lead.created_at))}</strong>${activity?`<small class="crm-lead-note">${esc(activity.description)}</small>`:'<small class="crm-lead-note">لا توجد متابعة مسجلة</small>'}</td><td><div class="crm-row-actions"><button class="btn small" type="button" data-crm-save-status="${esc(lead.id)}">حفظ المرحلة</button><div class="crm-note-entry"><input class="filter" type="text" maxlength="1000" placeholder="ملاحظة متابعة..." data-crm-note><button class="btn small" type="button" data-crm-add-note="${esc(lead.id)}">إضافة</button></div></div></td></tr>`;
     }).join('');
   }
-  function openCrmLeadModal(){
+  async function openCrmLeadModal(){
     $('crmLeadForm')?.reset();crmStatusText('crmLeadFormStatus','');
+    const picker=$('crmLeadLandingPage');
+    if(picker){picker.innerHTML='<option value="">بدون ربط صفحة</option>';try{const result=await client.from('landing_pages').select('id,page_title,slug,campaign_id,campaign_name').eq('site_id',SITE_ID).order('updated_at',{ascending:false}).limit(200);if(result.error)throw result.error;(result.data||[]).forEach(page=>{const option=document.createElement('option');option.value=page.id;option.textContent=`${page.page_title||page.slug} — /${page.slug}`;option.dataset.slug=page.slug||'';option.dataset.campaignId=page.campaign_id||'';option.dataset.campaignName=page.campaign_name||'';picker.appendChild(option);});}catch(error){crmStatusText('crmLeadFormStatus',`تعذر تحميل صفحات المصدر: ${error.message}`,'error');}}
     $('crmLeadModal')?.classList.remove('hide');$('crmLeadName')?.focus();
   }
   function closeCrmLeadModal(){$('crmLeadModal')?.classList.add('hide');}
@@ -727,8 +729,20 @@
     };
     if(!payload.full_name&&!payload.phone&&!payload.email&&!payload.visitor_id){crmStatusText('crmLeadFormStatus','أدخل اسمًا أو رقم هاتف أو بريدًا أو Visitor ID على الأقل.','error');return;}
     if(payload.deal_value!==null&&(!Number.isFinite(payload.deal_value)||payload.deal_value<0)){crmStatusText('crmLeadFormStatus','قيمة الصفقة يجب أن تكون رقمًا صفرًا أو أكبر.','error');return;}
+    const selectedPageId=$('crmLeadLandingPage')?.value||'';
     const save=$('crmLeadSave');save.disabled=true;crmStatusText('crmLeadFormStatus','جارٍ حفظ العميل...');
     try{
+      if(selectedPageId){
+        const pageResult=await client.from('landing_pages').select('id,slug,campaign_id,campaign_name').eq('id',selectedPageId).eq('site_id',SITE_ID).maybeSingle();
+        if(pageResult.error)throw pageResult.error;
+        if(pageResult.data){payload.source_landing_page_id=pageResult.data.id;payload.landing_path=`/${pageResult.data.slug}`;payload.source_campaign_id=pageResult.data.campaign_id||null;payload.source_campaign_name=pageResult.data.campaign_name||null;}
+      }
+      if(payload.visitor_id){
+        let visitQuery=client.from('visits').select('id,landing_path,utm_campaign,campaign_id').eq('site_id',SITE_ID).eq('visitor_id',payload.visitor_id);
+        if(payload.landing_path)visitQuery=visitQuery.or(`landing_path.eq.${payload.landing_path},landing_path.like.${payload.landing_path}#%`);
+        const visitResult=await visitQuery.order('created_at',{ascending:false}).limit(1).maybeSingle();
+        if(!visitResult.error&&visitResult.data){payload.source_visit_id=visitResult.data.id;if(!payload.landing_path&&visitResult.data.landing_path)payload.landing_path=visitResult.data.landing_path;if(!payload.source_campaign_id&&visitResult.data.campaign_id)payload.source_campaign_id=visitResult.data.campaign_id;if(!payload.source_campaign_name&&visitResult.data.utm_campaign)payload.source_campaign_name=visitResult.data.utm_campaign;}
+      }
       let duplicate=false;
       if(payload.phone){const result=await client.from('crm_leads').select('id,full_name').eq('site_id',SITE_ID).eq('phone',payload.phone).limit(1);if(result.error)throw result.error;duplicate=duplicate||!!result.data?.length;}
       if(payload.email){const result=await client.from('crm_leads').select('id,full_name').eq('site_id',SITE_ID).eq('email',payload.email).limit(1);if(result.error)throw result.error;duplicate=duplicate||!!result.data?.length;}

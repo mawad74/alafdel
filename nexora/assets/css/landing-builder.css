@@ -46,3 +46,32 @@
 .landing-health-empty{padding:16px;border:1px dashed var(--line,rgba(130,150,170,.22));border-radius:10px;color:var(--muted);font-size:10px;line-height:1.8;text-align:center}
 @media(max-width:900px){.landing-health-checks{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.landing-health-checks{grid-template-columns:1fr}.landing-diagnostic-row{align-items:flex-start;flex-direction:column}}
+
+
+/* NEXORA V4.4 — Template controls and page-level analytics */
+.landing-layout-controls{display:grid;gap:14px}
+.landing-layout-controls>label{display:grid;gap:7px;max-width:440px;font-size:12px;font-weight:800}
+.landing-section-order{display:grid;gap:7px;padding:0;margin:0;list-style:none;counter-reset:lporder}
+.landing-section-order li{display:flex;align-items:center;gap:10px;padding:9px 11px;border:1px solid var(--line,rgba(140,160,180,.18));border-radius:11px;background:var(--panel-soft,rgba(120,140,160,.06));counter-increment:lporder}
+.landing-section-order li:before{content:counter(lporder,decimal-leading-zero);font-size:10px;font-weight:900;color:var(--muted,#8995a5);width:25px}
+.landing-section-order li strong{flex:1;font-size:12px}
+.landing-section-order-actions{display:flex;gap:5px}
+.landing-section-order-actions button{width:29px;height:29px;border:1px solid var(--line,rgba(140,160,180,.22));border-radius:8px;background:transparent;color:inherit;cursor:pointer}
+.landing-section-order-actions button:disabled{opacity:.3;cursor:not-allowed}
+.landing-analytics-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}
+.landing-analytics-stats article{padding:15px;border:1px solid var(--line,rgba(140,160,180,.18));border-radius:13px;background:var(--panel-soft,rgba(120,140,160,.06));display:grid;gap:6px}
+.landing-analytics-stats small{font-size:11px;color:var(--muted,#8995a5)}
+.landing-analytics-stats strong{font-size:23px;font-weight:900;font-variant-numeric:tabular-nums}
+.landing-analytics-table{min-width:1360px;width:100%}
+.landing-analytics-table td:first-child strong{display:block}
+.landing-analytics-table td:first-child small{display:block;color:var(--muted,#8995a5);font-size:10px;direction:ltr;text-align:right}
+.landing-template-badge{display:inline-flex;padding:4px 8px;border-radius:20px;background:rgba(100,140,180,.12);font-size:10px}
+.landing-recommendations-head{display:grid;gap:4px;margin:18px 0 10px}
+.landing-recommendations-head strong{font-size:13px}
+.landing-recommendations-head small{font-size:10px;color:var(--muted,#8995a5)}
+.landing-growth-recommendations{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.landing-growth-recommendation{padding:13px 15px;border:1px solid var(--line,rgba(140,160,180,.18));border-radius:12px;background:var(--panel-soft,rgba(120,140,160,.06));display:grid;gap:6px}
+.landing-growth-recommendation b{font-size:12px}
+.landing-growth-recommendation p{margin:0;color:var(--muted,#8995a5);font-size:11px;line-height:1.8}
+.landing-growth-recommendation small{font-size:10px;color:var(--accent,#d5a34c)}
+@media(max-width:850px){.landing-analytics-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.landing-growth-recommendations{grid-template-columns:1fr}}
