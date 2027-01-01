@@ -267,6 +267,13 @@ body.nexora-dashboard .login-card-side p,body.nexora-dashboard .login-card-side 
 .theme-toggle:hover { border-color:var(--nx-blue)!important;background:var(--nx-surface2)!important; }
 .theme-toggle-symbol { color:var(--nx-blue)!important;font-size:15px; }
 
+/* Reuse the analytics entry animation when entering or returning to the Portal. */
+body.nexora-portal .dashboard-boot {
+  position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center;
+}
+body.nexora-portal .dashboard-boot.hide { display:none!important; }
+
 /* Login boot animation with the real NEXORA mark */
 .dashboard-boot { background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--nx-blue) 14%,var(--nx-bg)),var(--nx-bg) 58%)!important;color:var(--nx-text)!important;gap:12px!important; }
 .dashboard-boot-brand { position:relative;width:112px;height:112px;display:grid;place-items:center;margin-bottom:6px; }

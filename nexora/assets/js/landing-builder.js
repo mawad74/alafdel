@@ -220,7 +220,7 @@
     const node=byId('landingPagesList');if(!node)return;
     if(!pages.length){node.innerHTML='<div class="landing-empty">لا توجد صفحات حتى الآن. ابدأ بالخدمة والمدينة، وسيجهز النظام المحتوى والصورة لك.</div>';byId('landingPagesCount').textContent='0 صفحة';return;}
     byId('landingPagesCount').textContent=`${pages.length} صفحة`;
-    node.innerHTML=pages.map(p=>{const status=p.status==='published'?'منشورة':p.status==='archived'?'مؤرشفة':'مسودة',url=`https://${ctx()?.siteDomain||''}/${p.slug}`;return `<article class="landing-page-row"><div class="landing-page-row-main"><strong>${safe(p.page_title||p.business_name)}</strong><a href="${safe(url)}" target="_blank" rel="noopener">${safe(url)}</a><div class="landing-page-row-meta"><span class="landing-page-status ${safe(p.status)}">${status}</span><span>${safe(p.campaign_name||'بدون حملة مرتبطة')}</span><span>آخر تعديل: ${safe(new Date(p.updated_at||p.created_at).toLocaleDateString('ar-EG'))}</span></div></div><div class="landing-page-row-actions"><button class="btn small" data-landing-edit="${safe(p.id)}" type="button">تعديل</button><button class="btn small" data-landing-copy="${safe(p.id)}" type="button">نسخ الرابط</button>${p.status==='published'?`<button class="btn small" data-landing-unpublish="${safe(p.id)}" type="button">إيقاف النشر</button>`:`<button class="btn small primary" data-landing-publish="${safe(p.id)}" type="button">نشر</button>`}</div></article>`;}).join('');
+    node.innerHTML=pages.map(p=>{const status=p.status==='published'?'منشورة':p.status==='archived'?'مؤرشفة':'مسودة',url=`https://${ctx()?.siteDomain||''}/${p.slug}`;return `<article class="landing-page-row"><div class="landing-page-row-main"><strong>${safe(p.page_title||p.business_name)}</strong><a href="${safe(url)}" target="_blank" rel="noopener">${safe(url)}</a><div class="landing-page-row-meta"><span class="landing-page-status ${safe(p.status)}">${status}</span><span>${safe(p.campaign_name||'بدون حملة مرتبطة')}</span><span>آخر تعديل: ${safe(new Date(p.updated_at||p.created_at).toLocaleDateString('ar-EG'))}</span></div></div><div class="landing-page-row-actions"><button class="btn small" data-landing-edit="${safe(p.id)}" type="button">تعديل</button><button class="btn small" data-landing-copy="${safe(p.id)}" type="button">نسخ الرابط</button>${p.status==='published'?`<button class="btn small" data-landing-unpublish="${safe(p.id)}" type="button">إيقاف النشر</button>`:`<button class="btn small primary" data-landing-publish="${safe(p.id)}" type="button">نشر</button>`}<button class="btn small landing-page-delete" data-landing-delete="${safe(p.id)}" type="button" aria-label="حذف صفحة ${safe(p.page_title||p.business_name)}">حذف</button></div></article>`;}).join('');
   }
   function resetForm(){
     byId('landingPageForm')?.reset();byId('landingEditingId').value='';byId('landingFormTitle').textContent='إنشاء صفحة خدمة جديدة';byId('landingSaveButton').textContent='حفظ كمسودة';byId('landingPublishCurrent').disabled=true;byId('landingOpenCurrent').disabled=true;selectedPageId=null;selectedAreas=[];selectedServices=[];serviceSelectionInitialized=false;slugTouched=false;waTouched=false;syncSiteIdentity();populateCampaigns();updateGeneratedFields(true);setMessage('landingFormStatus','');
@@ -254,6 +254,33 @@
     if(error){setMessage('landingPagesStatus',`تعذر نشر الصفحة: ${error.message}`,'error');return;}await load();const url=`https://${ctx()?.siteDomain}/${page.slug}`;if(confirm('تم نشر الصفحة في NEXORA. هل تريد فتح الرابط؟'))window.open(url,'_blank','noopener');
   }
   async function unpublish(id){const client=ctx()?.supabase,siteId=ctx()?.siteId;if(!confirm('إيقاف نشر الصفحة؟ ستظل محفوظة كمسودة.'))return;const {data:{user}}=await client.auth.getUser();const {error}=await client.from('landing_pages').update({status:'draft',published_at:null,updated_by:user?.id}).eq('id',id).eq('site_id',siteId);if(error){setMessage('landingPagesStatus',error.message,'error');return;}await load();}
+  async function deletePage(id){
+    const client=ctx()?.supabase,siteId=ctx()?.siteId,page=pages.find(item=>item.id===id);
+    if(!client||!siteId||!page)return;
+    const title=page.page_title||page.business_name||page.slug;
+    const warning=`حذف صفحة «${title}» نهائيًا؟
+
+سيتم حذف صفحة الهبوط فقط، ولن يتم حذف الموقع المسجل أو الدومين أو كود التتبع.
+
+طلبات نموذج التواصل المرتبطة بالصفحة ستُحذف. سجلات العملاء الموجودة في CRM ستظل كما هي، لكن سيُزال ارتباطها بهذه الصفحة.
+
+هذا الإجراء لا يمكن التراجع عنه.`;
+    if(!confirm(warning))return;
+    const button=byId('landingPagesList')?.querySelector(`[data-landing-delete="${id}"]`);
+    setBusy(button,true,'جارٍ الحذف...');
+    try{
+      const {data,error}=await client.from('landing_pages').delete().eq('id',id).eq('site_id',siteId).select('id');
+      if(error)throw error;
+      if(!Array.isArray(data)||data.length===0)throw new Error('لم يتم حذف الصفحة. الحذف متاح لمالك الموقع أو مديره فقط.');
+      if(selectedPageId===id)resetForm();
+      await load();
+      setMessage('landingPagesStatus','تم حذف صفحة الهبوط بنجاح. الموقع وتثبيت التتبع لم يتأثرا.','success');
+    }catch(error){
+      setMessage('landingPagesStatus',`تعذر حذف الصفحة: ${error?.message||error}`,'error');
+    }finally{
+      if(button?.isConnected)setBusy(button,false,'حذف');
+    }
+  }
   async function saveConnector(){
     const client=ctx()?.supabase,siteId=ctx()?.siteId,type=val('landingConnectorType');if(!client||!siteId)return;if(!['vercel','wordpress'].includes(type)){setMessage('landingConnectorMessage','اختار WordPress أو Vercel أولًا.','error');return;}
     setBusy(byId('saveLandingConnector'),true,'جارٍ الحفظ...');
@@ -261,7 +288,7 @@
     catch(error){setMessage('landingConnectorMessage',`تعذر حفظ نوع الاستضافة: ${error.message}`,'error');}
     finally{setBusy(byId('saveLandingConnector'),false,'حفظ نوع الاستضافة');}
   }
-  function handleListClick(event){const button=event.target.closest('button');if(!button)return;if(button.dataset.landingEdit){const page=pages.find(x=>x.id===button.dataset.landingEdit);if(page)fillForm(page);}if(button.dataset.landingPublish)void publish(button.dataset.landingPublish);if(button.dataset.landingUnpublish)void unpublish(button.dataset.landingUnpublish);if(button.dataset.landingCopy){const page=pages.find(x=>x.id===button.dataset.landingCopy);if(page)navigator.clipboard.writeText(`https://${ctx()?.siteDomain}/${page.slug}`).then(()=>setMessage('landingPagesStatus','تم نسخ رابط الصفحة.','success')).catch(()=>setMessage('landingPagesStatus','تعذر نسخ الرابط.','error'));}}
+  function handleListClick(event){const button=event.target.closest('button');if(!button)return;if(button.dataset.landingEdit){const page=pages.find(x=>x.id===button.dataset.landingEdit);if(page)fillForm(page);}if(button.dataset.landingPublish)void publish(button.dataset.landingPublish);if(button.dataset.landingUnpublish)void unpublish(button.dataset.landingUnpublish);if(button.dataset.landingDelete)void deletePage(button.dataset.landingDelete);if(button.dataset.landingCopy){const page=pages.find(x=>x.id===button.dataset.landingCopy);if(page)navigator.clipboard.writeText(`https://${ctx()?.siteDomain}/${page.slug}`).then(()=>setMessage('landingPagesStatus','تم نسخ رابط الصفحة.','success')).catch(()=>setMessage('landingPagesStatus','تعذر نسخ الرابط.','error'));}}
   function bind(){
     if(byId('landingPageForm')?.dataset.bound||!byId('landingPageForm'))return;byId('landingPageForm').dataset.bound='1';
     byId('landingPageForm').addEventListener('submit',savePage);byId('landingFormReset').addEventListener('click',resetForm);
