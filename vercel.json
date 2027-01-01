@@ -4,7 +4,12 @@
     {
       "source": "/:slug([a-z0-9][a-z0-9-]{1,70})",
       "destination": "https://pdyrubccrwjgybhjdtzn.supabase.co/functions/v1/nexora-landing-pages?action=html&slug=:slug"
+      
     },
+    {
+  "source": "/:slug([a-z0-9][a-z0-9-]{1,70})",
+  "destination": "https://pdyrubccrwjgybhjdtzn.supabase.co/functions/v1/nexora-landing-pages?action=html&domain=alafdel.vercel.app&slug=:slug"
+},
     {
       "source": "/:slug([a-z0-9][a-z0-9-]{1,70})/",
       "destination": "https://pdyrubccrwjgybhjdtzn.supabase.co/functions/v1/nexora-landing-pages?action=html&slug=:slug"
