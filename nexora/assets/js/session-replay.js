@@ -16,7 +16,7 @@
   const MAX_CHUNK_BYTES = 3.5 * 1024 * 1024;
   const MAX_RECORDING_MS = 30 * 60 * 1000;
   const FLUSH_INTERVAL_MS = 3000;
-  const basisVersion = 4;
+  const basisVersion = 5;
   const prefix = `nexora_${siteKey.slice(3,19)}`;
   const OPT_OUT_KEY = `${prefix}_replay_optout_v1`;
   const SHARED_OPT_OUT_KEY = `nexora_shared_${location.hostname.toLowerCase().replace(/[^a-z0-9.-]/g, '_')}_replay_optout_v1`;
@@ -163,10 +163,11 @@
             }
           }
         },
+        // Preserve the form UI and its click/focus path, but never persist typed or selected field values.
         maskAllInputs: true,
         maskTextSelector: 'input,textarea,select,[contenteditable="true"],[data-rr-mask],.rr-mask,[data-sensitive],.personal-data,.customer-data,.user-private-data',
-        blockSelector: 'form,[data-rr-block],[data-private],.rr-block,[data-sensitive-section],.payment-details,.medical-records,[autocomplete="cc-number"],[autocomplete="cc-csc"]',
-        ignoreSelector: '[data-rr-ignore],.rr-ignore',
+        blockSelector: "[data-rr-block], [data-private], .rr-block, [data-sensitive], [data-sensitive-section], .personal-data, .customer-data, .user-private-data, .payment-details, .medical-records, [data-pii-container], [autocomplete=\'cc-number\'], [autocomplete=\'cc-csc\']",
+        ignoreSelector: '[data-rr-ignore],.rr-ignore,input,textarea,select,[contenteditable=\"true\"]',
         recordCanvas: false,
         recordCrossOriginIframes: false,
         collectFonts: false,

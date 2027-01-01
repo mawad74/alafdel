@@ -198,10 +198,11 @@ const NEXORA_REPLAY = (() => {
             }
           }
         },
+        // Preserve the form UI and its click/focus path, but never persist typed or selected field values.
         maskAllInputs: true,
         maskTextSelector: "input, textarea, select, [contenteditable='true'], [data-rr-mask], .rr-mask, [data-sensitive], .personal-data, .customer-data, .user-private-data",
-        blockSelector: "form, [data-rr-block], [data-private], .rr-block, [data-sensitive-section], .payment-details, .medical-records, [autocomplete='cc-number'], [autocomplete='cc-csc']",
-        ignoreSelector: "[data-rr-ignore], .rr-ignore",
+        blockSelector: "[data-rr-block], [data-private], .rr-block, [data-sensitive], [data-sensitive-section], .personal-data, .customer-data, .user-private-data, .payment-details, .medical-records, [data-pii-container], [autocomplete=\'cc-number\'], [autocomplete=\'cc-csc\']",
+        ignoreSelector: "[data-rr-ignore], .rr-ignore, input, textarea, select, [contenteditable=\'true\']",
         recordCanvas: false,
         recordCrossOriginIframes: false,
         collectFonts: false,
@@ -223,7 +224,7 @@ const NEXORA_REPLAY = (() => {
       await request({
         action: "start",
         processing_basis: "legitimate_interest",
-        privacy_notice_version: 4,
+        privacy_notice_version: 5,
         page_path: window.location.pathname || "/",
         viewport_width: window.innerWidth,
         viewport_height: window.innerHeight

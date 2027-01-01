@@ -13,7 +13,7 @@
   const SUPABASE_URL = 'https://pdyrubccrwjgybhjdtzn.supabase.co';
   const PUBLISHABLE_KEY = 'sb_publishable_xzD3ZUaJ5Z_GKi1ukMZA1g_TeLynxAC';
   const TRACK_URL = `${SUPABASE_URL}/functions/v1/nexora-track`;
-  const REPLAY_URL = `${trackerBase}/nexora/assets/js/session-replay.js?v=20270101-auto-replay-v3`;
+  const REPLAY_URL = `${trackerBase}/nexora/assets/js/session-replay.js?v=20270101-behavior-only-v4`;
   const IDLE_SESSION_MS = 30 * 60 * 1000;
   const prefix = `nexora_${siteKey.slice(3, 19)}`;
   const VISITOR_KEY = `${prefix}_visitor_v1`;
