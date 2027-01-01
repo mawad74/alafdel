@@ -1,4 +1,4 @@
-/* NEXORA Visitor Intelligence — explainable rules engine (rules-v3.0)
+/* NEXORA Visitor Intelligence — explainable rules engine (rules-v4.0)
  * Pure scoring module: no network access, no storage writes, and no automated blocking.
  * The dashboard supplies only events already scoped to its active site and filters.
  */
@@ -9,7 +9,7 @@
 })(typeof window !== 'undefined' ? window : globalThis, function createNexoraIntelligence() {
   'use strict';
 
-  const VERSION = 'rules-v3.0';
+  const VERSION = 'rules-v4.0';
   const ACTION_EVENTS = new Set(['button_click', 'lead_form_submit_attempt']);
 
   function number(value, fallback = 0) {
@@ -200,79 +200,66 @@
     let lead = 0;
     const leadReasons = [];
 
-    // Intent uses distinct sessions, not click volume, so repeated taps in one
-    // visit do not masquerade as multiple independent leads.
+    // NEXORA's lead definition is intentionally strict: a visitor is only a
+    // potential phone lead after a recorded click-to-call event. Time on page,
+    // repeat visits, scrolling, WhatsApp opens, and form attempts are context,
+    // never substitutes for the phone-click signal requested by the operator.
     if (phoneSessions > 0) {
-      lead += Math.min(2, phoneSessions) * 14;
-      leadReasons.push(`${phoneSessions} جلسة تضمنت ضغط اتصال؛ هذا اهتمام وليس مكالمة مؤكدة`);
-    }
-    if (whatsappSessions > 0) {
-      lead += Math.min(2, whatsappSessions) * 16;
-      leadReasons.push(`${whatsappSessions} جلسة تضمنت فتح واتساب؛ هذا لا يثبت إرسال رسالة`);
-    }
-    if (formSessions > 0) {
-      lead += Math.min(2, formSessions) * 12;
-      leadReasons.push(`${formSessions} جلسة تضمنت محاولة إرسال نموذج`);
-    }
-    if (engagement >= 300_000) {
-      lead += 12;
-      leadReasons.push('وقت تفاعل نشط مسجل يتجاوز 5 دقائق');
-    } else if (engagement >= 120_000) {
-      lead += 8;
-      leadReasons.push('وقت تفاعل نشط مسجل يتجاوز دقيقتين');
-    } else if (engagement >= 45_000) {
-      lead += 5;
-      leadReasons.push('وقت تفاعل نشط مسجل يتجاوز 45 ثانية');
-    }
-    if (visits >= 4) {
-      lead += 8;
-      leadReasons.push('عاد لزيارة الموقع عدة مرات');
-    } else if (visits >= 2) {
-      lead += 4;
-      leadReasons.push('عاد لزيارة الموقع');
-    }
-    if (uniquePages >= 5 || pageEvents.length >= 5) {
-      lead += 8;
-      leadReasons.push('استكشف عدة صفحات');
-    } else if (uniquePages >= 3 || pageEvents.length >= 3) {
-      lead += 5;
-      leadReasons.push('شاهد أكثر من صفحة');
-    }
-    if (scrolls >= 4) {
-      lead += 5;
-      leadReasons.push('تفاعل مع عدة مستويات من الصفحة');
-    } else if (scrolls >= 2) {
-      lead += 3;
-      leadReasons.push('تفاعل مع تمرير الصفحة');
+      lead = 55 + Math.min(2, Math.max(0, phoneSessions - 1)) * 15;
+      leadReasons.push(`${phoneSessions} جلسة تضمنت ضغطًا على رابط الاتصال؛ هذه نية تواصل وليست إثباتًا لاتصال مكتمل`);
+      if (whatsappSessions > 0) {
+        lead += 8;
+        leadReasons.push(`${whatsappSessions} جلسة تضمنت فتح واتساب؛ لا يثبت ذلك إرسال رسالة`);
+      }
+      if (formSessions > 0) {
+        lead += 8;
+        leadReasons.push(`${formSessions} جلسة تضمنت محاولة إرسال نموذج؛ لا يثبت ذلك حفظ الطلب`);
+      }
+      if (engagement >= 120_000) {
+        lead += 5;
+        leadReasons.push('تفاعل نشط مسجل لأكثر من دقيقتين بعد وجود إشارة اتصال');
+      }
+      if (visits >= 2) {
+        lead += 4;
+        leadReasons.push('عاد إلى الموقع مرة أخرى بعد تسجيل نية الاتصال');
+      }
+      if (uniquePages >= 3) {
+        lead += 3;
+        leadReasons.push('استكشف أكثر من صفحة بعد تسجيل نية الاتصال');
+      }
+    } else {
+      lead = 0;
+      leadReasons.push('زيارة فقط — لم يُسجل ضغط على زر الاتصال؛ مدة الزيارة أو التصفح وحدهما لا يجعلان الزائر عميلًا محتملًا.');
+      if (whatsappSessions > 0) leadReasons.push('تم فتح واتساب، لكن لم يتم تسجيل ضغط اتصال؛ تُعرض كإشارة منفصلة ولا تُحتسب ضمن العملاء المحتملين وفق قاعدة الموقع.');
+      if (formSessions > 0) leadReasons.push('تم تسجيل محاولة نموذج، لكن لم يتم تسجيل ضغط اتصال؛ تحتاج مراجعة منفصلة ولا تُحتسب كعميل محتمل تلقائيًا.');
     }
 
     // An iframe load is not an acknowledgement from Google Apps Script.
-    // Historical response events remain visible as diagnostics but add zero score.
     if (responses > 0) {
       leadReasons.push(`${responses} استجابة iframe تاريخية غير مؤكدة؛ لم تُحتسب كنموذج محفوظ أو تحويل`);
     }
 
     const risk = dataAdequate ? riskAnalysis.score : null;
-    const leadScore = dataAdequate ? Math.min(100, Math.round(lead)) : null;
+    const leadScore = Math.min(100, Math.round(lead));
     const riskLabel = !dataAdequate ? 'بيانات غير كافية'
       : risk >= 80 ? 'أولوية مراجعة عاجلة'
       : risk >= 65 ? 'مراجعة مرتفعة'
       : risk >= 35 ? 'تحت المراقبة'
       : 'لا توجد إشارات قوية مرصودة';
-    const leadLabel = !dataAdequate ? 'بيانات غير كافية'
-      : leadScore >= 65 ? 'اهتمام محتمل مرتفع'
-      : leadScore >= 35 ? 'اهتمام متوسط'
-      : 'اهتمام غير واضح';
+    const leadLabel = phoneSessions === 0 ? 'زيارة فقط — بدون ضغط اتصال'
+      : leadScore >= 75 ? 'عميل محتمل — نية اتصال قوية'
+      : leadScore >= 55 ? 'عميل محتمل — ضغط اتصال'
+      : 'إشارة اتصال تحتاج مراجعة';
 
     if (!riskAnalysis.reasons.length && dataAdequate) {
       riskAnalysis.reasons.push('لا توجد أنماط آلية قوية ضمن الأحداث المتاحة؛ هذا لا يثبت أن الزيارة بشرية.');
     }
-    if (!leadReasons.length && dataAdequate) {
-      leadReasons.push('لا توجد بعد إشارات اهتمام كافية ضمن البيانات المتاحة.');
+    if (!eventCount && phoneSessions === 0) {
+      leadReasons.push('لا توجد أحداث تفاعل؛ تم الإبقاء على التصنيف زيارة فقط إلى أن يظهر حدث اتصال مسجل.');
     }
     if (!dataAdequate) {
-      if (!eventCount) leadReasons.push('لا توجد أحداث تفاعل كافية لإصدار تقييم.');
-      else leadReasons.push('اجمع مزيدًا من الأحداث والجلسات قبل الاعتماد على التقدير.');
+      if (!eventCount) leadReasons.push('بيانات التفاعل محدودة؛ درجة الخطورة غير متاحة، لكن لا يوجد دليل اتصال مسجل.');
+      else leadReasons.push('درجة الخطورة تحتاج بيانات أكثر؛ تصنيف نية الاتصال يعتمد فقط على حدث ضغط الاتصال.');
     }
 
     return {

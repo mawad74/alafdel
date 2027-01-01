@@ -576,6 +576,7 @@ document.getElementById("year").textContent =
   const FLUSH_INTERVAL_MS = 5000;
   const queue = [];
   let flushing = false;
+  let flushPromise = null;
   let maxScrollPercent = 0;
   let engagedMs = 0;
   let visibleSince = document.visibilityState === "visible" ? performance.now() : null;
@@ -649,40 +650,59 @@ document.getElementById("year").textContent =
   }
 
   async function flush(keepalive) {
-    if (flushing || queue.length === 0) return;
+    if (queue.length === 0) {
+      if (flushPromise) await flushPromise;
+      return;
+    }
+    if (flushing) {
+      if (flushPromise) await flushPromise;
+      // A pagehide/visibility flush may arrive while an earlier batch is in
+      // flight. Drain the remaining queue after that request settles instead
+      // of returning and silently losing the short-session tail events.
+      if (queue.length) return flush(keepalive);
+      return;
+    }
     const identity = readIdentity();
     if (!identity) return;
 
-    const batch = queue.splice(0, MAX_BATCH);
     flushing = true;
-    try {
-      const response = await fetch(EVENT_URL, {
-        method: "POST",
-        mode: "cors",
-        credentials: "omit",
-        keepalive: Boolean(keepalive),
-        headers: {
-          "apikey": SUPABASE_PUBLISHABLE_KEY,
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          visitor_id: identity.visitor_id,
-          session_id: identity.session_id,
-          events: batch
-        })
-      });
-      if (!response.ok) {
-        // Keep a small in-memory retry queue. Do not block navigation or the website.
-        queue.unshift.apply(queue, batch);
-        while (queue.length > 30) queue.pop();
-        console.warn("Visitor event batch was not accepted:", response.status);
+    flushPromise = (async function () {
+      while (queue.length) {
+        const batch = queue.splice(0, MAX_BATCH);
+        try {
+          const response = await fetch(EVENT_URL, {
+            method: "POST",
+            mode: "cors",
+            credentials: "omit",
+            keepalive: Boolean(keepalive),
+            headers: {
+              "apikey": SUPABASE_PUBLISHABLE_KEY,
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              visitor_id: identity.visitor_id,
+              session_id: identity.session_id,
+              events: batch
+            })
+          });
+          let payload = null;
+          try { payload = await response.clone().json(); } catch (_) {}
+          if (!response.ok || (payload && payload.success === false)) {
+            queue.unshift.apply(queue, batch);
+            while (queue.length > 30) queue.pop();
+            console.warn("Visitor event batch was not accepted:", response.status, payload?.error || "");
+            break;
+          }
+        } catch (error) {
+          queue.unshift.apply(queue, batch);
+          while (queue.length > 30) queue.pop();
+          console.warn("Visitor event batch request failed; retained for retry:", error?.message || error);
+          break;
+        }
       }
-    } catch (_) {
-      queue.unshift.apply(queue, batch);
-      while (queue.length > 30) queue.pop();
-    } finally {
-      flushing = false;
-    }
+    })();
+    try { await flushPromise; }
+    finally { flushing = false; flushPromise = null; }
   }
 
   // Lightweight live-presence heartbeat; runs only while the page is visible.

@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="assets/images/nexora-app-icon.png">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   
-  <link rel="stylesheet" href="assets/css/dashboard.css?v=20261231-growth-modules-v1">
+  <link rel="stylesheet" href="assets/css/dashboard.css?v=20270101-visitor-geo-favorites-v2">
   <link rel="stylesheet" href="assets/css/theme.css?v=20261231-responsive-filters-v8">
   <link rel="stylesheet" href="assets/css/brand-system.css?v=20261231-responsive-filters-v8">
   <link rel="stylesheet" href="assets/css/light-refinement.css?v=20261231-light-only-v10">
@@ -281,12 +281,12 @@
         <div class="page-intro"><div><span class="eyebrow">الجمهور</span><h3>ملفات الزوار</h3><p>استكشف الزوار وافتح تفاصيل كل ملف.</p></div><span class="page-context-pill" id="visitorPageCount">الزوار المسجلون</span></div>
         <div class="toolbar">
       <input id="search" class="search" placeholder="ابحث بالـ Visitor ID أو IP أو الجهاز أو المتصفح...">
-      <select id="filter" class="filter"><option value="all">كل الزوار</option><option value="returning">زوار متكررون</option><option value="ads">زيارات مرتبطة بحملة / إعلان</option><option value="multiip">أكثر من عنوان IP</option><option value="phone">ضغطوا اتصال</option><option value="whatsapp">ضغطوا واتساب</option><option value="active">نشطون الآن</option><option value="risk">تحتاج مراجعة</option></select>
+      <select id="filter" class="filter"><option value="all">كل الزوار</option><option value="favorites">المميزون بنجمة</option><option value="leads">عملاء محتملون — ضغطوا اتصال</option><option value="visits_only">زيارة فقط — بدون اتصال</option><option value="returning">زوار متكررون</option><option value="ads">زيارات مرتبطة بحملة / إعلان</option><option value="multiip">أكثر من عنوان IP</option><option value="phone">ضغطوا اتصال</option><option value="whatsapp">ضغطوا واتساب</option><option value="active">نشطون الآن</option><option value="risk">تحتاج مراجعة</option></select>
       <button id="resetFilters" class="btn">مسح الفلاتر</button><span id="updatedAt" class="tagline">لم يتم التحديث بعد</span>
     </div>
         <section class="panel">
-      <div class="panel-head"><h2>ملفات الزوار</h2><span id="rowsCount" class="count">—</span></div>
-      <div class="table-wrap"><table><thead><tr><th>معرف الزائر</th><th>الزيارات</th><th>الجلسات</th><th>الجهاز</th><th>الدولة / المدينة</th><th>عناوين IP</th><th>زيارات مرتبطة بحملة</th><th>اتصال</th><th>واتساب</th><th>الاشتباه</th><th>الحضور</th><th>آخر ظهور</th></tr></thead><tbody id="visitorRows"><tr><td colspan="12" class="empty">جارٍ التحميل...</td></tr></tbody></table></div>
+      <div class="panel-head"><div><h2>ملفات الزوار</h2><small class="count">الكلمة المطابقة من الإعلان ليست بالضرورة عبارة البحث المكتوبة حرفيًا؛ تقرير عبارات البحث من Google Ads تجميعي.</small></div><span id="rowsCount" class="count">—</span></div>
+      <div class="table-wrap"><table class="visitor-profile-table"><thead><tr><th>تمييز</th><th>معرف الزائر</th><th>الكلمة المسجلة</th><th>تصنيف العميل</th><th>الزيارات</th><th>الجلسات</th><th>الجهاز</th><th>الدولة / المدينة</th><th>عناوين IP</th><th>زيارات مرتبطة بحملة</th><th>اتصال</th><th>واتساب</th><th>الاشتباه</th><th>الحضور</th><th>آخر ظهور</th></tr></thead><tbody id="visitorRows"><tr><td colspan="15" class="empty">جارٍ التحميل...</td></tr></tbody></table></div>
     </section>
         <button type="button" id="visitorDetailBackdrop" class="visitor-detail-backdrop" aria-label="إغلاق تفاصيل الزائر"></button>
         <section id="detail" class="visitor-detail-drawer hide" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
@@ -300,7 +300,7 @@
               </div>
             </div>
             <div class="visitor-detail-header-actions">
-              <button id="viewVisitorSessions" class="btn small primary" type="button">مشاهدة جلسات الزائر</button>
+              <button id="toggleVisitorFavorite" class="btn small visitor-favorite-action" type="button" aria-pressed="false" title="تمييز الزائر">☆ تمييز</button><button id="viewVisitorSessions" class="btn small primary" type="button">مشاهدة جلسات الزائر</button>
               <button id="copyVisitor" class="btn small" type="button"><span aria-hidden="true">▢</span> نسخ المعرّف</button>
               <button id="closeDetail" class="btn small visitor-close-btn" type="button" aria-label="إغلاق التفاصيل">إغلاق <span aria-hidden="true">✕</span></button>
             </div>
@@ -576,6 +576,16 @@
 
       <section class="dashboard-page" id="page-ip-review" data-page="ip-review">
         <div class="page-intro"><div><span class="eyebrow">جودة الزيارات</span><h3>مراجعة عناوين IP</h3><p>مؤشرات الزيارات حسب عنوان IP.</p></div><span class="page-context-pill" id="ipPageCount">— عنوان</span></div>
+        <section class="panel geo-auto-panel" id="geoAutoExclusionPanel">
+          <div class="panel-head"><div><h2>الاستبعاد الجغرافي التلقائي</h2><span class="count">قاعدة اختيارية لكل حملة — لا تعمل إلا بعد تفعيلها وحفظها</span></div><span class="geo-auto-state" id="geoAutoState">متوقف</span></div>
+          <div class="geo-auto-notice"><strong>كيف تعمل؟</strong><p>تراجع NEXORA الزيارات المرتبطة بالحملة، وتقارن الدولة والمدينة بالنطاق المسموح. عند العثور على عنوان IP عام موثوق خارج النطاق، تطلب استبعاده من <b>هذه الحملة فقط</b>. لا يتم استبعاد Visitor ID مباشرة، ولا نعتمد على موقع غير معروف أو IP غير صالح.</p><small>التنفيذ التلقائي يتم عند تحديث لوحة NEXORA أو فتحها (وأثناء بقائها مفتوحة مع التحديث الدوري)، وليس خدمة خلفية تعمل واللوحة مغلقة. يتطلب صلاحية مالك/مدير للحساب الإعلاني.</small></div>
+          <div class="geo-auto-controls">
+            <label>الحملة<select id="geoAutoCampaign" class="filter"><option value="">حمّل الحملات أولًا</option></select></label>
+            <label>المدن / المناطق المسموح بها<input id="geoAutoCities" class="filter" type="text" value="الدمام, الخبر, الظهران, القطيف, الجبيل, الأحساء, المنطقة الشرقية, Dammam, Al Khobar, Khobar, Dhahran, Qatif, Jubail, Al Ahsa, Eastern Province" placeholder="افصل بين المدن بفاصلة"></label>
+          </div>
+          <div class="geo-auto-actions"><label class="geo-auto-enable"><input id="geoAutoEnabled" type="checkbox"><span>تفعيل الاستبعاد الجغرافي التلقائي لهذه الحملة</span></label><div class="row-actions"><button id="saveGeoAutoSettings" class="btn primary" type="button">حفظ القاعدة</button><button id="runGeoAutoNow" class="btn small" type="button">فحص الآن</button></div></div>
+          <div class="geo-auto-status" id="geoAutoStatus" role="status" aria-live="polite">اختر حملة وحدد المدن المستهدفة، ثم احفظ القاعدة.</div>
+        </section>
         <section class="panel">
       <div class="panel-head"><h2>ملخص عناوين IP للمراجعة</h2><div class="row-actions"><button id="exportIps" class="btn small">تصدير CSV</button><span id="ipRowsCount" class="count">—</span></div></div>
       <div class="table-wrap"><table style="min-width:900px"><thead><tr><th>IP</th><th>الزيارات</th><th>زوار مختلفون</th><th>جلسات</th><th>زيارات مرتبطة بحملة</th><th>ضغطات اتصال</th><th>ضغطات واتساب</th><th>الدولة / المدينة</th><th>آخر ظهور</th><th>المراجعة</th><th>Google Ads</th></tr></thead><tbody id="ipRows"><tr><td colspan="11" class="empty">جارٍ تحميل ملخص العناوين...</td></tr></tbody></table></div>
@@ -713,8 +723,8 @@
   </div>
 </div>
 
-<script src="assets/js/visitor-intelligence.js?v=20261231-rules-v3.0"></script>
+<script src="assets/js/visitor-intelligence.js?v=20270101-rules-v4.0"></script>
   <script src="assets/js/landing-builder.js?v=20270101-tracking-recovery-ui-v1"></script>
-<script src="assets/js/dashboard.js?v=20270101-tracking-recovery-ui-v1"></script>
+<script src="assets/js/dashboard.js?v=20270101-visitor-geo-favorites-v2"></script>
 </body>
 </html>

@@ -31,6 +31,7 @@ const NEXORA_REPLAY = (() => {
   let flushPromise = null;
   let started = false;
   let starting = false;
+  let stopWhenStarted = false;
   let ending = false;
   let serverRecordingCreated = false;
   let metaEventReceived = false;
@@ -251,6 +252,10 @@ const NEXORA_REPLAY = (() => {
       started = true;
       void flush(false);
       recordingTimer = window.setTimeout(() => { void stop(); }, MAX_RECORDING_MS);
+      // A short visit may leave while the recorder is still waiting for the
+      // dynamic rrweb module. Finish immediately after the initial snapshot
+      // is ready instead of silently abandoning the pending short session.
+      if (stopWhenStarted) void stop();
       console.info("[NEXORA Replay] Recording started after Meta + FullSnapshot with input masking.");
     } catch (error) {
       console.warn("[NEXORA Replay] Recording could not start as a complete replay.", error?.message || error);
@@ -269,6 +274,7 @@ const NEXORA_REPLAY = (() => {
       fullSnapshotReceived = false;
       pendingEvents = [];
       chunkIndex = 0;
+      stopWhenStarted = false;
     } finally {
       starting = false;
     }
@@ -299,6 +305,7 @@ const NEXORA_REPLAY = (() => {
     sessionId = null;
     pendingEvents = [];
     chunkIndex = 0;
+    stopWhenStarted = false;
   }
 
   // No floating badge or consent banner. Recording starts automatically on public pages;
@@ -338,7 +345,10 @@ const NEXORA_REPLAY = (() => {
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden" && started) void flush(true);
   });
-  window.addEventListener("pagehide", () => { if (started) void stop(); });
+  window.addEventListener("pagehide", () => {
+    if (started) void stop();
+    else if (starting) stopWhenStarted = true;
+  });
 
   return { showSettings, start, stop };
 })();
