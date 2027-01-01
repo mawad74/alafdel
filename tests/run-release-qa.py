@@ -64,12 +64,12 @@ check('read-only-sql', not any(token in verify_sql.upper() for token in ['INSERT
 check('no-data-dump-packaged', not (ROOT/'data.sql').exists() and not (ROOT/'schema.sql').exists(), '')
 
 # Run deterministic unit and integration checks.
-for test in ['tests/visitor-intelligence.test.js', 'tests/core-integrity.test.js']:
+for test in ['tests/visitor-intelligence.test.js', 'tests/core-integrity.test.js', 'tests/click-quality-evidence.test.js']:
     proc = subprocess.run(['node', test], cwd=ROOT, text=True, capture_output=True)
     check(f'node-test:{test}', proc.returncode == 0, (proc.stdout + proc.stderr).strip())
 
 report = {
-    'build': '20261231-quality-v5-rules-v3.0',
+    'build': '20261231-growth-phase2-rules-v3.0',
     'checks_total': len(results),
     'checks_passed': sum(1 for item in results if item['ok']),
     'checks_failed': sum(1 for item in results if not item['ok']),

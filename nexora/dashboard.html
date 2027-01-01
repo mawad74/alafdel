@@ -428,7 +428,7 @@
           <article class="stat"><span class="label">مغلقة / غير مؤهلة</span><strong id="crmClosedCount">—</strong><span class="hint">خسارة أو سبام</span></article>
         </section>
         <section class="panel crm-list-panel">
-          <div class="panel-head"><div><h2>سجل العملاء</h2><span class="count" id="crmRowsCount">—</span></div><div class="crm-filters"><input id="crmSearch" class="filter" type="search" placeholder="ابحث بالاسم أو الهاتف أو البريد أو Visitor ID" aria-label="البحث في العملاء"><select id="crmStatusFilter" class="filter" aria-label="تصفية حسب مرحلة العميل"><option value="all">كل المراحل</option><option value="new">جديد</option><option value="qualified">مؤهل</option><option value="contacted">تم التواصل</option><option value="won">تم البيع</option><option value="lost">لم تتم الصفقة</option><option value="spam">سبام</option></select></div></div>
+          <div class="panel-head"><div><h2>سجل العملاء</h2><span class="count" id="crmRowsCount">—</span></div><div class="crm-filters"><input id="crmSearch" class="filter" type="search" placeholder="ابحث بالاسم أو الهاتف أو البريد أو Visitor ID" aria-label="البحث في العملاء"><select id="crmStatusFilter" class="filter" aria-label="تصفية حسب مرحلة العميل"><option value="all">كل المراحل</option><option value="new">جديد</option><option value="qualified">مؤهل</option><option value="contacted">تم التواصل</option><option value="won">تم البيع</option><option value="lost">لم تتم الصفقة</option><option value="spam">سبام</option></select><select id="crmFollowUpFilter" class="filter" aria-label="تصفية حسب موعد المتابعة"><option value="all">كل مواعيد المتابعة</option><option value="overdue">متابعات متأخرة</option><option value="today">متابعة اليوم</option><option value="upcoming">خلال 7 أيام</option><option value="none">بدون موعد متابعة</option></select></div></div>
           <div class="table-wrap"><table class="crm-table"><thead><tr><th>العميل</th><th>بيانات التواصل</th><th>مرحلة العميل</th><th>مصدر / Visitor ID</th><th>آخر متابعة</th><th>إجراءات</th></tr></thead><tbody id="crmRows"><tr><td colspan="6" class="empty">جارٍ تحميل العملاء...</td></tr></tbody></table></div>
           <div id="crmStatusMessage" class="gads-status" role="status" aria-live="polite"></div>
         </section>
@@ -455,7 +455,7 @@
             <label>صفحة الموقع (اختياري)<select id="clickQualityPathFilter" class="filter"><option value="">كل صفحات الموقع</option></select></label>
             <label>الحساب الإعلاني<input id="clickQualityCustomer" class="filter" type="text" readonly value="لم يتم تحديد الحساب"></label>
           </div>
-          <div class="click-quality-meta"><span id="clickQualityCampaignLabel">الحملة: كل الحملات</span><span id="clickQualityDateLabel">الفترة: —</span><span id="clickQualityIdMeta">معرفات النقر: —</span></div>
+          <div class="click-quality-meta"><span id="clickQualityCampaignLabel">الحملة: كل الحملات</span><span id="clickQualityDateLabel">الفترة: —</span><span id="clickQualityIdMeta">معرفات النقر: —</span><span id="clickQualityReviewWindowNotice" class="cq-review-window-note">نطاق مراجعة Google</span></div>
         </section>
         <section class="stats click-quality-stats">
           <article class="stat"><span class="label">زيارات مرتبطة بإعلانات Google</span><strong id="cqPaidVisits">—</strong><span class="hint">الزيارات التي أمكن إسنادها للإعلانات</span></article>
@@ -470,17 +470,17 @@
             <select id="clickQualityTypeFilter" class="filter" aria-label="تصفية حسب نوع المؤشر"><option value="all">كل الزيارات</option><option value="after_exclusion">بعد استبعاد مسجل</option><option value="high_risk">خطورة مرتفعة / آلي</option><option value="repeated_ip">عنوان IP متكرر</option><option value="no_signal">بدون مؤشر مرتفع</option></select>
           </div>
           <div class="click-quality-chip-row" aria-label="ملخص التصنيفات"><span class="cq-chip cq-chip-neutral" id="cqAllChip">الكل —</span><span class="cq-chip cq-chip-danger" id="cqExcludedChip">بعد الاستبعاد —</span><span class="cq-chip cq-chip-warning" id="cqRiskChip">خطورة مرتفعة —</span><span class="cq-chip cq-chip-muted" id="cqRepeatedChip">IP متكرر —</span></div>
-          <div class="table-wrap"><table class="click-quality-click-table"><thead><tr><th>التوقيت</th><th>IP / سجل الاستبعاد</th><th>GCLID / Click ID</th><th>الموقع والمنطقة الزمنية</th><th>مسار الصفحة</th><th>الخطورة</th><th>تصنيف الدليل</th></tr></thead><tbody id="clickQualityClickRows"><tr><td colspan="7" class="empty">جارٍ تحميل بيانات النقرات...</td></tr></tbody></table></div>
+          <div class="table-wrap"><table class="click-quality-click-table"><thead><tr><th>التوقيت</th><th>IP / سجل الاستبعاد</th><th>GCLID / Click ID</th><th>الموقع والمنطقة الزمنية</th><th>مسار الصفحة</th><th>الخطورة</th><th>المدة المرصودة</th><th>تفاعلات الموقع</th><th>تصنيف الدليل</th></tr></thead><tbody id="clickQualityClickRows"><tr><td colspan="9" class="empty">جارٍ تحميل بيانات النقرات...</td></tr></tbody></table></div>
         </section>
         <section class="panel">
           <div class="panel-head"><div><h2>أداء مسارات صفحات الموقع</h2><span class="count">تثبيت واحد — صفحات متعددة داخل الدومين نفسه</span></div><span class="count" id="clickQualityPathCount">—</span></div>
-          <div class="table-wrap"><table class="click-quality-path-table"><thead><tr><th>مسار الصفحة</th><th>إجمالي الزيارات</th><th>زيارات الإعلانات</th><th>مؤشرات خطورة عالية</th><th>GCLID فريد</th></tr></thead><tbody id="clickQualityPathRows"><tr><td colspan="5" class="empty">اضغط تحديث التقرير لتحميل المسارات.</td></tr></tbody></table></div>
+          <div class="table-wrap"><table class="click-quality-path-table"><thead><tr><th>مسار الصفحة</th><th>إجمالي الزيارات</th><th>زيارات الإعلانات</th><th>تفاعلات</th><th>مكالمات</th><th>واتساب</th><th>محاولات النماذج</th><th>نماذج مؤكدة</th><th>مؤشرات خطورة عالية</th><th>GCLID فريد</th></tr></thead><tbody id="clickQualityPathRows"><tr><td colspan="10" class="empty">اضغط تحديث التقرير لتحميل المسارات.</td></tr></tbody></table></div>
         </section>
         <section class="panel click-quality-letter-actions">
           <div class="panel-head"><div><h2>طلب مراجعة Google Ads</h2><span class="count">الرسالة تُنشأ تلقائيًا من الموقع والحساب والفترة والبيانات الحالية، ولا تظهر إلا عند طلب عرضها.</span></div><div class="row-actions"><button id="copyClickQualityLetter" class="btn primary" type="button" disabled>نسخ الرسالة</button><button id="viewClickQualityLetter" class="btn small" type="button" disabled>عرض الرسالة</button></div></div>
           <div class="click-quality-export-row">
             <label class="click-quality-check"><input type="checkbox" id="clickQualityIncludeFullIp"> تضمين عناوين IP كاملة في ملف CSV</label>
-            <div class="row-actions"><button id="exportClickQualityEvidence" class="btn small" type="button" disabled>تصدير الأدلة CSV</button><button id="saveClickQualityReport" class="btn small" type="button" disabled>حفظ التقرير</button></div>
+            <div class="row-actions"><button id="exportClickQualityEvidence" class="btn small" type="button" disabled>تصدير CSV بنموذج المراجعة</button><button id="saveClickQualityReport" class="btn small" type="button" disabled>حفظ التقرير</button></div>
           </div>
           <div class="click-quality-inline-note">راجع بيانات التقرير ثم افتح <a href="https://support.google.com/google-ads/contact/click_quality" target="_blank" rel="noopener noreferrer">نموذج Google Ads Click Quality</a> وقدّم الرسالة وملف الأدلة. لا ترسل الملف إلى أي جهة غير موثوقة.</div>
           <div id="clickQualityStatus" class="gads-status" role="status" aria-live="polite"></div>
@@ -519,7 +519,7 @@
         <label>البريد الإلكتروني<input id="crmLeadEmail" class="filter" type="email" maxlength="254" autocomplete="email" placeholder="name@example.com"></label>
         <label>Visitor ID (اختياري)<input id="crmLeadVisitorId" class="filter" type="text" maxlength="100" placeholder="معرف الزائر المسجل في الموقع"></label>
         <label>مرحلة العميل<select id="crmLeadStatus" class="filter"><option value="new">جديد</option><option value="qualified">مؤهل</option><option value="contacted">تم التواصل</option><option value="won">تم البيع</option><option value="lost">لم تتم الصفقة</option><option value="spam">سبام</option></select></label>
-        <label>قيمة الصفقة (اختياري)<input id="crmLeadValue" class="filter" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></label>
+        <label>قيمة الصفقة (اختياري)<input id="crmLeadValue" class="filter" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></label><label>موعد المتابعة التالي<input id="crmLeadFollowUp" class="filter" type="datetime-local"></label>
       </div>
       <label class="crm-notes-label">ملاحظات أولية<textarea id="crmLeadNotes" class="filter" rows="3" maxlength="2000" placeholder="تفاصيل الطلب أو احتياج العميل..."></textarea></label>
       <div class="crm-form-foot"><span id="crmLeadFormStatus" class="gads-status" role="status" aria-live="polite"></span><div class="row-actions"><button class="btn primary" type="submit" id="crmLeadSave">حفظ العميل</button><button class="btn" type="button" data-close-crm-modal>إلغاء</button></div></div>
@@ -573,6 +573,7 @@
 </div>
 
 <script src="assets/js/visitor-intelligence.js?v=20261231-rules-v3.0"></script>
-<script src="assets/js/dashboard.js?v=20261231-click-quality-ui-v2"></script>
+<script src="assets/js/click-quality-evidence.js?v=20261231-export-v3"></script>
+<script src="assets/js/dashboard.js?v=20261231-growth-phase2"></script>
 </body>
 </html>

@@ -40,8 +40,10 @@ const diagnostic = intelligence.evaluate({
 assert.equal(diagnostic.responses, 5);
 assert.equal(diagnostic.lead, 8); // only the repeated-visit context contributes; iframe responses add zero.
 
-// v3 is frontend-only and adds no SQL/migration files to the deployment source.
-assert.equal(fs.existsSync(path.join(root, 'supabase/migrations')), false);
+// Rules v3 itself remains unchanged; Growth Phase 1/2 migrations are additive and independently scoped.
+assert.equal(fs.existsSync(path.join(root, 'supabase/migrations/20261231180000_nexora_growth_phase1.sql')), true);
+assert.equal(fs.existsSync(path.join(root, 'supabase/migrations/20261231200000_nexora_growth_phase2.sql')), true);
+assert.equal(fs.existsSync(path.join(root, 'data.sql')), false);
 if (schema) assert.match(schema, /CREATE TABLE IF NOT EXISTS "public"\."ai_visitor_reviews"/);
 
 console.log('NEXORA Core Integrity: 10 checks passed.');
