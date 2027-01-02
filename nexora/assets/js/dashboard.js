@@ -2664,6 +2664,21 @@
     const topics=Array.isArray(summary.page_topics)?summary.page_topics:[];
     const cities=Array.isArray(summary.cities_mentioned)?summary.cities_mentioned:[];
     const pages=Array.isArray(website.pages)?website.pages:[];
+    const savedAdObservations=(competitor.scans||[]).filter(scan=>scan.scan_type==='ad_observation').sort((a,b)=>new Date(b.captured_at||0)-new Date(a.captured_at||0));
+    const latestAdObservation=savedAdObservations[0]?.scan_result||null;
+    const currentSerpRows=Array.isArray(activeCompetitorSearch?.results)?activeCompetitorSearch.results:[];
+    const ownDomainForAd=String(activeSiteContext?.domain||'').toLowerCase().replace(/^www\\./,'').split('/')[0];
+    const competitorAdInCurrentSearch=currentSerpRows.find(row=>row.result_type==='ad'&&String(row.domain||'').toLowerCase().replace(/^www\\./,'')===String(competitor.domain||'').toLowerCase().replace(/^www\\./,''));
+    const ownAdInCurrentSearch=currentSerpRows.find(row=>row.result_type==='ad'&&String(row.domain||'').toLowerCase().replace(/^www\\./,'')===ownDomainForAd);
+    const adToShow=competitorAdInCurrentSearch||latestAdObservation;
+    const adCompareHtml=adToShow?`<section class="competitor-ad-creative-compare">
+      <div class="competitor-analysis-box-head"><strong>مقارنة الإعلان المدفوع</strong><span class="count">${esc(adToShow.query||activeCompetitorSearch?.query_text||'رصد من Google Search')}</span></div>
+      <div class="competitor-ad-creative-grid">
+        <article><span class="competitor-ad-side-label">إعلان المنافس</span><strong>${esc(adToShow.title||'عنوان غير متاح')}</strong><p>${esc(adToShow.snippet||'وصف الإعلان غير متاح في هذه اللقطة.')}</p><small>${esc(competitor.domain)} · ${adToShow.position?'الترتيب #'+Number(adToShow.position):'ترتيب غير متاح'}</small></article>
+        <article class="is-own-ad"><span class="competitor-ad-side-label">إعلان موقعك</span>${ownAdInCurrentSearch?`<strong>${esc(ownAdInCurrentSearch.title||'عنوان غير متاح')}</strong><p>${esc(ownAdInCurrentSearch.snippet||'الوصف غير متاح.')}</p><small>${esc(ownDomainForAd)} · الترتيب #${Number(ownAdInCurrentSearch.position)||'—'}</small>`:'<strong>لم يظهر إعلان نطاقك في لقطة البحث الحالية</strong><p>لا يعني ذلك أن حملتك متوقفة؛ هذه لقطة واحدة لكلمة وموقع وجهاز ووقت محددين.</p><small>راجع بيانات Google Ads الخاصة بحملتك في قسم المقارنة.</small>'}</article>
+      </div><p class="competitor-compare-note">تعتمد المقارنة على نص الإعلان الذي رُصد علنًا. لا يمكن استنتاج ميزانية المنافس أو CPC أو إعدادات حملته من هذه اللقطة.</p>
+    </section>`:'';
+
     const pageRows=pages.map(page=>{
       let displayUrl=page.url||'';try{displayUrl=new URL(displayUrl).pathname||'/';}catch{}
       return `<tr><td>${esc(displayUrl)}</td><td>${esc(page.title||'—')}</td><td>${(page.h1||[]).length+(page.h2||[]).length}</td><td>${Number(page.text_length)||0}</td></tr>`;
@@ -2677,6 +2692,7 @@
         <div class="competitor-metric"><span>الفارق لصالح المنافس</span><strong>${esc(differenceText)}</strong><small>في عناصر الصفحة التي أمكن فحصها فقط</small></div>
         <div class="competitor-metric"><span>الصفحات التي تم فحصها</span><strong>${Number(summary.page_count)||pages.length}</strong><small>الرئيسية وما أمكن الوصول إليه من صفحات مهمة</small></div>
       </div>
+      ${adCompareHtml}
       <section class="competitor-direct-comparison">
         <div class="competitor-analysis-box-head"><strong>المقارنة المباشرة: موقعك مقابل المنافس</strong><span class="count">${ownChecks?'مقارنة نفس عناصر الفحص':'فحص موقعك غير متاح'}</span></div>
         <div class="competitor-compare-summary"><span>عناصر يتفوق فيها المنافس: <strong>${competitorAdvantages===null?'—':competitorAdvantages}</strong></span><span>عناصر يتفوق فيها موقعك: <strong>${ownAdvantages===null?'—':ownAdvantages}</strong></span><span>عناصر متاحة للمراجعة: <strong>${Object.keys(COMPETITOR_CHECK_LABELS).length}</strong></span></div>
@@ -2737,6 +2753,7 @@
   async function scanCompetitor(competitorId){
     const competitor=competitorRegistry.find(item=>item.id===competitorId);if(!competitor)return;
     selectedCompetitorId=competitorId;renderCompetitorCards();renderCompetitorDetail();
+    let scanSucceeded=false;
     setCompetitorStatus('competitorFormStatus',`جارٍ فحص ${competitor.name} ومقارنته بموقعك… قد يستغرق الفحص وقتًا حسب استجابة المواقع.`,'loading');
     const button=$('scanSelectedCompetitor');if(button)button.disabled=true;
     try{
@@ -2744,9 +2761,11 @@
       competitorWorkspaceLoaded=false;
       await loadCompetitorWorkspace(true);
       selectedCompetitorId=competitorId;renderCompetitorCards();renderCompetitorDetail();
+      scanSucceeded=true;
       setCompetitorStatus('competitorFormStatus',`اكتمل فحص ${competitor.name} وحُفظت نتيجته.`,'success');
     }catch(error){setCompetitorStatus('competitorFormStatus',error.message||'تعذر فحص الموقع.','error');}
     finally{if(button)button.disabled=!getSelectedCompetitor();}
+    return scanSucceeded;
   }
   const COMPETITOR_DEFAULT_POINT={lat:26.3739690,lng:50.0316410};
   function competitorCoordinates(){
@@ -2831,34 +2850,60 @@
     const parsedAdsCount=Math.max(0,Number(searchMetadata.parsed_ads_count||0));
     const adsPayloadMismatch=ads.length===0&&(sourceAdsCount>0||parsedAdsCount>0);
     const card=(row,index)=>{
-      const url=competitorSafeLink(row.link),domain=String(row.domain||(()=>{try{return new URL(url).hostname.replace(/^www\./,'');}catch{return '';}})()).toLowerCase().replace(/^www\./,'');
-      const isAd=row.result_type==='ad',position=Number(row.position)||index+1,isOwn=!!ownDomain&&domain===ownDomain;
+      const url=competitorSafeLink(row.link);
+      const domain=String(row.domain||(()=>{try{return new URL(url).hostname.replace(/^www\\./,'');}catch{return '';}})()).toLowerCase().replace(/^www\\./,'');
+      const isAd=resultKind(row)==='ad'||row?.is_ad===true,position=Number(row.position)||index+1,isOwn=!!ownDomain&&domain===ownDomain;
       const favicon=competitorSafeLink(row.favicon),display=String(row.displayed_link||domain||'Google result');
       const extensions=Array.isArray(row.extensions)?row.extensions.slice(0,4):[];
       const sitelinksRaw=row.sitelinks?.inline||row.sitelinks?.expanded||[];
       const sitelinks=Array.isArray(sitelinksRaw)?sitelinksRaw.slice(0,4):[];
-      return `<article class="competitor-google-result ${isAd?'is-ad':''} ${isOwn?'is-own':''}">
+      const analyzeAttrs=isOwn?'':`data-analyze-serp-competitor="${index}" role="button" tabindex="0" aria-label="${isAd?'تحليل المعلن ومقارنة إعلانه':'تحليل موقع المنافس ومقارنته بموقعك'}"`;
+      return `<article class="competitor-google-result ${isAd?'is-ad':''} ${isOwn?'is-own':''} ${isOwn?'':'is-analyzable'}" ${analyzeAttrs}>
         <div class="competitor-google-result-top"><span class="competitor-google-favicon">${favicon?`<img src="${esc(favicon)}" alt="" loading="lazy" onerror="this.hidden=true">`:'G'}</span><div class="competitor-google-site"><strong>${esc(domain||display)}</strong><small>${esc(display)}</small></div><span class="competitor-google-position">${isAd?'إعلان مدفوع':'نتيجة '+position}</span></div>
-        <a class="competitor-google-title" href="${esc(url||'#')}" target="_blank" rel="noopener noreferrer">${esc(row.title||domain||'نتيجة بدون عنوان')}</a>
+        <a class="competitor-google-title" href="${isOwn?esc(url||'#'):'#'}" ${isOwn?'target="_blank" rel="noopener noreferrer"':'data-serp-analyze-link'}>${esc(row.title||domain||'نتيجة بدون عنوان')}</a>
         <p class="competitor-google-snippet">${esc(row.snippet||'لا يوجد وصف متاح لهذه النتيجة.')}</p>
         ${extensions.length?`<div class="competitor-google-extensions">${extensions.map(item=>`<span>${esc(item)}</span>`).join('')}</div>`:''}
         ${sitelinks.length?`<div class="competitor-google-sitelinks">${sitelinks.map(item=>{const t=typeof item==='string'?item:item.title||item.link||'';return t?`<span>${esc(t)}</span>`:'';}).join('')}</div>`:''}
-        <div class="competitor-google-result-footer"><span class="competitor-tag">${isOwn?'موقعك':isAd?'إعلان منافس':'نتيجة طبيعية'}</span>${isOwn?'<span class="competitor-own-result-note">ظهور موقعك في هذه اللقطة</span>':`<button class="btn small" type="button" data-add-serp-competitor="${results.indexOf(row)}">حلّل المنافس</button>`}</div>
+        <div class="competitor-google-result-footer"><span class="competitor-tag">${isOwn?'موقعك':isAd?'إعلان منافس':'نتيجة طبيعية'}</span>${isOwn?'<span class="competitor-own-result-note">ظهور موقعك في هذه اللقطة</span>':`<span class="competitor-result-action-hint">${isAd?'اضغط لتحليل الإعلان والمنافس':'اضغط لتحليل الموقع ومقارنته'}</span><button class="btn small" type="button" data-add-serp-competitor="${index}">${isAd?'حلّل المعلن وقارن الإعلان':'حلّل المنافس'}</button>`}</div>
       </article>`;
     };
+    const makeGroup=(kind,title,rows,emptyMessage='')=>{
+      const isPaid=kind==='ads';
+      const content=rows.length?rows.map(row=>card(row,results.indexOf(row))).join(''):`<div class="competitor-empty compact"><strong>${emptyMessage}</strong></div>`;
+      const countLabel=rows.length?(isPaid?`${rows.length} إعلان مدفوع`:`${rows.length} نتيجة طبيعية`):'لا توجد نتائج في هذه اللقطة';
+      return `<details class="competitor-google-result-group ${isPaid?'is-paid-group':'is-organic-group'}" open>
+        <summary class="competitor-google-group-title"><span class="competitor-google-group-heading"><strong>${title}</strong><small>${countLabel}${isPaid&&adsSearchLocation?' · '+esc(adsSearchLocation):''}</small></span><span class="competitor-google-group-toggle">إخفاء / عرض</span></summary>
+        <div class="competitor-google-group-content">${content}</div>
+      </details>`;
+    };
     const adEmptyMessage=adsFetchFailed
-      ?`تعذّر جلب الإعلانات المدفوعة: ${esc(adsFetchError)}. النتائج الطبيعية ظاهرة، لكن لا يمكن اعتبار هذه اللقطة خالية من الإعلانات.`
+      ?`تعذّر جلب الإعلانات المدفوعة: ${esc(adsFetchError)}. لا يمكن اعتبار اللقطة خالية من الإعلانات.`
       :adsPayloadMismatch
-        ?`المصدر رجّع ${sourceAdsCount||parsedAdsCount} إعلانًا مدفوعًا، لكن بطاقات الإعلانات لم تصل إلى واجهة العرض في هذا السجل. أعد البحث حتى تظهر البطاقات نفسها.`
+        ?`المصدر رجّع ${sourceAdsCount||parsedAdsCount} إعلانًا، لكن بطاقات الإعلانات لم تصل للواجهة. أعد البحث حتى تظهر البطاقات نفسها.`
         :adsFallback.status==='no_ads_returned'
-          ?`محرك الإعلانات المدفوعة لم يُرجع إعلانًا لهذه اللقطة${adsSearchLocation?` في ${esc(adsSearchLocation)}`:''}.`
+          ?`محرك الإعلانات لم يُرجع إعلانًا لهذه اللقطة${adsSearchLocation?` في ${esc(adsSearchLocation)}`:''}.`
           :'لم يُرجع مصدر الإعلانات المدفوعة إعلانات لهذه اللقطة.';
-    const adSection=ads.length?`<section class="competitor-google-result-group"><div class="competitor-google-group-title"><strong>الإعلانات المدفوعة على Google</strong><span>${ads.length} إعلان ظاهر فعليًا${adsSearchLocation?` · ${esc(adsSearchLocation)}`:''}</span></div>${ads.map(card).join('')}</section>`:`<section class="competitor-google-result-group"><div class="competitor-google-group-title"><strong>الإعلانات المدفوعة على Google</strong><span>${adEmptyMessage}</span></div></section>`;
-    const adsFetchNotice=(adsFetchFailed||adsPayloadMismatch)?`<div class="competitor-legacy-search-notice"><strong>${adsFetchFailed?'تنبيه: لم يكتمل جلب الإعلانات المدفوعة.':'تنبيه: يوجد اختلاف بين عدد الإعلانات في المصدر والبطاقات المعروضة.'}</strong><br>${adsFetchFailed?esc(adsFetchError):`المصدر: ${sourceAdsCount||parsedAdsCount} · البطاقات المستلمة: ${ads.length}`}<br>لن يتم احتساب إعلان على أنه ظاهر إلا بعد وصول بطاقة الإعلان إلى النتائج.</div>`:'';
-    const organicSection=organic.length?`<section class="competitor-google-result-group"><div class="competitor-google-group-title"><strong>النتائج الطبيعية</strong><span>${organic.length} نتيجة</span></div>${organic.map(card).join('')}</section>`:'<section class="competitor-google-result-group"><div class="competitor-google-group-title"><strong>النتائج الطبيعية</strong><span>لم تُرجع اللقطة نتائج طبيعية.</span></div></section>';
+    const adSection=makeGroup('ads','الإعلانات المدفوعة على Google',ads,adEmptyMessage);
+    const organicSection=makeGroup('organic','النتائج الطبيعية',organic,'لم تُرجع اللقطة نتائج طبيعية.');
+    const adsFetchNotice=(adsFetchFailed||adsPayloadMismatch)?`<div class="competitor-legacy-search-notice"><strong>${adsFetchFailed?'تعذّر جلب الإعلانات المدفوعة':'اختلاف بين المصدر والبطاقات المعروضة'}</strong><br>${adsFetchFailed?esc(adsFetchError):`المصدر: ${sourceAdsCount||parsedAdsCount} · البطاقات: ${ads.length}`}<br>لن يتم احتساب إعلان ظاهر إلا بعد وصول بطاقته.</div>`:''; 
     const legacyNotice=legacyMapResults?'<div class="competitor-legacy-search-notice">هذا سجل بحث قديم من مصدر محلي مختلف؛ أعد البحث من الدبوس لتوليد نتائج Google Search العادية بدل بيانات النشاطات المحلية.</div>':'';
     host.innerHTML=legacyNotice+adsFetchNotice+adSection+organicSection;
-    host.querySelectorAll('[data-add-serp-competitor]').forEach(button=>button.addEventListener('click',()=>{const row=results[Number(button.dataset.addSerpCompetitor)];if(row)void addSerpCompetitor(row,search,button);}));
+    const analyzeResult=(index,trigger)=>{
+      const row=results[Number(index)];
+      if(!row||String(row.domain||'').toLowerCase().replace(/^www\\./,'')===ownDomain)return;
+      void addSerpCompetitor(row,search,trigger);
+    };
+    host.querySelectorAll('[data-add-serp-competitor]').forEach(button=>button.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();analyzeResult(button.dataset.addSerpCompetitor,button);}));
+    host.querySelectorAll('[data-analyze-serp-competitor]').forEach(cardNode=>{
+      cardNode.addEventListener('click',event=>{
+        if(event.target.closest('button'))return;
+        if(event.target.closest('[data-serp-analyze-link]'))event.preventDefault();
+        analyzeResult(cardNode.dataset.analyzeSerpCompetitor,cardNode);
+      });
+      cardNode.addEventListener('keydown',event=>{
+        if(event.key==='Enter'||event.key===' '){event.preventDefault();analyzeResult(cardNode.dataset.analyzeSerpCompetitor,cardNode);}
+      });
+    });
   }
   function clearCompetitorSearchSession(){
     competitorSearchRunToken++;
@@ -2981,15 +3026,39 @@
   function setCompetitorSearchRunTokenSafe(runToken,message){
     if(runToken===competitorSearchRunToken&&document.querySelector('.dashboard-page.active')?.dataset.page==='competitors')setCompetitorStatus('competitorSearchStatus',message,'error');
   }
-  async function addSerpCompetitor(row,search,button){
-    const link=competitorSafeLink(row.link);if(!link){setCompetitorStatus('competitorSearchStatus','الرابط غير صالح لإضافة المنافس.','error');return;}
-    button.disabled=true;const title=String(row.title||row.domain||'منافس من نتائج البحث').slice(0,160);
+  function competitorDomainFromSerpResult(row){
+    const candidates=[row?.domain,row?.displayed_link,row?.displayed_url,row?.link].map(value=>String(value||'').trim()).filter(Boolean);
+    for(const candidate of candidates){
+      try{
+        const normalized=/^https?:\/\//i.test(candidate)?candidate:'https://'+candidate.split(/[›\\s]/,1)[0];
+        const host=new URL(normalized).hostname.toLowerCase().replace(/^www\\./,'');
+        if(!host||!host.includes('.')||/(^|\\.)google\\.(com|com\\.sa|com\\.eg|ae|co\\.[a-z]{2})$/i.test(host)||host.includes('googleadservices.com'))continue;
+        return host;
+      }catch{}
+    }
+    return '';
+  }
+  async function addSerpCompetitor(row,search,trigger){
+    const domain=competitorDomainFromSerpResult(row);
+    if(!domain){setCompetitorStatus('competitorSearchStatus','لم أتمكن من تحديد نطاق المعلن الحقيقي من هذه النتيجة؛ لم تتم إضافة رابط Google الوسيط كمنافس.','error');return;}
+    const directUrl=(()=>{
+      const candidate=competitorSafeLink(row.link);
+      try{const parsed=new URL(candidate);if(parsed.hostname.toLowerCase().replace(/^www\\./,'')===domain)return parsed.href;}catch{}
+      return `https://${domain}/`;
+    })();
+    const title=String(row.title||row.ad_source||domain||'منافس من نتائج البحث').slice(0,160);
+    if(trigger){trigger.disabled=true;trigger.setAttribute('aria-busy','true');trigger.classList.add('is-analyzing');}
     try{
-      const data=await competitorRequest('add_search_competitor',{name:title,website_url:link,primary_service:search.query_text||'',target_locations:[`${Number(search.latitude).toFixed(5)}, ${Number(search.longitude).toFixed(5)}`],search_id:search.id,result:{result_type:row.result_type,position:row.position,title:row.title,snippet:row.snippet,displayed_link:row.displayed_link,link:row.link,query:search.query_text,latitude:search.latitude,longitude:search.longitude,device:search.device,country:search.country_code,language:search.language_code}});
-      selectedCompetitorId=data.competitor?.id||'';competitorWorkspaceLoaded=false;await loadCompetitorWorkspace(true);if(selectedCompetitorId)await scanCompetitor(selectedCompetitorId);
-      setCompetitorStatus('competitorSearchStatus',`تم ربط ${title} بقائمة المنافسين وبدء تحليل موقعه.`,'success');
-    }catch(error){setCompetitorStatus('competitorSearchStatus',error.message||'تعذر إضافة المنافس.','error');}
-    finally{button.disabled=false;}
+      setCompetitorStatus('competitorSearchStatus',`جارٍ فتح تحليل ${domain} ومقارنته بموقعك…`,'loading');
+      const data=await competitorRequest('add_search_competitor',{name:title,website_url:directUrl,primary_service:search.query_text||'',target_locations:[`${Number(search.latitude).toFixed(5)}, ${Number(search.longitude).toFixed(5)}`],search_id:search.id,result:{result_type:row.result_type,position:row.position,title:row.title,snippet:row.snippet,displayed_link:row.displayed_link,link:row.link,domain,query:search.query_text,latitude:search.latitude,longitude:search.longitude,device:search.device,country:search.country_code,language:search.language_code}});
+      selectedCompetitorId=data.competitor?.id||'';competitorWorkspaceLoaded=false;await loadCompetitorWorkspace(true);
+      if(selectedCompetitorId){
+        const scanned=await scanCompetitor(selectedCompetitorId);
+        $('competitorDetailPanel')?.scrollIntoView({behavior:'smooth',block:'start'});
+        setCompetitorStatus('competitorSearchStatus',scanned?`اكتمل تحليل ${domain}. راجع المقارنة بين موقعك والمنافس.`:`تم ربط ${domain}، لكن تعذّر إكمال فحص الموقع. ستجد ملفه في قائمة المنافسين ويمكنك إعادة الفحص.`,scanned?'success':'error');
+      }else throw new Error('تم حفظ المنافس لكن تعذر فتح ملف تحليله.');
+    }catch(error){setCompetitorStatus('competitorSearchStatus',error.message||'تعذر إضافة المنافس وبدء تحليله.','error');}
+    finally{if(trigger){trigger.disabled=false;trigger.removeAttribute('aria-busy');trigger.classList.remove('is-analyzing');}}
   }
 
   async function submitCompetitorForm(event){
