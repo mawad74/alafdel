@@ -213,3 +213,28 @@
 #page-competitors .competitor-serp-presence-table tr.is-own-domain td{color:var(--nx-cyan);font-weight:700}
 
 #page-competitors .competitor-legacy-search-notice{padding:9px 11px;border:1px solid var(--nx-line);border-radius:9px;color:var(--nx-muted);background:var(--nx-surface-2);font-size:9px;line-height:1.8}
+
+/* Collapsible Google Search groups and click-to-analyze results. */
+#page-competitors details.competitor-google-result-group{display:block;margin:0 0 10px;border:1px solid var(--nx-line-soft);border-radius:12px;overflow:hidden;background:var(--nx-surface-1)}
+#page-competitors .competitor-google-group-title{list-style:none;cursor:pointer;padding:11px 13px;user-select:none}
+#page-competitors .competitor-google-group-title::-webkit-details-marker{display:none}
+#page-competitors .competitor-google-group-heading{display:grid;gap:4px}
+#page-competitors .competitor-google-group-heading small{font-size:9px;color:var(--nx-muted)}
+#page-competitors .competitor-google-group-toggle{flex:0 0 auto;padding:4px 8px;border:1px solid var(--nx-line);border-radius:20px;color:var(--nx-muted);font-size:8px}
+#page-competitors details[open] .competitor-google-group-toggle:after{content:" −"}
+#page-competitors details:not([open]) .competitor-google-group-toggle:after{content:" +"}
+#page-competitors .competitor-google-group-content{display:grid;gap:8px;padding:0 9px 10px}
+#page-competitors .competitor-google-result.is-analyzable{cursor:pointer;transition:border-color .15s ease,transform .15s ease,background .15s ease}
+#page-competitors .competitor-google-result.is-analyzable:hover{border-color:var(--nx-cyan);transform:translateY(-1px)}
+#page-competitors .competitor-google-result.is-analyzable:focus-visible{outline:2px solid var(--nx-cyan);outline-offset:2px}
+#page-competitors .competitor-result-action-hint{margin-inline-start:auto;color:var(--nx-cyan);font-size:8px}
+#page-competitors .competitor-google-result.is-analyzing{opacity:.65;pointer-events:none}
+#page-competitors .competitor-ad-creative-compare{margin:12px 0;padding:13px;border:1px solid var(--nx-line-soft);border-radius:12px;background:var(--nx-surface-2)}
+#page-competitors .competitor-ad-creative-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#page-competitors .competitor-ad-creative-grid article{min-width:0;padding:11px;border:1px solid rgba(231,185,91,.32);border-radius:10px;background:var(--nx-surface-1)}
+#page-competitors .competitor-ad-creative-grid article.is-own-ad{border-color:rgba(77,190,137,.4)}
+#page-competitors .competitor-ad-side-label{display:block;margin-bottom:7px;color:var(--nx-muted);font-size:9px}
+#page-competitors .competitor-ad-creative-grid strong{display:block;color:var(--nx-text);font-size:11px;line-height:1.7}
+#page-competitors .competitor-ad-creative-grid p{margin:6px 0;color:var(--nx-muted);font-size:9px;line-height:1.8}
+#page-competitors .competitor-ad-creative-grid small{color:var(--nx-subtle);font-size:8px;overflow-wrap:anywhere}
+@media(max-width:760px){#page-competitors .competitor-ad-creative-grid{grid-template-columns:1fr}}
