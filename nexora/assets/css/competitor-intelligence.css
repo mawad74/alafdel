@@ -294,3 +294,15 @@
 #page-competitors .competitor-google-direct-link{display:inline-flex;align-items:center;gap:6px;width:max-content;max-width:100%;margin-top:7px;padding:8px 11px;border:1px solid var(--nx-line);border-radius:9px;color:var(--nx-cyan);font-size:10px;font-weight:700;text-decoration:none;overflow-wrap:anywhere}
 #page-competitors .competitor-google-direct-link:hover{border-color:var(--nx-cyan);background:var(--nx-surface-2)}
 #page-competitors .competitor-google-direct-link[hidden]{display:none!important}
+
+/* Compact interactive GPS map used to choose the Google Search origin point. */
+#page-competitors .competitor-map-toggle{width:max-content;max-width:100%;min-height:36px;justify-self:start}
+#page-competitors .competitor-map-shell{display:grid;gap:8px;padding:10px;border:1px solid var(--nx-line);border-radius:12px;background:var(--nx-surface-2);min-width:0}
+#page-competitors .competitor-map-shell[hidden]{display:none!important}
+#page-competitors .competitor-map-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#page-competitors .competitor-map-toolbar strong{color:var(--nx-text);font-size:10px}
+#page-competitors .competitor-map-toolbar span{color:var(--nx-muted);font-size:9px}
+#page-competitors .competitor-location-map{width:100%;height:250px;min-height:210px;border:1px solid var(--nx-line);border-radius:9px;overflow:hidden;background:var(--nx-surface)}
+#page-competitors .competitor-location-map.leaflet-container{font:inherit}
+#page-competitors .competitor-location-map .leaflet-control-attribution{font-size:8px}
+@media(max-width:520px){#page-competitors .competitor-location-map{height:220px;min-height:190px}}
