@@ -2830,7 +2830,7 @@
   }
   function buildCompetitorGooglePreviewUrl(){
     const {lat,lng}=competitorCoordinates(),q=$('competitorSearchQuery').value.trim();if(!q)throw new Error('اكتب كلمة البحث أولًا.');
-    const params=new URLSearchParams({ip:'0.0.0.0',hl:$('competitorSearchLanguage').value,gl:$('competitorSearchCountry').value,igu:'1',uule:encodeCompetitorUule(lat,lng),q});
+    const params=new URLSearchParams({ip:'0.0.0.0',hl:$('competitorSearchLanguage').value,gl:$('competitorSearchCountry').value,adtest:'on',igu:'1',uule:encodeCompetitorUule(lat,lng),q});
     params.set('adtest-useragent',competitorGoogleUserAgent());
     return `https://www.google.com/search?${params.toString()}`;
   }
