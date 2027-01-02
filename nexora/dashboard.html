@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="assets/css/reference-palette-v12.css?v=20261231-reference-palette-v12">
   <link rel="stylesheet" href="assets/css/identity-repair-v14.css?v=20261231-identity-repair-v14">
   <link rel="stylesheet" href="assets/css/landing-builder.css?v=20270102-landing-workspace-v2">
-  <link rel="stylesheet" href="assets/css/competitor-intelligence.css?v=20270102-supported-location-v7">
+  <link rel="stylesheet" href="assets/css/competitor-intelligence.css?v=20270102-gps-coordinates-v1">
 </head>
 <body class="nexora-dashboard">
 <div class="wrap">
@@ -647,12 +647,18 @@
           <div class="panel-head"><div><span class="eyebrow">GOOGLE SEARCH LOCATION INTELLIGENCE</span><h2 id="competitorSearchTitle">حلّل الإعلانات المدفوعة من حي أو مدينة</h2><span class="count">اختَر موقعًا مدعومًا من Google Ads، ثم ابحث عن الكلمة لرصد الإعلانات الظاهرة هناك.</span></div><span class="competitor-step">00</span></div>
           <div class="competitor-search-layout">
             <div class="competitor-location-column">
-              <label class="competitor-field">الحي أو المدينة المستهدفة
-                <input id="competitorSearchLocation" class="filter" type="search" maxlength="160" autocomplete="off" placeholder="مثال: Al Faisaliyah, Dammam أو Dammam">
+              <label class="competitor-field">اسم الحي أو نقطة البحث (للتعريف فقط)
+                <input id="competitorSearchLocation" class="filter" type="text" maxlength="160" autocomplete="off" placeholder="مثال: حي الفيصلية – الدمام">
               </label>
-              <div id="competitorLocationSuggestions" class="competitor-location-suggestions" aria-live="polite"></div>
-              <div id="competitorLocationSelected" class="competitor-location-selected-host"><div class="competitor-location-unselected">لم يتم اختيار موقع بعد. اكتب اسم حي أو مدينة واختر نتيجة من القائمة.</div></div>
-              <div class="competitor-location-note">المواقع تأتي من قائمة المواقع المدعومة لدى SerpApi. نوع النطاق (مدينة أو منطقة أو رمز بريدي وغيرها) ظاهر قبل الاختيار. إذا لم تكن المنطقة موجودة كموقع مستقل، لن ننسب النتائج إليها؛ اختر المستوى المدعوم الذي يناسبك.</div>
+              <div class="competitor-coordinate-fields">
+                <label class="competitor-field">خط العرض (Latitude)
+                  <input id="competitorSearchLatitude" class="filter" type="number" inputmode="decimal" step="any" min="-90" max="90" placeholder="26.3739690">
+                </label>
+                <label class="competitor-field">خط الطول (Longitude)
+                  <input id="competitorSearchLongitude" class="filter" type="number" inputmode="decimal" step="any" min="-180" max="180" placeholder="50.0316410">
+                </label>
+              </div>
+              <div class="competitor-location-note">انسخ إحداثيات النقطة من خرائط Google والصق خط العرض والطول هنا. لا توجد خريطة داخل NEXORA ولا نحتاج اختيار حي من قائمة. الاسم للتعريف فقط؛ نتائج الإعلانات تعكس بحث Google حول نقطة الإحداثيات، ولا تثبت أن المعلن يستهدف حدود الحي وحده.</div>
             </div>
             <form id="competitorSearchForm" class="competitor-search-controls">
               <label class="competitor-field">عبارة البحث<input id="competitorSearchQuery" class="filter" type="search" maxlength="200" required placeholder="مثال: شركة عزل فوم بالدمام"></label>
@@ -661,12 +667,12 @@
                 <label class="competitor-field">اللغة<select id="competitorSearchLanguage" class="filter"><option value="ar" selected>العربية</option><option value="en">الإنجليزية</option></select></label>
                 <label class="competitor-field">الجهاز<select id="competitorSearchDevice" class="filter"><option value="mobile" selected>موبايل</option><option value="desktop">كمبيوتر</option></select></label>
               </div>
-              <div class="competitor-search-actions"><button class="btn primary" id="runCompetitorSearch" type="submit" disabled>ابحث عن الإعلانات المدفوعة</button></div>
-              <div id="competitorSearchStatus" class="gads-status" role="status" aria-live="polite">اختَر الحي أو المدينة من قائمة المواقع المدعومة. البحث الفعلي يستخدم معرّف الموقع المختار.</div>
-              <div class="competitor-provider-note"><strong>مصدر النتائج</strong><span>نستخدم محرك Google Ads المخصص للإعلانات المدفوعة فقط، مع معرّف جغرافي من قائمة المواقع المدعومة. طلب اقتراح المواقع مجاني؛ البحث المدفوع هو الطلب الذي يستهلك رصيد API.</span></div>
+              <div class="competitor-search-actions"><button class="btn primary" id="runCompetitorSearch" type="submit">ابحث عن الإعلانات المدفوعة</button></div>
+              <div id="competitorSearchStatus" class="gads-status" role="status" aria-live="polite">أدخل عبارة البحث وإحداثيات نقطة البحث، ثم ابدأ البحث.</div>
+              <div class="competitor-provider-note"><strong>مصدر النتائج</strong><span>نستخدم Google Search بإحداثيات GPS، ثم نعرض مصفوفة الإعلانات المدفوعة ads فقط ونستبعد النتائج العضوية. كل تنفيذ للبحث يستهلك رصيد API.</span></div>
             </form>
           </div>
-          <div class="competitor-search-results-head"><div><h3>الإعلانات المدفوعة في الموقع المختار</h3><span class="count" id="competitorSearchMeta">لم يتم تنفيذ بحث بعد</span></div><span class="competitor-search-stamp" id="competitorSearchTimestamp"></span></div>
+          <div class="competitor-search-results-head"><div><h3>الإعلانات المدفوعة حول نقطة البحث</h3><span class="count" id="competitorSearchMeta">لم يتم تنفيذ بحث بعد</span></div><span class="competitor-search-stamp" id="competitorSearchTimestamp"></span></div>
           <div id="competitorSearchResults" class="competitor-search-results"><div class="competitor-empty compact"><span>⌖</span><strong>اختر حيًا أو مدينة مدعومة</strong><p>ستظهر هنا بطاقات الإعلانات المدفوعة التي يعيدها محرك Google Ads للموقع المختار.</p></div></div>
           <div class="competitor-account-benchmark">
             <div class="competitor-search-results-head"><div><h3>مقارنة إعلانات المنافس بحساب Google Ads الخاص بك</h3><span class="count" id="competitorBenchmarkMeta">لا يتم تعديل حملتك؛ نقرأ بياناتها فقط.</span></div><button class="btn small" id="refreshCompetitorBenchmark" type="button">تحميل بيانات حسابي</button></div>
@@ -870,6 +876,6 @@
 
 <script src="assets/js/visitor-intelligence.js?v=20270101-rules-v4.0"></script>
   <script src="assets/js/landing-builder.js?v=20270102-landing-workspace-v2"></script>
-<script src="assets/js/dashboard.js?v=20270102-supported-location-v7"></script>
+<script src="assets/js/dashboard.js?v=20270102-gps-coordinates-v1"></script>
 </body>
 </html>
