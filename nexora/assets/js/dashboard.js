@@ -2876,6 +2876,7 @@
     competitorSearchRunToken++;
     activeCompetitorSearch=null;
     renderCompetitorSearchResults(null);
+    const directLink=$('competitorGoogleDirectLink');if(directLink){directLink.hidden=true;directLink.removeAttribute('href');}
     const meta=$('competitorSearchMeta');if(meta)meta.textContent='لم يتم تنفيذ بحث في الجلسة الحالية';
     const stamp=$('competitorSearchTimestamp');if(stamp)stamp.textContent='—';
     setCompetitorStatus('competitorSearchStatus','','');
