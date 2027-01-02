@@ -1,0 +1,24 @@
+# Environment and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local database exports and Supabase state
+supabase/.temp/
+supabase/.branches/
+supabase/.cache/
+supabase/data.sql
+supabase/*.dump
+supabase/*.backup
+supabase/*.sql.gz
+
+# Tooling / build output
+node_modules/
+.vercel/
+.next/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

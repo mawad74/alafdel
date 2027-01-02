@@ -145,3 +145,6 @@
  .landing-analytics-page-picker small{grid-column:auto}
  .landing-form-panel-head .count{display:block;max-width:260px;line-height:1.7}
 }
+
+/* Curated landing-page image library */
+.landing-image-choices{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px;margin:14px 0 4px}.landing-image-choice{display:grid;gap:6px;text-align:right;padding:7px;border:1px solid var(--line,#dce5eb);border-radius:12px;background:var(--surface,#fff);color:inherit;cursor:pointer;min-width:0;transition:border-color .18s,transform .18s,box-shadow .18s}.landing-image-choice:hover{transform:translateY(-2px);box-shadow:0 8px 22px #132b4014}.landing-image-choice.is-selected{border-color:var(--accent,#bc8b46);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent,#bc8b46) 22%,transparent)}.landing-image-choice img{display:block;width:100%;height:94px;object-fit:cover;border-radius:8px;background:#e9eef1}.landing-image-choice span{font-size:10px;font-weight:700;line-height:1.4}.landing-image-choice small{font-size:9px;color:var(--muted,#74818b)}.landing-image-choice.is-selected small{color:var(--accent,#bc8b46)}@media(max-width:640px){.landing-image-choices{grid-template-columns:repeat(2,minmax(0,1fr))}.landing-image-choice img{height:110px}}

@@ -167,7 +167,7 @@
         maskAllInputs: true,
         maskTextSelector: 'input,textarea,select,[contenteditable="true"],[data-rr-mask],.rr-mask,[data-sensitive],.personal-data,.customer-data,.user-private-data',
         blockSelector: "[data-rr-block], [data-private], .rr-block, [data-sensitive], [data-sensitive-section], .personal-data, .customer-data, .user-private-data, .payment-details, .medical-records, [data-pii-container], [autocomplete=\'cc-number\'], [autocomplete=\'cc-csc\']",
-        ignoreSelector: '[data-rr-ignore],.rr-ignore,input,textarea,select,[contenteditable=\"true\"]',
+        ignoreSelector: '[data-rr-ignore],.rr-ignore',
         recordCanvas: false,
         recordCrossOriginIframes: false,
         collectFonts: false,

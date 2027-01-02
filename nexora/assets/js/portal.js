@@ -40,7 +40,7 @@
     element.addEventListener(eventName, handler);
     return true;
   }
-  const state = { user: null, workspace: null, role: null, isPlatformAdmin: false, plans: [], adminPlans: [], activePlan: null, sites: [], requests: [], memberCount: 1, adminSubscriptions: [], selectedSubscription: null, selectedUpgradePlanCode: '', adminWorkspaces: [], adminAuditRows: [], adminRequestsChannel: null };
+  const state = { user: null, workspaces: [], workspace: null, role: null, isPlatformAdmin: false, adminSites: [], plans: [], adminPlans: [], activePlan: null, sites: [], requests: [], memberCount: 1, adminSubscriptions: [], selectedSubscription: null, selectedUpgradePlanCode: '', adminWorkspaces: [], adminAuditRows: [], adminRequestsChannel: null };
   state.supportWhatsapp = '';
 
   function escapeHtml(value) {
@@ -165,15 +165,61 @@
     return message;
   }
 
+  function renderWorkspaceSwitcher() {
+    const select = $('workspaceSelect');
+    if (!select) return;
+    const rows = state.workspaces || [];
+    select.replaceChildren();
+    rows.forEach((workspace) => {
+      const option = document.createElement('option');
+      option.value = workspace.workspace_id;
+      option.textContent = workspace.workspace_name;
+      select.appendChild(option);
+    });
+    select.value = state.workspace?.workspace_id || '';
+    select.classList.toggle('hidden', rows.length <= 1);
+    $('workspaceName').textContent = state.workspace?.workspace_name || '—';
+    $('workspaceRole').textContent = ({ owner:'مالك المساحة', admin:'مدير', analyst:'محلل', viewer:'مشاهد' })[state.role] || state.role || '—';
+    const hint = $('workspaceCountHint');
+    if (hint) hint.textContent = rows.length > 1 ? `${rows.length} مساحات عمل مرتبطة بحسابك` : 'مساحة عمل مستقلة لهذا الحساب';
+  }
+
   async function loadWorkspace() {
     const { data, error } = await client.rpc('get_my_workspaces');
     if (error) throw error;
     if (!Array.isArray(data) || data.length === 0) throw new Error('لم يتم العثور على مساحة عمل لحسابك. تواصل مع إدارة NEXORA.');
-    // Initial release supports one workspace per customer account. Membership model already supports multiple.
-    state.workspace = data[0];
-    state.role = data[0].member_role;
-    $('workspaceName').textContent = data[0].workspace_name;
-    $('workspaceRole').textContent = ({ owner:'مالك المساحة', admin:'مدير', analyst:'محلل', viewer:'مشاهد' })[state.role] || state.role;
+    state.workspaces = data;
+    let preferredId = '';
+    try { preferredId = localStorage.getItem(`nexora.active-workspace.${state.user?.id || ''}`) || ''; } catch (_) {}
+    const selected = data.find(row => row.workspace_id === preferredId) || data.find(row => row.workspace_id === state.workspace?.workspace_id) || data[0];
+    state.workspace = selected;
+    state.role = selected.member_role;
+    renderWorkspaceSwitcher();
+  }
+
+  async function switchWorkspace(workspaceId) {
+    const selected = state.workspaces.find(row => row.workspace_id === workspaceId);
+    if (!selected || selected.workspace_id === state.workspace?.workspace_id) return;
+    const previous = state.workspace;
+    const previousRole = state.role;
+    state.workspace = selected;
+    state.role = selected.member_role;
+    state.sites = [];
+    state.requests = [];
+    renderWorkspaceSwitcher();
+    $('sitesList').innerHTML = '<div class="empty-state">جارٍ تحميل مواقع مساحة العمل...</div>';
+    $('subscriptionStatus').textContent = 'جارٍ التحديث';
+    try {
+      await loadWorkspaceData();
+      try { localStorage.setItem(`nexora.active-workspace.${state.user?.id || ''}`, selected.workspace_id); } catch (_) {}
+      toast(`تم الانتقال إلى مساحة ${selected.workspace_name}.`);
+    } catch (error) {
+      state.workspace = previous;
+      state.role = previousRole;
+      renderWorkspaceSwitcher();
+      await loadWorkspaceData().catch(() => {});
+      toast(friendlyError(error));
+    }
   }
 
   async function loadPlatformSettings() {
@@ -330,6 +376,48 @@
     }
   }
 
+  function renderSetupGuide() {
+    const host = $('setupGuideSteps');
+    if (!host) return;
+    const hasPlan = !!state.activePlan;
+    const hasSite = (state.sites || []).length > 0;
+    const trackedSite = (state.sites || []).find((site) => site.tracking_status === 'active' || !!site.domain_verified_at);
+    const firstSite = trackedSite || (state.sites || []).find((site) => site.is_active) || (state.sites || [])[0] || null;
+    const steps = [
+      {
+        key: 'plan', done: hasPlan, number: '01', title: 'فعّل باقتك',
+        description: hasPlan ? `باقتك الحالية: ${state.activePlan.plan?.name || 'نشطة'}` : 'اختار الباقة المناسبة لعدد المواقع والزيارات عندك.',
+        href: '#subscriptionPanel', action: hasPlan ? 'تم التفعيل' : 'استعراض الباقات'
+      },
+      {
+        key: 'site', done: hasSite, number: '02', title: 'أضف موقعك',
+        description: hasSite ? `${state.sites.length} موقع مرتبط بمساحة العمل الحالية.` : 'سجّل الدومين مرة واحدة علشان نخصص له مفتاح تتبع مستقل.',
+        href: '#sitesPanel', action: hasSite ? 'عرض المواقع' : 'إضافة أول موقع'
+      },
+      {
+        key: 'tracking', done: !!trackedSite, number: '03', title: 'ثبّت كود التتبع',
+        description: trackedSite ? `استقبلنا اتصالًا من ${trackedSite.domain}.` : 'انسخ كود الموقع وضعه مرة واحدة قبل إغلاق وسم body أو في إعدادات التتبع المناسبة.',
+        href: '#sitesPanel', action: trackedSite ? 'التتبع متصل' : 'عرض كود التتبع'
+      },
+      {
+        key: 'analytics', done: false, number: '04', title: 'ابدأ التحليل واربط Google Ads',
+        description: firstSite ? 'افتح لوحة الموقع، اربط حساب Google Ads، وراجع الزيارات والتحويلات وجودة العملاء.' : 'بعد إضافة موقعك وتفعيل التتبع، افتح لوحته لربط Google Ads ومتابعة الأداء.',
+        href: firstSite ? `./dashboard.html?site_id=${encodeURIComponent(firstSite.id)}` : '#sitesPanel', action: 'فتح لوحة التحليلات'
+      }
+    ];
+    const completed = steps.filter((step) => step.done).length;
+    const progress = $('setupGuideProgress');
+    if (progress) progress.textContent = `${completed} / 3 خطوات مكتملة`;
+    host.innerHTML = steps.map((step) => `
+      <article class="setup-guide-step ${step.done ? 'is-done' : ''}" data-setup-step="${step.key}">
+        <span class="setup-step-number">${step.done ? '✓' : step.number}</span>
+        <div class="setup-step-copy"><strong>${escapeHtml(step.title)}</strong><p>${escapeHtml(step.description)}</p></div>
+        <a class="setup-step-action" href="${escapeHtml(step.href)}" ${step.done ? 'aria-label="' + escapeHtml(step.title) + ' — مكتملة"' : ''}>${escapeHtml(step.action)} <span aria-hidden="true">↗</span></a>
+      </article>`).join('');
+    const panel = $('setupGuidePanel');
+    if (panel) panel.classList.toggle('setup-guide-complete', hasPlan && hasSite && !!trackedSite);
+  }
+
   function renderWorkspace() {
     const plan = state.activePlan?.plan;
     const active = !!state.activePlan;
@@ -368,6 +456,7 @@
     $('addSiteBtn').disabled = !active || !['owner','admin'].includes(state.role);
     $('sitesList').innerHTML = state.sites.length ? state.sites.map((site) => `
       <article class="site-row site-row-expanded"><div class="site-info"><span class="site-symbol">⌘</span><div><strong>${escapeHtml(site.name)}</strong><small>${escapeHtml(site.domain)}</small><small class="site-meta">${site.domain_verified_at ? 'تم استقبال اتصال من الدومين المسجل' : 'بانتظار أول اتصال من الموقع بعد تركيب الكود'}</small></div></div><div class="site-row-actions"><span class="site-status ${site.tracking_status === 'active' ? '' : 'pending'}">${site.tracking_status === 'active' ? 'التتبع نشط' : 'بانتظار أول اتصال'}</span><button class="table-btn site-action-rename" type="button" data-rename-site="${site.id}"><span aria-hidden="true">✎</span> تغيير الاسم</button><button class="table-btn primary site-action-open" type="button" data-open-site-dashboard="${site.id}" ${(!active || !site.is_active) ? 'disabled title="يتطلب اشتراكًا نشطًا وموقعًا فعالًا"' : ''}><span aria-hidden="true">↗</span> فتح التحليلات</button><button class="table-btn site-action-code" type="button" data-rotate-site-key="${site.id}"><span aria-hidden="true">⌘</span> ${site.tracking_key_issued ? 'إعادة إصدار الكود' : 'إصدار كود التتبع'}</button><button class="table-btn verify site-action-check" type="button" data-verify-site="${site.id}"><span aria-hidden="true">↻</span> تحديث الحالة</button></div></article>`).join('') : '<div class="empty-state">لا توجد مواقع مضافة. أضف موقعك بعد تفعيل الاشتراك، ثم ركّب كود التتبع لاستقبال أول اتصال.</div>';
+    renderSetupGuide();
     renderRequestStatus();
     renderPlans();
     renderUpgradePlans();
@@ -476,12 +565,15 @@
     if (restoreButton) restoreButton.disabled = restorableIds.length === 0;
     const workspacesContainer = $('adminWorkspaces');
     if (!workspacesContainer) return;
-    workspacesContainer.innerHTML = rows.length ? `<table class="data-table"><thead><tr><th>اسم مساحة العمل</th><th>الرابط المختصر</th><th>الحالة</th><th>تاريخ الإنشاء</th><th>الإدارة</th></tr></thead><tbody>${rows.map((w) => {
+    workspacesContainer.innerHTML = rows.length ? `<table class="data-table"><thead><tr><th>العميل / مساحة العمل</th><th>الرابط المختصر</th><th>المواقع والتتبع</th><th>الحالة</th><th>تاريخ الإنشاء</th><th>الإدارة</th></tr></thead><tbody>${rows.map((w) => {
       const isClosed = w.status === 'closed';
       const action = isClosed
         ? `<button class="table-btn" type="button" data-workspace-status="active" data-workspace-id="${w.id}">استعادة</button>`
         : `<button class="table-btn reject" type="button" data-workspace-status="closed" data-workspace-id="${w.id}">أرشفة</button>`;
-      return `<tr><td>${escapeHtml(w.name)}</td><td>${escapeHtml(w.slug)}</td><td><span class="sub-status sub-${escapeHtml(w.status)}">${escapeHtml(statusText(w.status))}</span></td><td>${formatDate(w.created_at)}</td><td>${action}</td></tr>`;
+      const sites = state.adminSites.filter(site => site.workspace_id === w.id);
+      const activeSites = sites.filter(site => site.is_active && site.tracking_status === 'active').length;
+      const siteLinks = sites.length ? `<details class="admin-workspace-sites"><summary>${sites.length} موقع · ${activeSites} تتبع نشط</summary><div>${sites.map(site => `<article class="admin-workspace-site-item"><a href="./dashboard.html?site_id=${encodeURIComponent(site.id)}" target="_blank" rel="noopener noreferrer"><strong>${escapeHtml(site.name || site.domain)}</strong><small>${escapeHtml(site.domain)} · ${escapeHtml(site.tracking_status || 'pending')} · ${site.is_active ? 'مفعّل' : 'موقوف'}</small></a><button class="table-btn ${site.is_active ? 'reject' : ''}" type="button" data-admin-site-status="${site.id}" data-next-active="${site.is_active ? 'false' : 'true'}">${site.is_active ? 'إيقاف' : 'تفعيل'}</button></article>`).join('')}</div></details>` : '<span class="table-subtext">لا توجد مواقع</span>';
+      return `<tr><td><strong>${escapeHtml(w.name)}</strong><small class="table-subtext">${escapeHtml(w.owner_user_id || '')}</small></td><td>${escapeHtml(w.slug)}</td><td>${siteLinks}</td><td><span class="sub-status sub-${escapeHtml(w.status)}">${escapeHtml(statusText(w.status))}</span></td><td>${formatDate(w.created_at)}</td><td>${action}</td></tr>`;
     }).join('')}</tbody></table>` : '<div class="empty-state">لا توجد مساحات عمل مطابقة للفلاتر.</div>';
   }
 
@@ -522,25 +614,34 @@
     }).join('')}</tbody></table>` : '<div class="empty-state">لا توجد سجلات مطابقة للفلاتر.</div>';
   }
 
+  async function fetchAllRows(queryFactory, pageSize = 500, maxRows = 20000) {
+    const rows = [];
+    for (let offset = 0; offset < maxRows; offset += pageSize) {
+      const { data, error } = await queryFactory().range(offset, offset + pageSize - 1);
+      if (error) throw error;
+      const page = Array.isArray(data) ? data : [];
+      rows.push(...page);
+      if (page.length < pageSize) return rows;
+    }
+    throw new Error(`نتائج الإدارة تجاوزت حد العرض الآمن (${maxRows.toLocaleString('en-US')}). استخدم فلاتر أضيق أو ارفع الحد بعد اختبار الأداء.`);
+  }
+
   async function loadAdminPanel() {
     $('adminPanel').classList.remove('hidden');
-    const [requestResult, workspaceResult, subscriptionResult, planResult, auditResult] = await Promise.all([
-      client.from('subscription_requests').select('id,workspace_id,plan_id,requested_by,contact_phone,status,created_at,payment_reference,request_type,workspaces(name,owner_user_id),plans(name,code)').eq('status', 'pending').order('created_at', { ascending: true }),
-      client.from('workspaces').select('id,name,slug,status,created_at,owner_user_id').order('created_at', { ascending: false }).limit(1000),
-      client.from('subscriptions').select('id,workspace_id,plan_id,status,starts_at,ends_at,admin_notes,limits_override,features_override,created_at,workspaces(name,slug),plan:plans(id,name,code,max_sites,max_members,max_monthly_events,replay_enabled,google_ads_enabled,ai_enabled)').order('created_at', { ascending: false }).limit(500),
+    const [requests, adminWorkspaces, adminSubscriptions, plansResult, adminAuditRows, adminSites] = await Promise.all([
+      fetchAllRows(() => client.from('subscription_requests').select('id,workspace_id,plan_id,requested_by,contact_phone,status,created_at,payment_reference,request_type,workspaces(name,owner_user_id),plans(name,code)').eq('status', 'pending').order('created_at', { ascending: true })),
+      fetchAllRows(() => client.from('workspaces').select('id,name,slug,status,created_at,owner_user_id').order('created_at', { ascending: false })),
+      fetchAllRows(() => client.from('subscriptions').select('id,workspace_id,plan_id,status,starts_at,ends_at,admin_notes,limits_override,features_override,created_at,workspaces(name,slug),plan:plans(id,name,code,max_sites,max_members,max_monthly_events,replay_enabled,google_ads_enabled,ai_enabled)').order('created_at', { ascending: false })),
       client.from('plans').select('id,code,name,max_sites,max_members,max_monthly_events,replay_enabled,google_ads_enabled,ai_enabled,is_active,is_public').order('sort_order'),
-      client.from('subscription_admin_audit').select('id,subscription_id,workspace_id,action,old_values,new_values,changed_by,created_at,archived_at,workspaces(name)').order('created_at', { ascending: false }).limit(1000)
+      fetchAllRows(() => client.from('subscription_admin_audit').select('id,subscription_id,workspace_id,action,old_values,new_values,changed_by,created_at,archived_at,workspaces(name)').order('created_at', { ascending: false })),
+      fetchAllRows(() => client.from('sites').select('id,workspace_id,name,domain,is_active,tracking_status').order('created_at', { ascending: false }))
     ]);
-    if (requestResult.error) throw requestResult.error;
-    if (workspaceResult.error) throw workspaceResult.error;
-    if (subscriptionResult.error) throw subscriptionResult.error;
-    if (planResult.error) throw planResult.error;
-    if (auditResult.error) throw auditResult.error;
-    const requests = requestResult.data || [];
-    state.adminWorkspaces = workspaceResult.data || [];
-    state.adminSubscriptions = subscriptionResult.data || [];
-    state.adminPlans = planResult.data || [];
-    state.adminAuditRows = auditResult.data || [];
+    if (plansResult.error) throw plansResult.error;
+    state.adminWorkspaces = adminWorkspaces;
+    state.adminSites = adminSites;
+    state.adminSubscriptions = adminSubscriptions;
+    state.adminPlans = plansResult.data || [];
+    state.adminAuditRows = adminAuditRows;
     const activeCount = state.adminSubscriptions.filter((sub) => sub.status === 'active' && (!sub.ends_at || new Date(sub.ends_at).getTime() > Date.now()) && new Date(sub.starts_at || 0).getTime() <= Date.now()).length;
     $('adminStats').innerHTML = `<div class="admin-stat"><span>كل مساحات العمل</span><strong>${state.adminWorkspaces.length}</strong></div><div class="admin-stat"><span>اشتراكات نشطة</span><strong>${activeCount}</strong></div><div class="admin-stat"><span>طلبات معلّقة</span><strong>${requests.length}</strong></div><div class="admin-stat admin-setting"><span>واتساب الدعم</span><strong>${state.supportWhatsapp ? '+' + state.supportWhatsapp : 'غير مضبوط'}</strong><button id="supportWhatsappBtn" class="table-btn" type="button">تعديل الرقم</button></div>`;
     $('pendingCount').textContent = `${requests.length} معلّق`;
@@ -552,18 +653,29 @@
     }).join('')}</tbody></table>` : '<div class="empty-state">لا توجد اشتراكات مسجلة حتى الآن.</div>';
     renderAdminWorkspaces();
     renderAdminAudit();
-    const adsChangeResult = await client.from('google_ads_account_change_requests')
-      .select('id,workspace_id,site_id,current_customer_id,requested_customer_id,requested_customer_name,request_note,created_at,workspaces(name),sites(name,domain)')
-      .eq('status', 'pending').order('created_at', { ascending: true }).limit(500);
     const adsRequestHost = $('adminGoogleAdsChangeRequests');
     if (adsRequestHost) {
-      if (adsChangeResult.error) {
-        adsRequestHost.innerHTML = `<div class="empty-state">تعذر تحميل الطلبات: ${escapeHtml(friendlyError(adsChangeResult.error))}. تأكد من تنفيذ تحديث طلبات Google Ads في Supabase.</div>`;
-      } else {
-        const rows = adsChangeResult.data || [];
+      try {
+        const rows = await fetchAllRows(() => client.from('google_ads_account_change_requests')
+          .select('id,workspace_id,site_id,current_customer_id,requested_customer_id,requested_customer_name,request_note,created_at,workspaces(name),sites(name,domain)')
+          .eq('status', 'pending').order('created_at', { ascending: true }));
         adsRequestHost.innerHTML = rows.length ? `<table class="data-table"><thead><tr><th>العميل / الموقع</th><th>الحساب الحالي</th><th>الحساب المطلوب</th><th>ملاحظة العميل</th><th>تاريخ الطلب</th><th>الإجراء</th></tr></thead><tbody>${rows.map((row) => `<tr><td>${escapeHtml(row.workspaces?.name || '—')}<small class="table-subtext">${escapeHtml(row.sites?.name || row.sites?.domain || '—')}</small></td><td><span dir="ltr" class="ads-customer-id">${escapeHtml(row.current_customer_id || 'لا يوجد')}</span></td><td><span dir="ltr" class="ads-customer-id">${escapeHtml(row.requested_customer_id)}</span><small class="table-subtext">${escapeHtml(row.requested_customer_name || '')}</small></td><td>${escapeHtml(row.request_note || '—')}</td><td>${formatDate(row.created_at)}</td><td><div class="table-actions"><button class="table-btn primary" type="button" data-review-ads-change="${row.id}" data-approve-ads-change="true">موافقة</button><button class="table-btn reject" type="button" data-review-ads-change="${row.id}" data-approve-ads-change="false">رفض</button></div></td></tr>`).join('')}</tbody></table>` : '<div class="empty-state">لا توجد طلبات تغيير حساب Google Ads معلّقة.</div>';
+      } catch (error) {
+        adsRequestHost.innerHTML = `<div class="empty-state">تعذر تحميل الطلبات: ${escapeHtml(friendlyError(error))}. تأكد من صلاحية قراءة طلبات تغيير حساب Google Ads.</div>`;
       }
     }
+  }
+
+  async function setAdminSiteActive(siteId, nextActive) {
+    const site = state.adminSites.find((row) => row.id === siteId);
+    if (!site || typeof nextActive !== 'boolean' || site.is_active === nextActive) return;
+    const action = nextActive ? 'تفعيل' : 'إيقاف';
+    const label = site.name || site.domain;
+    if (!window.confirm(`${action} موقع «${label}»؟ ${nextActive ? 'سيعود استقبال الزيارات بعد تحقق النطاق ومفتاح التتبع.' : 'سيتوقف استقبال الزيارات الجديدة، وستبقى البيانات التاريخية محفوظة.'}`)) return;
+    const { error } = await client.from('sites').update({ is_active: nextActive }).eq('id', siteId).eq('workspace_id', site.workspace_id);
+    if (error) throw error;
+    toast(nextActive ? 'تم تفعيل الموقع.' : 'تم إيقاف الموقع دون حذف بياناته.');
+    await loadAdminPanel();
   }
 
   async function setWorkspaceStatus(workspaceId, status) {
@@ -706,7 +818,7 @@
     const domain = result.domain || '';
     $('siteSetupTitle').textContent = `تم تجهيز ${result.site_name || domain}`;
     $('siteSetupDomain').textContent = domain;
-    $('siteSetupCode').value = `<script async src="${NEXORA_TRACKER_BASE}/nexora/assets/js/tracker.js?v=20270101-foundation-v1" data-site-key="${result.site_key}"></script>`;
+    $('siteSetupCode').value = `<script async src="${NEXORA_TRACKER_BASE}/nexora/assets/js/tracker.js?v=20270102-multitenant-v3" data-site-key="${result.site_key}"></script>`;
     $('siteSetupDialog').showModal();
   }
 
@@ -911,6 +1023,8 @@
     }
   }
 
+  $('workspaceSelect')?.addEventListener('change', (event) => { void switchWorkspace(event.target.value); });
+
   bind('loginForm', 'submit', async (event) => {
     event.preventDefault(); setMessage('');
     const button = $('loginForm').querySelector('button[type="submit"]'); button.disabled = true;
@@ -1012,6 +1126,13 @@
     if (edit) openSubscriptionEditor(edit.dataset.editSubscription);
   });
   bind('adminWorkspaces', 'click', async (event) => {
+    const siteButton = event.target.closest('[data-admin-site-status]');
+    if (siteButton) {
+      siteButton.disabled = true;
+      try { await setAdminSiteActive(siteButton.dataset.adminSiteStatus, siteButton.dataset.nextActive === 'true'); }
+      catch (error) { toast(friendlyError(error)); siteButton.disabled = false; }
+      return;
+    }
     const button = event.target.closest('[data-workspace-status]');
     if (!button) return;
     try { await setWorkspaceStatus(button.dataset.workspaceId, button.dataset.workspaceStatus); }

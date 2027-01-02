@@ -1,30 +1,58 @@
-# NEXORA + Al Afdal — Foundation Release
+# NEXORA — Multi-Tenant Foundation
 
-Release: `2027-01-01-foundation-v3-auto-replay`
+**Release:** `2027-01-02-nexora-multitenant-foundation-v1`  
+**Supabase project:** `pdyrubccrwjgybhjdtzn`
 
-## Project layout
+NEXORA is organized as a multi-tenant platform: each customer account works inside a workspace, each workspace owns its sites, every site receives its own tracking key, and analytics/Google Ads/landing pages are scoped to that site and workspace.
 
-- `index.html`, `privacy-policy.html`, and `assets/alafdel/` are the public Al Afdal website.
-- `nexora/` contains the NEXORA portal, dashboard, analytics, tracking and landing-page builder UI.
-- `api/landing-page.js` and `vercel.json` route published path-based landing pages through the Supabase landing-page function.
-- `supabase/functions/` contains the 14 normalized Supabase Edge Functions.
-- `supabase/config.toml` records each function's gateway JWT setting; each handler retains its own authorization checks.
-- `supabase/schema.snapshot.sql` is a schema-only reference snapshot, not a migration.
-- `tests/` contains release integrity, visitor intelligence, click-quality evidence and static QA checks.
+## Project structure
 
-## Architecture and safety boundaries
+- `nexora/` — customer portal, workspace switcher, dashboard, visitor intelligence, session replay, landing-page builder, and admin console.
+- `nexora/assets/js/tracker.js` — the one-time site tracker loaded by the customer embed snippet.
+- `nexora/assets/js/session-replay.js` — optional site-scoped replay client, loaded only when the site's subscription and settings enable it.
+- `supabase/functions/` — 14 Edge Functions for tracking, replay, landing pages, Google Ads, and queued geographic exclusions.
+- `supabase/schema.snapshot.sql` — schema-only snapshot from the uploaded Jan 2 backup; reference only, never execute as a migration.
+- `supabase/migrations/20270102031500_nexora_saas_foundation_followup.sql` — the reviewed migration for signup workspace provisioning/backfill and the eight landing templates.
+- `supabase/verify/NEXORA-SAAS-FOUNDATION-VERIFY.sql` — read-only post-migration checks.
+- `wordpress/` and `downloads/nexora-path-pages.zip` — actual WordPress path-pages plugin.
+- `downloads/nexora-vercel-path-connector.zip` — Vercel API proxy and rewrite connector.
+- `scripts/` — guarded deployment and database migration helpers.
+- `tests/` — source integrity, tenant isolation, visitor intelligence, click-quality evidence, and release QA.
 
-- Landing pages are served as paths on the same host (for example `/offer-name`), not as separate customer subdomains.
-- NEXORA tracking is installed once per site and the same site-bound tracker can be reused on path-based landing pages.
-- Visitor intelligence is an explainable `rules-v4.0` scoring module. It does not block visitors or create IP exclusions.
-- Geo exclusion is a separate queued worker, configured per site/customer/campaign. Unknown geography and shared-IP uncertainty are skipped rather than automatically excluded.
-- Phone/WhatsApp clicks are intent signals, not proof that a call connected or a message was sent.
-- Session Replay auto-starts on public pages only when enabled for a verified site, masks input values, blocks forms and sensitive sections, and skips account/payment/admin routes. No first-visit consent popup is displayed; site owners remain responsible for a suitable lawful basis and a clear privacy notice.
-- Public browser code contains only public/publishable credentials. Never place service-role, secret API, Google OAuth client secrets, refresh tokens, or other credentials in browser code or Git.
+## Multi-tenant model
 
-## Test the release
+1. A user signs up through Supabase Auth.
+2. The signup trigger creates a workspace and owner membership (migration included; must be applied to the live project).
+3. The portal loads only workspaces returned by the authenticated `get_my_workspaces()` RPC. A user can switch between workspaces they belong to; the chosen workspace is remembered per account in that browser.
+4. Sites are created with `create_workspace_site_secure` under the current workspace. Each site gets a unique key.
+5. The customer installs one NEXORA script snippet per site. The same key works across the site's pages and its path-based landing pages.
+6. The tracking function resolves the key to the matching active site, verifies the request Origin against that site's registered domain, and writes records with the resolved `site_id`.
+7. Dashboard, Google Ads, replay, CRM-related signals, and landing-page queries remain site/workspace scoped and protected by RLS and role checks.
 
-From the repository root (Python 3.11+, Node.js 18+, and TypeScript required):
+## Included customer capabilities
+
+- Multiple workspaces per user, with a workspace switcher.
+- Multiple sites under the current workspace, each with separate identity and data.
+- One-time tracking snippet and live connection status.
+- Visitors, sessions, events, device/source attribution, conversion intent, and explainable `rules-v4.0` visitor scoring.
+- Session replay only when the site's plan and `session_replay_enabled` setting allow it. Input values are masked; forms are not wholesale-blocked so clicks/focus/submit interactions can be inspected. Sensitive routes and explicitly marked private blocks are excluded.
+- Google Ads OAuth per site/workspace, campaign reports, search insights, manual IP exclusion, and queued geo exclusion. Google Ads API requests use API v26, current as of this release.
+- Path-based landing pages on the existing domain, eight templates, reorderable sections, service-based image choices, phone/WhatsApp actions, SEO fields, campaign association, and per-page/site reporting.
+- WordPress path-pages plugin and Vercel path connector downloads.
+- Platform admin view for customer workspaces, sites, subscription requests, subscriptions/limits, Google Ads account-change requests, and subscription audit history. Admin can pause/reactivate a site without deleting its stored history.
+
+## Security and data boundaries
+
+- The uploaded schema snapshot contains 36 tables and 57 RLS policies. All 36 tables in this snapshot have RLS enabled. This is a static review of the backup, not a live production verification.
+- Browser code uses public/publishable configuration only. Never place Supabase service/secret keys, Google OAuth client secrets, OAuth refresh tokens, or Vault credentials in frontend files or Git.
+- Google Ads endpoints enforce user JWT, workspace/site-role, subscription, and saved OAuth-connection checks. The site/customer mapping is not inferred from the browser.
+- IP-based geo exclusion is approximate and must skip unknown/ambiguous locations; it cannot identify a device like a MAC address. Do not treat a geographic result as proof of identity.
+- Phone/WhatsApp clicks and form-submit attempts are intent signals, not proof that a call connected, a message was delivered, or a sale occurred.
+- `data.sql` from the backup is deliberately excluded from this repository/package because it contains private operational rows.
+
+## Run local QA
+
+Requirements: Python 3.11+, Node.js 18+, TypeScript, `beautifulsoup4`, and `tinycss2`.
 
 ```powershell
 python -m pip install -r requirements-qa.txt
@@ -32,12 +60,16 @@ npm install --global typescript
 python tests/run-release-qa.py
 ```
 
-The script checks JavaScript syntax, TypeScript syntax transpilation (not Deno type-checking), CSS parsing, HTML IDs and local assets, source/version consistency, schema RLS markers, per-function auth configuration, and the Node test suites.
+The current release QA checks JavaScript and TypeScript syntax (TypeScript transpilation only, not Deno type-check), CSS, HTML IDs/assets, TOML/JSON, schema/RLS markers, tenant isolation, integration ZIPs, and Node tests.
 
-## Deploy
+## Deployment
 
-See `DEPLOY-STEPS-AR.md`, `SESSION-REPLAY-AUTOSTART-AR.md`, and `scripts/deploy-functions.ps1`. The deploy script requires a logged-in Supabase CLI and asks for explicit confirmation before deploying functions. It does not run SQL migrations or modify database data.
+Read `DEPLOY-STEPS-AR.md` before publishing. The safe order is:
 
-## Database snapshot policy
+1. Back up the live Supabase project.
+2. Preview and review the single migration with `scripts/apply-saas-foundation-migration.ps1`.
+3. Deploy Edge Functions with `scripts/deploy-functions.ps1`.
+4. Deploy the website repo to Vercel.
+5. Run `supabase/verify/NEXORA-SAAS-FOUNDATION-VERIFY.sql` and end-to-end tests.
 
-`supabase/schema.snapshot.sql` is included only as a review reference. Do not run it against production. The source backup's `data.sql` is intentionally excluded from this release package because it contains private application data. Keep the original backup stored securely and never commit it.
+No script runs automatically in the background. The deployment and migration helpers ask for explicit confirmation. Do not execute `schema.snapshot.sql` or import the source `data.sql` into production.

@@ -1,0 +1,367 @@
+{
+  "release": "2027-01-02-nexora-multitenant-foundation-v1",
+  "checks_total": 70,
+  "checks_passed": 70,
+  "checks_failed": 0,
+  "javascript_files": 18,
+  "typescript_files": 14,
+  "css_files": 14,
+  "html_pages_checked": 7,
+  "edge_functions": 14,
+  "database_tables_in_schema_snapshot": 36,
+  "database_public_tables_in_schema_snapshot": 33,
+  "rls_policies_in_schema_snapshot": 57,
+  "scope": "local static/source tests only; TypeScript transpilation is not Deno runtime/typecheck; no live Supabase, Vercel, or Google Ads calls; no SQL writes",
+  "details": [
+    {
+      "check": "javascript:api/landing-page.js",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "javascript:assets/alafdel/js/analytics-bootstrap.js",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "javascript:assets/alafdel/js/session-replay-recorder.js",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "javascript:assets/alafdel/js/site.js",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "javascript:downloads/nexora-vercel-path-connector/api/landing-page.js",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "javascript:nexora/assets/js/click-quality-evidence.js",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "javascript:nexora/assets/js/dashboard.js",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "javascript:nexora/assets/js/landing-builder.js",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "javascript:nexora/assets/js/portal.js",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "javascript:nexora/assets/js/public-landing-page.js",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "javascript:nexora/assets/js/session-replay.js",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "javascript:nexora/assets/js/theme.js",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "javascript:nexora/assets/js/tracker.js",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "javascript:nexora/assets/js/visitor-intelligence.js",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "javascript:tests/click-quality-evidence.test.js",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "javascript:tests/core-integrity.test.js",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "javascript:tests/multitenant-integrity.test.js",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "javascript:tests/visitor-intelligence.test.js",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "typescript-syntax-transpile",
+      "ok": true,
+      "detail": "TypeScript syntax OK: 14 files"
+    },
+    {
+      "check": "css:assets/alafdel/css/privacy-policy.css",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "css:assets/alafdel/css/site.css",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "css:nexora/assets/css/brand-system.css",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "css:nexora/assets/css/dashboard.css",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "css:nexora/assets/css/identity-repair-v13.css",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "css:nexora/assets/css/identity-repair-v14.css",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "css:nexora/assets/css/landing-builder.css",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "css:nexora/assets/css/light-global-v11.css",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "css:nexora/assets/css/light-refinement.css",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "css:nexora/assets/css/portal.css",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "css:nexora/assets/css/public-landing-page.css",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "css:nexora/assets/css/reference-palette-v12.css",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "css:nexora/assets/css/theme.css",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "css:nexora/src/app/globals.css",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "html-unique-ids:index.html",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "html-local-assets:index.html",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "html-unique-ids:nexora/dashboard.html",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "html-local-assets:nexora/dashboard.html",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "html-unique-ids:nexora/index.html",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "html-local-assets:nexora/index.html",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "html-unique-ids:nexora/portal.html",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "html-local-assets:nexora/portal.html",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "html-unique-ids:nexora-portal.html",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "html-local-assets:nexora-portal.html",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "html-unique-ids:privacy-policy.html",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "html-local-assets:privacy-policy.html",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "html-unique-ids:visitor-dashboard.html",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "html-local-assets:visitor-dashboard.html",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "vercel-json-valid",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "supabase-function-config-complete",
+      "ok": true,
+      "detail": "functions=14, missing=[], extra=[]"
+    },
+    {
+      "check": "schema-all-tables-rls",
+      "ok": true,
+      "detail": "tables=36, missing RLS=[]"
+    },
+    {
+      "check": "schema-policy-coverage",
+      "ok": true,
+      "detail": "policies=57"
+    },
+    {
+      "check": "workspace-membership-rpc",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "tracking-site-key-resolver",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "multi-workspace-picker",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "signup-workspace-trigger-migration",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "tracking-key-domain-binding",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "replay-site-key-domain-binding",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "platform-admin-site-controls",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "customer-onboarding-guide",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "one-time-tracker-cache-revalidation",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "real-wordpress-plugin-download",
+      "ok": true,
+      "detail": "plugin ZIP must contain PHP plugin and readme"
+    },
+    {
+      "check": "real-vercel-connector-download",
+      "ok": true,
+      "detail": "connector ZIP must contain API proxy and rewrite snippet"
+    },
+    {
+      "check": "eight-landing-templates",
+      "ok": true,
+      "detail": "missing=[]"
+    },
+    {
+      "check": "landing-image-library-and-section-order",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "private-data-dump-excluded",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "environment-secret-files-excluded",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "node-test:tests/core-integrity.test.js",
+      "ok": true,
+      "detail": "NEXORA Core Integrity: 33 public tables with RLS, rules-v4.0 checks passed."
+    },
+    {
+      "check": "node-test:tests/multitenant-integrity.test.js",
+      "ok": true,
+      "detail": "NEXORA Multi-Tenant Integrity: 14 Edge Functions, 8 landing templates, workspace/site isolation checks passed."
+    },
+    {
+      "check": "node-test:tests/visitor-intelligence.test.js",
+      "ok": true,
+      "detail": "NEXORA Visitor Intelligence rules-v4.0: 8 tests passed."
+    },
+    {
+      "check": "node-test:tests/click-quality-evidence.test.js",
+      "ok": true,
+      "detail": "Click Quality evidence test suite passed (30 assertions)."
+    }
+  ]
+}

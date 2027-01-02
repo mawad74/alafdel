@@ -80,7 +80,15 @@
   const SECTION_KEYS=['hero','trust','about','services','symptoms','benefits','mid_cta','process','gallery','seo','faq','contact'];
   const SECTION_LABELS={hero:'المقدمة والصورة الرئيسية',trust:'عناصر الثقة',about:'عن الخدمة',services:'الخدمات',symptoms:'متى تحتاج إلى الخدمة؟',benefits:'المميزات والفوائد',mid_cta:'دعوة للتواصل',process:'خطوات العمل',gallery:'معرض الصور',seo:'دليل الخدمة ونطاق التغطية',faq:'الأسئلة الشائعة',contact:'خيارات الاتصال وواتساب'};
   const DEFAULT_SECTION_ORDER=[...SECTION_KEYS];
-  const TEMPLATE_LABELS={premium_service:'خدمات احترافية',gallery_focus:'معرض بصري',trust_first:'إبراز الثقة',editorial:'تحريري'};
+  const TEMPLATE_LABELS={nexora_signature:'قالب الشركة الاحترافي',premium_service:'خدمات احترافية',gallery_focus:'معرض بصري',trust_first:'إبراز الثقة',editorial:'تحريري',local_expert:'خبير محلي',conversion_focus:'تحويلات مباشرة',clean_modern:'عصري هادئ'};
+  const IMAGE_LIBRARY={
+    leak:[PEXELS.leak,{url:'https://images.pexels.com/photos/15206136/pexels-photo-15206136.jpeg?auto=compress&cs=tinysrgb&w=1400',title:'أنبوب مياه يظهر عليه تسرب',credit:'Pexels'},{url:'https://images.pexels.com/photos/39885416/pexels-photo-39885416.jpeg?auto=compress&cs=tinysrgb&w=1400',title:'فني يعمل على تمديدات المياه',credit:'Pexels'},{url:'https://images.pexels.com/photos/29226620/pexels-photo-29226620.jpeg?auto=compress&cs=tinysrgb&w=1400',title:'تركيب وصلات السباكة',credit:'Pexels'},{url:'https://images.pexels.com/photos/6419128/pexels-photo-6419128.jpeg?auto=compress&cs=tinysrgb&w=1400',title:'أعمال تمديدات المياه',credit:'Pexels'},{url:'https://images.pexels.com/photos/16934775/pexels-photo-16934775.jpeg?auto=compress&cs=tinysrgb&w=1400',title:'تفاصيل شبكة الصرف',credit:'Pexels'}],
+    roof:[PEXELS.roof,{url:'https://images.pexels.com/photos/39238314/pexels-photo-39238314.jpeg?auto=compress&cs=tinysrgb&w=1400',title:'تجهيز غشاء عزل السطح',credit:'Pexels'},{url:'https://images.pexels.com/photos/38781389/pexels-photo-38781389.jpeg?auto=compress&cs=tinysrgb&w=1400',title:'تطبيق عزل مائي على سطح',credit:'Pexels'},{url:'https://images.pexels.com/photos/38781380/pexels-photo-38781380.jpeg?auto=compress&cs=tinysrgb&w=1400',title:'أعمال صيانة وعزل الأسطح',credit:'Pexels'},{url:'https://images.pexels.com/photos/38781391/pexels-photo-38781391.jpeg?auto=compress&cs=tinysrgb&w=1400',title:'طبقات حماية السطح',credit:'Pexels'},{url:'https://images.pexels.com/photos/31771166/pexels-photo-31771166.jpeg?auto=compress&cs=tinysrgb&w=1400',title:'فني ينفذ أعمال عزل',credit:'Pexels'}],
+    tank:[PEXELS.tank,{url:'https://images.pexels.com/photos/7004241/pexels-photo-7004241.jpeg?auto=compress&cs=tinysrgb&w=1400',title:'خزان مياه ومعدات خدمة',credit:'Pexels'},{url:'https://images.pexels.com/photos/16442673/pexels-photo-16442673.jpeg?auto=compress&cs=tinysrgb&w=1400',title:'معدات معالجة الخزانات',credit:'Pexels'},{url:'https://images.pexels.com/photos/8646781/pexels-photo-8646781.jpeg?auto=compress&cs=tinysrgb&w=1400',title:'خزان مياه علوي',credit:'Pexels'},{url:'https://images.pexels.com/photos/35290675/pexels-photo-35290675.jpeg?auto=compress&cs=tinysrgb&w=1400',title:'أعمال فنية مرتبطة بالخزانات',credit:'Pexels'}],
+    plumbing:[PEXELS.plumbing,{url:'https://images.pexels.com/photos/39885416/pexels-photo-39885416.jpeg?auto=compress&cs=tinysrgb&w=1400',title:'صيانة مواسير المياه',credit:'Pexels'},{url:'https://images.pexels.com/photos/29226620/pexels-photo-29226620.jpeg?auto=compress&cs=tinysrgb&w=1400',title:'تركيب وصلة سباكة',credit:'Pexels'},{url:'https://images.pexels.com/photos/6419128/pexels-photo-6419128.jpeg?auto=compress&cs=tinysrgb&w=1400',title:'أعمال أدوات صحية',credit:'Pexels'},{url:'https://images.pexels.com/photos/12880833/pexels-photo-12880833.jpeg?auto=compress&cs=tinysrgb&w=1400',title:'فنيون يصلحون تمديدات',credit:'Pexels'},{url:'https://images.pexels.com/photos/32588548/pexels-photo-32588548.jpeg?auto=compress&cs=tinysrgb&w=1400',title:'فني صيانة يعمل على وصلة مياه',credit:'Pexels'},{url:'https://images.pexels.com/photos/15206136/pexels-photo-15206136.jpeg?auto=compress&cs=tinysrgb&w=1400',title:'أنبوب مياه يحتاج إلى صيانة',credit:'Pexels'}],
+    general:[PEXELS.general,{url:'https://images.pexels.com/photos/32588548/pexels-photo-32588548.jpeg?auto=compress&cs=tinysrgb&w=1400',title:'خدمة فنية ميدانية',credit:'Pexels'},{url:'https://images.pexels.com/photos/39885416/pexels-photo-39885416.jpeg?auto=compress&cs=tinysrgb&w=1400',title:'أعمال صيانة',credit:'Pexels'},{url:'https://images.pexels.com/photos/6419128/pexels-photo-6419128.jpeg?auto=compress&cs=tinysrgb&w=1400',title:'أدوات ومعدات فنية',credit:'Pexels'},{url:'https://images.pexels.com/photos/12880833/pexels-photo-12880833.jpeg?auto=compress&cs=tinysrgb&w=1400',title:'فريق فني في موقع عمل',credit:'Pexels'},{url:'https://images.pexels.com/photos/35290675/pexels-photo-35290675.jpeg?auto=compress&cs=tinysrgb&w=1400',title:'معدات فحص وصيانة المياه',credit:'Pexels'}]
+  };
+  let activeImageChoices=[],selectedHeroImage=null;
   let sectionOrder=[...DEFAULT_SECTION_ORDER],pageAnalytics=[],siteAnalytics=null,analyticsLoading=false;
   let pages=[],settings=null,loading=false,healthLoading=false,selectedPageId=null,selectedAreas=[],selectedServices=[],serviceSelectionInitialized=false,slugTouched=false,waTouched=false;
   const val=id=>(byId(id)?.value||'').trim();
@@ -135,10 +143,12 @@
     if(!serviceSelectionInitialized){selectedServices=p.services.map((_,i)=>i);serviceSelectionInitialized=true;}
     renderServiceSuggestions();
     renderAreaSuggestions(forceSlug);
-    const image=PEXELS[p.image]||PEXELS.general;
-    if(byId('landingImagePreview'))byId('landingImagePreview').src=image.url;
-    if(byId('landingImageTitle'))byId('landingImageTitle').textContent=image.title;
-    if(byId('landingImageCredit'))byId('landingImageCredit').textContent='صورة مقترحة مناسبة لنوع الخدمة';
+    activeImageChoices=imageChoicesForProfile();
+    if(!selectedHeroImage||!activeImageChoices.some(item=>item.url===selectedHeroImage.url))selectedHeroImage=activeImageChoices[0];
+    if(byId('landingImagePreview'))byId('landingImagePreview').src=selectedHeroImage.url;
+    if(byId('landingImageTitle'))byId('landingImageTitle').textContent=selectedHeroImage.title;
+    if(byId('landingImageCredit'))byId('landingImageCredit').textContent=`صورة من مكتبة Pexels · ${activeImageChoices.length} اختيارات متاحة`;
+    renderImageChoices();
     preview();
   }
   function renderAreaSuggestions(reset=false){
@@ -161,12 +171,22 @@
     if(key==='gallery_focus')return '.template-gallery_focus .nl-gallery-v4{grid-auto-rows:230px}.template-gallery_focus .nl-hero{min-height:570px}.template-gallery_focus .nl-gallery-feature{grid-column:span 2;grid-row:span 2}';
     if(key==='trust_first')return '.template-trust_first .nl-trust-strip{border-block:1px solid #e8e2d7;background:#f2eee5}.template-trust_first .nl-trust-grid{padding:30px 0}.template-trust_first .nl-hero{min-height:560px}';
     if(key==='editorial')return '.template-editorial .nl-hero{min-height:590px}.template-editorial .nl-section-head{text-align:right;margin-right:0}.template-editorial .nl-about-grid{gap:52px}';
+    if(key==='local_expert')return '.template-local_expert .nl-hero{min-height:610px}.template-local_expert .nl-hero-inner{grid-template-columns:1.15fr .85fr}.template-local_expert .nl-hero-card{border:1px solid #ffffff44;background:linear-gradient(145deg,#ffffff24,#ffffff0b);backdrop-filter:blur(8px);padding:28px;border-radius:20px}.template-local_expert .nl-trust-strip{background:#f6f3ed}';
+    if(key==='conversion_focus')return '.template-conversion_focus .nl-hero{min-height:500px}.template-conversion_focus .nl-hero-inner{grid-template-columns:1fr;max-width:970px}.template-conversion_focus .nl-hero-card{display:none}.template-conversion_focus .nl-hero-actions .nl-btn{min-width:190px;padding:16px 25px}.template-conversion_focus .nl-section-contact{background:#f7f5f0}.template-conversion_focus .nl-contact-option{box-shadow:0 12px 35px #102b3f12}';
+    if(key==='clean_modern')return '.template-clean_modern .nl-hero{min-height:470px;background-color:#f5f7f8;color:#142c3b}.template-clean_modern .nl-hero:before{background:linear-gradient(100deg,rgba(8,34,52,.84),rgba(17,58,81,.38))}.template-clean_modern .nl-section{padding:88px 0}.template-clean_modern .nl-card{box-shadow:0 3px 18px #102b3f09;border-radius:20px}.template-clean_modern .nl-section-head{max-width:820px}';
+    if(key==='nexora_signature')return '.template-nexora_signature .nl-hero{min-height:650px;background-color:#102b3f}.template-nexora_signature .nl-hero-overlay{background:linear-gradient(105deg,rgba(7,25,39,.96),rgba(16,43,63,.82) 58%,rgba(16,43,63,.48))}.template-nexora_signature .nl-hero-card{border:1px solid #d7a65366;background:linear-gradient(145deg,#ffffff20,#ffffff0b);box-shadow:0 24px 65px #081a2b44;border-radius:22px}.template-nexora_signature .nl-trust-strip{background:#f7f5f0;border-block:1px solid #ece6dc}.template-nexora_signature .nl-contact-option{border-radius:20px;box-shadow:0 14px 40px #102b3f12}.template-nexora_signature .nl-btn-primary{background:#d7a653;color:#152b39}.template-nexora_signature .nl-gallery-item img{border-radius:18px}';
     return '.template-premium_service .nl-hero-card{transform:translateY(0)}';
+  }
+
+  function imageChoicesForProfile(){const key=profile().image;return IMAGE_LIBRARY[key]||IMAGE_LIBRARY.general;}
+  function renderImageChoices(){
+    const host=byId('landingImageChoices');if(!host)return;
+    host.innerHTML=activeImageChoices.map((item,index)=>`<button type="button" class="landing-image-choice ${selectedHeroImage?.url===item.url?'is-selected':''}" data-landing-image-index="${index}" aria-pressed="${selectedHeroImage?.url===item.url?'true':'false'}"><img src="${safe(item.url)}" alt="${safe(item.title)}" loading="lazy"><span>${safe(item.title)}</span><small>${selectedHeroImage?.url===item.url?'الصورة المختارة':'اختيار الصورة'}</small></button>`).join('');
   }
   function buildPayload(){
     const p=profile(),city=val('landingCity'),business=ctx()?.siteName||val('landingBusinessName'),title=`${p.service} في ${city}`;
     const campaigns=ctx()?.campaignRows||[];const selectedCampaign=campaigns.find(row=>String(row.campaign_id||'')===val('landingCampaignId'));
-    const image=PEXELS[p.image]||PEXELS.general;
+    const image=selectedHeroImage||PEXELS[p.image]||PEXELS.general;
     const selected=selectedServices.length?selectedServices:[0];
     const services=selected.map(i=>p.services[i]?.[0]).filter(Boolean);
     return {
@@ -174,10 +194,10 @@
       phone:val('landingPhone'),whatsapp:val('landingWhatsapp')||val('landingPhone'),city,
       service_areas:selectedAreas.length?selectedAreas:[city],services,
       hero_title:p.hero(city),hero_subtitle:p.subtitle(business,city),about_text:p.about(business,city),benefits:p.benefits,
-      hero_image_url:image.url,image_credit:image.credit,image_preset:({foam:'roof',general:'leak'}[p.image]||p.image),custom_image_url:null,
+      hero_image_url:image.url,image_credit:image.credit||'Pexels',image_preset:({foam:'roof',general:'leak'}[p.image]||p.image),custom_image_url:image.url,
       campaign_id:selectedCampaign?.campaign_id||null,campaign_name:selectedCampaign?.name||selectedCampaign?.campaign_name||null,
       seo_title:val('landingSeoTitle')||title,seo_description:val('landingSeoDescription')||`${p.service} في ${city} من ${business}. تعرف على تفاصيل الخدمة ونطاق التغطية وخيارات التواصل واطلب مراجعة احتياجك الآن.`.slice(0,160),
-      template_key:val('landingTemplateKey')||'premium_service',section_order:normalizeSectionOrder(sectionOrder),template_version:'nexora-service-v4-4'
+      template_key:val('landingTemplateKey')||'nexora_signature',section_order:normalizeSectionOrder(sectionOrder),template_version:'nexora-service-v5-1-multitemplate'
     };
   }
   let previewTimer=null;
@@ -192,7 +212,7 @@
   }
   function renderPageDocument(){
     const p=buildPayload(),profileData=profile();
-    const image=PEXELS[profileData.image]||PEXELS.general,tel=phoneDigits(p.phone),wa=phoneDigits(p.whatsapp),waText=encodeURIComponent(`مرحبًا، أريد الاستفسار عن ${p.page_title}`);
+    const image=selectedHeroImage||PEXELS[profileData.image]||PEXELS.general,tel=phoneDigits(p.phone),wa=phoneDigits(p.whatsapp),waText=encodeURIComponent(`مرحبًا، أريد الاستفسار عن ${p.page_title}`);
     const photo=(id)=>`https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=1200`;
     const photoSets={
       leak:[photo(15206136),photo(39885416),photo(29226620),photo(6419128),photo(16934775)],
@@ -388,12 +408,12 @@
       const routeRule=`{\n  "source": "/:slug([a-z0-9][a-z0-9-]{1,70})",\n  "destination": "/api/landing-page?slug=:slug"\n}`;
       const nextRule=`{\n  source: '/:slug([a-z0-9][a-z0-9-]{1,70})',\n  destination: '/api/landing-page?slug=:slug',\n}`;
       box.hidden=false;
-      box.innerHTML=`<strong>ربط Vercel — مسار آمن على نفس الدومين</strong><p>أضف قاعدة Rewrite إلى <code>vercel.json</code> الموجود، ولا تستبدل قواعدك الحالية:</p><pre><code>${safe(routeRule)}</code></pre><button class="btn small" type="button" id="copyLandingConnectorSnippet">نسخ قاعدة Vercel</button><p>تأكد أن مشروع العميل يحتوي أيضًا على وسيط NEXORA في <code>api/landing-page.js</code>؛ هذا الوسيط هو الذي يجلب HTML من Supabase ويزيل سياسة Sandbox المقيدة. لا توجّه المتصفح مباشرة إلى رابط Supabase.</p><p><b>Next.js:</b> أنشئ API route مكافئًا على المسار <code>/api/landing-page</code> ثم اجعل fallback rewrite يشير إليه:</p><pre><code>${safe(nextRule)}</code></pre><button class="btn small" type="button" id="copyLandingNextSnippet">نسخ قاعدة Next.js</button><p class="landing-connector-warning">التوجيه لا يغيّر Final URL في Google Ads. بعد النشر اختبر مسارًا فعليًا على الدومين نفسه.</p>`;
+      box.innerHTML=`<strong>ربط Vercel — موصل جاهز للموقع</strong><p>نزّل حزمة NEXORA Vercel Path Connector. تحتوي ملف <code>api/landing-page.js</code> وقاعدة Rewrite. انسخ ملف API إلى مشروعك وادمج القاعدة في <code>vercel.json</code> دون حذف قواعدك الحالية.</p><a class="btn small primary" href="/downloads/nexora-vercel-path-connector.zip" download>تحميل موصل Vercel ZIP</a><p>قاعدة Rewrite المطلوبة إذا أردت إضافتها يدويًا:</p><pre><code>${safe(routeRule)}</code></pre><button class="btn small" type="button" id="copyLandingConnectorSnippet">نسخ قاعدة Vercel</button><p><b>Next.js:</b> الحزمة مناسبة لمشاريع Vercel Functions. للمشاريع التي تستخدم App Router أو Middleware مخصصًا، ادمج المسار المكافئ في <code>/api/landing-page</code> بدل استبدال إعدادات المشروع.</p><p class="landing-connector-warning">لا توجّه المتصفح مباشرة إلى Supabase. بعد النشر اختبر مسارًا فعليًا على الدومين نفسه.</p>`;
       byId('copyLandingConnectorSnippet')?.addEventListener('click',()=>navigator.clipboard.writeText(routeRule).then(()=>setMessage('landingConnectorMessage','تم نسخ قاعدة Vercel.','success')).catch(()=>setMessage('landingConnectorMessage','تعذر النسخ.','error')));
       byId('copyLandingNextSnippet')?.addEventListener('click',()=>navigator.clipboard.writeText(nextRule).then(()=>setMessage('landingConnectorMessage','تم نسخ قاعدة Next.js.','success')).catch(()=>setMessage('landingConnectorMessage','تعذر النسخ.','error')));
     }else{
       box.hidden=false;
-      box.innerHTML='<strong>ربط WordPress</strong><ol><li>نزّل إضافة NEXORA Path Pages بصيغة ZIP.</li><li>من لوحة WordPress افتح إضافات ← أضف جديدًا ← رفع إضافة.</li><li>ارفع الإضافة وفعّلها مرة واحدة على الموقع.</li><li>ارجع إلى NEXORA واختبر مسار صفحة منشورة.</li></ol><p class="landing-connector-warning">لا تعِد تثبيت الإضافة عند إنشاء كل صفحة. كل الصفحات تستخدم نفس الموقع ونفس تثبيت التتبع.</p>';
+      box.innerHTML='<strong>ربط WordPress — إضافة فعلية قابلة للتثبيت</strong><p>نزّل الإضافة ZIP، ثم من لوحة WordPress افتح إضافات ← أضف جديدًا ← رفع إضافة. ارفعها وفعّلها مرة واحدة.</p><a class="btn small primary" href="/downloads/nexora-path-pages.zip" download>تحميل إضافة WordPress ZIP</a><ol><li>تأكد أن دومين WordPress هو نفسه المسجل في NEXORA.</li><li>أنشئ صفحة هبوط وانشرها من NEXORA.</li><li>افتح رابط <code>your-domain.com/slug</code> على الدومين نفسه.</li></ol><p class="landing-connector-warning">الإضافة لا تحتاج مفاتيح سرية ولا إعدادًا لكل صفحة. وهي لا تستبدل كود التتبع العام للموقع؛ صفحات الهبوط المولّدة تحمّل كود الموقع الخاص بها، بينما الصفحات العادية تحتاج تثبيت التتبع مرة واحدة.</p>';
     }
   }
   function renderList(){
@@ -403,15 +423,17 @@
     node.innerHTML=pages.map(p=>{const status=p.status==='published'?'منشورة':p.status==='archived'?'مؤرشفة':'مسودة',url=`https://${ctx()?.siteDomain||''}/${p.slug}`;return `<article class="landing-page-row"><div class="landing-page-row-main"><strong>${safe(p.page_title||p.business_name)}</strong><a href="${safe(url)}" target="_blank" rel="noopener">${safe(url)}</a><div class="landing-page-row-meta"><span class="landing-page-status ${safe(p.status)}">${status}</span><span>${safe(p.campaign_name||'بدون حملة مرتبطة')}</span><span>آخر تعديل: ${safe(new Date(p.updated_at||p.created_at).toLocaleDateString('ar-EG'))}</span></div></div><div class="landing-page-row-actions"><button class="btn small" data-landing-edit="${safe(p.id)}" type="button">تعديل</button><button class="btn small" data-landing-copy="${safe(p.id)}" type="button">نسخ الرابط</button>${p.status==='published'?`<button class="btn small" data-landing-unpublish="${safe(p.id)}" type="button">إيقاف النشر</button>`:`<button class="btn small primary" data-landing-publish="${safe(p.id)}" type="button">نشر</button>`}<button class="btn small landing-page-delete" data-landing-delete="${safe(p.id)}" type="button" aria-label="حذف صفحة ${safe(p.page_title||p.business_name)}">حذف</button></div></article>`;}).join('');
   }
   function resetForm(){
-    byId('landingPageForm')?.reset();byId('landingEditingId').value='';byId('landingFormTitle').textContent='إنشاء صفحة خدمة جديدة';byId('landingSaveButton').textContent='حفظ كمسودة';byId('landingPublishCurrent').disabled=true;byId('landingOpenCurrent').disabled=true;selectedPageId=null;selectedAreas=[];selectedServices=[];sectionOrder=[...DEFAULT_SECTION_ORDER];renderSectionOrder();if(byId('landingTemplateKey'))byId('landingTemplateKey').value='premium_service';serviceSelectionInitialized=false;slugTouched=false;waTouched=false;syncSiteIdentity();populateCampaigns();updateGeneratedFields(true);setMessage('landingFormStatus','');
+    byId('landingPageForm')?.reset();byId('landingEditingId').value='';byId('landingFormTitle').textContent='إنشاء صفحة خدمة جديدة';byId('landingSaveButton').textContent='حفظ كمسودة';byId('landingPublishCurrent').disabled=true;byId('landingOpenCurrent').disabled=true;selectedPageId=null;selectedAreas=[];selectedServices=[];sectionOrder=[...DEFAULT_SECTION_ORDER];selectedHeroImage=null;activeImageChoices=[];renderSectionOrder();if(byId('landingTemplateKey'))byId('landingTemplateKey').value='nexora_signature';serviceSelectionInitialized=false;slugTouched=false;waTouched=false;syncSiteIdentity();populateCampaigns();updateGeneratedFields(true);setMessage('landingFormStatus','');
   }
   function fillForm(page){
     const map={landingEditingId:'id',landingServiceType:'service_type',landingCity:'city',landingSlug:'slug',landingPhone:'phone',landingWhatsapp:'whatsapp',landingCampaignId:'campaign_id',landingSeoTitle:'seo_title',landingSeoDescription:'seo_description'};
     syncSiteIdentity();for(const [id,key] of Object.entries(map)){const el=byId(id);if(el)el.value=page[key]??'';}
-    if(byId('landingTemplateKey'))byId('landingTemplateKey').value=page.template_key||'premium_service';sectionOrder=normalizeSectionOrder(page.section_order);renderSectionOrder();
+    if(byId('landingTemplateKey'))byId('landingTemplateKey').value=page.template_key||'nexora_signature';sectionOrder=normalizeSectionOrder(page.section_order);renderSectionOrder();
     selectedAreas=Array.isArray(page.service_areas)?page.service_areas.slice():[];const currentProfileData=profile();selectedServices=(Array.isArray(page.services)?page.services:[]).map(name=>currentProfileData.services.findIndex(item=>item[0]===name)).filter(i=>i>=0);if(!selectedServices.length)selectedServices=currentProfileData.services.map((_,i)=>i);serviceSelectionInitialized=true;
     slugTouched=true;waTouched=true;byId('landingFormTitle').textContent='تعديل صفحة الهبوط';byId('landingSaveButton').textContent='حفظ التعديلات';selectedPageId=page.id;byId('landingPublishCurrent').disabled=false;byId('landingOpenCurrent').disabled=page.status!=='published';
-    updateGeneratedFields(false);preview();
+    updateGeneratedFields(false);
+    if(page.hero_image_url){const found=activeImageChoices.find(item=>item.url===page.hero_image_url);if(found)selectedHeroImage=found;else selectedHeroImage={url:page.hero_image_url,title:page.image_credit||'الصورة المحفوظة',credit:page.image_credit||'Pexels'};if(byId('landingImagePreview'))byId('landingImagePreview').src=selectedHeroImage.url;if(byId('landingImageTitle'))byId('landingImageTitle').textContent=selectedHeroImage.title;renderImageChoices();}
+    preview();
   }
   async function savePage(event){
     event.preventDefault();const client=ctx()?.supabase,siteId=ctx()?.siteId;if(!client||!siteId)return;syncSiteIdentity();const payload=buildPayload();
@@ -478,7 +500,8 @@
     byId('landingOpenCurrent').addEventListener('click',()=>{const page=pages.find(x=>x.id===selectedPageId);if(page?.status==='published')window.open(`https://${ctx()?.siteDomain}/${page.slug}`,'_blank','noopener');});
     byId('landingPagesList').addEventListener('click',handleListClick);byId('landingRefresh')?.addEventListener('click',load);byId('refreshTrackingHealth')?.addEventListener('click',loadTrackingHealth);byId('saveLandingConnector').addEventListener('click',saveConnector);
     byId('landingConnectorOptions')?.addEventListener('click',event=>{const button=event.target.closest('[data-landing-connector]');if(!button)return;renderConnector(button.dataset.landingConnector,true);const details=byId('landingConnectorDetails');if(details)details.open=true;setMessage('landingConnectorMessage','اضغط «حفظ نوع الاستضافة» لتسجيل اختيارك.');});
-    byId('landingServiceType').addEventListener('change',()=>{selectedServices=[];serviceSelectionInitialized=false;updateGeneratedFields(true);});
+    byId('landingServiceType').addEventListener('change',()=>{selectedServices=[];serviceSelectionInitialized=false;selectedHeroImage=null;updateGeneratedFields(true);});
+    byId('landingImageChoices')?.addEventListener('click',event=>{const button=event.target.closest('[data-landing-image-index]');if(!button)return;const item=activeImageChoices[Number(button.dataset.landingImageIndex)];if(!item)return;selectedHeroImage=item;if(byId('landingImagePreview'))byId('landingImagePreview').src=item.url;if(byId('landingImageTitle'))byId('landingImageTitle').textContent=item.title;renderImageChoices();preview();});
     byId('landingCity').addEventListener('input',()=>updateGeneratedFields(true));
     byId('landingSlug').addEventListener('input',()=>{slugTouched=true;preview();});
     byId('landingPhone').addEventListener('input',()=>{if(!waTouched)byId('landingWhatsapp').value=val('landingPhone');});

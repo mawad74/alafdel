@@ -86,10 +86,17 @@
     <section id="appView" class="app-view hidden">
       <div class="welcome-row">
         <div><span class="eyebrow">YOUR WORKSPACE</span><h1>أهلًا <strong id="welcomeName">بك</strong> 👋</h1><p>دي مساحة التحكم الخاصة بشركتك على NEXORA.</p></div>
-        <div class="workspace-switch"><span class="tiny-label">مساحة العمل</span><strong id="workspaceName">—</strong><span id="workspaceRole" class="role-pill">—</span></div>
+        <div class="workspace-switch"><span class="tiny-label">مساحة العمل الحالية</span><strong id="workspaceName">—</strong><span id="workspaceRole" class="role-pill">—</span><select id="workspaceSelect" class="workspace-select hidden" aria-label="تغيير مساحة العمل"></select><small id="workspaceCountHint" class="workspace-count-hint">مساحة عمل مستقلة لهذا الحساب</small></div>
       </div>
 
       <div id="workspaceNotice" class="notice hidden"></div>
+      <section id="setupGuidePanel" class="panel setup-guide-panel" aria-labelledby="setupGuideTitle">
+        <div class="setup-guide-heading">
+          <div><span class="eyebrow">YOUR NEXORA LAUNCHPAD</span><h2 id="setupGuideTitle">خلّينا نجهّز موقعك خطوة بخطوة</h2><p>أربع خطوات بسيطة علشان تبدأ تستقبل الزيارات وتفهم حملاتك من مكان واحد.</p></div>
+          <span id="setupGuideProgress" class="setup-guide-progress">0 / 3 مكتملة</span>
+        </div>
+        <div id="setupGuideSteps" class="setup-guide-steps" aria-live="polite"></div>
+      </section>
       <section class="stats-grid" aria-label="ملخص الحساب">
         <article class="stat-card"><span>حالة الاشتراك</span><strong id="subscriptionStatus">—</strong><small id="subscriptionDates">—</small></article>
         <article class="stat-card"><span>المواقع المستخدمة</span><strong id="siteUsage">0 / 0</strong><small>حسب الحد المسموح في باقتك</small></article>
