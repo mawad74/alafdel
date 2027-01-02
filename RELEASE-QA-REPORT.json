@@ -326,7 +326,7 @@
     {
       "check": "node-test:tests/competitor-intelligence.test.js",
       "ok": true,
-      "detail": "NEXORA Competitor Intelligence: local SERP, geolocation, tenant isolation, and campaign benchmark checks passed."
+      "detail": "NEXORA Competitor Intelligence: Google Search SERP, market targeting, tenant isolation, and campaign benchmark checks passed."
     }
   ]
 }
