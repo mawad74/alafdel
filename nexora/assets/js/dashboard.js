@@ -2667,9 +2667,9 @@
     const savedAdObservations=(competitor.scans||[]).filter(scan=>scan.scan_type==='ad_observation').sort((a,b)=>new Date(b.captured_at||0)-new Date(a.captured_at||0));
     const latestAdObservation=savedAdObservations[0]?.scan_result||null;
     const currentSerpRows=Array.isArray(activeCompetitorSearch?.results)?activeCompetitorSearch.results:[];
-    const ownDomainForAd=String(activeSiteContext?.domain||'').toLowerCase().replace(/^www\\./,'').split('/')[0];
-    const competitorAdInCurrentSearch=currentSerpRows.find(row=>row.result_type==='ad'&&String(row.domain||'').toLowerCase().replace(/^www\\./,'')===String(competitor.domain||'').toLowerCase().replace(/^www\\./,''));
-    const ownAdInCurrentSearch=currentSerpRows.find(row=>row.result_type==='ad'&&String(row.domain||'').toLowerCase().replace(/^www\\./,'')===ownDomainForAd);
+    const ownDomainForAd=String(activeSiteContext?.domain||'').toLowerCase().replace(/^www\./,'').split('/')[0];
+    const competitorAdInCurrentSearch=currentSerpRows.find(row=>row.result_type==='ad'&&String(row.domain||'').toLowerCase().replace(/^www\./,'')===String(competitor.domain||'').toLowerCase().replace(/^www\./,''));
+    const ownAdInCurrentSearch=currentSerpRows.find(row=>row.result_type==='ad'&&String(row.domain||'').toLowerCase().replace(/^www\./,'')===ownDomainForAd);
     const adToShow=competitorAdInCurrentSearch||latestAdObservation;
     const adCompareHtml=adToShow?`<section class="competitor-ad-creative-compare">
       <div class="competitor-analysis-box-head"><strong>مقارنة الإعلان المدفوع</strong><span class="count">${esc(adToShow.query||activeCompetitorSearch?.query_text||'رصد من Google Search')}</span></div>
@@ -2851,7 +2851,7 @@
     const adsPayloadMismatch=ads.length===0&&(sourceAdsCount>0||parsedAdsCount>0);
     const card=(row,index)=>{
       const url=competitorSafeLink(row.link);
-      const domain=String(row.domain||(()=>{try{return new URL(url).hostname.replace(/^www\\./,'');}catch{return '';}})()).toLowerCase().replace(/^www\\./,'');
+      const domain=String(row.domain||(()=>{try{return new URL(url).hostname.replace(/^www\./,'');}catch{return '';}})()).toLowerCase().replace(/^www\./,'');
       const isAd=resultKind(row)==='ad'||row?.is_ad===true,position=Number(row.position)||index+1,isOwn=!!ownDomain&&domain===ownDomain;
       const favicon=competitorSafeLink(row.favicon),display=String(row.displayed_link||domain||'Google result');
       const extensions=Array.isArray(row.extensions)?row.extensions.slice(0,4):[];
@@ -2890,7 +2890,7 @@
     host.innerHTML=legacyNotice+adsFetchNotice+adSection+organicSection;
     const analyzeResult=(index,trigger)=>{
       const row=results[Number(index)];
-      if(!row||String(row.domain||'').toLowerCase().replace(/^www\\./,'')===ownDomain)return;
+      if(!row||String(row.domain||'').toLowerCase().replace(/^www\./,'')===ownDomain)return;
       void addSerpCompetitor(row,search,trigger);
     };
     host.querySelectorAll('[data-add-serp-competitor]').forEach(button=>button.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();analyzeResult(button.dataset.addSerpCompetitor,button);}));
@@ -3030,9 +3030,9 @@
     const candidates=[row?.domain,row?.displayed_link,row?.displayed_url,row?.link].map(value=>String(value||'').trim()).filter(Boolean);
     for(const candidate of candidates){
       try{
-        const normalized=/^https?:\/\//i.test(candidate)?candidate:'https://'+candidate.split(/[›\\s]/,1)[0];
-        const host=new URL(normalized).hostname.toLowerCase().replace(/^www\\./,'');
-        if(!host||!host.includes('.')||/(^|\\.)google\\.(com|com\\.sa|com\\.eg|ae|co\\.[a-z]{2})$/i.test(host)||host.includes('googleadservices.com'))continue;
+        const normalized=/^https?:\/\//i.test(candidate)?candidate:'https://'+candidate.split(/[›\s]/,1)[0];
+        const host=new URL(normalized).hostname.toLowerCase().replace(/^www\./,'');
+        if(!host||!host.includes('.')||/(^|\.)google\.(com|com\.sa|com\.eg|ae|co\.[a-z]{2})$/i.test(host)||host.includes('googleadservices.com'))continue;
         return host;
       }catch{}
     }
@@ -3043,7 +3043,7 @@
     if(!domain){setCompetitorStatus('competitorSearchStatus','لم أتمكن من تحديد نطاق المعلن الحقيقي من هذه النتيجة؛ لم تتم إضافة رابط Google الوسيط كمنافس.','error');return;}
     const directUrl=(()=>{
       const candidate=competitorSafeLink(row.link);
-      try{const parsed=new URL(candidate);if(parsed.hostname.toLowerCase().replace(/^www\\./,'')===domain)return parsed.href;}catch{}
+      try{const parsed=new URL(candidate);if(parsed.hostname.toLowerCase().replace(/^www\./,'')===domain)return parsed.href;}catch{}
       return `https://${domain}/`;
     })();
     const title=String(row.title||row.ad_source||domain||'منافس من نتائج البحث').slice(0,160);
