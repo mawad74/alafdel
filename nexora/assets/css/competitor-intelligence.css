@@ -238,3 +238,28 @@
 #page-competitors .competitor-ad-creative-grid p{margin:6px 0;color:var(--nx-muted);font-size:9px;line-height:1.8}
 #page-competitors .competitor-ad-creative-grid small{color:var(--nx-subtle);font-size:8px;overflow-wrap:anywhere}
 @media(max-width:760px){#page-competitors .competitor-ad-creative-grid{grid-template-columns:1fr}}
+
+/* Paid Google Search only: prominent ad cards always render visibly. */
+#page-competitors .competitor-paid-ads-panel{display:block;margin:0 16px 14px;padding:12px;border:1px solid var(--nx-line-soft);border-radius:12px;background:var(--nx-surface-1)}
+#page-competitors .competitor-paid-ads-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;padding-bottom:9px;border-bottom:1px solid var(--nx-line-soft)}
+#page-competitors .competitor-paid-ads-header>div{display:grid;gap:4px;min-width:0}
+#page-competitors .competitor-paid-ads-header strong{color:var(--nx-text);font-size:12px}
+#page-competitors .competitor-paid-ads-header small{color:var(--nx-muted);font-size:9px;overflow-wrap:anywhere}
+#page-competitors .competitor-paid-ads-count{display:grid;place-items:center;min-width:30px;height:30px;padding:0 8px;border:1px solid rgba(69,216,208,.45);border-radius:9px;background:rgba(69,216,208,.12);color:var(--nx-cyan);font-size:13px;font-weight:800}
+#page-competitors .competitor-paid-ads-list{display:grid;gap:9px}
+#page-competitors .competitor-paid-ad-card{padding:13px;border:1px solid rgba(69,216,208,.40);border-radius:11px;background:var(--nx-surface-2);direction:rtl}
+#page-competitors .competitor-paid-ad-card.is-analyzable{cursor:pointer;transition:border-color .15s ease,transform .15s ease}
+#page-competitors .competitor-paid-ad-card.is-analyzable:hover{border-color:var(--nx-cyan);transform:translateY(-1px)}
+#page-competitors .competitor-paid-ad-card:focus-visible{outline:2px solid var(--nx-cyan);outline-offset:2px}
+#page-competitors .competitor-paid-ad-top{display:flex;align-items:center;gap:8px}
+#page-competitors .competitor-paid-ad-domain{display:grid;gap:3px;flex:1;min-width:0}
+#page-competitors .competitor-paid-ad-domain strong{color:var(--nx-text);font-size:10px;direction:ltr;text-align:right;overflow-wrap:anywhere}
+#page-competitors .competitor-paid-ad-domain small{color:var(--nx-muted);font-size:8px;direction:ltr;text-align:right;overflow-wrap:anywhere}
+#page-competitors .competitor-paid-ad-badge{padding:4px 8px;border:1px solid rgba(69,216,208,.45);border-radius:20px;background:rgba(69,216,208,.10);color:var(--nx-cyan);font-size:8px;font-weight:800;white-space:nowrap}
+#page-competitors .competitor-paid-ad-title{display:block;margin:10px 0 5px;color:#8ab4f8;font-size:15px;line-height:1.6}
+#page-competitors .competitor-paid-ad-description{margin:0;color:var(--nx-muted);font-size:10px;line-height:1.85}
+#page-competitors .competitor-paid-ad-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding-top:8px;border-top:1px solid var(--nx-line-soft);color:var(--nx-subtle);font-size:8px}
+#page-competitors .competitor-paid-ads-empty{padding:15px;border:1px dashed var(--nx-line);border-radius:10px;background:var(--nx-surface-2)}
+#page-competitors .competitor-paid-ads-empty strong{display:block;color:var(--nx-text);font-size:11px}
+#page-competitors .competitor-paid-ads-empty p{margin:6px 0 0;color:var(--nx-muted);font-size:9px;line-height:1.8}
+@media(max-width:760px){#page-competitors .competitor-paid-ads-panel{margin-inline:10px;padding:10px}#page-competitors .competitor-paid-ad-card{padding:10px}#page-competitors .competitor-paid-ad-title{font-size:13px}}
