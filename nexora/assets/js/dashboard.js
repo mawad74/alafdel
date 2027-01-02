@@ -2774,16 +2774,17 @@
   function renderCompetitorLocationSelection(location){
     const host=$('competitorLocationSelected');if(!host)return;
     if(!location){host.innerHTML='<div class="competitor-location-unselected">لم يتم اختيار موقع بعد. اكتب اسم حي أو مدينة واختر نتيجة من القائمة.</div>';return;}
-    const targetType=String(location.target_type||'منطقة مدعومة');
-    const gps=Array.isArray(location.gps)?location.gps:[];
-    const center=gps.length===2?`المركز الجغرافي المرجعي: ${Number(gps[1]).toFixed(5)}, ${Number(gps[0]).toFixed(5)}`:'';
-    host.innerHTML=`<div class="competitor-location-selected"><span class="competitor-location-selected-icon">⌖</span><div><strong>${esc(location.canonical_name||location.name)}</strong><small>${esc(targetType)}${center?' · '+esc(center):''}</small></div><button class="btn small" id="clearCompetitorLocation" type="button">تغيير الموقع</button></div>`;
+    const targetType=String(location.target_type||'مستوى جغرافي مدعوم');
+    const reach=Number(location.reach)||0;
+    const reachLabel=reach?` · نطاق وصول تقريبي ${reach.toLocaleString('en-US')}`:'';
+    host.innerHTML=`<div class="competitor-location-selected"><span class="competitor-location-selected-icon">⌖</span><div><strong>${esc(location.canonical_name||location.name)}</strong><small>المستوى الجغرافي المدعوم: ${esc(targetType)}${reachLabel}</small></div><button class="btn small" id="clearCompetitorLocation" type="button">تغيير الموقع</button></div>`;
     $('clearCompetitorLocation')?.addEventListener('click',()=>{
       selectedCompetitorLocation=null;
       const input=$('competitorSearchLocation');if(input){input.value='';input.focus();}
       const button=$('runCompetitorSearch');if(button)button.disabled=true;
       renderCompetitorLocationSelection(null);
       const suggestions=$('competitorLocationSuggestions');if(suggestions)suggestions.innerHTML='';
+      clearCompetitorSearchSession();
     });
   }
   function renderCompetitorLocationOptions(locations,message=''){
@@ -2820,24 +2821,6 @@
       if(requestToken!==competitorLocationRequestToken)return;
       renderCompetitorLocationOptions([],error.message||'تعذر تحميل المواقع المدعومة.');
     }
-  }
-  function encodeCompetitorUule(lat,lng){
-    const payload=`role:1\nproducer:12\nprovenance:0\ntimestamp:${Date.now()*1000}\nlatlng{\nlatitude_e7:${Math.round(lat*1e7)}\nlongitude_e7:${Math.round(lng*1e7)}\n}\nradius:-1\n`;
-    return 'a+'+btoa(payload).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-  }
-  function competitorGoogleUserAgent(){
-    return $('competitorSearchDevice').value==='mobile'
-      ?'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1'
-      :'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36';
-  }
-  function buildCompetitorGooglePreviewUrl(){
-    const location=selectedCompetitorLocation,q=$('competitorSearchQuery').value.trim();
-    if(!location||!Array.isArray(location.gps)||location.gps.length!==2)throw new Error('اختر موقعًا مدعومًا أولًا.');
-    if(!q)throw new Error('اكتب كلمة البحث أولًا.');
-    const lng=Number(location.gps[0]),lat=Number(location.gps[1]);
-    const params=new URLSearchParams({ip:'0.0.0.0',hl:$('competitorSearchLanguage').value,gl:$('competitorSearchCountry').value,igu:'1',uule:encodeCompetitorUule(lat,lng),q});
-    params.set('adtest-useragent',competitorGoogleUserAgent());
-    return `https://www.google.com/search?${params.toString()}`;
   }
   function renderCompetitorSearchResults(search){
     const host=$('competitorSearchResults');if(!host)return;
@@ -3247,6 +3230,7 @@
     selectedCompetitorLocation=null;competitorSupportedLocations=[];
     const runButton=$('runCompetitorSearch');if(runButton)runButton.disabled=true;
     renderCompetitorLocationSelection(null);
+    clearCompetitorSearchSession();
     if(competitorLocationSearchTimer)clearTimeout(competitorLocationSearchTimer);
     const query=$('competitorSearchLocation').value.trim();
     competitorLocationSearchTimer=setTimeout(()=>void requestCompetitorLocationSuggestions(query),350);
@@ -3255,12 +3239,12 @@
     selectedCompetitorLocation=null;competitorSupportedLocations=[];
     const runButton=$('runCompetitorSearch');if(runButton)runButton.disabled=true;
     renderCompetitorLocationSelection(null);
+    clearCompetitorSearchSession();
     const query=$('competitorSearchLocation')?.value.trim()||'';
     if(competitorLocationSearchTimer)clearTimeout(competitorLocationSearchTimer);
     if(query.length>=2)competitorLocationSearchTimer=setTimeout(()=>void requestCompetitorLocationSuggestions(query),100);
   });
   $('refreshCompetitorBenchmark')?.addEventListener('click',refreshCompetitorAccountBenchmark);
-  $('openCompetitorGooglePreview')?.addEventListener('click',()=>{try{const url=buildCompetitorGooglePreviewUrl();const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener noreferrer';link.referrerPolicy='no-referrer';link.style.display='none';document.body.appendChild(link);link.click();link.remove();setCompetitorStatus('competitorSearchStatus','تم إرسال معاينة Google إلى تبويب جديد.','success');}catch(error){setCompetitorStatus('competitorSearchStatus',error.message,'error');}});
   $('competitorAddForm')?.addEventListener('submit',submitCompetitorForm);
   $('scanSelectedCompetitor')?.addEventListener('click',()=>{const competitor=getSelectedCompetitor();if(competitor)void scanCompetitor(competitor.id);});
   $('competitorCards')?.addEventListener('click',event=>{
