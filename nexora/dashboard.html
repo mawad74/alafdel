@@ -23,7 +23,7 @@
   <link rel="stylesheet" href="assets/css/identity-repair-v14.css?v=20261231-identity-repair-v14">
   <link rel="stylesheet" href="assets/css/landing-builder.css?v=20270102-landing-workspace-v2">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
-  <link rel="stylesheet" href="assets/css/competitor-intelligence.css?v=20270102-mini-map-v1">
+  <link rel="stylesheet" href="assets/css/competitor-intelligence.css?v=20270102-mini-map-v2">
 </head>
 <body class="nexora-dashboard">
 <div class="wrap">
@@ -645,7 +645,7 @@
 
 
         <section class="panel competitor-search-panel" aria-labelledby="competitorSearchTitle">
-          <div class="panel-head"><div><span class="eyebrow">GOOGLE SEARCH LOCATION INTELLIGENCE</span><h2 id="competitorSearchTitle">حلّل الإعلانات المدفوعة من حي أو مدينة</h2><span class="count">اختَر موقعًا مدعومًا من Google Ads، ثم ابحث عن الكلمة لرصد الإعلانات الظاهرة هناك.</span></div><span class="competitor-step">00</span></div>
+          <div class="panel-head"><div><span class="eyebrow">GOOGLE SEARCH LOCATION INTELLIGENCE</span><h2 id="competitorSearchTitle">افتح بحث Google من أي نقطة على الخريطة</h2><span class="count">اختَر موقعًا مدعومًا من Google Ads، ثم ابحث عن الكلمة لرصد الإعلانات الظاهرة هناك.</span></div><span class="competitor-step">00</span></div>
           <div class="competitor-search-layout">
             <div class="competitor-location-column">
               <label class="competitor-field">اسم الحي أو نقطة البحث (للتعريف فقط)
@@ -658,7 +658,6 @@
                   <span>يمكنك سحب الدبوس لتعديل مكانه</span>
                 </div>
                 <div id="competitorLocationMap" class="competitor-location-map" role="application" aria-label="خريطة تحديد موقع البحث"></div>
-                <div class="competitor-map-attribution">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a></div>
               </div>
               <div class="competitor-coordinate-fields">
                 <label class="competitor-field">خط العرض (Latitude)
@@ -668,7 +667,7 @@
                   <input id="competitorSearchLongitude" class="filter" type="number" inputmode="decimal" step="any" min="-180" max="180" placeholder="50.0316410">
                 </label>
               </div>
-              <div class="competitor-location-note">انسخ إحداثيات النقطة من خرائط Google والصق خط العرض والطول هنا. لا توجد خريطة داخل NEXORA ولا نحتاج اختيار حي من قائمة. الاسم للتعريف فقط؛ نتائج الإعلانات تعكس بحث Google حول نقطة الإحداثيات، ولا تثبت أن المعلن يستهدف حدود الحي وحده.</div>
+              <div class="competitor-location-note">افتح الخريطة المصغرة واضغط على المكان المطلوب أو اسحب الدبوس. سيتم ملء خط العرض والطول تلقائيًا، ثم افتح نتائج Google الأصلية. الاسم للتعريف فقط ولا يحدد حدود استهداف المعلن.</div>
             </div>
             <form id="competitorSearchForm" class="competitor-search-controls">
               <label class="competitor-field">عبارة البحث<input id="competitorSearchQuery" class="filter" type="search" maxlength="200" required placeholder="مثال: شركة عزل فوم بالدمام"></label>
@@ -887,6 +886,6 @@
 <script src="assets/js/visitor-intelligence.js?v=20270101-rules-v4.0"></script>
   <script src="assets/js/landing-builder.js?v=20270102-landing-workspace-v2"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-<script src="assets/js/dashboard.js?v=20270102-google-direct-v3"></script>
+<script src="assets/js/dashboard.js?v=20270102-mini-map-v1"></script>
 </body>
 </html>
