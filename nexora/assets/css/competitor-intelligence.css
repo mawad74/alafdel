@@ -289,3 +289,8 @@
 #page-competitors .competitor-coordinate-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;min-width:0}
 #page-competitors .competitor-coordinate-fields input{direction:ltr;text-align:left;font-variant-numeric:tabular-nums}
 @media(max-width:480px){#page-competitors .competitor-coordinate-fields{grid-template-columns:1fr 1fr}}
+
+/* Direct native Google Search link (no SERP provider/API call). */
+#page-competitors .competitor-google-direct-link{display:inline-flex;align-items:center;gap:6px;width:max-content;max-width:100%;margin-top:7px;padding:8px 11px;border:1px solid var(--nx-line);border-radius:9px;color:var(--nx-cyan);font-size:10px;font-weight:700;text-decoration:none;overflow-wrap:anywhere}
+#page-competitors .competitor-google-direct-link:hover{border-color:var(--nx-cyan);background:var(--nx-surface-2)}
+#page-competitors .competitor-google-direct-link[hidden]{display:none!important}
