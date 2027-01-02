@@ -2969,7 +2969,7 @@
       '}',
       'radius:-1',
       ''
-    ].join('\\n');
+    ].join('\n');
     return 'a+'+btoa(payload);
   }
 
