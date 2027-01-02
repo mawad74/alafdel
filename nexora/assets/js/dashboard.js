@@ -2817,6 +2817,11 @@
     const ownDomain=String(activeSiteContext?.domain||'').toLowerCase().replace(/^www\./,'').split('/')[0];
     const ads=results.filter(row=>row.result_type==='ad'),organic=results.filter(row=>row.result_type==='organic');
     const legacyMapResults=results.some(row=>row.result_type==='maps');
+    const searchMetadata=search.provider_metadata&&typeof search.provider_metadata==='object'?search.provider_metadata:{};
+    const adsFallback=searchMetadata.ads_fallback&&typeof searchMetadata.ads_fallback==='object'?searchMetadata.ads_fallback:{};
+    const adsFetchFailed=adsFallback.status==='fallback_error';
+    const adsFetchError=String(adsFallback.error||'تعذر الوصول إلى مصدر الإعلانات المدفوعة.');
+    const adsSearchLocation=String(adsFallback.location||adsFallback.location_used||'');
     const card=(row,index)=>{
       const url=competitorSafeLink(row.link),domain=String(row.domain||(()=>{try{return new URL(url).hostname.replace(/^www\./,'');}catch{return '';}})()).toLowerCase().replace(/^www\./,'');
       const isAd=row.result_type==='ad',position=Number(row.position)||index+1,isOwn=!!ownDomain&&domain===ownDomain;
@@ -2833,10 +2838,16 @@
         <div class="competitor-google-result-footer"><span class="competitor-tag">${isOwn?'موقعك':isAd?'إعلان منافس':'نتيجة طبيعية'}</span>${isOwn?'<span class="competitor-own-result-note">ظهور موقعك في هذه اللقطة</span>':`<button class="btn small" type="button" data-add-serp-competitor="${results.indexOf(row)}">حلّل المنافس</button>`}</div>
       </article>`;
     };
-    const adSection=ads.length?`<section class="competitor-google-result-group"><div class="competitor-google-group-title"><strong>إعلانات ممولة</strong><span>${ads.length} إعلان ظاهر في اللقطة</span></div>${ads.map(card).join('')}</section>`:'<section class="competitor-google-result-group"><div class="competitor-google-group-title"><strong>إعلانات ممولة</strong><span>لم يظهر إعلان مدفوع في لقطة البحث الحالية.</span></div></section>';
+    const adEmptyMessage=adsFetchFailed
+      ?`تعذّر جلب الإعلانات المدفوعة: ${esc(adsFetchError)}. النتائج الطبيعية ظاهرة، لكن لا يمكن اعتبار هذه اللقطة خالية من الإعلانات.`
+      :adsFallback.status==='no_ads_returned'
+        ?`محرك الإعلانات المدفوعة لم يُرجع إعلانًا لهذه اللقطة${adsSearchLocation?` في ${esc(adsSearchLocation)}`:''}.`
+        :'لا توجد بيانات إعلانات مدفوعة محفوظة لهذه اللقطة.';
+    const adSection=ads.length?`<section class="competitor-google-result-group"><div class="competitor-google-group-title"><strong>إعلانات ممولة</strong><span>${ads.length} إعلان ظاهر في اللقطة</span></div>${ads.map(card).join('')}</section>`:`<section class="competitor-google-result-group"><div class="competitor-google-group-title"><strong>إعلانات ممولة</strong><span>${adEmptyMessage}</span></div></section>`;
+    const adsFetchNotice=adsFetchFailed?`<div class="competitor-legacy-search-notice"><strong>تنبيه: لم يكتمل فحص الإعلانات المدفوعة.</strong><br>${esc(adsFetchError)}<br>تم عرض النتائج الطبيعية فقط، ولا يمكن الجزم بعدم وجود إعلانات في هذه اللقطة.</div>`:'';
     const organicSection=organic.length?`<section class="competitor-google-result-group"><div class="competitor-google-group-title"><strong>النتائج الطبيعية</strong><span>${organic.length} نتيجة</span></div>${organic.map(card).join('')}</section>`:'<section class="competitor-google-result-group"><div class="competitor-google-group-title"><strong>النتائج الطبيعية</strong><span>لم تُرجع اللقطة نتائج طبيعية.</span></div></section>';
     const legacyNotice=legacyMapResults?'<div class="competitor-legacy-search-notice">هذا سجل بحث قديم من مصدر محلي مختلف؛ أعد البحث من الدبوس لتوليد نتائج Google Search العادية بدل بيانات النشاطات المحلية.</div>':'';
-    host.innerHTML=legacyNotice+adSection+organicSection;
+    host.innerHTML=legacyNotice+adsFetchNotice+adSection+organicSection;
     host.querySelectorAll('[data-add-serp-competitor]').forEach(button=>button.addEventListener('click',()=>{const row=results[Number(button.dataset.addSerpCompetitor)];if(row)void addSerpCompetitor(row,search,button);}));
   }
   function competitorSearchPhrase(){
@@ -2922,7 +2933,18 @@
     try{
       const response=await competitorRequest('search',{query:q,latitude:point.lat,longitude:point.lng,country:$('competitorSearchCountry').value,language:$('competitorSearchLanguage').value,device:$('competitorSearchDevice').value});
       activeCompetitorSearch=response.search||null;
-      if(activeCompetitorSearch){activeCompetitorSearch.results=response.search.results||[];renderCompetitorSearchResults(activeCompetitorSearch);renderCompetitorAccountBenchmark();if(selectedGoogleAdsAccount?.customer_id&&(!lastGoogleAdsReport||!lastGoogleAdsInsights))void refreshCompetitorAccountBenchmark();setCompetitorStatus('competitorSearchStatus',`اكتمل بحث Google Search من الدبوس. تم حفظ ${activeCompetitorSearch.results.length} نتيجة مدفوعة وطبيعية.`,'success');}
+      if(activeCompetitorSearch){
+        activeCompetitorSearch.results=response.search.results||[];
+        renderCompetitorSearchResults(activeCompetitorSearch);renderCompetitorAccountBenchmark();
+        if(selectedGoogleAdsAccount?.customer_id&&(!lastGoogleAdsReport||!lastGoogleAdsInsights))void refreshCompetitorAccountBenchmark();
+        const adCount=activeCompetitorSearch.results.filter(row=>row.result_type==='ad').length;
+        const organicCount=activeCompetitorSearch.results.filter(row=>row.result_type==='organic').length;
+        const fallback=activeCompetitorSearch.provider_metadata?.ads_fallback||{};
+        const statusMessage=fallback.status==='fallback_error'
+          ?`تم جلب ${organicCount} نتيجة طبيعية، لكن تعذّر جلب الإعلانات المدفوعة: ${fallback.error||'خطأ غير محدد'}`
+          :`اكتمل بحث Google Search من الدبوس: ${adCount} إعلان مدفوع و${organicCount} نتيجة طبيعية.`;
+        setCompetitorStatus('competitorSearchStatus',statusMessage,fallback.status==='fallback_error'?'error':'success');
+      }
       else throw new Error('اكتمل الطلب دون أن يرجع سجل نتائج.');
       competitorWorkspaceLoaded=false;await loadCompetitorWorkspace(true);
     }catch(error){
