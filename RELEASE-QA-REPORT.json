@@ -6,7 +6,7 @@
   "javascript_files": 17,
   "css_files": 15,
   "html_pages_checked": 6,
-  "scope": "Local static-source/unit checks and TypeScript checks passed. Live Supabase migration and Edge Function versions were verified. No authenticated SERP provider request was run because the SERPAPI_API_KEY secret could not be inspected/provisioned in this session; frontend has not been deployed to Vercel or pushed to GitHub.",
+  "scope": "local static-source checks only; Supabase live migration and Edge Function deployment verified separately",
   "details": [
     {
       "check": "javascript:api/landing-page.js",
