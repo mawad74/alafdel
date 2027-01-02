@@ -665,15 +665,15 @@
               <div class="competitor-search-options">
                 <label class="competitor-field">الدولة<select id="competitorSearchCountry" class="filter"><option value="sa" selected>السعودية</option><option value="eg">مصر</option><option value="ae">الإمارات</option><option value="kw">الكويت</option><option value="bh">البحرين</option><option value="qa">قطر</option><option value="om">عُمان</option></select></label>
                 <label class="competitor-field">اللغة<select id="competitorSearchLanguage" class="filter"><option value="ar" selected>العربية</option><option value="en">الإنجليزية</option></select></label>
-                <label class="competitor-field">الجهاز<select id="competitorSearchDevice" class="filter"><option value="mobile" selected>موبايل</option><option value="desktop">كمبيوتر</option></select></label>
               </div>
-              <div class="competitor-search-actions"><button class="btn primary" id="runCompetitorSearch" type="submit">ابحث عن الإعلانات المدفوعة</button></div>
-              <div id="competitorSearchStatus" class="gads-status" role="status" aria-live="polite">أدخل عبارة البحث وإحداثيات نقطة البحث، ثم ابدأ البحث.</div>
-              <div class="competitor-provider-note"><strong>مصدر النتائج</strong><span>نستخدم Google Search بإحداثيات GPS، ثم نعرض مصفوفة الإعلانات المدفوعة ads فقط ونستبعد النتائج العضوية. كل تنفيذ للبحث يستهلك رصيد API.</span></div>
+              <div class="competitor-search-actions"><button class="btn primary" id="runCompetitorSearch" type="submit">افتح نتائج Google الأصلية</button></div>
+              <div id="competitorSearchStatus" class="gads-status" role="status" aria-live="polite">أدخل عبارة البحث والإحداثيات، وسيتم فتح صفحة Google نفسها في تبويب جديد.</div>
+              <a id="competitorGoogleDirectLink" class="competitor-google-direct-link" href="#" target="_blank" rel="noopener noreferrer" hidden>فتح صفحة Google يدويًا</a>
+              <div class="competitor-provider-note"><strong>طريقة البحث</strong><span>NEXORA تنشئ رابط Google الأصلي باستخدام UULE وإحداثيات GPS، ثم تفتحه في تبويب جديد. لا نستخدم SerpApi ولا نستهلك أي رصيد API. ستظهر صفحة Google كاملة، بما فيها الإعلانات والنتائج العضوية، وفق ما يعرضه Google لمتصفحك.</span></div>
             </form>
           </div>
-          <div class="competitor-search-results-head"><div><h3>الإعلانات المدفوعة حول نقطة البحث</h3><span class="count" id="competitorSearchMeta">لم يتم تنفيذ بحث بعد</span></div><span class="competitor-search-stamp" id="competitorSearchTimestamp"></span></div>
-          <div id="competitorSearchResults" class="competitor-search-results"><div class="competitor-empty compact"><span>⌖</span><strong>اختر حيًا أو مدينة مدعومة</strong><p>ستظهر هنا بطاقات الإعلانات المدفوعة التي يعيدها محرك Google Ads للموقع المختار.</p></div></div>
+          <div class="competitor-search-results-head"><div><h3>نتائج Google حول نقطة البحث</h3><span class="count" id="competitorSearchMeta">لم يتم تنفيذ بحث بعد</span></div><span class="competitor-search-stamp" id="competitorSearchTimestamp"></span></div>
+          <div id="competitorSearchResults" class="competitor-search-results"><div class="competitor-empty compact"><span>↗</span><strong>صفحة Google الأصلية ستفتح في تبويب جديد</strong><p>أدخل عبارة البحث والإحداثيات، ثم افتح بحث Google مباشرةً. NEXORA لا تحاول استخراج أو تغيير نتائج Google.</p></div></div>
           <div class="competitor-account-benchmark">
             <div class="competitor-search-results-head"><div><h3>مقارنة إعلانات المنافس بحساب Google Ads الخاص بك</h3><span class="count" id="competitorBenchmarkMeta">لا يتم تعديل حملتك؛ نقرأ بياناتها فقط.</span></div><button class="btn small" id="refreshCompetitorBenchmark" type="button">تحميل بيانات حسابي</button></div>
             <div id="competitorAccountBenchmarkContent" class="competitor-account-benchmark-content"><div class="competitor-empty compact"><strong>بيانات حسابك لم تُحمّل بعد</strong><p>حمّل بيانات Google Ads لنعرض الكلمات وعبارات البحث وCPC والإنفاق والتحويلات، مع مقارنة ظهورك في لقطة البحث الحالية.</p></div></div>
@@ -876,6 +876,6 @@
 
 <script src="assets/js/visitor-intelligence.js?v=20270101-rules-v4.0"></script>
   <script src="assets/js/landing-builder.js?v=20270102-landing-workspace-v2"></script>
-<script src="assets/js/dashboard.js?v=20270102-gps-coordinates-v2"></script>
+<script src="assets/js/dashboard.js?v=20270102-google-direct-v1"></script>
 </body>
 </html>
