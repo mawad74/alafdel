@@ -2955,8 +2955,26 @@
     finally{button.disabled=false;button.textContent='تحديث بيانات حسابي';}
   }
 
-  async function runCompetitorSearch(event){
-    event?.preventDefault();const button=$('runCompetitorSearch');if(!button||button.disabled)return;
+  function encodeGoogleCoordinateUule(latitude,longitude){
+    const timestamp=Math.floor(Date.now()*1000);
+    const payload=[
+      'role:1',
+      'producer:12',
+      'provenance:0',
+      'timestamp:'+timestamp,
+      'latlng{',
+      'latitude_e7:'+Math.round(latitude*10000000),
+      'longitude_e7:'+Math.round(longitude*10000000),
+      '}',
+      'radius:-1',
+      ''
+    ].join('\\n');
+    return 'a+'+btoa(payload);
+  }
+
+  function runCompetitorSearch(event){
+    event?.preventDefault();
+    const button=$('runCompetitorSearch');if(!button)return;
     let q,locationLabel,latitude,longitude;
     try{
       q=$('competitorSearchQuery')?.value.trim()||'';
@@ -2969,38 +2987,29 @@
       if(!Number.isFinite(longitude)||longitude < -180||longitude > 180)throw new Error('خط الطول غير صحيح. يجب أن يكون بين -180 و180.');
       locationLabel=$('competitorSearchLocation')?.value.trim()||'نقطة البحث';
     }catch(error){setCompetitorStatus('competitorSearchStatus',error.message,'error');return;}
-    const runToken=++competitorSearchRunToken;
-    button.disabled=true;setCompetitorStatus('competitorSearchStatus',`جارٍ البحث عن الإعلانات المدفوعة حول ${locationLabel} باستخدام إحداثيات GPS…`,'loading');
-    try{
-      const response=await competitorRequest('search',{
-        query:q,location_mode:'gps',location_name:locationLabel,
-        latitude,longitude,
-        country:$('competitorSearchCountry').value,language:$('competitorSearchLanguage').value,device:$('competitorSearchDevice').value
-      });
-      if(runToken!==competitorSearchRunToken||document.querySelector('.dashboard-page.active')?.dataset.page!=='competitors')return;
-      activeCompetitorSearch=response.search||null;
-      if(activeCompetitorSearch){
-        const metadata=activeCompetitorSearch.provider_metadata||{};
-        const savedLat=Number(metadata.location_latitude),savedLon=Number(metadata.location_longitude);
-        if(!Number.isFinite(savedLat)||!Number.isFinite(savedLon)||Math.abs(savedLat-latitude)>0.000001||Math.abs(savedLon-longitude)>0.000001)throw new Error('الإحداثيات المحفوظة لا تطابق نقطة البحث التي أدخلتها. أوقفنا عرض هذه النتائج.');
-        activeCompetitorSearch.results=(Array.isArray(response.search.results)?response.search.results:[]).filter(row=>String(row?.result_type||'').toLowerCase()==='ad');
-        renderCompetitorSearchResults(activeCompetitorSearch);renderCompetitorAccountBenchmark();
-        if(selectedGoogleAdsAccount?.customer_id&&(!lastGoogleAdsReport||!lastGoogleAdsInsights))void refreshCompetitorAccountBenchmark();
-        const adCount=activeCompetitorSearch.results.length;
-        const label=competitorSearchLocationLabel(activeCompetitorSearch);
-        const statusMessage=adCount>0
-          ?`تم جلب ${adCount} إعلان مدفوع من Google Search حول ${label}.`
-          :response.diagnostics?.ads_field_present===false
-            ?`مزوّد البحث لم يرجع بيانات الإعلانات ads في هذه المحاولة عند ${label}. النتيجة غير حاسمة ولا تعني بالضرورة عدم وجود إعلانات في Google.`
-            :`استجابة Google تضمنت حقل الإعلانات لكنه فارغ للكلمة «${q}» عند نقطة البحث ${label} في هذه اللقطة.`;
-        setCompetitorStatus('competitorSearchStatus',statusMessage,adCount>0?'success':'error');
-      }else throw new Error('اكتمل الطلب دون أن يرجع سجل نتائج.');
-      competitorWorkspaceLoaded=false;await loadCompetitorWorkspace(true);
-    }catch(error){
-      const message=error.message||'تعذر تنفيذ بحث الإعلانات المدفوعة.';
-      if(/SERPAPI_API_KEY|محرك الإعلانات|تهيئة البحث/i.test(message))setCompetitorSearchRunTokenSafe(runToken,'محرك Google Search داخل NEXORA يحتاج مفتاح SERPAPI_API_KEY على Supabase.');
-      else setCompetitorSearchRunTokenSafe(runToken,message);
-    }finally{button.disabled=false;}
+    const country=String($('competitorSearchCountry')?.value||'sa').toLowerCase();
+    const language=String($('competitorSearchLanguage')?.value||'ar').toLowerCase();
+    const uule=encodeGoogleCoordinateUule(latitude,longitude);
+    const googleUrl=new URL('https://www.google.com/search');
+    googleUrl.searchParams.set('hl',language);
+    googleUrl.searchParams.set('gl',country);
+    googleUrl.searchParams.set('uule',uule);
+    googleUrl.searchParams.set('q',q);
+    const link=$('competitorGoogleDirectLink');
+    if(link){link.href=googleUrl.toString();link.hidden=false;link.textContent='لو لم تفتح Google تلقائيًا، اضغط هنا';}
+    activeCompetitorSearch=null;
+    renderCompetitorSearchResults(null);
+    const meta=$('competitorSearchMeta');if(meta)meta.textContent='تم تجهيز رابط Google بالإحداثيات';
+    const stamp=$('competitorSearchTimestamp');if(stamp)stamp.textContent=new Date().toLocaleString('ar-EG');
+    const opened=window.open(googleUrl.toString(),'_blank');
+    if(opened){try{opened.opener=null;}catch{}}
+    if(!opened){
+      setCompetitorStatus('competitorSearchStatus',`تم تجهيز بحث Google حول ${locationLabel}، لكن المتصفح منع فتح تبويب جديد. اضغط الرابط الظاهر أسفل الزر.`,'error');
+      return;
+    }
+    setCompetitorStatus('competitorSearchStatus',`تم فتح Google مباشرةً حول ${locationLabel}. هذا بحث من متصفحك ولا يستخدم SerpApi أو رصيد API.`,'success');
+    const host=$('competitorSearchResults');
+    if(host)host.innerHTML='<div class="competitor-empty compact"><span>↗</span><strong>تم فتح صفحة Google الأصلية</strong><p>Google يعرض الإعلانات والنتائج الأخرى كما تظهر في صفحة البحث. النتائج موجودة في التبويب الجديد، وليس داخل لوحة NEXORA.</p><a id="competitorGoogleResultsFallback" class="competitor-google-direct-link" href="'+googleUrl.toString().replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'" target="_blank" rel="noopener noreferrer">فتح صفحة Google مرة أخرى</a></div>';
   }
 
   function setCompetitorSearchRunTokenSafe(runToken,message){
