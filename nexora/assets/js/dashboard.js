@@ -2780,6 +2780,7 @@
     host.innerHTML=`<div class="competitor-location-selected"><span class="competitor-location-selected-icon">⌖</span><div><strong>${esc(location.canonical_name||location.name)}</strong><small>المستوى الجغرافي المدعوم: ${esc(targetType)}${reachLabel}</small></div><button class="btn small" id="clearCompetitorLocation" type="button">تغيير الموقع</button></div>`;
     $('clearCompetitorLocation')?.addEventListener('click',()=>{
       selectedCompetitorLocation=null;
+      competitorLocationRequestToken++;
       const input=$('competitorSearchLocation');if(input){input.value='';input.focus();}
       const button=$('runCompetitorSearch');if(button)button.disabled=true;
       renderCompetitorLocationSelection(null);
@@ -3227,6 +3228,7 @@
   $('refreshCompetitors')?.addEventListener('click',()=>{competitorWorkspaceLoaded=false;void loadCompetitorWorkspace(true);});
   $('competitorSearchForm')?.addEventListener('submit',runCompetitorSearch);
   $('competitorSearchLocation')?.addEventListener('input',()=>{
+    competitorLocationRequestToken++;
     selectedCompetitorLocation=null;competitorSupportedLocations=[];
     const runButton=$('runCompetitorSearch');if(runButton)runButton.disabled=true;
     renderCompetitorLocationSelection(null);
@@ -3236,6 +3238,7 @@
     competitorLocationSearchTimer=setTimeout(()=>void requestCompetitorLocationSuggestions(query),350);
   });
   $('competitorSearchCountry')?.addEventListener('change',()=>{
+    competitorLocationRequestToken++;
     selectedCompetitorLocation=null;competitorSupportedLocations=[];
     const runButton=$('runCompetitorSearch');if(runButton)runButton.disabled=true;
     renderCompetitorLocationSelection(null);
