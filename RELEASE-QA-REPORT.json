@@ -1,17 +1,12 @@
 {
-  "release": "2027-01-02-nexora-multitenant-foundation-v1",
-  "checks_total": 70,
-  "checks_passed": 70,
+  "build": "20270102-nexora-competitor-intelligence-v1-rules-v4.0",
+  "checks_total": 64,
+  "checks_passed": 64,
   "checks_failed": 0,
-  "javascript_files": 18,
-  "typescript_files": 14,
-  "css_files": 14,
-  "html_pages_checked": 7,
-  "edge_functions": 14,
-  "database_tables_in_schema_snapshot": 36,
-  "database_public_tables_in_schema_snapshot": 33,
-  "rls_policies_in_schema_snapshot": 57,
-  "scope": "local static/source tests only; TypeScript transpilation is not Deno runtime/typecheck; no live Supabase, Vercel, or Google Ads calls; no SQL writes",
+  "javascript_files": 17,
+  "css_files": 15,
+  "html_pages_checked": 6,
+  "scope": "local static-source checks only; Supabase live migration and Edge Function deployment verified separately",
   "details": [
     {
       "check": "javascript:api/landing-page.js",
@@ -30,11 +25,6 @@
     },
     {
       "check": "javascript:assets/alafdel/js/site.js",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "check": "javascript:downloads/nexora-vercel-path-connector/api/landing-page.js",
       "ok": true,
       "detail": ""
     },
@@ -89,12 +79,12 @@
       "detail": ""
     },
     {
-      "check": "javascript:tests/core-integrity.test.js",
+      "check": "javascript:tests/competitor-intelligence.test.js",
       "ok": true,
       "detail": ""
     },
     {
-      "check": "javascript:tests/multitenant-integrity.test.js",
+      "check": "javascript:tests/core-integrity.test.js",
       "ok": true,
       "detail": ""
     },
@@ -102,11 +92,6 @@
       "check": "javascript:tests/visitor-intelligence.test.js",
       "ok": true,
       "detail": ""
-    },
-    {
-      "check": "typescript-syntax-transpile",
-      "ok": true,
-      "detail": "TypeScript syntax OK: 14 files"
     },
     {
       "check": "css:assets/alafdel/css/privacy-policy.css",
@@ -120,6 +105,11 @@
     },
     {
       "check": "css:nexora/assets/css/brand-system.css",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "css:nexora/assets/css/competitor-intelligence.css",
       "ok": true,
       "detail": ""
     },
@@ -179,6 +169,11 @@
       "detail": ""
     },
     {
+      "check": "html-exists:index.html",
+      "ok": true,
+      "detail": "required static route"
+    },
+    {
       "check": "html-unique-ids:index.html",
       "ok": true,
       "detail": ""
@@ -189,44 +184,9 @@
       "detail": ""
     },
     {
-      "check": "html-unique-ids:nexora/dashboard.html",
+      "check": "html-exists:privacy-policy.html",
       "ok": true,
-      "detail": ""
-    },
-    {
-      "check": "html-local-assets:nexora/dashboard.html",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "check": "html-unique-ids:nexora/index.html",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "check": "html-local-assets:nexora/index.html",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "check": "html-unique-ids:nexora/portal.html",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "check": "html-local-assets:nexora/portal.html",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "check": "html-unique-ids:nexora-portal.html",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "check": "html-local-assets:nexora-portal.html",
-      "ok": true,
-      "detail": ""
+      "detail": "required static route"
     },
     {
       "check": "html-unique-ids:privacy-policy.html",
@@ -239,6 +199,41 @@
       "detail": ""
     },
     {
+      "check": "html-exists:portal.html",
+      "ok": true,
+      "detail": "required static route"
+    },
+    {
+      "check": "html-unique-ids:portal.html",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "html-local-assets:portal.html",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "html-exists:dashboard.html",
+      "ok": true,
+      "detail": "required static route"
+    },
+    {
+      "check": "html-unique-ids:dashboard.html",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "html-local-assets:dashboard.html",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "html-exists:visitor-dashboard.html",
+      "ok": true,
+      "detail": "required static route"
+    },
+    {
       "check": "html-unique-ids:visitor-dashboard.html",
       "ok": true,
       "detail": ""
@@ -249,109 +244,69 @@
       "detail": ""
     },
     {
-      "check": "vercel-json-valid",
+      "check": "html-exists:nexora-portal.html",
+      "ok": true,
+      "detail": "required static route"
+    },
+    {
+      "check": "html-unique-ids:nexora-portal.html",
       "ok": true,
       "detail": ""
     },
     {
-      "check": "supabase-function-config-complete",
-      "ok": true,
-      "detail": "functions=14, missing=[], extra=[]"
-    },
-    {
-      "check": "schema-all-tables-rls",
-      "ok": true,
-      "detail": "tables=36, missing RLS=[]"
-    },
-    {
-      "check": "schema-policy-coverage",
-      "ok": true,
-      "detail": "policies=57"
-    },
-    {
-      "check": "workspace-membership-rpc",
+      "check": "html-local-assets:nexora-portal.html",
       "ok": true,
       "detail": ""
     },
     {
-      "check": "tracking-site-key-resolver",
+      "check": "engine-load-order",
       "ok": true,
       "detail": ""
     },
     {
-      "check": "multi-workspace-picker",
+      "check": "review-version",
       "ok": true,
       "detail": ""
     },
     {
-      "check": "signup-workspace-trigger-migration",
+      "check": "coverage-gate",
       "ok": true,
       "detail": ""
     },
     {
-      "check": "tracking-key-domain-binding",
+      "check": "rules-engine-v4",
       "ok": true,
       "detail": ""
     },
     {
-      "check": "replay-site-key-domain-binding",
+      "check": "competitor-page",
       "ok": true,
       "detail": ""
     },
     {
-      "check": "platform-admin-site-controls",
+      "check": "competitor-functions",
       "ok": true,
       "detail": ""
     },
     {
-      "check": "customer-onboarding-guide",
+      "check": "competitor-config-jwt",
       "ok": true,
       "detail": ""
     },
     {
-      "check": "one-time-tracker-cache-revalidation",
+      "check": "no-auto-block-in-engine",
       "ok": true,
       "detail": ""
     },
     {
-      "check": "real-wordpress-plugin-download",
-      "ok": true,
-      "detail": "plugin ZIP must contain PHP plugin and readme"
-    },
-    {
-      "check": "real-vercel-connector-download",
-      "ok": true,
-      "detail": "connector ZIP must contain API proxy and rewrite snippet"
-    },
-    {
-      "check": "eight-landing-templates",
-      "ok": true,
-      "detail": "missing=[]"
-    },
-    {
-      "check": "landing-image-library-and-section-order",
+      "check": "read-only-sql",
       "ok": true,
       "detail": ""
     },
     {
-      "check": "private-data-dump-excluded",
+      "check": "no-data-dump-packaged",
       "ok": true,
       "detail": ""
-    },
-    {
-      "check": "environment-secret-files-excluded",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "check": "node-test:tests/core-integrity.test.js",
-      "ok": true,
-      "detail": "NEXORA Core Integrity: 33 public tables with RLS, rules-v4.0 checks passed."
-    },
-    {
-      "check": "node-test:tests/multitenant-integrity.test.js",
-      "ok": true,
-      "detail": "NEXORA Multi-Tenant Integrity: 14 Edge Functions, 8 landing templates, workspace/site isolation checks passed."
     },
     {
       "check": "node-test:tests/visitor-intelligence.test.js",
@@ -359,9 +314,19 @@
       "detail": "NEXORA Visitor Intelligence rules-v4.0: 8 tests passed."
     },
     {
+      "check": "node-test:tests/core-integrity.test.js",
+      "ok": true,
+      "detail": "NEXORA Core Integrity: 10 checks passed."
+    },
+    {
       "check": "node-test:tests/click-quality-evidence.test.js",
       "ok": true,
       "detail": "Click Quality evidence test suite passed (30 assertions)."
+    },
+    {
+      "check": "node-test:tests/competitor-intelligence.test.js",
+      "ok": true,
+      "detail": "NEXORA Competitor Intelligence: 22 checks passed."
     }
   ]
 }

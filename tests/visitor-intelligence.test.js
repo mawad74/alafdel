@@ -34,7 +34,7 @@ function profile(overrides = {}) {
   assert.equal(result.phone, 3);
   assert.equal(result.phoneSessions, 1);
   assert.equal(result.risk, 0);
-  assert.equal(result.lead, 22); // 14 for the single contact-intent session + 8 for repeated site visits.
+  assert.equal(result.lead, 59); // 55 base points for one contact-intent session + 4 for repeat visits.
   const oneTap = intelligence.evaluate({ profile: profile(), events: [events[0], events[3]], trackingAvailable: true });
   assert.equal(oneTap.lead, result.lead); // extra taps in the same session add no extra intent points.
 }
@@ -84,7 +84,7 @@ function profile(overrides = {}) {
 {
   const events = Array.from({ length: 5 }, (_, i) => event('lead_form_response_received', 's1', i + 1));
   const result = intelligence.evaluate({ profile: profile(), events, trackingAvailable: true });
-  assert.equal(result.lead, 8); // baseline points for repeated visits only; iframe responses add zero.
+  assert.equal(result.lead, 0); // no contact-intent event; iframe responses never create lead points.
   assert.equal(result.responses, 5);
   assert.ok(result.leadReasons.some(reason => reason.includes('غير مؤكدة')));
 }

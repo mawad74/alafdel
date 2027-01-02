@@ -1,87 +1,10 @@
-# تقرير الفحص المحلي — NEXORA Multi-Tenant Foundation
+# تقرير الفحص المحلي — NEXORA Competitor Intelligence / Rules v4.0
 
-- إجمالي الفحوصات: **70**
-- الناجح: **70**
+- إجمالي الفحوصات: **64**
+- الناجح: **64**
 - الفاشل: **0**
-- JavaScript: **18 ملف**
-- TypeScript: **14 وظيفة (Transpile فقط)**
-- CSS: **14 ملف**
-- HTML: **7 صفحة**
-- Edge Functions: **14**
-- جداول المخطط المرجعي: **36** منها 33 عامة
-- سياسات RLS: **57**
+- ملفات JavaScript: **17**
+- ملفات CSS: **15**
+- صفحات HTML: **6**
 
-> فحص محلي للمصدر فقط. لم يتم الاتصال بخدمات الإنتاج أو تطبيق SQL. فحص TypeScript لا يعادل اختبار Deno أو Google Ads حي.
-
-## التفاصيل
-
-- ✅ `javascript:api/landing-page.js`
-- ✅ `javascript:assets/alafdel/js/analytics-bootstrap.js`
-- ✅ `javascript:assets/alafdel/js/session-replay-recorder.js`
-- ✅ `javascript:assets/alafdel/js/site.js`
-- ✅ `javascript:downloads/nexora-vercel-path-connector/api/landing-page.js`
-- ✅ `javascript:nexora/assets/js/click-quality-evidence.js`
-- ✅ `javascript:nexora/assets/js/dashboard.js`
-- ✅ `javascript:nexora/assets/js/landing-builder.js`
-- ✅ `javascript:nexora/assets/js/portal.js`
-- ✅ `javascript:nexora/assets/js/public-landing-page.js`
-- ✅ `javascript:nexora/assets/js/session-replay.js`
-- ✅ `javascript:nexora/assets/js/theme.js`
-- ✅ `javascript:nexora/assets/js/tracker.js`
-- ✅ `javascript:nexora/assets/js/visitor-intelligence.js`
-- ✅ `javascript:tests/click-quality-evidence.test.js`
-- ✅ `javascript:tests/core-integrity.test.js`
-- ✅ `javascript:tests/multitenant-integrity.test.js`
-- ✅ `javascript:tests/visitor-intelligence.test.js`
-- ✅ `typescript-syntax-transpile` — TypeScript syntax OK: 14 files
-- ✅ `css:assets/alafdel/css/privacy-policy.css`
-- ✅ `css:assets/alafdel/css/site.css`
-- ✅ `css:nexora/assets/css/brand-system.css`
-- ✅ `css:nexora/assets/css/dashboard.css`
-- ✅ `css:nexora/assets/css/identity-repair-v13.css`
-- ✅ `css:nexora/assets/css/identity-repair-v14.css`
-- ✅ `css:nexora/assets/css/landing-builder.css`
-- ✅ `css:nexora/assets/css/light-global-v11.css`
-- ✅ `css:nexora/assets/css/light-refinement.css`
-- ✅ `css:nexora/assets/css/portal.css`
-- ✅ `css:nexora/assets/css/public-landing-page.css`
-- ✅ `css:nexora/assets/css/reference-palette-v12.css`
-- ✅ `css:nexora/assets/css/theme.css`
-- ✅ `css:nexora/src/app/globals.css`
-- ✅ `html-unique-ids:index.html`
-- ✅ `html-local-assets:index.html`
-- ✅ `html-unique-ids:nexora/dashboard.html`
-- ✅ `html-local-assets:nexora/dashboard.html`
-- ✅ `html-unique-ids:nexora/index.html`
-- ✅ `html-local-assets:nexora/index.html`
-- ✅ `html-unique-ids:nexora/portal.html`
-- ✅ `html-local-assets:nexora/portal.html`
-- ✅ `html-unique-ids:nexora-portal.html`
-- ✅ `html-local-assets:nexora-portal.html`
-- ✅ `html-unique-ids:privacy-policy.html`
-- ✅ `html-local-assets:privacy-policy.html`
-- ✅ `html-unique-ids:visitor-dashboard.html`
-- ✅ `html-local-assets:visitor-dashboard.html`
-- ✅ `vercel-json-valid`
-- ✅ `supabase-function-config-complete` — functions=14, missing=[], extra=[]
-- ✅ `schema-all-tables-rls` — tables=36, missing RLS=[]
-- ✅ `schema-policy-coverage` — policies=57
-- ✅ `workspace-membership-rpc`
-- ✅ `tracking-site-key-resolver`
-- ✅ `multi-workspace-picker`
-- ✅ `signup-workspace-trigger-migration`
-- ✅ `tracking-key-domain-binding`
-- ✅ `replay-site-key-domain-binding`
-- ✅ `platform-admin-site-controls`
-- ✅ `customer-onboarding-guide`
-- ✅ `one-time-tracker-cache-revalidation`
-- ✅ `real-wordpress-plugin-download` — plugin ZIP must contain PHP plugin and readme
-- ✅ `real-vercel-connector-download` — connector ZIP must contain API proxy and rewrite snippet
-- ✅ `eight-landing-templates` — missing=[]
-- ✅ `landing-image-library-and-section-order`
-- ✅ `private-data-dump-excluded`
-- ✅ `environment-secret-files-excluded`
-- ✅ `node-test:tests/core-integrity.test.js` — NEXORA Core Integrity: 33 public tables with RLS, rules-v4.0 checks passed.
-- ✅ `node-test:tests/multitenant-integrity.test.js` — NEXORA Multi-Tenant Integrity: 14 Edge Functions, 8 landing templates, workspace/site isolation checks passed.
-- ✅ `node-test:tests/visitor-intelligence.test.js` — NEXORA Visitor Intelligence rules-v4.0: 8 tests passed.
-- ✅ `node-test:tests/click-quality-evidence.test.js` — Click Quality evidence test suite passed (30 assertions).
+شمل الفحص صياغة JavaScript، وتحليل CSS، ومعرّفات HTML، ومراجع الملفات المحلية، وترتيب تحميل محرك v4، واختبارات التقييم، ووحدة تحليل المنافسين، والتحقق من SQL للقراءة فقط وغياب ملف البيانات الحساسة. تم التحقق من Migration وEdge Function على Supabase بشكل منفصل؛ ولم يتم نشر واجهة Vercel في هذا التشغيل.

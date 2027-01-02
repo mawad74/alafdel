@@ -22,6 +22,7 @@
   <link rel="stylesheet" href="assets/css/reference-palette-v12.css?v=20261231-reference-palette-v12">
   <link rel="stylesheet" href="assets/css/identity-repair-v14.css?v=20261231-identity-repair-v14">
   <link rel="stylesheet" href="assets/css/landing-builder.css?v=20270102-landing-workspace-v2">
+  <link rel="stylesheet" href="assets/css/competitor-intelligence.css?v=20270102-competitor-v1">
 </head>
 <body class="nexora-dashboard">
 <div class="wrap">
@@ -88,6 +89,7 @@
       <div class="nav-caption">الاستحواذ</div>
       <nav class="side-nav">
         <button class="nav-item" type="button" data-page-link="google-ads"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7.5 7H17v9.5"/></svg></span><span class="nav-copy"><b>Google Ads</b><small>الحسابات والحملات</small></span><span class="nav-badge" id="navAdsBadge">3</span></button>
+        <button class="nav-item" type="button" data-page-link="competitors"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2.5 20v-1.1a5.5 5.5 0 0 1 11 0V20M15 15.5a4.3 4.3 0 0 1 6.5 3.6V20"/><path d="M12 5.5 14 3.5m-2 2 2 2"/></svg></span><span class="nav-copy"><b>تحليل المنافسين</b><small>الإعلانات والمواقع والفجوات</small></span><span class="nav-arrow">‹</span></button>
       </nav>
       <div class="nav-caption">الجمهور والسلوك</div>
       <nav class="side-nav">
@@ -629,6 +631,83 @@
           <div class="table-wrap"><table style="min-width:820px"><thead><tr><th>التاريخ</th><th>عنوان IP</th><th>الإجراء</th><th>النطاق</th><th>الحملة</th><th>المسؤول</th></tr></thead><tbody id="ipAuditRows"><tr><td colspan="6" class="empty">لم يتم تحميل سجل الاستبعادات.</td></tr></tbody></table></div>
         </section>
       </section>
+      <section class="dashboard-page" id="page-competitors" data-page="competitors">
+        <div class="page-intro competitor-page-intro">
+          <div><span class="eyebrow">NEXORA COMPETITIVE INTELLIGENCE</span><h3>تحليل المنافسين</h3><p>اكتشف ما يظهر علنًا في مواقع وإعلانات المنافسين، ثم قارنه بموقعك وبيانات حملاتك.</p></div>
+          <div class="row-actions"><span class="page-context-pill" id="competitorWorkspaceLabel">الموقع الحالي</span><button class="btn small" id="refreshCompetitors" type="button">تحديث المنافسين</button></div>
+        </div>
+
+        <div class="competitor-boundary-notice" role="note">
+          <span class="competitor-notice-icon">i</span>
+          <div><strong>تحليل مبني على الأدلة، لا على تخمين الأرقام</strong><p>نفحص الصفحة العامة التي تضيف رابطها، ونجمع ما ترصده يدويًا من الإعلانات، ونستورد Auction Insights من حسابك. ميزانية المنافس ومزايداته والكلمات التي استهدفها وإعدادات موقعه الدقيقة لا تظهر لنا من خارج حسابه.</p></div>
+        </div>
+
+        <div class="competitor-workspace-grid">
+          <section class="panel competitor-add-panel" aria-labelledby="competitorAddTitle">
+            <div class="panel-head"><div><h2 id="competitorAddTitle">إضافة منافس جديد</h2><span class="count">ابدأ بالرابط الرئيسي أو صفحة الهبوط التي تريد فحصها</span></div><span class="competitor-step">01</span></div>
+            <form id="competitorAddForm" class="competitor-add-form">
+              <label class="competitor-field">اسم المنافس<input id="competitorName" class="filter" type="text" maxlength="160" required placeholder="مثال: شركة منافسة"></label>
+              <label class="competitor-field">رابط الموقع أو صفحة الهبوط<input id="competitorUrl" class="filter" type="url" maxlength="1200" required placeholder="https://competitor.com/offer"></label>
+              <label class="competitor-field">الخدمة الأساسية<input id="competitorService" class="filter" type="text" maxlength="180" placeholder="مثال: كشف تسربات المياه"></label>
+              <label class="competitor-field">المدينة أو السوق المستهدف<input id="competitorLocations" class="filter" type="text" maxlength="180" placeholder="مثال: الدمام، الخبر، الظهران"></label>
+              <label class="competitor-field">ملاحظات أولية<textarea id="competitorNotes" class="filter" rows="2" maxlength="1000" placeholder="أي معلومة تعرفها عن المنافس..."></textarea></label>
+              <button class="btn primary competitor-submit" id="addCompetitorButton" type="submit">حفظ المنافس وبدء التحليل</button>
+              <div id="competitorFormStatus" class="gads-status" role="status" aria-live="polite"></div>
+            </form>
+          </section>
+
+          <section class="panel competitor-list-panel" aria-labelledby="competitorListTitle">
+            <div class="panel-head"><div><h2 id="competitorListTitle">قائمة المنافسين</h2><span class="count">منافسو الموقع الحالي فقط</span></div><span class="count" id="competitorCount">0 منافس</span></div>
+            <div id="competitorCards" class="competitor-cards" aria-live="polite"><div class="competitor-empty"><span>◎</span><strong>لم تتم إضافة منافسين بعد</strong><p>أضف رابط أول منافس لبدء مقارنة الصفحة والأدلة الإعلانية.</p></div></div>
+          </section>
+        </div>
+
+        <section class="panel competitor-detail-panel" id="competitorDetailPanel" aria-labelledby="competitorDetailTitle">
+          <div class="panel-head competitor-detail-head"><div><span class="eyebrow">COMPETITOR INTELLIGENCE PROFILE</span><h2 id="competitorDetailTitle">اختر منافسًا لعرض التحليل</h2><span class="count" id="competitorDetailMeta">سيظهر هنا سجل الفحوصات والأدلة والمقارنة.</span></div><div class="row-actions"><a class="btn small" id="competitorWebsiteLink" href="#" target="_blank" rel="noopener noreferrer" hidden>فتح موقع المنافس ↗</a><button class="btn small" id="scanSelectedCompetitor" type="button" disabled>إعادة فحص الموقع</button></div></div>
+          <div id="competitorAnalysisContent" class="competitor-analysis-content"><div class="competitor-empty competitor-empty-detail"><span>⌕</span><strong>لا يوجد تحليل محدد</strong><p>اختر منافسًا من القائمة أو أضف منافسًا جديدًا لبدء الفحص.</p></div></div>
+        </section>
+
+        <div class="competitor-evidence-grid">
+          <section class="panel competitor-auction-panel" aria-labelledby="competitorAuctionTitle">
+            <div class="panel-head"><div><h2 id="competitorAuctionTitle">مقارنة مزاد Google Ads</h2><span class="count">استورد تقرير Auction Insights الذي تصدّره من حسابك</span></div><span class="competitor-step">02</span></div>
+            <div class="competitor-auction-content">
+              <p>يعرض التقرير نطاقات المنافسين الذين شاركوا حسابك المزاد ومؤشرات التداخل والترتيب. لا يعرض ميزانية المنافس أو كلماته المستهدفة بالكامل.</p>
+              <div class="competitor-import-row"><label class="competitor-file-field" for="competitorAuctionCsv"><span>اختيار ملف CSV</span><input id="competitorAuctionCsv" type="file" accept=".csv,text/csv"></label><button id="importCompetitorAuction" class="btn" type="button" disabled>استيراد التقرير</button></div>
+              <div id="competitorAuctionStatus" class="gads-status" role="status" aria-live="polite">من Google Ads: التقارير ← Auction Insights ← تنزيل CSV.</div>
+              <div id="competitorAuctionRows" class="competitor-auction-table-wrap"><div class="competitor-empty compact"><strong>لا توجد بيانات مزاد مستوردة</strong><p>استورد التقرير لعرض حصة الظهور والتداخل ومعدل الظهور فوق إعلانك.</p></div></div>
+            </div>
+          </section>
+
+          <section class="panel competitor-public-ads-panel" aria-labelledby="competitorPublicAdsTitle">
+            <div class="panel-head"><div><h2 id="competitorPublicAdsTitle">مكتبة الإعلانات العامة</h2><span class="count">مراجعة ما ينشره المنافس عبر Google</span></div><span class="competitor-step">03</span></div>
+            <div class="competitor-public-ads-content">
+              <p>استخدم مركز شفافية الإعلانات للبحث باسم المنافس أو نطاق موقعه، وحدد البلد والمنصة والفترة. بعدها سجّل نص الإعلان أو العرض الملحوظ في الأدلة.</p>
+              <a class="btn primary competitor-transparency-link" href="https://adstransparency.google.com/?platform=SEARCH" target="_blank" rel="noopener noreferrer">فتح Google Ads Transparency Center ↗</a>
+              <a class="btn competitor-transparency-link" href="https://ads.google.com/home/tools/keyword-planner/" target="_blank" rel="noopener noreferrer">فتح Keyword Planner ↗</a>
+              <p class="count">استخدم Keyword Planner لتقدير حجم البحث ونطاقات عروض الأسعار للكلمات المقترحة في السوق؛ هذه تقديرات لحسابك وليست كشفًا عن الكلمات المستهدفة الفعلية للمنافس.</p>
+              <div class="competitor-facts"><div><b>المتاح علنًا</b><span>محتوى الإعلان، المعلن، المنصة، وتواريخ الظهور المتاحة.</span></div><div><b>غير المتاح بشكل موثوق</b><span>الميزانية الفعلية، CPC الفعلي، وقائمة الكلمات والاستهداف الكامل.</span></div></div>
+            </div>
+          </section>
+        </div>
+
+        <section class="panel competitor-observation-panel" aria-labelledby="competitorObservationTitle">
+          <div class="panel-head"><div><h2 id="competitorObservationTitle">إضافة دليل أو ملاحظة تنافسية</h2><span class="count">سجّل ما تراه بنفسك في نتائج البحث أو مركز الشفافية أو الموقع</span></div><span class="competitor-step">04</span></div>
+          <form id="competitorEvidenceForm" class="competitor-evidence-form">
+            <label class="competitor-field">المنافس<select id="competitorEvidenceTarget" class="filter"><option value="">اختر منافسًا</option></select></label>
+            <label class="competitor-field">نوع الدليل<select id="competitorEvidenceType" class="filter"><option value="ad_observation">إعلان ظهر في البحث</option><option value="keyword_observation">عبارة بحث تمت ملاحظتها</option><option value="price_observation">سعر أو عرض منشور</option><option value="location_observation">ظهور في مدينة أو منطقة</option><option value="budget_signal">مؤشر نشاط إعلاني (ليس ميزانية مؤكدة)</option></select></label>
+            <label class="competitor-field">الكلمة أو عبارة البحث<input id="competitorEvidenceKeyword" class="filter" type="text" maxlength="180" placeholder="الكلمة التي بحثت عنها"></label>
+            <label class="competitor-field">المدينة / الموقع<input id="competitorEvidenceLocation" class="filter" type="text" maxlength="120" placeholder="أين ظهر الإعلان؟"></label>
+            <label class="competitor-field">العرض أو السعر المعلن<input id="competitorEvidencePrice" class="filter" type="text" maxlength="180" placeholder="مثال: يبدأ من 250 ريال"></label>
+            <label class="competitor-field">عنوان الإعلان<input id="competitorEvidenceHeadline" class="filter" type="text" maxlength="220" placeholder="نص العنوان الملحوظ"></label>
+            <label class="competitor-field">رابط الدليل<input id="competitorEvidenceSource" class="filter" type="url" maxlength="1200" placeholder="https://..."></label>
+            <label class="competitor-field competitor-notes-field">تفاصيل إضافية<textarea id="competitorEvidenceNotes" class="filter" rows="2" maxlength="1500" placeholder="صف العرض أو الرسالة أو ملاحظتك على الإعلان..."></textarea></label>
+            <div class="competitor-evidence-actions"><span id="competitorEvidenceStatus" class="gads-status" role="status" aria-live="polite"></span><button class="btn primary" id="saveCompetitorEvidence" type="submit">حفظ الدليل</button></div>
+          </form>
+          <div id="competitorEvidenceHistory" class="competitor-evidence-history"><div class="competitor-empty compact"><strong>لم يتم تسجيل أدلة حتى الآن</strong><p>ستظهر الملاحظات والاستيرادات السابقة هنا مع تاريخ ومصدر كل دليل.</p></div></div>
+        </section>
+        <div class="competitor-footnote">مؤشر تقييم الصفحة أداة فحص أولية لعناصر الموقع العامة، وليس تقييم جودة إعلان Google أو دليلًا على المبيعات. راجع المصدر وتاريخ الرصد قبل اتخاذ قرار إعلاني.</div>
+      </section>
+
       <section class="dashboard-page" id="page-click-quality" data-page="click-quality">
         <div class="page-intro"><div><span class="eyebrow">GOOGLE ADS CLICK QUALITY</span><h3>استرداد النقرات غير الصالحة</h3><p>راجع الزيارات المرتبطة بالإعلانات وعناوين IP وسجل الاستبعادات، وجهّز طلب مراجعة Google للفترة المختارة.</p></div><div class="row-actions"><span class="page-context-pill" id="clickQualityRangeLabel">حسب الفلاتر العامة</span><button class="btn small" id="refreshClickQuality" type="button">تحديث التقرير</button></div></div>
         <div class="ai-mode-notice click-quality-notice"><span class="ai-mode-icon">i</span><div><strong>مؤشرات NEXORA ليست حكمًا نهائيًا على صلاحية النقرة</strong><p>نميّز بين السلوك عالي الخطورة وسجل الاستبعاد السابق. Google Ads وحدها تحدد النشاط غير الصالح وأي رصيد مستحق.</p></div></div>
@@ -759,6 +838,6 @@
 
 <script src="assets/js/visitor-intelligence.js?v=20270101-rules-v4.0"></script>
   <script src="assets/js/landing-builder.js?v=20270102-landing-workspace-v2"></script>
-<script src="assets/js/dashboard.js?v=20270101-geo-targeting-v1"></script>
+<script src="assets/js/dashboard.js?v=20270102-competitor-v1"></script>
 </body>
 </html>

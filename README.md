@@ -1,75 +1,100 @@
-# NEXORA — Multi-Tenant Foundation
+# NEXORA — Project Package & Competitor Intelligence
 
-**Release:** `2027-01-02-nexora-multitenant-foundation-v1`  
-**Supabase project:** `pdyrubccrwjgybhjdtzn`
+**Package date:** 2027-01-02  
+**Supabase project:** `pdyrubccrwjgybhjdtzn`  
+**New release area:** Competitor Intelligence (additive)
 
-NEXORA is organized as a multi-tenant platform: each customer account works inside a workspace, each workspace owns its sites, every site receives its own tracking key, and analytics/Google Ads/landing pages are scoped to that site and workspace.
+NEXORA is a multi-tenant website analytics and Google Ads operations platform. Customers work inside workspaces; sites are attached to a workspace; analytics and advertising connections are scoped to the selected site. The new Competitor Intelligence module adds a separate evidence store and Edge Function without modifying the existing tracker, session replay, Google Ads campaign operations, OAuth connections, or theme system.
 
-## Project structure
+## What's in this package
 
-- `nexora/` — customer portal, workspace switcher, dashboard, visitor intelligence, session replay, landing-page builder, and admin console.
-- `nexora/assets/js/tracker.js` — the one-time site tracker loaded by the customer embed snippet.
-- `nexora/assets/js/session-replay.js` — optional site-scoped replay client, loaded only when the site's subscription and settings enable it.
-- `supabase/functions/` — 14 Edge Functions for tracking, replay, landing pages, Google Ads, and queued geographic exclusions.
-- `supabase/schema.snapshot.sql` — schema-only snapshot from the uploaded Jan 2 backup; reference only, never execute as a migration.
-- `supabase/migrations/20270102031500_nexora_saas_foundation_followup.sql` — the reviewed migration for signup workspace provisioning/backfill and the eight landing templates.
-- `supabase/verify/NEXORA-SAAS-FOUNDATION-VERIFY.sql` — read-only post-migration checks.
-- `wordpress/` and `downloads/nexora-path-pages.zip` — actual WordPress path-pages plugin.
-- `downloads/nexora-vercel-path-connector.zip` — Vercel API proxy and rewrite connector.
-- `scripts/` — guarded deployment and database migration helpers.
-- `tests/` — source integrity, tenant isolation, visitor intelligence, click-quality evidence, and release QA.
+- `nexora/` — customer portal, dashboard, workspace/site navigation, visitor intelligence, session replay views, landing-page builder, admin views, and static dashboard assets.
+- `assets/`, `index.html`, `privacy-policy.html`, `api/` — the public-facing site and API route assets found in the uploaded website archive.
+- `supabase/functions/` — 15 Edge Functions: the 14 functions recovered from the companion backup plus `nexora-competitor-intelligence`.
+- `supabase/migrations/` — the three additive migrations for Competitor Intelligence that were applied to the connected Supabase project.
+- `supabase/schema.snapshot.sql` — schema-only snapshot extracted from the supplied backup. It is a reference, **not a migration**.
+- `supabase/verify/NEXORA-COMPETITOR-INTELLIGENCE-VERIFY.sql` — read-only checks for the new tables, RLS, helper functions, and policies.
+- `docs/` — Arabic project and feature analysis, deployment state, and known gaps.
+- `tests/` — existing integrity tests plus Competitor Intelligence regression checks.
 
-## Multi-tenant model
+The backup included a `data.sql` containing production rows. It is intentionally **not included** in this package. No `.env` or service/secret key is included.
 
-1. A user signs up through Supabase Auth.
-2. The signup trigger creates a workspace and owner membership (migration included; must be applied to the live project).
-3. The portal loads only workspaces returned by the authenticated `get_my_workspaces()` RPC. A user can switch between workspaces they belong to; the chosen workspace is remembered per account in that browser.
-4. Sites are created with `create_workspace_site_secure` under the current workspace. Each site gets a unique key.
-5. The customer installs one NEXORA script snippet per site. The same key works across the site's pages and its path-based landing pages.
-6. The tracking function resolves the key to the matching active site, verifies the request Origin against that site's registered domain, and writes records with the resolved `site_id`.
-7. Dashboard, Google Ads, replay, CRM-related signals, and landing-page queries remain site/workspace scoped and protected by RLS and role checks.
+## Current architecture
 
-## Included customer capabilities
+1. Supabase Auth identifies the user.
+2. Each customer operates inside an authorized workspace; sites belong to workspaces.
+3. The site selector in the dashboard identifies the current site, while backend membership/subscription checks authorize access.
+4. The site installs one tracking snippet. The same site identity is reused across its pages and path-based landing pages.
+5. Tracking, visitor profiles, visit events, replay chunks, Google Ads insights and landing-page data are kept site-scoped.
+6. Competitor records and evidence are now also site/workspace-scoped, but stored in two new tables that do not write into tracking tables.
 
-- Multiple workspaces per user, with a workspace switcher.
-- Multiple sites under the current workspace, each with separate identity and data.
-- One-time tracking snippet and live connection status.
-- Visitors, sessions, events, device/source attribution, conversion intent, and explainable `rules-v4.0` visitor scoring.
-- Session replay only when the site's plan and `session_replay_enabled` setting allow it. Input values are masked; forms are not wholesale-blocked so clicks/focus/submit interactions can be inspected. Sensitive routes and explicitly marked private blocks are excluded.
-- Google Ads OAuth per site/workspace, campaign reports, search insights, manual IP exclusion, and queued geo exclusion. Google Ads API requests use API v26, current as of this release.
-- Path-based landing pages on the existing domain, eight templates, reorderable sections, service-based image choices, phone/WhatsApp actions, SEO fields, campaign association, and per-page/site reporting.
-- WordPress path-pages plugin and Vercel path connector downloads.
-- Platform admin view for customer workspaces, sites, subscription requests, subscriptions/limits, Google Ads account-change requests, and subscription audit history. Admin can pause/reactivate a site without deleting its stored history.
+## Competitor Intelligence
 
-## Security and data boundaries
+The page is available in the dashboard navigation as **تحليل المنافسين**. It contains:
 
-- The uploaded schema snapshot contains 36 tables and 57 RLS policies. All 36 tables in this snapshot have RLS enabled. This is a static review of the backup, not a live production verification.
-- Browser code uses public/publishable configuration only. Never place Supabase service/secret keys, Google OAuth client secrets, OAuth refresh tokens, or Vault credentials in frontend files or Git.
-- Google Ads endpoints enforce user JWT, workspace/site-role, subscription, and saved OAuth-connection checks. The site/customer mapping is not inferred from the browser.
-- IP-based geo exclusion is approximate and must skip unknown/ambiguous locations; it cannot identify a device like a MAC address. Do not treat a geographic result as proof of identity.
-- Phone/WhatsApp clicks and form-submit attempts are intent signals, not proof that a call connected, a message was delivered, or a sale occurred.
-- `data.sql` from the backup is deliberately excluded from this repository/package because it contains private operational rows.
+- Competitor registration using a public HTTPS website or landing-page URL.
+- A first-page public website audit: SEO title/description, H1/H2 content, mobile viewport, phone/WhatsApp links, forms, structured data, visible offers/prices, contact actions and trust signals.
+- A like-for-like comparison against the current site's public page, with a checklist score and observable gaps. This score is a NEXORA checklist, **not** Google Ads Quality Score.
+- Google Ads Auction Insights CSV import, matched to saved competitor domains.
+- A link to Google's Ads Transparency Center for checking public ad creatives and advertisers.
+- A link to Keyword Planner for market keyword ideas, historical search metrics and bid estimates.
+- A manual evidence log for search terms, location observations, ad headlines, visible prices/offers and source links.
 
-## Run local QA
+**Important data boundary:** a public website scan cannot reveal the advertiser's actual daily budget, CPC, bid strategy, exact targeted-keyword list, radius/geo-target settings or conversion performance. Visible page text and a manually observed search term must never be presented as confirmed Google Ads targeting. Auction Insights is the reliable Google Ads comparison input available from the customer's own account; it reports relative auction metrics, not a competitor's account settings.
 
-Requirements: Python 3.11+, Node.js 18+, TypeScript, `beautifulsoup4`, and `tinycss2`.
+The current automatic crawler scans the URL supplied for the competitor and the current site's base URL (one page per site per scan). Deep crawling of multiple service pages, recurring snapshots, creative history and automated alerts are roadmap items, not completed capabilities in this release.
+
+## Current live Supabase state (verified 2027-01-02)
+
+- The 14 pre-existing Edge Functions were active before this change; the new `nexora-competitor-intelligence` function is now **ACTIVE**, version 2, with `verify_jwt = true`.
+- The three new migrations are recorded in the live migration history as `20270102065358`, `20270102065730` and `20270102070250`.
+- `public.nexora_competitors` and `public.nexora_competitor_scans` exist and have Row Level Security enabled.
+- The competitor registry has four RLS policies; the evidence/scans table has two. Authenticated clients have read-only grants on both tables; write grants are revoked. The API checks the authenticated user, active site/workspace subscription access and site role before using its service-role database access. Function environment variable names match existing NEXORA functions: `SUPABASE_PUBLISHABLE_KEY` and `SUPABASE_SERVICE_ROLE_KEY`.
+- Existing Edge Functions and tracking configuration were not redeployed or edited as part of this work.
+
+The static dashboard files are included in this ZIP but have **not** been published to Vercel/GitHub by this task. Deploy the web package to the existing website host after reviewing the changed files. The live Supabase backend is ready; the new page appears in the online dashboard only after the frontend release is published.
+
+## Security and data handling
+
+- New database records are isolated by `site_id` and `workspace_id`.
+- Read access requires active site analytics access. Insert/update access uses existing `owner`/`admin`/`analyst` role checks; archiving/deletion is owner/admin only.
+- Anonymous access is revoked on the two new tables.
+- The Edge Function requires a JWT, revalidates the user's session, and checks the existing authorization RPCs.
+- Public-site scanning accepts HTTPS only, rejects obvious local/private hosts, resolves DNS before fetching, refuses redirects, limits response bytes and uses request timeouts. DNS checks are not IP-pinned to the final outbound connection; treat public URL fetching as a security area for continued review.
+- HTML extraction is heuristic and reads server-delivered HTML. JavaScript-rendered sections or content hidden behind login may not be detected.
+- No tracking JavaScript, theme CSS, dark/light mode code, Google Ads campaign settings, or OAuth tokens are written by this feature.
+
+## Source archive discrepancies
+
+The uploaded website archive's README/manifests referred to historical migration scripts, WordPress/Vercel connector ZIPs and deployment scripts that were not physically present in the uploaded archive. The companion Supabase backup supplied 14 Edge Function sources, `schema.sql` and `data.sql`; this package restores the 14 function files into the standard `supabase/functions/<function>/index.ts` layout and includes the schema snapshot. It deliberately does not invent missing historical migration source or missing plugin archives. The live database's migration history remains authoritative for already-applied changes.
+
+## QA
+
+Run the local tests from the project root:
 
 ```powershell
-python -m pip install -r requirements-qa.txt
-npm install --global typescript
-python tests/run-release-qa.py
+node --check .\nexora\assets\js\dashboard.js
+node .\tests\competitor-intelligence.test.js
+node .\tests\core-integrity.test.js
+python .\tests\run-release-qa.py
 ```
 
-The current release QA checks JavaScript and TypeScript syntax (TypeScript transpilation only, not Deno type-check), CSS, HTML IDs/assets, TOML/JSON, schema/RLS markers, tenant isolation, integration ZIPs, and Node tests.
+The release QA currently passes 64/64 local static/unit checks. It does not replace an authenticated end-to-end test using a real site account and a public test domain.
 
-## Deployment
+## Key files changed
 
-Read `DEPLOY-STEPS-AR.md` before publishing. The safe order is:
+- `nexora/dashboard.html`
+- `nexora/assets/js/dashboard.js`
+- `nexora/assets/css/competitor-intelligence.css` (new, scoped to the new page)
+- `supabase/functions/nexora-competitor-intelligence/index.ts` (new)
+- `supabase/migrations/20270102065358_nexora_competitor_intelligence.sql` (new)
+- `supabase/migrations/20270102065730_nexora_competitor_rls_initplan_optimization.sql` (new)
+- `supabase/migrations/20270102070250_nexora_competitor_api_mutation_guard.sql` (new)
 
-1. Back up the live Supabase project.
-2. Preview and review the single migration with `scripts/apply-saas-foundation-migration.ps1`.
-3. Deploy Edge Functions with `scripts/deploy-functions.ps1`.
-4. Deploy the website repo to Vercel.
-5. Run `supabase/verify/NEXORA-SAAS-FOUNDATION-VERIFY.sql` and end-to-end tests.
+The tracking scripts and theme files are expected to remain byte-for-byte identical to the source archive; the release QA report records the comparison.
 
-No script runs automatically in the background. The deployment and migration helpers ask for explicit confirmation. Do not execute `schema.snapshot.sql` or import the source `data.sql` into production.
+## Further reading
+
+- `docs/NEXORA-PROJECT-ANALYSIS-AR.md`
+- `docs/NEXORA-COMPETITOR-INTELLIGENCE-AR.md`
+- `docs/DEPLOY-COMPETITOR-INTELLIGENCE-AR.md`

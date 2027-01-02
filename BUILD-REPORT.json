@@ -1,18 +1,64 @@
 {
-  "release": "2027-01-02-nexora-multitenant-foundation-v1",
-  "checks_total": 70,
-  "checks_passed": 70,
-  "checks_failed": 0,
-  "files": {
-    "javascript": 18,
-    "typescript": 14,
-    "css": 14,
-    "html": 7
+  "release": "2027-01-02-nexora-competitor-intelligence-v1",
+  "created_on": "2027-01-02",
+  "qa": {
+    "checks_total": 64,
+    "checks_passed": 64,
+    "checks_failed": 0,
+    "javascript_files_checked": 17,
+    "css_files_parsed": 15,
+    "html_pages_checked": 6,
+    "unit_suites": {
+      "visitor_intelligence": "8 passed",
+      "core_integrity": "10 passed",
+      "click_quality_evidence": "30 assertions passed",
+      "competitor_intelligence": "22 assertions passed"
+    },
+    "typescript": "The new competitor Edge Function passed tsc --noEmit using Deno-compatible ambient declarations; no Deno runtime simulation was claimed."
   },
-  "database": {
-    "tables": 36,
-    "public_tables": 33,
-    "rls_policies": 57
+  "live_supabase": {
+    "project_id": "pdyrubccrwjgybhjdtzn",
+    "health": "ACTIVE_HEALTHY",
+    "edge_functions_total": 15,
+    "competitor_function": {
+      "name": "nexora-competitor-intelligence",
+      "status": "ACTIVE",
+      "version": 2,
+      "verify_jwt": true
+    },
+    "migrations_total": 9,
+    "competitor_migrations": [
+      "20270102065358",
+      "20270102065730",
+      "20270102070250"
+    ],
+    "competitor_tables": {
+      "nexora_competitors": {
+        "rls": true,
+        "policy_count": 4
+      },
+      "nexora_competitor_scans": {
+        "rls": true,
+        "policy_count": 2
+      }
+    },
+    "authenticated_privileges": {
+      "competitors_select": true,
+      "competitors_insert": false,
+      "competitors_update": false,
+      "scans_select": true,
+      "scans_insert": false,
+      "scans_delete": false
+    },
+    "supabase_advisor_warning_categories": 6,
+    "new_competitor_table_warnings_reported": 0
   },
-  "scope": "local static/source tests only; TypeScript transpilation is not Deno runtime/typecheck; no live Supabase, Vercel, or Google Ads calls; no SQL writes"
+  "package": {
+    "edge_functions_included": 15,
+    "protected_tracking_theme_files_hash_verified": 16,
+    "production_data_dump_included": false,
+    "frontend_deployed_to_vercel": false,
+    "frontend_pushed_to_github": false
+  },
+  "scope": "Local source tests, live Supabase schema/function verification and protected-file hash comparison. No authenticated user end-to-end test or public-competitor scan was executed."
 }

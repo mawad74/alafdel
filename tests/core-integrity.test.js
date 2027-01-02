@@ -13,12 +13,12 @@ const schema = fs.existsSync(path.join(root, 'schema.sql')) ? read('schema.sql')
 
 const engineTag = html.indexOf('assets/js/visitor-intelligence.js');
 const dashboardTag = html.indexOf('assets/js/dashboard.js');
-assert.ok(engineTag >= 0 && dashboardTag > engineTag, 'The v3 engine must load before dashboard.js');
-assert.match(js, /AI_REVIEW_VERSION = 'rules-v3\.0'/);
+assert.ok(engineTag >= 0 && dashboardTag > engineTag, 'The v4 engine must load before dashboard.js');
+assert.match(js, /AI_REVIEW_VERSION = 'rules-v4\.0'/);
 assert.match(js, /assessment\.dataAdequate/);
 assert.match(js, /lead_score:assessment\.trackingAvailable&&assessment\.dataAdequate\?assessment\.lead:null/);
 assert.match(js, /item\.assessment\.trackingAvailable&&item\.assessment\.dataAdequate&&item\.assessment\.risk!==null/);
-assert.match(html, /قواعد الإصدار الثالث/);
+assert.match(html, /قواعد الإصدار الرابع/);
 assert.match(html, /استجابات النماذج/);
 assert.match(html, /استجابات النموذج/);
 assert.match(js, /ai-score-unavailable/);
@@ -38,12 +38,14 @@ const diagnostic = intelligence.evaluate({
   }))
 });
 assert.equal(diagnostic.responses, 5);
-assert.equal(diagnostic.lead, 8); // only the repeated-visit context contributes; iframe responses add zero.
+assert.equal(diagnostic.lead, 0); // no contact intent; iframe responses add zero lead points.
 
-// Rules v3 itself remains unchanged; Growth Phase 1/2 migrations are additive and independently scoped.
-assert.equal(fs.existsSync(path.join(root, 'supabase/migrations/20261231180000_nexora_growth_phase1.sql')), true);
-assert.equal(fs.existsSync(path.join(root, 'supabase/migrations/20261231200000_nexora_growth_phase2.sql')), true);
-assert.equal(fs.existsSync(path.join(root, 'data.sql')), false);
-if (schema) assert.match(schema, /CREATE TABLE IF NOT EXISTS "public"\."ai_visitor_reviews"/);
+// Rules v4 remains unchanged. The uploaded website ZIP omitted historical
+// migration source files; only the live-applied competitor migrations are packaged.
+assert.equal(fs.existsSync(path.join(root, 'supabase/migrations/20270102065358_nexora_competitor_intelligence.sql')), true);
+assert.equal(fs.existsSync(path.join(root, 'supabase/migrations/20270102065730_nexora_competitor_rls_initplan_optimization.sql')), true);
+assert.equal(fs.existsSync(path.join(root, 'supabase/migrations/20270102070250_nexora_competitor_api_mutation_guard.sql')), true);
+assert.equal(fs.existsSync(path.join(root, 'supabase/data.sql')), false);
+assert.equal(fs.existsSync(path.join(root, 'supabase/schema.snapshot.sql')), true);
 
 console.log('NEXORA Core Integrity: 10 checks passed.');

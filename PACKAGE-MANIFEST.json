@@ -1,18 +1,79 @@
 {
-  "release": "2027-01-02-nexora-multitenant-foundation-v1",
-  "source": "alafdel-main (13).zip + NEXORA-Backup-2027-01-02.zip",
-  "file_count": 114,
-  "included_edge_functions": 14,
-  "included_wordpress_plugin": "downloads/nexora-path-pages.zip",
-  "included_vercel_connector": "downloads/nexora-vercel-path-connector.zip",
-  "database_snapshot": "supabase/schema.snapshot.sql (reference only; no row data)",
-  "exclusions": [
-    "data.sql and all production database row exports",
-    ".env and secret files",
-    ".git",
-    "node_modules",
-    "local build caches"
+  "release": "2027-01-02-nexora-competitor-intelligence-v1",
+  "created_on": "2027-01-02",
+  "source_archives": [
+    "alafdel-main (14).zip",
+    "NEXORA-Backup-2027-01-02(1).zip"
   ],
+  "source_context": "Website code archive plus separate Supabase backup archive supplied in this conversation.",
+  "package_file_count_including_manifest": 114,
+  "manifest_self_hash_policy": "files[] excludes PACKAGE-MANIFEST.json to avoid a recursive hash; the manifest itself is included in package_file_count_including_manifest.",
+  "included_edge_functions": 15,
+  "edge_functions": [
+    "google-ads-campaign-report",
+    "google-ads-ip-exclusion",
+    "google-ads-list-customers",
+    "google-ads-oauth-callback",
+    "google-ads-oauth-start",
+    "google-ads-search-insights",
+    "nexora-competitor-intelligence",
+    "nexora-geo-auto-exclusion",
+    "nexora-landing-pages",
+    "nexora-session-replay",
+    "nexora-track",
+    "track-event",
+    "track-presence",
+    "track-session-replay",
+    "track-visitor"
+  ],
+  "included_wordpress_plugin": null,
+  "included_vercel_connector": null,
+  "database_snapshot": "supabase/schema.snapshot.sql (schema-only reference snapshot; not a migration and contains no production row dump)",
+  "included_migrations": [
+    "20270102065358_nexora_competitor_intelligence.sql",
+    "20270102065730_nexora_competitor_rls_initplan_optimization.sql",
+    "20270102070250_nexora_competitor_api_mutation_guard.sql"
+  ],
+  "live_supabase": {
+    "project_id": "pdyrubccrwjgybhjdtzn",
+    "edge_function": "nexora-competitor-intelligence",
+    "edge_function_status": "ACTIVE",
+    "edge_function_version": 2,
+    "verify_jwt": true,
+    "competitor_migrations": [
+      "20270102065358",
+      "20270102065730",
+      "20270102070250"
+    ],
+    "rls_tables": {
+      "public.nexora_competitors": 4,
+      "public.nexora_competitor_scans": 2
+    },
+    "authenticated_direct_grants": "SELECT only on both competitor tables"
+  },
+  "qa": {
+    "checks_total": 64,
+    "checks_passed": 64,
+    "checks_failed": 0,
+    "javascript_files": 17,
+    "css_files": 15,
+    "html_pages_checked": 6,
+    "competitor_unit_assertions": 22,
+    "protected_tracking_theme_files_verified_unchanged": 16
+  },
+  "exclusions": [
+    "supabase/data.sql and all production database row exports",
+    ".env and secret key files",
+    ".git, node_modules, local build caches and Supabase .temp state",
+    "historical migration files not present in the supplied website ZIP",
+    "WordPress plugin and Vercel connector ZIPs referenced by old manifests but not present in either supplied archive"
+  ],
+  "frontend_deployment": "Not pushed to GitHub and not deployed to Vercel. The updated static frontend is packaged locally.",
+  "source_archive_delta": {
+    "added_files_vs_website_zip": 28,
+    "modified_files_vs_website_zip": 10,
+    "unchanged_files_vs_website_zip": 75
+  },
   "files": [
     {
       "path": ".gitignore",
@@ -26,8 +87,8 @@
     },
     {
       "path": "BUILD-REPORT.json",
-      "size_bytes": 471,
-      "sha256": "11de73f329c8a075937dca06837a155e16c7c34daf4a9049412ff9d4aec784b2"
+      "size_bytes": 2035,
+      "sha256": "501e3a810a006ef93263ab1974bfc932bd46a9f232337855a54278454a4b087c"
     },
     {
       "path": "CHANGELOG-MULTITENANT-AR.md",
@@ -40,29 +101,39 @@
       "sha256": "c028c0e98cc506dd9d25c202fab3e0b6906071cfeb58fa1cdc557d6aed3f2ddc"
     },
     {
+      "path": "GITHUB-UPLOAD-GUIDE-AR.md",
+      "size_bytes": 1463,
+      "sha256": "d9cbf6b54bfbde4c0563365301fa32c92ce9dd503892583cdf32814ef1bcb078"
+    },
+    {
       "path": "MULTI-TENANT-FOUNDATION-AR.md",
       "size_bytes": 8839,
       "sha256": "1ec551d417a67cdd0f3aacd34be41122bc21c83b853ba2ea840517b83cd3bcf4"
     },
     {
+      "path": "NEXORA-GITHUB-CHANGES-MANIFEST.json",
+      "size_bytes": 6282,
+      "sha256": "d245e50040f115297305e722ca04b408981e086b9a595ef440c1cd4d5180921d"
+    },
+    {
       "path": "README.md",
-      "size_bytes": 6113,
-      "sha256": "5c725ccf46b3365650af4deb68c1873846d5b66336a5b4a1e7fc2c10ee3df8d1"
+      "size_bytes": 8520,
+      "sha256": "91ad4774839d66e924a2a80f63de85126f30222fa82202ed0c8e097beb902628"
     },
     {
       "path": "RELEASE-QA-REPORT-AR.md",
-      "size_bytes": 4380,
-      "sha256": "cdc150bc76f6c5b28da3f7a6001c1bc9dba023ba11fa7603511d3684aa7c654e"
+      "size_bytes": 752,
+      "sha256": "0abe7841f65fb479bb68cad1cc6b5e39149dbd5c8ecef61c55f7035565b0fa36"
     },
     {
       "path": "RELEASE-QA-REPORT.json",
-      "size_bytes": 8480,
-      "sha256": "3063f4f8aec5b0b4659911564033ea1c63a8eb90d6fb8e1a9b72cf1eddb402a6"
+      "size_bytes": 7338,
+      "sha256": "0de132bdd59fdd623e21da523e3810f6edee86433931812954a976fa0949a7fa"
     },
     {
       "path": "api/landing-page.js",
-      "size_bytes": 5465,
-      "sha256": "40227c4007fb3d4b0acb163409c3b8e48ccbb9d89db956232fb968b25f55d0f2"
+      "size_bytes": 5880,
+      "sha256": "01f0bc080d1688e25b12df2120f71ad6914c6db3dc9e063dfcecb59ab61466b1"
     },
     {
       "path": "assets/alafdel/css/privacy-policy.css",
@@ -130,44 +201,29 @@
       "sha256": "32b025b0574ea5e43c9190e7a9c1905e915b5d2250e1e90bdd5b1122f6aab1c3"
     },
     {
-      "path": "downloads/nexora-path-pages-package/README-AR.txt",
-      "size_bytes": 994,
-      "sha256": "613ebffe47f3316fc2d288e65afdc07ad1c0798c568e00809ba857504826f337"
+      "path": "docs/DEPLOY-COMPETITOR-INTELLIGENCE-AR.md",
+      "size_bytes": 3453,
+      "sha256": "c2ad2cdc04becaa202cf30cdc194843bc837f6ad2dae1e473c165de815934756"
     },
     {
-      "path": "downloads/nexora-path-pages-package/nexora-path-pages/nexora-path-pages.php",
-      "size_bytes": 4122,
-      "sha256": "2c590338bacd607a536927dad85feddd5dc8da4b10b80393b53485c917aeda2c"
+      "path": "docs/NEXORA-COMPETITOR-INTELLIGENCE-AR.md",
+      "size_bytes": 6267,
+      "sha256": "d53fa02e791177448e2af18003c2a1024e20720178d8d2bb42992c291d61c929"
     },
     {
-      "path": "downloads/nexora-path-pages-package/nexora-path-pages/readme.txt",
-      "size_bytes": 1685,
-      "sha256": "75262d88e6b4e8f45f32468aaa49f026b1eefefa9ecc877fd37736219420df3f"
+      "path": "docs/NEXORA-PROJECT-ANALYSIS-AR.docx",
+      "size_bytes": 45875,
+      "sha256": "97204eb059607a48a502e28609db7b43f97a71bf81b807ecc2369029777e805c"
     },
     {
-      "path": "downloads/nexora-path-pages.zip",
-      "size_bytes": 3721,
-      "sha256": "d7e8919fe8fc21374c50e50b65ee1ee208949ce81f0db6225351aac3fe7bc373"
+      "path": "docs/NEXORA-PROJECT-ANALYSIS-AR.md",
+      "size_bytes": 14868,
+      "sha256": "15c710de45f3ac2a292d7af688e71a875967f1e6843c76496dad0edfed801a54"
     },
     {
-      "path": "downloads/nexora-vercel-path-connector/README-AR.md",
-      "size_bytes": 2059,
-      "sha256": "e7f5db6071483e13cf5e76033429adf439912c243c545fa9b5cace5db84b7353"
-    },
-    {
-      "path": "downloads/nexora-vercel-path-connector/api/landing-page.js",
-      "size_bytes": 5465,
-      "sha256": "40227c4007fb3d4b0acb163409c3b8e48ccbb9d89db956232fb968b25f55d0f2"
-    },
-    {
-      "path": "downloads/nexora-vercel-path-connector/vercel.rewrite-snippet.json",
-      "size_bytes": 256,
-      "sha256": "e8d2d2ae7c59bf2a47441aa773bc8ab34afb05f5f8dd60270c32ac4666f917b2"
-    },
-    {
-      "path": "downloads/nexora-vercel-path-connector.zip",
-      "size_bytes": 3825,
-      "sha256": "36bbb3b8c00ea41aefd50bbe5f19868eaa57ae2f790a65a3bd28260cde863739"
+      "path": "docs/UNTOUCHED-TRACKING-THEME-VERIFICATION.md",
+      "size_bytes": 1664,
+      "sha256": "ac7b2c25578d8557341b16ad5c9325c08592979083e47d7247d26e279fef08e5"
     },
     {
       "path": "index.html",
@@ -183,6 +239,11 @@
       "path": "nexora/assets/css/brand-system.css",
       "size_bytes": 51791,
       "sha256": "e44a55fd4363b637918ef7b46104bfa4f9cb70a18ced45efd6188666c292befc"
+    },
+    {
+      "path": "nexora/assets/css/competitor-intelligence.css",
+      "size_bytes": 12658,
+      "sha256": "c0fbda8d189aad09811eeb455a19ea5d7fd4d49bffcf31fde2253de8af5dac6d"
     },
     {
       "path": "nexora/assets/css/dashboard.css",
@@ -201,8 +262,8 @@
     },
     {
       "path": "nexora/assets/css/landing-builder.css",
-      "size_bytes": 28488,
-      "sha256": "a9f49df607d3fefb4931971ca6bfea4f5122e3ce676cb84a07f3c0b455c30888"
+      "size_bytes": 38363,
+      "sha256": "5d081991b1795b9a2e46655b7fcb9c8319b2e28638eb6135039d4731d7dca667"
     },
     {
       "path": "nexora/assets/css/light-global-v11.css",
@@ -271,13 +332,13 @@
     },
     {
       "path": "nexora/assets/js/dashboard.js",
-      "size_bytes": 237131,
-      "sha256": "a8626e4f9e3624239cda8e58d77574b89e85fb4201fc41245b0db5f34b8c49c4"
+      "size_bytes": 265260,
+      "sha256": "819beba46072f9c451484f7fa5325669c4e82ea1b05215d021252606c91204d5"
     },
     {
       "path": "nexora/assets/js/landing-builder.js",
-      "size_bytes": 90122,
-      "sha256": "0a5117750b98e130148ba38a961c9d87af2203dd5f51c856b2efbb94ccaa2186"
+      "size_bytes": 94415,
+      "sha256": "9ed65b7e2c1714c4ff6bccc8479a3ae7fdc67aac3d095c761a8d1e4b37675984"
     },
     {
       "path": "nexora/assets/js/portal.js",
@@ -311,13 +372,18 @@
     },
     {
       "path": "nexora/dashboard.html",
-      "size_bytes": 100559,
-      "sha256": "db27dcf3d4ed9082ad874afb772dad5be863ea2cc54fcd00e1643164258ac385"
+      "size_bytes": 116924,
+      "sha256": "0a6dad74fdf3b4f15f3aa8b2daba8efed3c3d7149fb923c2fb2d8b01a7f478e7"
     },
     {
       "path": "nexora/index.html",
       "size_bytes": 360,
       "sha256": "7f9fbd6995453e28dda728785eb1805161d7a292001c7412779b1fa306d71580"
+    },
+    {
+      "path": "nexora/landing-preview.html",
+      "size_bytes": 3552,
+      "sha256": "3f3605ea46ebb104a390e8fa74657ef72f4bca2935d929ca100a41ae10363004"
     },
     {
       "path": "nexora/lib/actions.ts",
@@ -435,19 +501,9 @@
       "sha256": "1db4f4b6d6fb3c5c7c787653b6e304000f3b67b1c0f8ffc3082a65ea08605dd7"
     },
     {
-      "path": "scripts/apply-saas-foundation-migration.ps1",
-      "size_bytes": 1944,
-      "sha256": "ade64ce1e415279468fb9df4fc69226bbc86beb7f39863a55824e6bf9c92862d"
-    },
-    {
-      "path": "scripts/deploy-functions.ps1",
-      "size_bytes": 1527,
-      "sha256": "7f5bded93b94b7be13fb7c0378ce1ce64a921cd1e127aa6f671f90b9227f1473"
-    },
-    {
       "path": "supabase/config.toml",
-      "size_bytes": 934,
-      "sha256": "b091d3af25477e4cc7ce2f4b48230eb0e21d9dae20877ddf7c634f46e1c8fadf"
+      "size_bytes": 217,
+      "sha256": "021d1ce3d96b19f684583b9317921634b32587ce383cb6fc99f063b0e2aecbb5"
     },
     {
       "path": "supabase/functions/google-ads-campaign-report/index.ts",
@@ -480,24 +536,29 @@
       "sha256": "bc51755ce4ed0b3c506fe27544be9112b7677575d639f6ebaf0e01ec872704a3"
     },
     {
+      "path": "supabase/functions/nexora-competitor-intelligence/index.ts",
+      "size_bytes": 15848,
+      "sha256": "be37b3dbdc98fc7431bfd5df0521c53c813b2b5bb8c4007bdc1d77e3c46f9b38"
+    },
+    {
       "path": "supabase/functions/nexora-geo-auto-exclusion/index.ts",
       "size_bytes": 26850,
       "sha256": "841c36243e21f67d402f7af1da304672d9047b20426ce8a4cad05023ebd92a0a"
     },
     {
       "path": "supabase/functions/nexora-landing-pages/index.ts",
-      "size_bytes": 80253,
-      "sha256": "f6d9afb272096de07c9f1c1c23c3eea8affc5e45cbe4397d2a4d7e7ed50df313"
+      "size_bytes": 94253,
+      "sha256": "772e0e2bde6f909710437d4455038a5068ca639413527919469194b9f3edcfc7"
     },
     {
       "path": "supabase/functions/nexora-session-replay/index.ts",
-      "size_bytes": 11842,
-      "sha256": "7bcaf37ffa481b04fad96f2ed2068eaca52d0bf8c8ff382319b843860fa32bfd"
+      "size_bytes": 11841,
+      "sha256": "97c145514e3b493afe47a9eaf62c0cde1e25ed21a81fb51b28d0d9d02d6cf57e"
     },
     {
       "path": "supabase/functions/nexora-track/index.ts",
-      "size_bytes": 19598,
-      "sha256": "63ae1d8e51ed3610d5104b87ba64021d05b7a59a8b816998f6c6a7eef521204d"
+      "size_bytes": 19597,
+      "sha256": "3ac3b988c8545a6b9a801819dae63c5c60c60fcd4e0ebf6ea5a16c637540875a"
     },
     {
       "path": "supabase/functions/track-event/index.ts",
@@ -520,19 +581,29 @@
       "sha256": "89bfbaa9b333c435d6aae40aa858710eec0d956c495d2ccac97d4cb0875fd27b"
     },
     {
-      "path": "supabase/migrations/20270102000100_nexora_saas_foundation.sql",
-      "size_bytes": 4859,
-      "sha256": "4617173dd400e260895085f97e9c1a19c915ca4c285ee93f5d142016d8b2345a"
+      "path": "supabase/migrations/20270102065358_nexora_competitor_intelligence.sql",
+      "size_bytes": 5964,
+      "sha256": "d31a545880b03e0e08e294a8efdd4afc9cfd06595d407b3e715f23dd36d767bf"
+    },
+    {
+      "path": "supabase/migrations/20270102065730_nexora_competitor_rls_initplan_optimization.sql",
+      "size_bytes": 1280,
+      "sha256": "98e6bf13475e1741e06508d19eb8c20d6066e7a5bddaee465cfadbb053fc9812"
+    },
+    {
+      "path": "supabase/migrations/20270102070250_nexora_competitor_api_mutation_guard.sql",
+      "size_bytes": 591,
+      "sha256": "c70027104375a1721f3f7fa682beee6033f966b22f059ba01cca018733aed28a"
     },
     {
       "path": "supabase/schema.snapshot.sql",
-      "size_bytes": 238645,
-      "sha256": "ef229d332306a4e5edb6d1e99598e3eef4b69cf891bb6bfe5c384baf0c6fc5be"
+      "size_bytes": 242396,
+      "sha256": "90b7b88fcc2c4c70f22c6609abd9b467884d6644f8b22c272f2bcee8ebeb5b2d"
     },
     {
-      "path": "supabase/verify/NEXORA-SAAS-FOUNDATION-VERIFY.sql",
-      "size_bytes": 2201,
-      "sha256": "8c68c9611de645bd6b1ec7628dc40bde040939daaa6f073ddd7fdd3dea913202"
+      "path": "supabase/verify/NEXORA-COMPETITOR-INTELLIGENCE-VERIFY.sql",
+      "size_bytes": 1789,
+      "sha256": "17fb72255c558701e46e2ebd92c81fe05f4b811ae88e0a669db29077684e5f95"
     },
     {
       "path": "tests/click-quality-evidence.test.js",
@@ -540,24 +611,24 @@
       "sha256": "3590db30fead3823959965cf995f892fa4c739cf0681e46fbe3d0490a5ada086"
     },
     {
-      "path": "tests/core-integrity.test.js",
-      "size_bytes": 3157,
-      "sha256": "938f3566e17bf0537ea62813c31119d0c9909a904c8b19cda2f559937284a1bf"
+      "path": "tests/competitor-intelligence.test.js",
+      "size_bytes": 2310,
+      "sha256": "0347a04799d5ea4a09aba903e0eaae71fb6307481a291a46a4715a4c97f3b1ff"
     },
     {
-      "path": "tests/multitenant-integrity.test.js",
-      "size_bytes": 7327,
-      "sha256": "9d0044a64eb3ec3b023f43948ba7c06be9f4b13f8ec422f400ca94b0447186be"
+      "path": "tests/core-integrity.test.js",
+      "size_bytes": 3007,
+      "sha256": "b8870119a9987b425d83352ca33d6ff398c7ac1114e7d31fca3b3b22cf8265c1"
     },
     {
       "path": "tests/run-release-qa.py",
-      "size_bytes": 14625,
-      "sha256": "98330723f1f338b3d92e95a93e388621831b809adf2b3d6f1cbd8a5b6be3055b"
+      "size_bytes": 6155,
+      "sha256": "1fb447615aec66fba5254c484f16b01f4a5f3af6c0eaf88b7b2ab844b873fba0"
     },
     {
       "path": "tests/visitor-intelligence.test.js",
-      "size_bytes": 4690,
-      "sha256": "e132c80b102bd08a4eed1bb49b97e5e16f3ddd291919faa05746601489fac042"
+      "size_bytes": 4701,
+      "sha256": "c41058ac1d4748187a5ec6257d4f6bda1742066cb2911a10ded0b9476bb7472d"
     },
     {
       "path": "vercel.json",
@@ -568,16 +639,6 @@
       "path": "visitor-dashboard.html",
       "size_bytes": 381,
       "sha256": "385ffaedbe39d9207be1abd5610a0f5a3c32a9d4c37867f200d33e1ed2928bff"
-    },
-    {
-      "path": "wordpress/nexora-path-pages/nexora-path-pages.php",
-      "size_bytes": 4122,
-      "sha256": "2c590338bacd607a536927dad85feddd5dc8da4b10b80393b53485c917aeda2c"
-    },
-    {
-      "path": "wordpress/nexora-path-pages/readme.txt",
-      "size_bytes": 1685,
-      "sha256": "75262d88e6b4e8f45f32468aaa49f026b1eefefa9ecc877fd37736219420df3f"
     }
   ]
 }

@@ -51,44 +51,48 @@ for file in html_files:
                 missing.append(value)
     check(f'html-local-assets:{file.name}', not missing, ', '.join(missing[:8]))
 
-# Rules v3 release-specific checks.
+# NEXORA rules-v4 and competitor-intelligence release checks.
 html = (ROOT/'nexora/dashboard.html').read_text(encoding='utf-8')
 js = (ROOT/'nexora/assets/js/dashboard.js').read_text(encoding='utf-8')
 engine = (ROOT/'nexora/assets/js/visitor-intelligence.js').read_text(encoding='utf-8')
-verify_sql = (ROOT/'supabase/verify/NEXORA-CORE-UPGRADE-VERIFY.sql').read_text(encoding='utf-8')
+verify_sql = (ROOT/'supabase/verify/NEXORA-COMPETITOR-INTELLIGENCE-VERIFY.sql').read_text(encoding='utf-8')
 check('engine-load-order', html.index('visitor-intelligence.js') < html.index('dashboard.js'), '')
-check('review-version', "AI_REVIEW_VERSION = 'rules-v3.0'" in js, '')
+check('review-version', "AI_REVIEW_VERSION = 'rules-v4.0'" in js, '')
 check('coverage-gate', 'assessment.dataAdequate' in js and 'risk: null, lead: null' in engine, '')
+check('rules-engine-v4', "const VERSION = 'rules-v4.0'" in engine and 'contactIntentSessions' in engine and 'urgentCombination' in engine, '')
+check('competitor-page', 'id="page-competitors"' in html and 'data-page-link="competitors"' in html, '')
+check('competitor-functions', (ROOT/'supabase/functions/nexora-competitor-intelligence/index.ts').exists(), '')
+check('competitor-config-jwt', 'verify_jwt = true' in (ROOT/'supabase/config.toml').read_text(encoding='utf-8'), '')
 check('no-auto-block-in-engine', not any(token in engine for token in ['fetch(', '.from(', 'applyIpExclusion', 'blockVisitor']), '')
 check('read-only-sql', not any(token in verify_sql.upper() for token in ['INSERT ', 'UPDATE ', 'DELETE ', 'ALTER ', 'DROP ', 'TRUNCATE ']), '')
 check('no-data-dump-packaged', not (ROOT/'data.sql').exists() and not (ROOT/'schema.sql').exists(), '')
 
 # Run deterministic unit and integration checks.
-for test in ['tests/visitor-intelligence.test.js', 'tests/core-integrity.test.js', 'tests/click-quality-evidence.test.js']:
+for test in ['tests/visitor-intelligence.test.js', 'tests/core-integrity.test.js', 'tests/click-quality-evidence.test.js', 'tests/competitor-intelligence.test.js']:
     proc = subprocess.run(['node', test], cwd=ROOT, text=True, capture_output=True)
     check(f'node-test:{test}', proc.returncode == 0, (proc.stdout + proc.stderr).strip())
 
 report = {
-    'build': '20261231-growth-phase2-rules-v3.0',
+    'build': '20270102-nexora-competitor-intelligence-v1-rules-v4.0',
     'checks_total': len(results),
     'checks_passed': sum(1 for item in results if item['ok']),
     'checks_failed': sum(1 for item in results if not item['ok']),
     'javascript_files': len(js_files),
     'css_files': len(css_files),
     'html_pages_checked': len([file for file in html_files if file.exists()]),
-    'scope': 'local static-source checks only; no live service deployment or database writes',
+    'scope': 'local static-source checks only; Supabase live migration and Edge Function deployment verified separately',
     'details': results
 }
 (ROOT/'RELEASE-QA-REPORT.json').write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
 (ROOT/'RELEASE-QA-REPORT-AR.md').write_text(
-    '# تقرير الفحص المحلي — NEXORA Rules v3.0\n\n'
+    '# تقرير الفحص المحلي — NEXORA Competitor Intelligence / Rules v4.0\n\n'
     f"- إجمالي الفحوصات: **{report['checks_total']}**\n"
     f"- الناجح: **{report['checks_passed']}**\n"
     f"- الفاشل: **{report['checks_failed']}**\n"
     f"- ملفات JavaScript: **{report['javascript_files']}**\n"
     f"- ملفات CSS: **{report['css_files']}**\n"
     f"- صفحات HTML: **{report['html_pages_checked']}**\n\n"
-    'شمل الفحص صياغة JavaScript، وتحليل CSS، ومعرّفات HTML، ومراجع الملفات المحلية، وترتيب تحميل المحرك، واختبارات التقييم، والتحقق من أن SQL للقراءة فقط. هذه الفحوصات محلية ولا تمثل اختبارًا حيًا لـSupabase أو Vercel.\n',
+    'شمل الفحص صياغة JavaScript، وتحليل CSS، ومعرّفات HTML، ومراجع الملفات المحلية، وترتيب تحميل محرك v4، واختبارات التقييم، ووحدة تحليل المنافسين، والتحقق من SQL للقراءة فقط وغياب ملف البيانات الحساسة. تم التحقق من Migration وEdge Function على Supabase بشكل منفصل؛ ولم يتم نشر واجهة Vercel في هذا التشغيل.\n',
     encoding='utf-8'
 )
 print(json.dumps({key: report[key] for key in ['checks_total','checks_passed','checks_failed','javascript_files','css_files','html_pages_checked']}, ensure_ascii=False, indent=2))

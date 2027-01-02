@@ -8,6 +8,11 @@
   let selectedGoogleAdsAccount = null;
   let workspaceGoogleAdsCustomers = [];
   let pendingGoogleAdsChangeRequest = null;
+  let competitorRegistry = [];
+  let selectedCompetitorId = '';
+  let competitorWorkspaceLoaded = false;
+  let competitorLoadPromise = null;
+  let competitorAuctionFile = null;
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_xzD3ZUaJ5Z_GKi1ukMZA1g_TeLynxAC";
   const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
   const $ = id => document.getElementById(id);
@@ -865,6 +870,7 @@
   const DASHBOARD_PAGES = {
     overview: ['نظرة عامة','ملخص أداء مساحة العمل.'],
     'google-ads': ['Google Ads','الحساب المرتبط وأداء الحملات وعبارات البحث.'],
+    competitors: ['تحليل المنافسين','مقارنة المواقع والأدلة الإعلانية ومؤشرات المزاد للمنافسين.'],
     visitors: ['ملفات الزوار','استكشف الزوار والزيارات والبيانات التقريبية.'],
     'ai-intelligence': ['ذكاء الزيارات','الخطورة السلوكية واهتمام العميل المحتمل.'],
     sessions: ['الجلسات','توقيت الجلسات ووقت التفاعل ومسار التصفح.'],
@@ -896,6 +902,7 @@
     if(page==='crm') void loadCrmLeads();
     if(page==='landing-pages') window.NEXORA_LANDING_BUILDER?.load?.();
     if(page==='google-ads'&&!lastGoogleAdsInsights)void loadGoogleAdsSearchInsights();
+    if(page==='competitors')void loadCompetitorWorkspace();
     // Visitor details are shown in a fixed side drawer; no long-page scrolling needed.
     window.scrollTo({top:0,behavior:'smooth'});
   }
@@ -2544,6 +2551,262 @@
     }finally{button.disabled=false;}
   }
 
+  const COMPETITOR_CHECK_LABELS = {
+    title:'عنوان SEO واضح',description:'وصف نتائج البحث',h1:'عنوان رئيسي واضح',mobile_viewport:'تهيئة عرض الجوال',
+    direct_phone:'اتصال مباشر',whatsapp:'رابط واتساب',form:'نموذج تواصل',structured_data:'بيانات منظمة',
+    trust_signals:'إشارات ثقة',offer_signal:'سعر أو عرض منشور',content_depth:'محتوى تفصيلي'
+  };
+  const COMPETITOR_EVIDENCE_LABELS = {
+    website_scan:'فحص الموقع',ad_observation:'إعلان تمت ملاحظته',keyword_observation:'عبارة بحث مرصودة',
+    price_observation:'سعر أو عرض',location_observation:'مدينة أو موقع',budget_signal:'مؤشر نشاط إعلاني',
+    auction_insights_import:'تقرير Auction Insights'
+  };
+  function competitorDate(value){
+    if(!value)return '—';
+    const date=new Date(value);if(Number.isNaN(date.getTime()))return '—';
+    return new Intl.DateTimeFormat('ar-EG',{dateStyle:'medium',timeStyle:'short'}).format(date);
+  }
+  function competitorSafeLink(value){
+    try{const url=new URL(String(value||''));return ['https:','http:'].includes(url.protocol)?url.href:'';}catch{return '';}
+  }
+  function setCompetitorStatus(id,message,kind=''){
+    const node=$(id);if(!node)return;
+    node.textContent=message||'';
+    node.classList.toggle('error',kind==='error');
+    node.classList.toggle('success',kind==='success');
+    node.classList.toggle('loading',kind==='loading');
+  }
+  async function competitorRequest(action,payload={}){
+    if(!SITE_ID_IS_VALID)throw new Error('تعذر تحديد الموقع الحالي. افتح الموقع من بوابة NEXORA.');
+    const {data,error}=await client.functions.invoke('nexora-competitor-intelligence',{body:{action,site_id:SITE_ID,...payload}});
+    if(error)throw new Error(await functionErrorMessage(error));
+    if(!data?.ok)throw new Error(data?.error||'تعذر تنفيذ طلب تحليل المنافسين.');
+    return data;
+  }
+  function getSelectedCompetitor(){return competitorRegistry.find(item=>item.id===selectedCompetitorId)||competitorRegistry[0]||null;}
+  function latestCompetitorScan(competitor){return (competitor?.scans||[]).find(scan=>scan.scan_type==='website_scan')||null;}
+  function renderCompetitorSelects(){
+    const select=$('competitorEvidenceTarget');if(!select)return;
+    const current=select.value||selectedCompetitorId;
+    select.innerHTML='<option value="">اختر منافسًا</option>'+competitorRegistry.map(item=>`<option value="${esc(item.id)}">${esc(item.name)} — ${esc(item.domain)}</option>`).join('');
+    if(competitorRegistry.some(item=>item.id===current))select.value=current;
+    else if(selectedCompetitorId)select.value=selectedCompetitorId;
+  }
+  function renderCompetitorCards(){
+    const host=$('competitorCards');if(!host)return;
+    $('competitorCount').textContent=`${competitorRegistry.length} منافس`;
+    if(!competitorRegistry.length){
+      host.innerHTML='<div class="competitor-empty"><span>◎</span><strong>لم تتم إضافة منافسين بعد</strong><p>أضف رابط أول منافس لبدء مقارنة الموقع والعروض والأدلة الإعلانية.</p></div>';
+      return;
+    }
+    host.innerHTML=competitorRegistry.map(item=>{
+      const latest=latestCompetitorScan(item);
+      const summary=latest?.scan_result?.website?.summary;
+      const score=Number.isFinite(Number(summary?.score))?`${Math.round(Number(summary.score))}%`:'—';
+      const scans=(item.scans||[]).length;
+      return `<article class="competitor-card ${item.id===selectedCompetitorId?'is-active':''}">
+        <button type="button" class="competitor-card-main" data-competitor-select="${esc(item.id)}" aria-pressed="${item.id===selectedCompetitorId?'true':'false'}">
+          <span class="competitor-card-name">${esc(item.name)}</span><span class="competitor-card-domain">${esc(item.domain)}</span>
+          <span class="competitor-card-meta"><span>${esc(item.primary_service||'خدمة غير محددة')}</span><span>·</span><span>${scans} سجل</span><span>·</span><span>آخر فحص: ${esc(latest?competitorDate(latest.captured_at):'لم يُفحص')}</span></span>
+        </button>
+        <div class="competitor-card-score">${score}<small>مؤشر الموقع</small></div>
+        <div class="competitor-card-actions"><button type="button" class="btn small" data-competitor-scan="${esc(item.id)}">فحص الآن</button><button type="button" class="btn small" data-competitor-archive="${esc(item.id)}">أرشفة</button></div>
+      </article>`;
+    }).join('');
+  }
+  function renderCompetitorDetail(){
+    const competitor=getSelectedCompetitor();
+    const title=$('competitorDetailTitle'),meta=$('competitorDetailMeta'),link=$('competitorWebsiteLink'),scanButton=$('scanSelectedCompetitor'),host=$('competitorAnalysisContent');
+    if(!competitor){
+      title.textContent='اختر منافسًا لعرض التحليل';meta.textContent='سيظهر هنا سجل الفحوصات والأدلة والمقارنة.';
+      link.hidden=true;scanButton.disabled=true;
+      host.innerHTML='<div class="competitor-empty competitor-empty-detail"><span>⌕</span><strong>لا يوجد تحليل محدد</strong><p>اختر منافسًا من القائمة أو أضف منافسًا جديدًا لبدء الفحص.</p></div>';
+      return;
+    }
+    title.textContent=competitor.name;
+    meta.textContent=`${competitor.domain} · ${competitor.primary_service||'الخدمة غير محددة'} · ${competitorDate(competitor.updated_at)}`;
+    const websiteHref=competitorSafeLink(competitor.website_url);link.href=websiteHref;link.hidden=!websiteHref;scanButton.disabled=false;
+    const latest=latestCompetitorScan(competitor);
+    if(!latest){
+      host.innerHTML='<div class="competitor-empty competitor-empty-detail"><span>⌕</span><strong>لم يتم فحص الموقع بعد</strong><p>اضغط «فحص الآن» لمراجعة الصفحة الرئيسية وأبرز صفحات الخدمات والعروض العامة.</p></div>';
+      return;
+    }
+    const result=latest.scan_result||{},website=result.website||{},summary=website.summary||{},comparison=result.comparison||{};
+    const score=Number(summary.score)||0,ownScore=Number(comparison.own_score),diff=Number.isFinite(Number(comparison.score_difference))?Number(comparison.score_difference):Number(comparison.competitor_score)-Number(comparison.own_score);
+    const checks=summary.checks||{};
+    const checkRows=Object.entries(COMPETITOR_CHECK_LABELS).map(([key,label])=>{
+      const ok=checks[key]===true;
+      return `<li><span class="competitor-check-mark ${ok?'ok':'no'}">${ok?'✓':'×'}</span><span>${esc(label)}</span></li>`;
+    }).join('');
+    const gaps=Array.isArray(comparison.gaps)?comparison.gaps:[];
+    const gapHtml=gaps.length?gaps.map(gap=>`<div class="competitor-opportunity"><span class="priority">${gap.priority==='high'?'أولوية عالية':'أولوية متوسطة'}</span><strong>${esc(gap.title||'فرصة تحسين')}</strong><p>هذا العنصر ظاهر في موقع المنافس ولم يظهر في الفحص الأخير لموقعك. راجع أثره على تجربة العميل قبل تطبيقه.</p></div>`).join(''):'<div class="competitor-empty compact"><strong>لا توجد فجوات ظاهرة في عناصر الفحص</strong><p>لا يعني ذلك أن الموقعين متساويان في الإعلانات أو الأداء التجاري.</p></div>';
+    const prices=Array.isArray(summary.visible_prices)?summary.visible_prices:(Array.isArray(summary.offer_signals)?summary.offer_signals:[]);
+    const topics=Array.isArray(summary.page_topics)?summary.page_topics:[];
+    const cities=Array.isArray(summary.cities_mentioned)?summary.cities_mentioned:[];
+    const pages=Array.isArray(website.pages)?website.pages:[];
+    const pageRows=pages.map(page=>{
+      let displayUrl=page.url||'';try{displayUrl=new URL(displayUrl).pathname||'/';}catch{}
+      return `<tr><td>${esc(displayUrl)}</td><td>${esc(page.title||'—')}</td><td>${(page.h1||[]).length+(page.h2||[]).length}</td><td>${Number(page.text_length)||0}</td></tr>`;
+    }).join('');
+    const differenceText=Number.isFinite(diff)?`${diff>0?'+':''}${Math.round(diff)} نقطة`:'—';
+    const ownText=Number.isFinite(ownScore)?`${Math.round(ownScore)}%`:'غير متاح';
+    host.innerHTML=`
+      <div class="competitor-metric-grid">
+        <div class="competitor-metric"><span>مؤشر عناصر الموقع العامة</span><strong>${Math.round(score)}%</strong><small>قائمة تحقق داخلية وليست Google Quality Score</small></div>
+        <div class="competitor-metric"><span>مؤشر موقعك في الفحص</span><strong>${ownText}</strong><small>${esc(comparison.available?'من فحص الموقع نفسه':'تعذر فحص موقعك')}</small></div>
+        <div class="competitor-metric"><span>الفارق لصالح المنافس</span><strong>${esc(differenceText)}</strong><small>في عناصر الصفحة التي أمكن فحصها فقط</small></div>
+        <div class="competitor-metric"><span>الصفحات التي تم فحصها</span><strong>${Number(summary.page_count)||pages.length}</strong><small>الرئيسية وما أمكن الوصول إليه من صفحات مهمة</small></div>
+      </div>
+      <div class="competitor-analysis-columns">
+        <section class="competitor-analysis-box"><div class="competitor-analysis-box-head"><strong>فحص الموقع العام</strong><span class="count">${esc(competitorDate(latest.captured_at))}</span></div><div class="competitor-analysis-box-body"><div class="competitor-score-track"><span style="width:${Math.max(0,Math.min(100,score))}%"></span></div><ul class="competitor-check-list">${checkRows}</ul></div></section>
+        <section class="competitor-analysis-box"><div class="competitor-analysis-box-head"><strong>فرص يمكن مراجعتها عندك</strong><span class="count">${gaps.length} فرصة</span></div><div class="competitor-analysis-box-body"><div class="competitor-opportunity-list">${gapHtml}</div></div></section>
+        <section class="competitor-analysis-box"><div class="competitor-analysis-box-head"><strong>محتوى وعروض مرصودة</strong><span class="count">${prices.length} سعر/عرض</span></div><div class="competitor-analysis-box-body"><p>${prices.length?prices.map(item=>`<span class="pill">${esc(item)}</span>`).join(' '):'لم نعثر على سعر منشور نصيًا في الصفحات التي فُحصت.'}</p><p><strong>مدن مذكورة في المحتوى:</strong> ${esc(cities.join('، ')||'لم تُرصد')}</p><p><strong>عناوين ومحتوى ظاهر (ليست كلمات Google Ads):</strong> ${esc(topics.slice(0,12).join(' · ')||'لا توجد بيانات')}</p></div></section>
+        <section class="competitor-analysis-box"><div class="competitor-analysis-box-head"><strong>قنوات التواصل والثقة</strong><span class="count">عناصر ظاهرة علنًا</span></div><div class="competitor-analysis-box-body"><p><strong>الهاتف:</strong> ${esc((summary.contact?.phone||[]).join('، ')||'غير مرصود')}</p><p><strong>واتساب:</strong> ${esc((summary.contact?.whatsapp||[]).join('، ')||'غير مرصود')}</p><p><strong>نماذج تواصل:</strong> ${summary.contact?.forms?'موجود':'لم تُرصد'}</p><p><strong>إشارات الثقة:</strong> ${esc((summary.trust_signals||[]).join(' · ')||'لم تُرصد')}</p></div></section>
+      </div>
+      <div class="competitor-analysis-box" style="margin-top:12px"><div class="competitor-analysis-box-head"><strong>الصفحات التي فُحصت</strong><span class="count">${pages.length} صفحة</span></div><div class="table-wrap"><table class="competitor-pages-table"><thead><tr><th>المسار</th><th>عنوان الصفحة</th><th>عناوين H1/H2</th><th>طول النص</th></tr></thead><tbody>${pageRows||'<tr><td colspan="4">لا توجد تفاصيل صفحات.</td></tr>'}</tbody></table></div></div>
+      <p class="count" style="margin:12px 0 0">${esc(comparison.note||'الفحص يعتمد على المحتوى العام وقت الرصد. لا يستنتج ميزانية المنافس أو CPC أو الكلمات المستهدفة الحقيقية.')}</p>`;
+  }
+  function renderCompetitorEvidenceHistory(){
+    const host=$('competitorEvidenceHistory');if(!host)return;
+    const rows=competitorRegistry.flatMap(competitor=>(competitor.scans||[]).filter(scan=>scan.scan_type!=='website_scan').map(scan=>({competitor,scan})))
+      .sort((a,b)=>new Date(b.scan.captured_at)-new Date(a.scan.captured_at)).slice(0,25);
+    if(!rows.length){host.innerHTML='<div class="competitor-empty compact"><strong>لم يتم تسجيل أدلة حتى الآن</strong><p>ستظهر الملاحظات والاستيرادات السابقة هنا مع تاريخ ومصدر كل دليل.</p></div>';return;}
+    host.innerHTML=`<div class="table-wrap"><table class="competitor-pages-table"><thead><tr><th>التاريخ</th><th>المنافس</th><th>نوع الدليل</th><th>الملخص</th><th>المصدر</th></tr></thead><tbody>${rows.map(({competitor,scan})=>{
+      const item=scan.scan_result||{};const details=[item.ad_headline,item.keyword,item.location,item.price_or_offer,item.notes,item.file_name].filter(Boolean).join(' · ')||`${(item.rows||[]).length} صف مزاد مستورد`;
+      const source=competitorSafeLink(scan.source_url||item.source_url||'');
+      return `<tr><td>${esc(competitorDate(scan.captured_at))}</td><td>${esc(competitor.name)}</td><td>${esc(COMPETITOR_EVIDENCE_LABELS[scan.scan_type]||scan.scan_type)}</td><td>${esc(details)}</td><td>${source?`<a href="${esc(source)}" target="_blank" rel="noopener noreferrer">فتح ↗</a>`:'—'}</td></tr>`;
+    }).join('')}</tbody></table></div>`;
+  }
+  function renderCompetitorAuctionEvidence(){
+    const host=$('competitorAuctionRows');if(!host)return;
+    const imports=competitorRegistry.flatMap(competitor=>(competitor.scans||[]).filter(scan=>scan.scan_type==='auction_insights_import').map(scan=>({competitor,scan})));
+    if(!imports.length){host.innerHTML='<div class="competitor-empty compact"><strong>لا توجد بيانات مزاد مستوردة</strong><p>استورد تقرير Auction Insights من حسابك لعرض المؤشرات المتاحة للمنافسين المشاركين في المزاد.</p></div>';return;}
+    const rows=imports.flatMap(({competitor,scan})=>(scan.scan_result?.rows||[]).map(row=>({competitor,scan,row})));
+    const columns=[['domain','النطاق'],['impression_share','حصة الظهور'],['overlap_rate','معدل التداخل'],['position_above_rate','الظهور فوقك'],['top_of_page_rate','أعلى الصفحة'],['absolute_top_rate','أعلى الصفحة مطلقًا'],['outranking_share','معدل التفوق']];
+    host.innerHTML=`<div class="table-wrap"><table class="competitor-pages-table"><thead><tr><th>المنافس</th>${columns.map(([,label])=>`<th>${label}</th>`).join('')}</tr></thead><tbody>${rows.map(({competitor,row})=>`<tr><td>${esc(competitor.name)}</td>${columns.map(([key])=>`<td>${esc(row[key]||'—')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  }
+  async function loadCompetitorWorkspace(force=false){
+    if(competitorLoadPromise)return competitorLoadPromise;
+    if(competitorWorkspaceLoaded&&!force){renderCompetitorCards();renderCompetitorDetail();return;}
+    const host=$('competitorCards');if(host)host.innerHTML='<div class="competitor-empty"><strong>جارٍ تحميل قائمة المنافسين…</strong><p>نقرأ السجل الخاص بالموقع الحالي فقط.</p></div>';
+    competitorLoadPromise=(async()=>{
+      try{
+        const data=await competitorRequest('list');
+        competitorRegistry=Array.isArray(data.competitors)?data.competitors:[];
+        if(!competitorRegistry.some(item=>item.id===selectedCompetitorId))selectedCompetitorId=competitorRegistry[0]?.id||'';
+        competitorWorkspaceLoaded=true;
+        $('competitorWorkspaceLabel').textContent=activeSiteContext?.domain||'الموقع الحالي';
+        renderCompetitorCards();renderCompetitorSelects();renderCompetitorDetail();renderCompetitorEvidenceHistory();renderCompetitorAuctionEvidence();
+      }catch(error){
+        competitorWorkspaceLoaded=false;
+        if(host)host.innerHTML=`<div class="competitor-empty"><strong>تعذر تحميل المنافسين</strong><p>${esc(error.message||'تحقق من صلاحيات الموقع وتطبيق Migration الخاصة بالأداة.')}</p></div>`;
+        setCompetitorStatus('competitorFormStatus',error.message||'تعذر تحميل المنافسين.','error');
+      }finally{competitorLoadPromise=null;}
+    })();
+    return competitorLoadPromise;
+  }
+  async function scanCompetitor(competitorId){
+    const competitor=competitorRegistry.find(item=>item.id===competitorId);if(!competitor)return;
+    selectedCompetitorId=competitorId;renderCompetitorCards();renderCompetitorDetail();
+    setCompetitorStatus('competitorFormStatus',`جارٍ فحص ${competitor.name} ومقارنته بموقعك… قد يستغرق الفحص وقتًا حسب استجابة المواقع.`,'loading');
+    const button=$('scanSelectedCompetitor');if(button)button.disabled=true;
+    try{
+      await competitorRequest('scan',{competitor_id:competitorId});
+      competitorWorkspaceLoaded=false;
+      await loadCompetitorWorkspace(true);
+      selectedCompetitorId=competitorId;renderCompetitorCards();renderCompetitorDetail();
+      setCompetitorStatus('competitorFormStatus',`اكتمل فحص ${competitor.name} وحُفظت نتيجته.`,'success');
+    }catch(error){setCompetitorStatus('competitorFormStatus',error.message||'تعذر فحص الموقع.','error');}
+    finally{if(button)button.disabled=!getSelectedCompetitor();}
+  }
+  async function submitCompetitorForm(event){
+    event.preventDefault();
+    const button=$('addCompetitorButton');button.disabled=true;
+    setCompetitorStatus('competitorFormStatus','جارٍ حفظ المنافس…','loading');
+    try{
+      const url=$('competitorUrl').value.trim();
+      const data=await competitorRequest('create',{
+        name:$('competitorName').value.trim(),website_url:url,primary_service:$('competitorService').value.trim(),
+        target_locations:$('competitorLocations').value.split(/[،,;]/).map(value=>value.trim()).filter(Boolean),notes:$('competitorNotes').value.trim()
+      });
+      selectedCompetitorId=data.competitor?.id||'';competitorWorkspaceLoaded=false;
+      $('competitorAddForm').reset();await loadCompetitorWorkspace(true);
+      if(selectedCompetitorId)await scanCompetitor(selectedCompetitorId);
+      else setCompetitorStatus('competitorFormStatus','تم حفظ المنافس.','success');
+    }catch(error){setCompetitorStatus('competitorFormStatus',error.message||'تعذر حفظ المنافس.','error');}
+    finally{button.disabled=false;}
+  }
+  async function archiveCompetitor(competitorId){
+    const competitor=competitorRegistry.find(item=>item.id===competitorId);if(!competitor)return;
+    if(!window.confirm(`أرشفة المنافس «${competitor.name}» وإخفاؤه من القائمة؟`))return;
+    try{await competitorRequest('archive',{competitor_id:competitorId});if(selectedCompetitorId===competitorId)selectedCompetitorId='';competitorWorkspaceLoaded=false;await loadCompetitorWorkspace(true);setCompetitorStatus('competitorFormStatus','تمت أرشفة المنافس.','success');}
+    catch(error){setCompetitorStatus('competitorFormStatus',error.message||'تعذرت أرشفة المنافس.','error');}
+  }
+  function parseCompetitorCsv(text){
+    const source=String(text||'').replace(/^\uFEFF/,'');
+    const firstLine=source.split(/\r?\n/,1)[0]||'';
+    const semicolons=(firstLine.match(/;/g)||[]).length,commas=(firstLine.match(/,/g)||[]).length,delimiter=semicolons>commas?';':',';
+    const records=[];let row=[],field='',quoted=false;
+    for(let i=0;i<source.length;i++){
+      const char=source[i];
+      if(char==='"'){
+        if(quoted&&source[i+1]==='"'){field+='"';i++;}
+        else quoted=!quoted;
+      }else if(char===delimiter&&!quoted){row.push(field.trim());field='';}
+      else if((char==='\n'||char==='\r')&&!quoted){if(char==='\r'&&source[i+1]==='\n')i++;row.push(field.trim());field='';if(row.some(cell=>cell!==''))records.push(row);row=[];}
+      else field+=char;
+    }
+    row.push(field.trim());if(row.some(cell=>cell!==''))records.push(row);
+    if(records.length<2)throw new Error('ملف CSV لا يحتوي على صفوف بيانات.');
+    const normalize=value=>String(value||'').toLowerCase().replace(/[.\s_()%-]+/g,' ').replace(/[^\p{L}\p{N} ]/gu,'').trim();
+    const headers=records[0].map(normalize);
+    const aliases={
+      domain:['display url domain','display url','domain','website domain','النطاق','نطاق عنوان url المعروض'],
+      impression_share:['impr share','impression share','حصة الظهور','نسبة ظهورك'],
+      overlap_rate:['overlap rate','معدل التداخل','معدل التراكب'],
+      position_above_rate:['position above rate','معدل الظهور فوقك','معدل ظهور المنافس فوقك'],
+      top_of_page_rate:['top of page rate','معدل اعلى الصفحة','معدل أعلى الصفحة'],
+      absolute_top_rate:['abs top of page rate','absolute top rate','معدل اعلى الصفحة مطلقا','معدل أعلى الصفحة مطلقًا'],
+      outranking_share:['outranking share','معدل التفوق','حصة التفوق']
+    };
+    const indexes={};for(const [key,names] of Object.entries(aliases)){indexes[key]=headers.findIndex(header=>names.some(name=>normalize(name)===header));}
+    if(indexes.domain<0)throw new Error('لم أجد عمود Display URL domain أو Domain في الملف. نزّل التقرير بصيغة CSV من Auction Insights.');
+    return records.slice(1,201).map(cells=>{
+      const row={};for(const key of Object.keys(aliases)){const index=indexes[key];row[key]=index>=0?(cells[index]||'').trim():'';}
+      row.domain=row.domain.toLowerCase().replace(/^https?:\/\//,'').replace(/^www\./,'').split('/')[0].trim();return row;
+    }).filter(row=>row.domain);
+  }
+  async function importCompetitorAuction(){
+    const file=competitorAuctionFile;if(!file){setCompetitorStatus('competitorAuctionStatus','اختر ملف CSV أولًا.','error');return;}
+    const button=$('importCompetitorAuction');button.disabled=true;setCompetitorStatus('competitorAuctionStatus','جارٍ قراءة تقرير Auction Insights…','loading');
+    try{
+      const rows=parseCompetitorCsv(await file.text());
+      const mapped=new Map();
+      for(const row of rows){const competitor=competitorRegistry.find(item=>item.domain?.toLowerCase().replace(/^www\./,'')===row.domain);if(competitor){const bucket=mapped.get(competitor.id)||[];bucket.push(row);mapped.set(competitor.id,bucket);}}
+      if(!mapped.size)throw new Error('لم أجد نطاقًا في التقرير يطابق نطاق أي منافس محفوظ. أضف المنافسين أولًا أو راجع عمود Domain في CSV.');
+      let total=0;for(const [competitorId,matchedRows] of mapped){
+        await competitorRequest('save_evidence',{competitor_id:competitorId,evidence_type:'auction_insights_import',observation:{file_name:file.name,rows:matchedRows}});total+=matchedRows.length;
+      }
+      competitorAuctionFile=null;$('competitorAuctionCsv').value='';competitorWorkspaceLoaded=false;await loadCompetitorWorkspace(true);
+      setCompetitorStatus('competitorAuctionStatus',`تم استيراد ${total} صف مزاد وتوزيعها على ${mapped.size} منافس مطابق.`,'success');
+    }catch(error){setCompetitorStatus('competitorAuctionStatus',error.message||'تعذر استيراد التقرير.','error');}
+    finally{button.disabled=!competitorAuctionFile;}
+  }
+  async function submitCompetitorEvidence(event){
+    event.preventDefault();const competitorId=$('competitorEvidenceTarget').value;if(!competitorId){setCompetitorStatus('competitorEvidenceStatus','اختر المنافس أولًا.','error');return;}
+    const button=$('saveCompetitorEvidence');button.disabled=true;
+    const source=$('competitorEvidenceSource').value.trim();
+    try{
+      await competitorRequest('save_evidence',{competitor_id:competitorId,evidence_type:$('competitorEvidenceType').value,observation:{
+        keyword:$('competitorEvidenceKeyword').value.trim(),location:$('competitorEvidenceLocation').value.trim(),price_or_offer:$('competitorEvidencePrice').value.trim(),
+        ad_headline:$('competitorEvidenceHeadline').value.trim(),source_url:source,notes:$('competitorEvidenceNotes').value.trim(),observed_at:new Date().toISOString()
+      }});
+      $('competitorEvidenceForm').reset();competitorWorkspaceLoaded=false;await loadCompetitorWorkspace(true);
+      $('competitorEvidenceTarget').value=competitorId;setCompetitorStatus('competitorEvidenceStatus','تم حفظ الدليل وإضافته إلى سجل المنافس.','success');
+    }catch(error){setCompetitorStatus('competitorEvidenceStatus',error.message||'تعذر حفظ الدليل.','error');}
+    finally{button.disabled=false;}
+  }
+
   async function applyGlobalFilters(){
     const from=$('globalDateFrom')?.value||'',to=$('globalDateTo')?.value||'';
     if(!from||!to){setGlobalFilterError('حدد تاريخ البداية وتاريخ النهاية لتطبيق الفترة.');return;}
@@ -2646,6 +2909,21 @@
   $('clickQualityLetterModal')?.addEventListener('click',event=>{if(event.target===$('clickQualityLetterModal'))clickQualityCloseLetterModal();});
   $('exportClickQualityEvidence')?.addEventListener('click',exportClickQualityEvidence);
   $('saveClickQualityReport')?.addEventListener('click',saveClickQualityReport);
+  $('refreshCompetitors')?.addEventListener('click',()=>{competitorWorkspaceLoaded=false;void loadCompetitorWorkspace(true);});
+  $('competitorAddForm')?.addEventListener('submit',submitCompetitorForm);
+  $('scanSelectedCompetitor')?.addEventListener('click',()=>{const competitor=getSelectedCompetitor();if(competitor)void scanCompetitor(competitor.id);});
+  $('competitorCards')?.addEventListener('click',event=>{
+    const target=event.target instanceof Element?event.target:null;
+    const select=target?.closest('[data-competitor-select]'),scan=target?.closest('[data-competitor-scan]'),archive=target?.closest('[data-competitor-archive]');
+    if(scan)void scanCompetitor(scan.getAttribute('data-competitor-scan'));
+    else if(archive)void archiveCompetitor(archive.getAttribute('data-competitor-archive'));
+    else if(select){selectedCompetitorId=select.getAttribute('data-competitor-select')||'';renderCompetitorCards();renderCompetitorDetail();renderCompetitorSelects();}
+  });
+  $('competitorCards')?.addEventListener('keydown',event=>{if((event.key==='Enter'||event.key===' ')&&event.target instanceof Element){const select=event.target.closest('[data-competitor-select]');if(select){event.preventDefault();selectedCompetitorId=select.getAttribute('data-competitor-select')||'';renderCompetitorCards();renderCompetitorDetail();renderCompetitorSelects();}}});
+  $('competitorAuctionCsv')?.addEventListener('change',event=>{competitorAuctionFile=event.target.files?.[0]||null;$('importCompetitorAuction').disabled=!competitorAuctionFile;if(competitorAuctionFile)setCompetitorStatus('competitorAuctionStatus',`تم اختيار ${competitorAuctionFile.name}`);});
+  $('importCompetitorAuction')?.addEventListener('click',importCompetitorAuction);
+  $('competitorEvidenceForm')?.addEventListener('submit',submitCompetitorEvidence);
+  $('competitorEvidenceTarget')?.addEventListener('change',event=>{selectedCompetitorId=event.target.value||selectedCompetitorId;renderCompetitorCards();renderCompetitorDetail();});
   document.querySelectorAll('[data-page-link]').forEach(button=>button.addEventListener('click',()=>switchDashboardPage(button.dataset.pageLink)));
   document.querySelectorAll('[data-page-go]').forEach(button=>button.addEventListener('click',()=>switchDashboardPage(button.dataset.pageGo)));
   $('sidebarToggle').addEventListener('click',()=>{const open=$('dashboardSidebar').classList.toggle('open');$('sidebarBackdrop').classList.toggle('show',open);$('sidebarToggle').setAttribute('aria-expanded',String(open));});
