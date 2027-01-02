@@ -173,7 +173,8 @@
 #page-competitors .competitor-google-group-title{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 1px 5px;color:var(--nx-muted);font-size:9px}
 #page-competitors .competitor-google-group-title strong{color:var(--nx-text);font-size:11px}
 #page-competitors .competitor-google-result{min-width:0;padding:13px 14px;border:1px solid var(--nx-line-soft);border-radius:12px;background:var(--nx-surface-2);direction:rtl}
-#page-competitors .competitor-google-result.is-ad{border-color:rgba(69,216,208,.34);box-shadow:inset -3px 0 0 var(--nx-cyan)}
+#page-competitors .competitor-google-result.is-ad{border-color:rgba(69,216,208,.62);background:linear-gradient(135deg,rgba(69,216,208,.10),var(--nx-surface-2) 62%);box-shadow:inset -4px 0 0 var(--nx-cyan),0 0 0 1px rgba(69,216,208,.10)}
+#page-competitors .competitor-google-result.is-ad .competitor-google-position{background:rgba(69,216,208,.12);color:var(--nx-cyan);border-color:rgba(69,216,208,.55);font-weight:800}
 #page-competitors .competitor-google-result.is-own{border-color:rgba(77,190,137,.42);box-shadow:inset -3px 0 0 #4dbe89}
 #page-competitors .competitor-google-result-top{display:flex;align-items:center;gap:8px;min-width:0}
 #page-competitors .competitor-google-favicon{display:grid;place-items:center;flex:0 0 25px;width:25px;height:25px;border:1px solid var(--nx-line);border-radius:50%;background:var(--nx-surface);color:var(--nx-muted);font:700 12px Arial,sans-serif;overflow:hidden}
