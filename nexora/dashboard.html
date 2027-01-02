@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="assets/css/reference-palette-v12.css?v=20261231-reference-palette-v12">
   <link rel="stylesheet" href="assets/css/identity-repair-v14.css?v=20261231-identity-repair-v14">
   <link rel="stylesheet" href="assets/css/landing-builder.css?v=20270102-landing-workspace-v2">
-  <link rel="stylesheet" href="assets/css/competitor-intelligence.css?v=20270102-competitor-v1">
+  <link rel="stylesheet" href="assets/css/competitor-intelligence.css?v=20270102-local-serp-v2">
 </head>
 <body class="nexora-dashboard">
 <div class="wrap">
@@ -642,6 +642,38 @@
           <div><strong>تحليل مبني على الأدلة، لا على تخمين الأرقام</strong><p>نفحص الصفحة العامة التي تضيف رابطها، ونجمع ما ترصده يدويًا من الإعلانات، ونستورد Auction Insights من حسابك. ميزانية المنافس ومزايداته والكلمات التي استهدفها وإعدادات موقعه الدقيقة لا تظهر لنا من خارج حسابه.</p></div>
         </div>
 
+
+        <section class="panel competitor-search-panel" aria-labelledby="competitorSearchTitle">
+          <div class="panel-head"><div><span class="eyebrow">LOCAL GOOGLE SERP INTELLIGENCE</span><h2 id="competitorSearchTitle">اكتشف المنافسين من نقطة جغرافية</h2><span class="count">اختر مكان العميل المتوقع، واكتب الخدمة، ثم اعرض الإعلانات والنتائج التي تظهر لهذه النقطة.</span></div><span class="competitor-step">00</span></div>
+          <div class="competitor-search-layout">
+            <div class="competitor-map-column">
+              <div id="competitorMap" class="competitor-map" role="application" aria-label="خريطة اختيار نقطة البحث الجغرافي"><div class="competitor-map-loading">جارٍ تحميل الخريطة…</div></div>
+              <div class="competitor-coordinates">
+                <label class="competitor-field">Latitude<input id="competitorSearchLat" class="filter" type="number" step="0.0000001" min="-90" max="90" value="26.4068376" inputmode="decimal" dir="ltr"></label>
+                <label class="competitor-field">Longitude<input id="competitorSearchLng" class="filter" type="number" step="0.0000001" min="-180" max="180" value="50.0327780" inputmode="decimal" dir="ltr"></label>
+              </div>
+              <div class="competitor-map-note">حرّك الدبوس أو اضغط على الخريطة لتحديد نقطة البحث بدقة. الإحداثيات تُستخدم لمحاكاة الموقع، ولا تغيّر استهداف حملتك.</div>
+            </div>
+            <form id="competitorSearchForm" class="competitor-search-controls">
+              <label class="competitor-field">عبارة البحث<input id="competitorSearchQuery" class="filter" type="search" maxlength="200" required placeholder="مثال: شركة عزل فوم بالدمام"></label>
+              <div class="competitor-search-options">
+                <label class="competitor-field">الدولة<select id="competitorSearchCountry" class="filter"><option value="sa" selected>السعودية</option><option value="eg">مصر</option><option value="ae">الإمارات</option><option value="kw">الكويت</option><option value="bh">البحرين</option><option value="qa">قطر</option><option value="om">عُمان</option></select></label>
+                <label class="competitor-field">اللغة<select id="competitorSearchLanguage" class="filter"><option value="ar" selected>العربية</option><option value="en">الإنجليزية</option></select></label>
+                <label class="competitor-field">الجهاز<select id="competitorSearchDevice" class="filter"><option value="mobile" selected>موبايل</option><option value="desktop">كمبيوتر</option></select></label>
+              </div>
+              <div class="competitor-search-actions"><button class="btn primary" id="runCompetitorSearch" type="submit">ابحث عن المنافسين في هذه النقطة</button><button class="btn" id="openCompetitorGooglePreview" type="button">معاينة على Google ↗</button></div>
+              <div id="competitorSearchStatus" class="gads-status" role="status" aria-live="polite">اختَر الموقع والكلمة. ترتيب البحث يتغير حسب الوقت والجهاز وإعدادات البحث.</div>
+              <div class="competitor-provider-note"><strong>مصدر النتائج</strong><span>سيتم عرض نتائج مزود البحث داخل NEXORA. يلزم ضبط مفتاح SERPAPI_API_KEY على Supabase. زر المعاينة يفتح بحث Google في تبويب منفصل.</span></div>
+            </form>
+          </div>
+          <div class="competitor-search-results-head"><div><h3>نتائج البحث المحلي</h3><span class="count" id="competitorSearchMeta">لم يتم تنفيذ بحث بعد</span></div><span class="competitor-search-stamp" id="competitorSearchTimestamp"></span></div>
+          <div id="competitorSearchResults" class="competitor-search-results"><div class="competitor-empty compact"><span>⌖</span><strong>حدد موقعًا وكلمة بحث</strong><p>ستظهر هنا الإعلانات والنتائج الطبيعية مع ترتيبها ونطاق كل منافس.</p></div></div>
+          <div class="competitor-account-benchmark">
+            <div class="competitor-search-results-head"><div><h3>مقارنة النتائج بحساب Google Ads الخاص بك</h3><span class="count" id="competitorBenchmarkMeta">لا يتم تعديل حملتك؛ نقرأ بياناتها فقط.</span></div><button class="btn small" id="refreshCompetitorBenchmark" type="button">تحميل بيانات حسابي</button></div>
+            <div id="competitorAccountBenchmarkContent" class="competitor-account-benchmark-content"><div class="competitor-empty compact"><strong>بيانات حسابك لم تُحمّل بعد</strong><p>حمّل بيانات Google Ads لنعرض الكلمات وعبارات البحث ومتوسط تكلفة النقرة والتحويلات مقابل كلمة البحث الحالية.</p></div></div>
+          </div>
+        </section>
+
         <div class="competitor-workspace-grid">
           <section class="panel competitor-add-panel" aria-labelledby="competitorAddTitle">
             <div class="panel-head"><div><h2 id="competitorAddTitle">إضافة منافس جديد</h2><span class="count">ابدأ بالرابط الرئيسي أو صفحة الهبوط التي تريد فحصها</span></div><span class="competitor-step">01</span></div>
@@ -838,6 +870,6 @@
 
 <script src="assets/js/visitor-intelligence.js?v=20270101-rules-v4.0"></script>
   <script src="assets/js/landing-builder.js?v=20270102-landing-workspace-v2"></script>
-<script src="assets/js/dashboard.js?v=20270102-competitor-v1"></script>
+<script src="assets/js/dashboard.js?v=20270102-local-serp-v2"></script>
 </body>
 </html>

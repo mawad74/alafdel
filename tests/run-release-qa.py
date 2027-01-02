@@ -73,7 +73,7 @@ for test in ['tests/visitor-intelligence.test.js', 'tests/core-integrity.test.js
     check(f'node-test:{test}', proc.returncode == 0, (proc.stdout + proc.stderr).strip())
 
 report = {
-    'build': '20270102-nexora-competitor-intelligence-v1-rules-v4.0',
+    'build': '20270102-nexora-local-serp-v2-rules-v4.0',
     'checks_total': len(results),
     'checks_passed': sum(1 for item in results if item['ok']),
     'checks_failed': sum(1 for item in results if not item['ok']),

@@ -1,14 +1,15 @@
 {
   "base_archive": "alafdel-main (14).zip",
   "backup_archive": "NEXORA-Backup-2027-01-02(1).zip",
-  "release_archive": "NEXORA-UPDATED-2027-01-02.zip",
-  "release": "2027-01-02-nexora-competitor-intelligence-v1",
-  "added_count": 28,
+  "release_archive": "NEXORA-LOCAL-SEARCH-UPDATE-2027-01-02.zip",
+  "release": "2027-01-02-nexora-local-serp-v2",
+  "added_count": 30,
   "modified_count": 10,
   "unchanged_count": 75,
   "added_files": [
     "docs/DEPLOY-COMPETITOR-INTELLIGENCE-AR.md",
     "docs/NEXORA-COMPETITOR-INTELLIGENCE-AR.md",
+    "docs/NEXORA-LOCAL-SEARCH-SETUP-AR.md",
     "docs/NEXORA-PROJECT-ANALYSIS-AR.docx",
     "docs/NEXORA-PROJECT-ANALYSIS-AR.md",
     "docs/UNTOUCHED-TRACKING-THEME-VERIFICATION.md",
@@ -32,6 +33,7 @@
     "supabase/migrations/20270102065358_nexora_competitor_intelligence.sql",
     "supabase/migrations/20270102065730_nexora_competitor_rls_initplan_optimization.sql",
     "supabase/migrations/20270102070250_nexora_competitor_api_mutation_guard.sql",
+    "supabase/migrations/20270102141133_nexora_competitor_local_search.sql",
     "supabase/schema.snapshot.sql",
     "supabase/verify/NEXORA-COMPETITOR-INTELLIGENCE-VERIFY.sql",
     "tests/competitor-intelligence.test.js"
@@ -126,23 +128,27 @@
     "visitor-dashboard.html"
   ],
   "supabase_live_changes": {
-    "migrations": [
-      "20270102065358_nexora_competitor_intelligence",
-      "20270102065730_nexora_competitor_rls_initplan_optimization",
-      "20270102070250_nexora_competitor_api_mutation_guard"
+    "project_id": "pdyrubccrwjgybhjdtzn",
+    "migration": "20270102141133_nexora_competitor_local_search",
+    "tables_added": [
+      "public.nexora_competitor_searches"
     ],
-    "edge_function": {
-      "name": "nexora-competitor-intelligence",
-      "status": "ACTIVE",
-      "version": 2,
-      "verify_jwt": true
+    "edge_functions": {
+      "nexora-competitor-intelligence": {
+        "status": "ACTIVE",
+        "version": 8,
+        "verify_jwt": true
+      },
+      "google-ads-campaign-report": {
+        "status": "ACTIVE",
+        "version": 9,
+        "verify_jwt": false,
+        "manual_user_jwt_validation": true
+      }
     },
-    "authenticated_competitor_table_grants": "SELECT only; writes routed through authenticated Edge Function"
+    "search_secret_required": "SERPAPI_API_KEY must be verified/added in Supabase Edge Function Secrets"
   },
-  "tracking_theme_untouched": {
-    "files": 16,
-    "all_sha256_match_source_archive": true
-  },
+  "tracking_theme_untouched": true,
   "important_notes": [
     "Frontend files are packaged but require deployment to the existing GitHub/Vercel project before the new sidebar page appears in production.",
     "The competitor scanner currently audits one supplied public HTTPS URL and the current site base URL per run.",

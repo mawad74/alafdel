@@ -1,6 +1,6 @@
 # حالة النشر — أداة تحليل المنافسين
 
-**التاريخ:** 2 يناير 2027  
+**التاريخ:** 2 يناير 2027 — تحديث البحث المحلي  
 **Supabase project:** `pdyrubccrwjgybhjdtzn`
 
 ## ما تم تنفيذه على Supabase الحي
@@ -9,8 +9,11 @@
 - تطبيق Migration `20270102065730_nexora_competitor_rls_initplan_optimization`.
 - تطبيق Migration `20270102070250_nexora_competitor_api_mutation_guard`.
 - إنشاء جدول `public.nexora_competitors` وجدول `public.nexora_competitor_scans` مع RLS، وإلغاء صلاحيات الكتابة المباشرة من دور `authenticated` بحيث تمر عمليات التغيير عبر الوظيفة فقط.
-- نشر Edge Function باسم `nexora-competitor-intelligence`، حالتها `ACTIVE`، الإصدار 2، و`verify_jwt=true`.
-- الوظيفة تتحقق من جلسة المستخدم وصلاحية الموقع والاشتراك والدور قبل قراءة/كتابة سجلات المنافسين. مفاتيح البيئة المستخدمة تتوافق مع الوظائف الموجودة: `SUPABASE_PUBLISHABLE_KEY` و`SUPABASE_SERVICE_ROLE_KEY`.
+- نشر Edge Function باسم `nexora-competitor-intelligence`، حالتها `ACTIVE`، الإصدار 7، و`verify_jwt=true`.
+- نشر `google-ads-campaign-report` بالإصدار 9 لإرجاع مؤشرات Search Impression Share وخسارة الظهور بسبب الميزانية والترتيب ضمن تقرير حساب العميل.
+- الوظيفة تتحقق من جلسة المستخدم وصلاحية الموقع والاشتراك والدور قبل قراءة/كتابة سجلات المنافسين. وتقرأ مفتاح النشر باسم `SUPABASE_PUBLISHABLE_KEYS` مع توافق رجعي عند توفر أسماء المفاتيح القديمة.
+- تم تطبيق Migration `20270102141133_nexora_competitor_local_search` وإنشاء `public.nexora_competitor_searches` مع RLS وفهرسة سجلات البحث الجغرافي.
+- البحث داخل الداشبورد يعتمد على السر `SERPAPI_API_KEY`؛ لم يضف صاحب المشروع قيمة السر حتى الآن. إلى حين إضافته يعمل زر معاينة Google الخارجي فقط، ولا تُعد هذه تجربة نتائج مدمجة مكتملة.
 - الملفات الجديدة لا تستخدم أو تعدل جداول التتبع أو رموز Google Ads OAuth أو إعدادات الحملات.
 
 ## ما بقي للنشر على الويب
@@ -32,3 +35,7 @@
 فحص Supabase الحالي يحتوي تحذيرات قائمة في وظائف وسياسات قديمة خارج هذه الميزة، منها leaked-password protection، ودوال SECURITY DEFINER متاحة للـ anon، وتكرار بعض الفهارس والسياسات. لم يتم تعديل هذه المكونات أثناء إضافة الصفحة لتفادي التأثير على الإنتاج. كذلك يجب مراجعة DNS rebinding؛ فالفحص يحل DNS قبل الطلب لكنه لا يثبت عنوان IP نفسه على اتصال HTTP النهائي.
 
 ملف التحقق SQL داخل `supabase/verify/NEXORA-COMPETITOR-INTELLIGENCE-VERIFY.sql` للقراءة فقط ولا يغير البيانات.
+
+## إعداد مزود البحث الجغرافي
+
+راجع `NEXORA-LOCAL-SEARCH-SETUP-AR.md` لإضافة `SERPAPI_API_KEY` إلى أسرار Supabase بطريقة آمنة قبل تجربة نتائج البحث داخل الصفحة.

@@ -1,12 +1,12 @@
 {
-  "build": "20270102-nexora-competitor-intelligence-v1-rules-v4.0",
+  "build": "20270102-nexora-local-serp-v2-rules-v4.0",
   "checks_total": 64,
   "checks_passed": 64,
   "checks_failed": 0,
   "javascript_files": 17,
   "css_files": 15,
   "html_pages_checked": 6,
-  "scope": "local static-source checks only; Supabase live migration and Edge Function deployment verified separately",
+  "scope": "Local static-source/unit checks and TypeScript checks passed. Live Supabase migration and Edge Function versions were verified. No authenticated SERP provider request was run because the SERPAPI_API_KEY secret could not be inspected/provisioned in this session; frontend has not been deployed to Vercel or pushed to GitHub.",
   "details": [
     {
       "check": "javascript:api/landing-page.js",
@@ -326,7 +326,7 @@
     {
       "check": "node-test:tests/competitor-intelligence.test.js",
       "ok": true,
-      "detail": "NEXORA Competitor Intelligence: 22 checks passed."
+      "detail": "NEXORA Competitor Intelligence: local SERP, geolocation, tenant isolation, and campaign benchmark checks passed."
     }
   ]
 }

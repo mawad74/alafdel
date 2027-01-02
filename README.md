@@ -46,11 +46,11 @@ The current automatic crawler scans the URL supplied for the competitor and the 
 
 ## Current live Supabase state (verified 2027-01-02)
 
-- The 14 pre-existing Edge Functions were active before this change; the new `nexora-competitor-intelligence` function is now **ACTIVE**, version 2, with `verify_jwt = true`.
-- The three new migrations are recorded in the live migration history as `20270102065358`, `20270102065730` and `20270102070250`.
-- `public.nexora_competitors` and `public.nexora_competitor_scans` exist and have Row Level Security enabled.
-- The competitor registry has four RLS policies; the evidence/scans table has two. Authenticated clients have read-only grants on both tables; write grants are revoked. The API checks the authenticated user, active site/workspace subscription access and site role before using its service-role database access. Function environment variable names match existing NEXORA functions: `SUPABASE_PUBLISHABLE_KEY` and `SUPABASE_SERVICE_ROLE_KEY`.
-- Existing Edge Functions and tracking configuration were not redeployed or edited as part of this work.
+- The 14 pre-existing Edge Functions were active before this change; the `nexora-competitor-intelligence` function is **ACTIVE**, version 8, with `verify_jwt = true`; the existing `google-ads-campaign-report` function is **ACTIVE**, version 9, and validates the user JWT inside the function (its gateway setting remains `verify_jwt = false`).
+- The four competitor-intelligence migrations are recorded in the live history as `20270102065358`, `20270102065730`, `20270102070250` and `20270102141133`.
+- `public.nexora_competitors`, `public.nexora_competitor_scans`, and `public.nexora_competitor_searches` exist and have Row Level Security enabled.
+- The competitor registry has four RLS policies; the evidence/scans table has two; the local-search history table has one read policy. Authenticated clients have SELECT-only access to the new search table; write grants are revoked. The API checks the authenticated user, active site/workspace subscription access and site role before using its service-role database access. The competitor function reads `SUPABASE_PUBLISHABLE_KEYS` with legacy compatibility and uses the existing service-role secret. Local SERP retrieval also requires `SERPAPI_API_KEY`, which must be present in Supabase Edge Function Secrets before embedded results can load.
+- The search-report function was extended only to read Google Ads impression-share metrics. Tracking and theme functions/files were not changed.
 
 The static dashboard files are included in this ZIP but have **not** been published to Vercel/GitHub by this task. Deploy the web package to the existing website host after reviewing the changed files. The live Supabase backend is ready; the new page appears in the online dashboard only after the frontend release is published.
 
@@ -98,3 +98,9 @@ The tracking scripts and theme files are expected to remain byte-for-byte identi
 - `docs/NEXORA-PROJECT-ANALYSIS-AR.md`
 - `docs/NEXORA-COMPETITOR-INTELLIGENCE-AR.md`
 - `docs/DEPLOY-COMPETITOR-INTELLIGENCE-AR.md`
+
+## بحث المنافسين حسب الإحداثيات
+
+تتضمن صفحة تحليل المنافسين بحثًا محليًا حسب دبوس الخريطة والإحداثيات وعبارة الخدمة والدولة واللغة والجهاز. تظهر نتائج الإعلانات والنتائج الطبيعية داخل NEXORA، ويمكن ربط أي نطاق بملف المنافس وإجراء فحص الموقع. البحث المدمج يحتاج السر `SERPAPI_API_KEY` في Supabase Edge Functions؛ راجع `docs/NEXORA-LOCAL-SEARCH-SETUP-AR.md`. أضيف أيضًا إلى تقرير Google Ads مؤشرات خسارة الظهور بسبب الميزانية وAd Rank لحساب العميل نفسه.
+
+لا تُكشف ميزانية المنافس أو CPC الخاص به من نتائج البحث العامة، ولا تقوم الميزة بتعديل الحملات.

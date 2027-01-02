@@ -1,12 +1,12 @@
 {
-  "release": "2027-01-02-nexora-competitor-intelligence-v1",
+  "release": "2027-01-02-nexora-local-serp-v2",
   "created_on": "2027-01-02",
   "source_archives": [
     "alafdel-main (14).zip",
     "NEXORA-Backup-2027-01-02(1).zip"
   ],
   "source_context": "Website code archive plus separate Supabase backup archive supplied in this conversation.",
-  "package_file_count_including_manifest": 114,
+  "package_file_count_including_manifest": 116,
   "manifest_self_hash_policy": "files[] excludes PACKAGE-MANIFEST.json to avoid a recursive hash; the manifest itself is included in package_file_count_including_manifest.",
   "included_edge_functions": 15,
   "edge_functions": [
@@ -32,24 +32,43 @@
   "included_migrations": [
     "20270102065358_nexora_competitor_intelligence.sql",
     "20270102065730_nexora_competitor_rls_initplan_optimization.sql",
-    "20270102070250_nexora_competitor_api_mutation_guard.sql"
+    "20270102070250_nexora_competitor_api_mutation_guard.sql",
+    "20270102141133_nexora_competitor_local_search.sql"
   ],
   "live_supabase": {
     "project_id": "pdyrubccrwjgybhjdtzn",
-    "edge_function": "nexora-competitor-intelligence",
-    "edge_function_status": "ACTIVE",
-    "edge_function_version": 2,
-    "verify_jwt": true,
+    "health": "ACTIVE_HEALTHY",
+    "edge_functions_total": 15,
+    "competitor_function": {
+      "name": "nexora-competitor-intelligence",
+      "status": "ACTIVE",
+      "version": 8,
+      "verify_jwt": true
+    },
+    "google_ads_campaign_report_function": {
+      "name": "google-ads-campaign-report",
+      "status": "ACTIVE",
+      "version": 9,
+      "verify_jwt": false,
+      "manual_user_jwt_validation": true
+    },
+    "migrations_total": 10,
     "competitor_migrations": [
       "20270102065358",
       "20270102065730",
-      "20270102070250"
+      "20270102070250",
+      "20270102141133"
     ],
     "rls_tables": {
       "public.nexora_competitors": 4,
-      "public.nexora_competitor_scans": 2
+      "public.nexora_competitor_scans": 2,
+      "public.nexora_competitor_searches": 1
     },
-    "authenticated_direct_grants": "SELECT only on both competitor tables"
+    "search_table_privileges": {
+      "authenticated": "SELECT only",
+      "service_role": "full access"
+    },
+    "serp_provider_secret": "SERPAPI_API_KEY required; not provisioned or verified in this session"
   },
   "qa": {
     "checks_total": 64,
@@ -58,7 +77,8 @@
     "javascript_files": 17,
     "css_files": 15,
     "html_pages_checked": 6,
-    "competitor_unit_assertions": 22,
+    "competitor_test": "passed (44 static assertions)",
+    "typescript": "both changed Edge Functions passed tsc --noEmit with Deno ambient types",
     "protected_tracking_theme_files_verified_unchanged": 16
   },
   "exclusions": [
@@ -68,9 +88,9 @@
     "historical migration files not present in the supplied website ZIP",
     "WordPress plugin and Vercel connector ZIPs referenced by old manifests but not present in either supplied archive"
   ],
-  "frontend_deployment": "Not pushed to GitHub and not deployed to Vercel. The updated static frontend is packaged locally.",
+  "frontend_deployment": "Not pushed to GitHub and not deployed to Vercel. Updated frontend is packaged locally; verify/add SERPAPI_API_KEY in Supabase Edge Function Secrets before embedded SERP results can load.",
   "source_archive_delta": {
-    "added_files_vs_website_zip": 28,
+    "added_files_vs_website_zip": 30,
     "modified_files_vs_website_zip": 10,
     "unchanged_files_vs_website_zip": 75
   },
@@ -87,8 +107,8 @@
     },
     {
       "path": "BUILD-REPORT.json",
-      "size_bytes": 2035,
-      "sha256": "501e3a810a006ef93263ab1974bfc932bd46a9f232337855a54278454a4b087c"
+      "size_bytes": 2397,
+      "sha256": "96de8541b6e531a10c6ce7f87724c363fc051b20dee685a32fab174c11797dfb"
     },
     {
       "path": "CHANGELOG-MULTITENANT-AR.md",
@@ -112,13 +132,13 @@
     },
     {
       "path": "NEXORA-GITHUB-CHANGES-MANIFEST.json",
-      "size_bytes": 6282,
-      "sha256": "d245e50040f115297305e722ca04b408981e086b9a595ef440c1cd4d5180921d"
+      "size_bytes": 6402,
+      "sha256": "5134e2f9937c9863c5a7f8028c2335fb097782392baa1267a16f0191d8603ebf"
     },
     {
       "path": "README.md",
-      "size_bytes": 8520,
-      "sha256": "91ad4774839d66e924a2a80f63de85126f30222fa82202ed0c8e097beb902628"
+      "size_bytes": 9908,
+      "sha256": "3e72c43338cdc4083130736efa755f6f04193cf031b1ae1b2b0a5cc9199d5749"
     },
     {
       "path": "RELEASE-QA-REPORT-AR.md",
@@ -127,8 +147,8 @@
     },
     {
       "path": "RELEASE-QA-REPORT.json",
-      "size_bytes": 7338,
-      "sha256": "0de132bdd59fdd623e21da523e3810f6edee86433931812954a976fa0949a7fa"
+      "size_bytes": 7606,
+      "sha256": "660a843cad2d061792932aa41bc3bfb846b35c9fbcca33cfad0e3559971cebed"
     },
     {
       "path": "api/landing-page.js",
@@ -202,13 +222,18 @@
     },
     {
       "path": "docs/DEPLOY-COMPETITOR-INTELLIGENCE-AR.md",
-      "size_bytes": 3453,
-      "sha256": "c2ad2cdc04becaa202cf30cdc194843bc837f6ad2dae1e473c165de815934756"
+      "size_bytes": 4452,
+      "sha256": "b80df3981fedd541279d38832a14e3045bd769841591b6cbcbfe9816e5e14431"
     },
     {
       "path": "docs/NEXORA-COMPETITOR-INTELLIGENCE-AR.md",
-      "size_bytes": 6267,
-      "sha256": "d53fa02e791177448e2af18003c2a1024e20720178d8d2bb42992c291d61c929"
+      "size_bytes": 7568,
+      "sha256": "94afa4f4c93438059b797d309fb612fa4f1155d75ee05eed71107b7ee21bde14"
+    },
+    {
+      "path": "docs/NEXORA-LOCAL-SEARCH-SETUP-AR.md",
+      "size_bytes": 7485,
+      "sha256": "f029bfa60795289645e6e69e086402a4205f126e176c51d43813773221a725ef"
     },
     {
       "path": "docs/NEXORA-PROJECT-ANALYSIS-AR.docx",
@@ -217,8 +242,8 @@
     },
     {
       "path": "docs/NEXORA-PROJECT-ANALYSIS-AR.md",
-      "size_bytes": 14868,
-      "sha256": "15c710de45f3ac2a292d7af688e71a875967f1e6843c76496dad0edfed801a54"
+      "size_bytes": 16469,
+      "sha256": "0e36365663c538e2924192fdaa3865c444ffc58124e557ff4ccac14ad69b07ff"
     },
     {
       "path": "docs/UNTOUCHED-TRACKING-THEME-VERIFICATION.md",
@@ -229,6 +254,11 @@
       "path": "index.html",
       "size_bytes": 19733,
       "sha256": "0a0760daf22e6dad2a770200c31b362de9d5a078d1ed372246531c7267796162"
+    },
+    {
+      "path": "nexora-portal.html",
+      "size_bytes": 374,
+      "sha256": "e4788a92d2a2bc94dc11bdaa5b39cf975d1b587c07778959a7619b2da1c5452f"
     },
     {
       "path": "nexora/README.md",
@@ -242,8 +272,8 @@
     },
     {
       "path": "nexora/assets/css/competitor-intelligence.css",
-      "size_bytes": 12658,
-      "sha256": "c0fbda8d189aad09811eeb455a19ea5d7fd4d49bffcf31fde2253de8af5dac6d"
+      "size_bytes": 21084,
+      "sha256": "ad4a01f7b614dc9e85d961107cc2d173a135970eca9d0ead3f59d00a9472c521"
     },
     {
       "path": "nexora/assets/css/dashboard.css",
@@ -332,8 +362,8 @@
     },
     {
       "path": "nexora/assets/js/dashboard.js",
-      "size_bytes": 265260,
-      "sha256": "819beba46072f9c451484f7fa5325669c4e82ea1b05215d021252606c91204d5"
+      "size_bytes": 287860,
+      "sha256": "a4f7dc953d8be132ef11784af318118eef43d256f55fd0b0e4c275015214edb1"
     },
     {
       "path": "nexora/assets/js/landing-builder.js",
@@ -372,8 +402,8 @@
     },
     {
       "path": "nexora/dashboard.html",
-      "size_bytes": 116924,
-      "sha256": "0a6dad74fdf3b4f15f3aa8b2daba8efed3c3d7149fb923c2fb2d8b01a7f478e7"
+      "size_bytes": 122207,
+      "sha256": "09747b77bc54d4838b6f727110091347cd8660df92f9e3a7e54a511ba682e41e"
     },
     {
       "path": "nexora/index.html",
@@ -486,11 +516,6 @@
       "sha256": "ef051c48c4f3278b1f55fd3eb80a086954c92ab43e6304fdb79715cf54507c2f"
     },
     {
-      "path": "nexora-portal.html",
-      "size_bytes": 374,
-      "sha256": "e4788a92d2a2bc94dc11bdaa5b39cf975d1b587c07778959a7619b2da1c5452f"
-    },
-    {
       "path": "privacy-policy.html",
       "size_bytes": 6456,
       "sha256": "3be48560aba2e483f65032aefd072aff789970fe2d240ba605a4004d35a15b42"
@@ -507,8 +532,8 @@
     },
     {
       "path": "supabase/functions/google-ads-campaign-report/index.ts",
-      "size_bytes": 17128,
-      "sha256": "872c2f286536cb7f6e99487d1638e2e855fe4e40793b6cfdb470443a3f16bead"
+      "size_bytes": 18040,
+      "sha256": "e93b2961516d22f03fe078c43e4a455b89ada1f2ccf40bc12bfbc14561e126a5"
     },
     {
       "path": "supabase/functions/google-ads-ip-exclusion/index.ts",
@@ -537,8 +562,8 @@
     },
     {
       "path": "supabase/functions/nexora-competitor-intelligence/index.ts",
-      "size_bytes": 15848,
-      "sha256": "be37b3dbdc98fc7431bfd5df0521c53c813b2b5bb8c4007bdc1d77e3c46f9b38"
+      "size_bytes": 23001,
+      "sha256": "6f4186db8cfb7dbcc51518cdeb6a31cba581c9ccded3d8171ffe125edce5ddb0"
     },
     {
       "path": "supabase/functions/nexora-geo-auto-exclusion/index.ts",
@@ -596,9 +621,14 @@
       "sha256": "c70027104375a1721f3f7fa682beee6033f966b22f059ba01cca018733aed28a"
     },
     {
+      "path": "supabase/migrations/20270102141133_nexora_competitor_local_search.sql",
+      "size_bytes": 2598,
+      "sha256": "43c436fe9093b7591ac4b0bddde0b79ec7fa8c98f01161b222609365e137b1fb"
+    },
+    {
       "path": "supabase/schema.snapshot.sql",
-      "size_bytes": 242396,
-      "sha256": "90b7b88fcc2c4c70f22c6609abd9b467884d6644f8b22c272f2bcee8ebeb5b2d"
+      "size_bytes": 253346,
+      "sha256": "9d4be2b3900332d8cce0afdb2111f0a7e34f65ccc64d410c5d669f0d33549b1f"
     },
     {
       "path": "supabase/verify/NEXORA-COMPETITOR-INTELLIGENCE-VERIFY.sql",
@@ -612,8 +642,8 @@
     },
     {
       "path": "tests/competitor-intelligence.test.js",
-      "size_bytes": 2310,
-      "sha256": "0347a04799d5ea4a09aba903e0eaae71fb6307481a291a46a4715a4c97f3b1ff"
+      "size_bytes": 3683,
+      "sha256": "a99c926e0ac6527b58134eacc967d5647d99d70bcd54380781fdae54fadc4674"
     },
     {
       "path": "tests/core-integrity.test.js",
@@ -622,8 +652,8 @@
     },
     {
       "path": "tests/run-release-qa.py",
-      "size_bytes": 6155,
-      "sha256": "1fb447615aec66fba5254c484f16b01f4a5f3af6c0eaf88b7b2ab844b873fba0"
+      "size_bytes": 6142,
+      "sha256": "782003d798f3c584a7dc0a318bc936511166f8666aaaef384baa7d237268d8e5"
     },
     {
       "path": "tests/visitor-intelligence.test.js",
