@@ -21,7 +21,7 @@
   <link rel="stylesheet" href="assets/css/light-global-v11.css?v=20261231-light-global-v11">
   <link rel="stylesheet" href="assets/css/reference-palette-v12.css?v=20261231-reference-palette-v12">
   <link rel="stylesheet" href="assets/css/identity-repair-v14.css?v=20261231-identity-repair-v14">
-  <link rel="stylesheet" href="assets/css/landing-builder.css?v=20270101-builder-v44">
+  <link rel="stylesheet" href="assets/css/landing-builder.css?v=20270102-landing-ux-v1">
 </head>
 <body class="nexora-dashboard">
 <div class="wrap">
@@ -443,17 +443,24 @@
         </div>
         <div class="landing-builder-notice"><span class="landing-notice-icon">✦</span><div><strong>أدخل الأساسيات فقط — NEXORA تتولى الباقي</strong><p>سنقترح الخدمات والمميزات ونصوص الصفحة والأسئلة الشائعة ومناطق التغطية والصور تلقائيًا حسب الخدمة والمدينة. راجع المقترحات قبل النشر.</p></div></div>
 
-        <section class="panel landing-connector-panel">
-          <div class="panel-head"><div><h2>ربط الموقع مرة واحدة</h2><span class="count">كيف سيعرض موقعك صفحات NEXORA على مساراته الحالية؟</span></div><span class="landing-connector-status" id="landingConnectorStatus">لم يتم اختيار الاستضافة</span></div>
-          <input type="hidden" id="landingConnectorType" value="manual">
-          <div class="landing-connector-options" id="landingConnectorOptions">
-            <button type="button" class="landing-connector-option" data-landing-connector="wordpress" aria-pressed="false"><span class="landing-connector-logo">W</span><span><strong>WordPress</strong><small>تثبيت إضافة ZIP مرة واحدة على الموقع</small></span><span class="landing-connector-check">✓</span></button>
-            <button type="button" class="landing-connector-option" data-landing-connector="vercel" aria-pressed="false"><span class="landing-connector-logo">▲</span><span><strong>Vercel</strong><small>دمج إعداد Rewrite في vercel.json مرة واحدة</small></span><span class="landing-connector-check">✓</span></button>
+        <details class="panel landing-connector-panel" id="landingConnectorDetails">
+          <summary class="landing-connector-summary">
+            <span class="landing-connector-summary-icon" aria-hidden="true">↗</span>
+            <span class="landing-connector-summary-copy"><strong>ربط الموقع مرة واحدة</strong><small>إعداد طريقة نشر صفحات الهبوط على الدومين الحالي — افتح عند الحاجة</small></span>
+            <span class="landing-connector-status" id="landingConnectorStatus">لم يتم اختيار الاستضافة</span>
+            <span class="landing-connector-chevron" aria-hidden="true">⌄</span>
+          </summary>
+          <div class="landing-connector-content">
+            <input type="hidden" id="landingConnectorType" value="manual">
+            <div class="landing-connector-options" id="landingConnectorOptions">
+              <button type="button" class="landing-connector-option" data-landing-connector="wordpress" aria-pressed="false"><span class="landing-connector-logo">W</span><span><strong>WordPress</strong><small>تثبيت الإضافة مرة واحدة على الموقع</small></span><span class="landing-connector-check">✓</span></button>
+              <button type="button" class="landing-connector-option" data-landing-connector="vercel" aria-pressed="false"><span class="landing-connector-logo">▲</span><span><strong>Vercel</strong><small>إضافة موصل API وقاعدة Rewrite مرة واحدة</small></span><span class="landing-connector-check">✓</span></button>
+            </div>
+            <div class="landing-connector-help"><strong id="landingConnectorTitle">اختر طريقة استضافة موقعك</strong><p id="landingConnectorHelp">اختيار نوع الاستضافة لا يثبت الموصل تلقائيًا؛ يجب تنفيذ خطوات الربط واختبار المسار قبل النشر.</p></div>
+            <div id="landingConnectorInstructions" class="landing-connector-instructions" hidden></div>
+            <div class="landing-connector-actions" id="landingConnectorActions" hidden><span id="landingConnectorMessage" class="gads-status" role="status" aria-live="polite"></span><button id="saveLandingConnector" class="btn small primary" type="button">حفظ نوع الاستضافة</button></div>
           </div>
-          <div class="landing-connector-help"><strong id="landingConnectorTitle">اختر طريقة استضافة موقعك</strong><p id="landingConnectorHelp">هذا الربط مطلوب لعرض الصفحات المنشأة على example.com/page. اختيار الاستضافة هنا لا يثبت الموصل تلقائيًا.</p></div>
-          <div id="landingConnectorInstructions" class="landing-connector-instructions" hidden></div>
-          <div class="landing-connector-actions"><span id="landingConnectorMessage" class="gads-status" role="status" aria-live="polite"></span><button id="saveLandingConnector" class="btn small primary" type="button">حفظ نوع الاستضافة</button></div>
-        </section>
+        </details>
 
         <section class="panel landing-health-panel" aria-labelledby="landingHealthTitle">
           <div class="panel-head"><div><h2 id="landingHealthTitle">صحة التتبع واستقرار النشر</h2><span class="count">فحص الاتصال والجداول وأخطاء التتبع الأخيرة للموقع الحالي</span></div><button id="refreshTrackingHealth" class="btn small" type="button">فحص الآن</button></div>
@@ -487,26 +494,10 @@
               <div class="landing-form-section-title"><b>03</b><span>نطاق الخدمة المقترح</span></div>
               <div class="landing-generated-box"><div class="landing-generated-head"><strong>مناطق تغطية مقترحة</strong><small>اختر المناطق التي تخدمها فعليًا؛ المدينة الرئيسية محددة تلقائيًا.</small></div><div id="landingAreaSuggestions" class="landing-chip-list"></div></div>
 
-              <div class="landing-form-section-title"><b>04</b><span>قالب التصميم وترتيب الأقسام</span></div>
-              <div class="landing-generated-box landing-layout-controls">
-                <label>قالب الصفحة<select id="landingTemplateKey" class="filter">
-                  <option value="nexora_signature">NEXORA Signature — قالب الشركة الاحترافي</option>
-                  <option value="premium_service">Premium Service — خدمات احترافية</option>
-                  <option value="gallery_focus">Visual Gallery — معرض بصري</option>
-                  <option value="trust_first">Trust First — إبراز الثقة</option>
-                  <option value="editorial">Editorial — محتوى تحريري</option>
-                  <option value="local_expert">Local Expert — خبير محلي</option>
-                  <option value="conversion_focus">Conversion Focus — تحويلات مباشرة</option>
-                  <option value="clean_modern">Clean Modern — تصميم عصري هادئ</option>
-                </select></label>
-                <div class="landing-generated-head"><strong>ترتيب أقسام الصفحة</strong><small>استخدم السهمين لتقديم القسم أو تأخيره. الترتيب يُحفظ مع الصفحة.</small></div>
-                <ol id="landingSectionOrder" class="landing-section-order" aria-label="ترتيب أقسام صفحة الهبوط"></ol>
-              </div>
-
-              <div class="landing-form-section-title"><b>05</b><span>الخدمات والمحتوى والصور</span></div>
+              <div class="landing-form-section-title"><b>04</b><span>الخدمات والمحتوى والصور</span></div>
               <div class="landing-generated-box"><div class="landing-generated-head"><strong>محتوى يتم إنشاؤه تلقائيًا</strong><small>يتغير عند تعديل نوع الخدمة أو المدينة. يمكنك استبعاد أي خدمة لا تقدمها.</small></div><div id="landingServiceSuggestions" class="landing-chip-list"></div><div class="landing-auto-summary" id="landingAutoSummary"></div><div class="landing-image-pick"><img id="landingImagePreview" alt="الصورة المختارة للخدمة" loading="lazy"><div><strong id="landingImageTitle">صورة مناسبة للخدمة</strong><small id="landingImageCredit">اختر الصورة الرئيسية من المكتبة</small></div></div><div id="landingImageChoices" class="landing-image-choices" aria-label="اختيار صورة صفحة الهبوط"></div></div>
 
-              <div class="landing-form-section-title"><b>06</b><span>ربط الحملة الإعلانية (اختياري)</span></div>
+              <div class="landing-form-section-title"><b>05</b><span>ربط الحملة الإعلانية (اختياري)</span></div>
               <label class="landing-campaign-label">اختر حملة Google Ads<select id="landingCampaignId" class="filter"><option value="">بدون ربط حملة الآن</option></select></label>
               <p class="landing-field-explain">الربط يساعد NEXORA على تحليل أداء هذه الصفحة مقابل الحملة المختارة. لا يغيّر رابط الإعلان داخل Google Ads تلقائيًا؛ تحديث Final URL يتم بخطوة مستقلة وموافقة منك.</p>
 
@@ -517,36 +508,67 @@
           </section>
 
           <section class="panel landing-preview-panel">
-            <div class="panel-head"><div><h2>شكل الصفحة للزائر</h2><span class="count">معاينة قريبة من قالب شركة الأفضل</span></div><span class="landing-preview-badge">تتحدث تلقائيًا</span></div>
-            <iframe id="landingBuilderPreviewFrame" class="landing-preview-iframe" title="معاينة صفحة الهبوط كما ستظهر للزائر" sandbox="allow-same-origin"></iframe>
+            <div class="panel-head"><div><h2>معاينة</h2><span class="count">شكل الصفحة للزائر — تتحدث مع تعديلاتك</span></div><span class="landing-preview-badge">معاينة مباشرة</span></div>
+            <details class="landing-preview-controls" id="landingPreviewControls">
+              <summary><span><strong>تخصيص شكل الصفحة</strong><small>القالب وترتيب الأقسام — الإعدادات قريبة من المعاينة</small></span><i aria-hidden="true">⌄</i></summary>
+              <div class="landing-layout-controls">
+                <label>قالب الصفحة<select id="landingTemplateKey" class="filter">
+                  <option value="nexora_signature">NEXORA Signature — قالب احترافي</option>
+                  <option value="premium_service">Premium Service — خدمات احترافية</option>
+                  <option value="gallery_focus">Visual Gallery — معرض بصري</option>
+                  <option value="trust_first">Trust First — إبراز الثقة</option>
+                  <option value="editorial">Editorial — محتوى تحريري</option>
+                  <option value="local_expert">Local Expert — خبير محلي</option>
+                  <option value="conversion_focus">Conversion Focus — تحويلات مباشرة</option>
+                  <option value="clean_modern">Clean Modern — تصميم عصري هادئ</option>
+                </select></label>
+                <div class="landing-generated-head"><strong>ترتيب أقسام الصفحة</strong><small>حرّك الأقسام لأعلى أو لأسفل. الترتيب يُحفظ مع الصفحة.</small></div>
+                <ol id="landingSectionOrder" class="landing-section-order" aria-label="ترتيب أقسام صفحة الهبوط"></ol>
+              </div>
+            </details>
+            <iframe id="landingBuilderPreviewFrame" class="landing-preview-iframe" title="معاينة صفحة الهبوط كما ستظهر للزائر" sandbox="allow-scripts"></iframe>
             <div class="landing-preview-actions"><button id="landingPublishCurrent" class="btn primary" type="button" disabled>نشر الصفحة الحالية</button><button id="landingOpenCurrent" class="btn" type="button" disabled>فتح الصفحة المنشورة</button></div>
           </section>
         </div>
 
         <section class="panel landing-pages-list-panel"><div class="panel-head"><div><h2>صفحات الموقع</h2><span class="count">كل صفحة تستخدم الدومين الحالي ونفس تثبيت التتبع</span></div><span class="count" id="landingPagesCount">—</span></div><div class="landing-pages-list" id="landingPagesList"><div class="empty">جارٍ تحميل صفحات الموقع...</div></div><div id="landingPagesStatus" class="gads-status" role="status" aria-live="polite"></div></section>
         <section class="panel landing-analytics-panel" aria-labelledby="landingAnalyticsTitle">
-          <div class="panel-head"><div><h2 id="landingAnalyticsTitle">تحليلات صفحات الهبوط</h2><span class="count">آخر 30 يومًا · ملخص الموقع وتفاصيل كل صفحة ومعدلات التحويل</span></div><button id="landingAnalyticsRefresh" class="btn small" type="button">تحديث التحليلات</button></div>
-          <div class="landing-analytics-stats">
-            <article><small>زيارات الموقع</small><strong id="lpSiteVisits">—</strong></article>
-            <article><small>زوار فريدون</small><strong id="lpSiteVisitors">—</strong></article>
-            <article><small>زيارات بإسناد إعلاني (مؤشرات مدفوعة)</small><strong id="lpSitePaidVisits">—</strong></article>
-            <article><small>زيارات تحمل GCLID</small><strong id="lpSiteGclidVisits">—</strong></article>
-            <article><small>نقرات اتصال</small><strong id="lpSitePhoneClicks">—</strong></article>
-            <article><small>نقرات واتساب</small><strong id="lpSiteWhatsappClicks">—</strong></article>
-            <article><small>سجلات CRM المرتبطة</small><strong id="lpSiteCrmLeads">—</strong></article>
-            <article><small>عملاء مؤهلون</small><strong id="lpSiteQualifiedLeads">—</strong></article>
-            <article><small>عملاء فعليون مؤكدون</small><strong id="lpSiteWonCustomers">—</strong></article>
-            <article><small>معدل تسجيل CRM</small><strong id="lpSiteCrmRate">—</strong></article>
-            <article><small>معدل تأهيل العملاء</small><strong id="lpSiteQualifiedRate">—</strong></article>
-            <article><small>معدل العملاء الفعليين</small><strong id="lpSiteWonRate">—</strong></article>
+          <div class="panel-head"><div><h2 id="landingAnalyticsTitle">تحليلات صفحات الهبوط</h2><span class="count">آخر 30 يومًا · اختر الصفحة لمراجعة أرقامها وتوصياتها</span></div><button id="landingAnalyticsRefresh" class="btn small" type="button">تحديث التحليلات</button></div>
+          <div class="landing-page-analytics-focus">
+            <div class="landing-analytics-page-picker">
+              <label for="landingAnalyticsPageSelect">اختر الصفحة التي تريد تحليلها</label>
+              <select id="landingAnalyticsPageSelect" class="filter"><option value="">اختر صفحة من الموقع…</option></select>
+              <small id="landingAnalyticsPageMeta">اختر الصفحة الرئيسية أو إحدى صفحات الهبوط لعرض بياناتها خلال آخر 30 يومًا.</small>
+            </div>
+            <div id="landingSelectedPageStats" class="landing-selected-page-stats"><div class="landing-analytics-empty">اختر صفحة من القائمة لعرض مؤشرات الزيارات والتواصل والعملاء.</div></div>
           </div>
-          <div class="table-wrap landing-analytics-table-wrap"><table class="landing-analytics-table"><thead><tr><th>الصفحة</th><th>الحالة</th><th>الزيارات</th><th>زوار الصفحة</th><th>زيارات إعلانية</th><th>GCLID</th><th>اتصال</th><th>واتساب</th><th>نقرات تواصل / 100 زيارة</th><th>التفاعل (ث)</th><th>CRM</th><th>مؤهلون</th><th>عملاء فعليون</th><th>معدل CRM</th><th>معدل التأهيل</th><th>معدل الفوز</th></tr></thead><tbody id="landingAnalyticsRows"><tr><td colspan="16" class="empty">جارٍ تحميل تحليلات الصفحات...</td></tr></tbody></table></div>
+          <details class="landing-analytics-secondary">
+            <summary><span><strong>ملخص الموقع بالكامل</strong><small>إجمالي الزيارات والتفاعل والعملاء لكل مسارات الموقع</small></span><i aria-hidden="true">＋</i></summary>
+            <div class="landing-analytics-stats">
+              <article><small>زيارات الموقع</small><strong id="lpSiteVisits">—</strong></article>
+              <article><small>زوار فريدون</small><strong id="lpSiteVisitors">—</strong></article>
+              <article><small>زيارات بإسناد إعلاني (مؤشرات مدفوعة)</small><strong id="lpSitePaidVisits">—</strong></article>
+              <article><small>زيارات تحمل GCLID</small><strong id="lpSiteGclidVisits">—</strong></article>
+              <article><small>نقرات اتصال</small><strong id="lpSitePhoneClicks">—</strong></article>
+              <article><small>نقرات واتساب</small><strong id="lpSiteWhatsappClicks">—</strong></article>
+              <article><small>سجلات CRM المرتبطة</small><strong id="lpSiteCrmLeads">—</strong></article>
+              <article><small>عملاء مؤهلون</small><strong id="lpSiteQualifiedLeads">—</strong></article>
+              <article><small>عملاء فعليون مؤكدون</small><strong id="lpSiteWonCustomers">—</strong></article>
+              <article><small>معدل تسجيل CRM</small><strong id="lpSiteCrmRate">—</strong></article>
+              <article><small>معدل تأهيل العملاء</small><strong id="lpSiteQualifiedRate">—</strong></article>
+              <article><small>معدل العملاء الفعليين</small><strong id="lpSiteWonRate">—</strong></article>
+            </div>
+          </details>
+          <details class="landing-analytics-secondary">
+            <summary><span><strong>جدول جميع الصفحات</strong><small>عرض مقارنات الصفحات عند الحاجة فقط</small></span><i aria-hidden="true">＋</i></summary>
+            <div class="table-wrap landing-analytics-table-wrap"><table class="landing-analytics-table"><thead><tr><th>الصفحة</th><th>الحالة</th><th>الزيارات</th><th>زوار الصفحة</th><th>زيارات إعلانية</th><th>GCLID</th><th>اتصال</th><th>واتساب</th><th>نقرات تواصل / 100 زيارة</th><th>التفاعل (ث)</th><th>CRM</th><th>مؤهلون</th><th>عملاء فعليون</th><th>معدل CRM</th><th>معدل التأهيل</th><th>معدل الفوز</th></tr></thead><tbody id="landingAnalyticsRows"><tr><td colspan="16" class="empty">جارٍ تحميل تحليلات الصفحات...</td></tr></tbody></table></div>
+          </details>
           <div class="landing-recommendations-head"><strong>توصيات تحسين مبنية على البيانات</strong><small>اقتراحات قابلة للمراجعة فقط — لا يتم تغيير الحملات أو استبعاد الزيارات تلقائيًا.</small></div>
           <div id="landingGrowthRecommendations" class="landing-growth-recommendations"><div class="empty">ستظهر التوصيات بعد تحميل بيانات كافية.</div></div>
           <div id="landingAnalyticsStatus" class="gads-status" role="status" aria-live="polite"></div>
         </section>
       </section>
-      <div class="landing-full-preview-modal" id="landingPreviewModal" hidden role="dialog" aria-modal="true" aria-label="معاينة صفحة الهبوط"><div class="landing-full-preview-shell"><div class="landing-full-preview-head"><strong>معاينة كاملة — غير منشورة</strong><button type="button" class="btn small" id="landingPreviewClose">إغلاق المعاينة</button></div><iframe id="landingPreviewFrame" title="معاينة صفحة الهبوط" sandbox="allow-same-origin"></iframe></div></div>
+      <div class="landing-full-preview-modal" id="landingPreviewModal" hidden role="dialog" aria-modal="true" aria-label="معاينة صفحة الهبوط"><div class="landing-full-preview-shell"><div class="landing-full-preview-head"><strong>معاينة — غير منشورة</strong><button type="button" class="btn small" id="landingPreviewClose">إغلاق المعاينة</button></div><iframe id="landingPreviewFrame" title="معاينة صفحة الهبوط" sandbox="allow-scripts"></iframe></div></div>
 
       <section class="dashboard-page" id="page-ip-review" data-page="ip-review">
         <div class="page-intro"><div><span class="eyebrow">جودة الزيارات</span><h3>مراجعة عناوين IP</h3><p>مؤشرات الزيارات وإدارة قواعد الاستبعاد الجغرافي لكل حملة.</p></div><span class="page-context-pill" id="ipPageCount">— عنوان</span></div>
@@ -717,7 +739,7 @@
 </div>
 
 <script src="assets/js/visitor-intelligence.js?v=20270101-rules-v4.0"></script>
-  <script src="assets/js/landing-builder.js?v=20270101-builder-v44"></script>
+  <script src="assets/js/landing-builder.js?v=20270102-landing-ux-v1"></script>
 <script src="assets/js/dashboard.js?v=20270101-geo-targeting-v1"></script>
 </body>
 </html>

@@ -148,3 +148,50 @@
 
 /* Curated landing-page image library */
 .landing-image-choices{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px;margin:14px 0 4px}.landing-image-choice{display:grid;gap:6px;text-align:right;padding:7px;border:1px solid var(--line,#dce5eb);border-radius:12px;background:var(--surface,#fff);color:inherit;cursor:pointer;min-width:0;transition:border-color .18s,transform .18s,box-shadow .18s}.landing-image-choice:hover{transform:translateY(-2px);box-shadow:0 8px 22px #132b4014}.landing-image-choice.is-selected{border-color:var(--accent,#bc8b46);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent,#bc8b46) 22%,transparent)}.landing-image-choice img{display:block;width:100%;height:94px;object-fit:cover;border-radius:8px;background:#e9eef1}.landing-image-choice span{font-size:10px;font-weight:700;line-height:1.4}.landing-image-choice small{font-size:9px;color:var(--muted,#74818b)}.landing-image-choice.is-selected small{color:var(--accent,#bc8b46)}@media(max-width:640px){.landing-image-choices{grid-template-columns:repeat(2,minmax(0,1fr))}.landing-image-choice img{height:110px}}
+
+
+/* NEXORA Landing Builder UX refinement — collapsible setup, close preview controls, page picker */
+.landing-connector-panel{margin:0 0 16px;padding:0;overflow:hidden}
+.landing-connector-panel>.landing-connector-summary{gap:11px;min-height:68px;padding:13px 16px}
+.landing-connector-panel>.landing-connector-summary:focus-visible,.landing-preview-controls>summary:focus-visible,.landing-analytics-secondary>summary:focus-visible{outline:2px solid #d7a653;outline-offset:-3px}
+.landing-connector-content{padding:0 16px 15px;border-top:1px solid var(--line,rgba(130,150,170,.15))}
+.landing-connector-help{margin-top:9px}
+.landing-connector-actions[hidden],.landing-connector-instructions[hidden]{display:none!important}
+.landing-connector-actions:not([hidden]){display:flex}
+.landing-connector-summary-copy small{max-width:420px}
+.landing-connector-status{white-space:nowrap}
+.landing-preview-controls{margin:0 0 12px;border:1px solid var(--line,rgba(130,150,170,.17));border-radius:12px;background:var(--surface-soft,rgba(120,140,160,.035));overflow:hidden}
+.landing-preview-controls>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;cursor:pointer;list-style:none}
+.landing-preview-controls>summary::-webkit-details-marker{display:none}
+.landing-preview-controls>summary span{display:grid;gap:3px;min-width:0}
+.landing-preview-controls>summary strong{font-size:11px;color:var(--text)}
+.landing-preview-controls>summary small{font-size:9px;color:var(--muted);line-height:1.6}
+.landing-preview-controls>summary i{font-style:normal;font-size:16px;color:#d7a653;transition:transform .18s}
+.landing-preview-controls[open]>summary i{transform:rotate(180deg)}
+.landing-preview-controls>.landing-layout-controls{padding:13px 14px 14px;border-top:1px solid var(--line,rgba(130,150,170,.13));background:transparent}
+.landing-preview-controls .landing-section-order{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.landing-preview-controls .landing-section-order li{padding:7px 8px}
+.landing-preview-controls .landing-section-order li strong{font-size:10px}
+.landing-preview-controls .landing-section-order-actions button{width:27px;height:27px}
+.landing-preview-iframe{height:900px;background:#fff}
+.landing-page-analytics-focus{gap:12px;margin:14px 0}
+.landing-analytics-page-picker{grid-template-columns:minmax(210px,.42fr) minmax(220px,1fr);gap:8px 14px}
+.landing-analytics-page-picker select{background:var(--surface,#101827);color:var(--text)}
+.landing-selected-page-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+.landing-analytics-secondary{margin-top:10px}
+.landing-analytics-secondary>summary{min-height:57px}
+.landing-analytics-secondary .landing-analytics-stats{padding:0 13px 13px}
+.landing-analytics-secondary .landing-analytics-table-wrap{margin:0;padding:12px;max-width:100%}
+@media(max-width:1150px){.landing-preview-controls .landing-section-order{grid-template-columns:1fr}.landing-selected-page-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){
+ .landing-connector-panel>.landing-connector-summary{align-items:flex-start;padding:12px}
+ .landing-connector-status{max-width:115px;white-space:normal;text-align:center}
+ .landing-connector-summary-copy small{max-width:230px}
+ .landing-connector-content{padding:0 12px 13px}
+ .landing-connector-options{grid-template-columns:1fr}
+ .landing-preview-iframe{height:720px}
+ .landing-preview-controls .landing-section-order{grid-template-columns:1fr}
+ .landing-analytics-page-picker{grid-template-columns:1fr}
+ .landing-analytics-page-picker small{grid-column:auto}
+ .landing-selected-page-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
