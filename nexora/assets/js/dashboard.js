@@ -2990,7 +2990,9 @@
         const label=competitorSearchLocationLabel(activeCompetitorSearch);
         const statusMessage=adCount>0
           ?`تم جلب ${adCount} إعلان مدفوع من Google Search حول ${label}.`
-          :`لم يُرجع Google أي إعلانات مدفوعة للكلمة «${q}» عند نقطة البحث ${label} في هذه اللقطة.`;
+          :response.diagnostics?.ads_field_present===false
+            ?`مزوّد البحث لم يرجع بيانات الإعلانات ads في هذه المحاولة عند ${label}. النتيجة غير حاسمة ولا تعني بالضرورة عدم وجود إعلانات في Google.`
+            :`استجابة Google تضمنت حقل الإعلانات لكنه فارغ للكلمة «${q}» عند نقطة البحث ${label} في هذه اللقطة.`;
         setCompetitorStatus('competitorSearchStatus',statusMessage,adCount>0?'success':'error');
       }else throw new Error('اكتمل الطلب دون أن يرجع سجل نتائج.');
       competitorWorkspaceLoaded=false;await loadCompetitorWorkspace(true);
