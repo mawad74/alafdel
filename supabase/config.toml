@@ -1,4 +1,0 @@
-# Only the new Competitor Intelligence function is configured here.
-# It requires a user JWT and performs an additional site/workspace authorization check.
-[functions.nexora-competitor-intelligence]
-verify_jwt = true
