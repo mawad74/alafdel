@@ -633,7 +633,7 @@
       </section>
       <section class="dashboard-page" id="page-competitors" data-page="competitors">
         <div class="page-intro competitor-page-intro">
-          <div><span class="eyebrow">NEXORA COMPETITIVE INTELLIGENCE</span><h3>تحليل المنافسين</h3><p>اكتشف ما يظهر علنًا في مواقع وإعلانات المنافسين، ثم قارنه بموقعك وبيانات حملاتك.</p></div>
+          <div><span class="eyebrow">NEXORA COMPETITIVE INTELLIGENCE</span><h3>تحليل المنافسين</h3><p>ابحث من موقع جغرافي تختاره، ثم قارن إعلانات ونتائج Google الظاهرة بموقعك وبيانات حملاتك.</p></div>
           <div class="row-actions"><span class="page-context-pill" id="competitorWorkspaceLabel">الموقع الحالي</span><button class="btn small" id="refreshCompetitors" type="button">تحديث المنافسين</button></div>
         </div>
 
@@ -644,24 +644,33 @@
 
 
         <section class="panel competitor-search-panel" aria-labelledby="competitorSearchTitle">
-          <div class="panel-head"><div><span class="eyebrow">GOOGLE SEARCH & ADS INTELLIGENCE</span><h2 id="competitorSearchTitle">حلّل المنافسة في بحث Google</h2><span class="count">ابحث عن كلمة الخدمة في Google Search، وحدد السوق والجهاز لمراجعة الإعلانات المدفوعة والنتائج الطبيعية.</span></div><span class="competitor-step">00</span></div>
-          <form id="competitorSearchForm" class="competitor-search-controls">
-            <label class="competitor-field">الكلمة المفتاحية<input id="competitorSearchQuery" class="filter" type="search" maxlength="200" required placeholder="مثال: كشف تسربات المياه"></label>
-            <div class="competitor-search-options">
-              <label class="competitor-field">المدينة / السوق<input id="competitorSearchLocation" class="filter" type="text" maxlength="120" placeholder="مثال: الدمام، السعودية"></label>
-              <label class="competitor-field">الدولة<select id="competitorSearchCountry" class="filter"><option value="sa" selected>السعودية</option><option value="eg">مصر</option><option value="ae">الإمارات</option><option value="kw">الكويت</option><option value="bh">البحرين</option><option value="qa">قطر</option><option value="om">عُمان</option></select></label>
-              <label class="competitor-field">اللغة<select id="competitorSearchLanguage" class="filter"><option value="ar" selected>العربية</option><option value="en">الإنجليزية</option></select></label>
-              <label class="competitor-field">الجهاز<select id="competitorSearchDevice" class="filter"><option value="mobile" selected>موبايل</option><option value="desktop">كمبيوتر</option></select></label>
+          <div class="panel-head"><div><span class="eyebrow">GOOGLE SEARCH LOCATION INTELLIGENCE</span><h2 id="competitorSearchTitle">حلّل نتائج Google Search من أي نقطة</h2><span class="count">حرّك الدبوس إلى المكان المطلوب، واكتب كلمة البحث. ستظهر لقطة Google Search كما لو أن البحث تم من هذا الموقع.</span></div><span class="competitor-step">00</span></div>
+          <div class="competitor-search-layout">
+            <div class="competitor-map-column">
+              <div id="competitorMap" class="competitor-map" role="application" aria-label="خريطة اختيار نقطة البحث الجغرافي"><div class="competitor-map-loading">جارٍ تحميل الخريطة…</div></div>
+              <div class="competitor-coordinates">
+                <label class="competitor-field">Latitude<input id="competitorSearchLat" class="filter" type="number" step="0.0000001" min="-90" max="90" value="26.3739690" inputmode="decimal" dir="ltr"></label>
+                <label class="competitor-field">Longitude<input id="competitorSearchLng" class="filter" type="number" step="0.0000001" min="-180" max="180" value="50.0316410" inputmode="decimal" dir="ltr"></label>
+              </div>
+              <div class="competitor-map-note">الدبوس يحدد موقع البحث فقط؛ النتائج من Google Search العادي (إعلانات ونتائج طبيعية)، وليست نتائج Google Maps أو فلترًا لنطاق كيلومترات.</div>
             </div>
-            <div class="competitor-search-actions"><button class="btn primary" id="runCompetitorSearch" type="submit">ابحث في Google Search</button><button class="btn" id="openCompetitorGooglePreview" type="button">فتح بحث Google ↗</button></div>
-            <div id="competitorSearchStatus" class="gads-status" role="status" aria-live="polite">اكتب الكلمة المفتاحية والمدينة لعرض الإعلانات والنتائج التي تظهر في Google Search.</div>
-            <div class="competitor-provider-note"><strong>مصدر النتائج</strong><span>محرك Google Search عبر مزود النتائج. يتم فصل الإعلانات المدفوعة عن النتائج الطبيعية؛ ولا يتم استخدام Google Maps.</span></div>
-          </form>
-          <div class="competitor-search-results-head"><div><h3>نتائج Google Search</h3><span class="count" id="competitorSearchMeta">لم يتم تنفيذ بحث بعد</span></div><span class="competitor-search-stamp" id="competitorSearchTimestamp"></span></div>
-          <div id="competitorSearchResults" class="competitor-search-results"><div class="competitor-empty compact"><span>⌕</span><strong>ابدأ البحث عن كلمة مفتاحية</strong><p>ستظهر هنا إعلانات Google Ads والنتائج الطبيعية مع ترتيب كل نتيجة.</p></div></div>
+            <form id="competitorSearchForm" class="competitor-search-controls">
+              <label class="competitor-field">عبارة البحث<input id="competitorSearchQuery" class="filter" type="search" maxlength="200" required placeholder="مثال: شركة عزل فوم بالدمام"></label>
+              <div class="competitor-search-options">
+                <label class="competitor-field">الدولة<select id="competitorSearchCountry" class="filter"><option value="sa" selected>السعودية</option><option value="eg">مصر</option><option value="ae">الإمارات</option><option value="kw">الكويت</option><option value="bh">البحرين</option><option value="qa">قطر</option><option value="om">عُمان</option></select></label>
+                <label class="competitor-field">اللغة<select id="competitorSearchLanguage" class="filter"><option value="ar" selected>العربية</option><option value="en">الإنجليزية</option></select></label>
+                <label class="competitor-field">الجهاز<select id="competitorSearchDevice" class="filter"><option value="mobile" selected>موبايل</option><option value="desktop">كمبيوتر</option></select></label>
+              </div>
+              <div class="competitor-search-actions"><button class="btn primary" id="runCompetitorSearch" type="submit">ابحث في Google Search</button><button class="btn" id="openCompetitorGooglePreview" type="button">فتح بحث Google بنفس الموقع ↗</button></div>
+              <div id="competitorSearchStatus" class="gads-status" role="status" aria-live="polite">اختَر الموقع والكلمة. ترتيب البحث يتغير حسب الوقت والجهاز وإعدادات البحث.</div>
+              <div class="competitor-provider-note"><strong>مصدر النتائج</strong><span>المحرك المستخدم هو Google Search العادي. إحداثيات الدبوس تُستخدم لمحاكاة موقع البحث عبر UULE؛ لا يتم البحث في Google Maps.</span></div>
+            </form>
+          </div>
+          <div class="competitor-search-results-head"><div><h3>نتائج Google Search من النقطة المحددة</h3><span class="count" id="competitorSearchMeta">لم يتم تنفيذ بحث بعد</span></div><span class="competitor-search-stamp" id="competitorSearchTimestamp"></span></div>
+          <div id="competitorSearchResults" class="competitor-search-results"><div class="competitor-empty compact"><span>⌖</span><strong>حدد نقطة البحث واكتب كلمة</strong><p>ستظهر الإعلانات المدفوعة أولًا ثم النتائج الطبيعية، بطريقة قريبة من صفحة Google التي أرسلتها.</p></div></div>
           <div class="competitor-account-benchmark">
             <div class="competitor-search-results-head"><div><h3>مقارنة النتائج بحساب Google Ads الخاص بك</h3><span class="count" id="competitorBenchmarkMeta">لا يتم تعديل حملتك؛ نقرأ بياناتها فقط.</span></div><button class="btn small" id="refreshCompetitorBenchmark" type="button">تحميل بيانات حسابي</button></div>
-            <div id="competitorAccountBenchmarkContent" class="competitor-account-benchmark-content"><div class="competitor-empty compact"><strong>بيانات حسابك لم تُحمّل بعد</strong><p>حمّل بيانات Google Ads لنعرض الكلمات وعبارات البحث ومتوسط تكلفة النقرة والتحويلات مقابل نتائج المنافسة.</p></div></div>
+            <div id="competitorAccountBenchmarkContent" class="competitor-account-benchmark-content"><div class="competitor-empty compact"><strong>بيانات حسابك لم تُحمّل بعد</strong><p>حمّل بيانات Google Ads لنعرض الكلمات وعبارات البحث وCPC والإنفاق والتحويلات، مع مقارنة ظهورك في لقطة البحث الحالية.</p></div></div>
           </div>
         </section>
 

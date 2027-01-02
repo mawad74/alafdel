@@ -166,3 +166,49 @@
 #page-competitors .competitor-recommendation.rank{border-inline-start:3px solid var(--nx-cyan)}
 #page-competitors .competitor-serp-result.is-own{border-color:rgba(69,216,208,.55);background:var(--nx-surface-3)}
 #page-competitors .competitor-own-result-note{font-size:8px;color:var(--nx-cyan);font-weight:700}
+
+
+/* Google Search snapshot cards: paid ads and organic results stay visually distinct. */
+#page-competitors .competitor-google-result-group{display:grid;gap:8px}
+#page-competitors .competitor-google-group-title{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 1px 5px;color:var(--nx-muted);font-size:9px}
+#page-competitors .competitor-google-group-title strong{color:var(--nx-text);font-size:11px}
+#page-competitors .competitor-google-result{min-width:0;padding:13px 14px;border:1px solid var(--nx-line-soft);border-radius:12px;background:var(--nx-surface-2);direction:rtl}
+#page-competitors .competitor-google-result.is-ad{border-color:rgba(69,216,208,.34);box-shadow:inset -3px 0 0 var(--nx-cyan)}
+#page-competitors .competitor-google-result.is-own{border-color:rgba(77,190,137,.42);box-shadow:inset -3px 0 0 #4dbe89}
+#page-competitors .competitor-google-result-top{display:flex;align-items:center;gap:8px;min-width:0}
+#page-competitors .competitor-google-favicon{display:grid;place-items:center;flex:0 0 25px;width:25px;height:25px;border:1px solid var(--nx-line);border-radius:50%;background:var(--nx-surface);color:var(--nx-muted);font:700 12px Arial,sans-serif;overflow:hidden}
+#page-competitors .competitor-google-favicon img{width:17px;height:17px;object-fit:contain}
+#page-competitors .competitor-google-site{display:grid;gap:2px;min-width:0;flex:1}
+#page-competitors .competitor-google-site strong{color:var(--nx-text);font-size:10px;direction:ltr;text-align:right;overflow-wrap:anywhere}
+#page-competitors .competitor-google-site small{color:var(--nx-muted);font-size:8px;direction:ltr;text-align:right;overflow-wrap:anywhere}
+#page-competitors .competitor-google-position{flex:0 0 auto;padding:3px 7px;border:1px solid var(--nx-line);border-radius:20px;color:var(--nx-muted);font-size:8px}
+#page-competitors .competitor-google-result.is-ad .competitor-google-position{color:var(--nx-cyan);border-color:rgba(69,216,208,.35)}
+#page-competitors .competitor-google-title{display:inline-block;margin:7px 0 3px;color:#8ab4f8;font-size:15px;line-height:1.5;font-weight:500;text-decoration:none;overflow-wrap:anywhere}
+#page-competitors .competitor-google-title:hover{text-decoration:underline}
+#page-competitors .competitor-google-snippet{margin:2px 0 0;color:var(--nx-muted);font-size:10px;line-height:1.85;overflow-wrap:anywhere}
+#page-competitors .competitor-google-extensions,#page-competitors .competitor-google-sitelinks{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#page-competitors .competitor-google-extensions span,#page-competitors .competitor-google-sitelinks span{padding:4px 7px;border:1px solid var(--nx-line-soft);border-radius:7px;color:var(--nx-muted);font-size:8px}
+#page-competitors .competitor-google-result-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding-top:8px;border-top:1px solid var(--nx-line-soft)}
+#page-competitors .competitor-own-result-note{color:#4dbe89;font-size:8px}
+#page-competitors .competitor-direct-comparison{margin:12px 0;padding:13px;border:1px solid var(--nx-line-soft);border-radius:12px;background:var(--nx-surface-2);min-width:0}
+#page-competitors .competitor-direct-comparison .competitor-analysis-box-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}
+#page-competitors .competitor-direct-comparison .competitor-analysis-box-head strong{color:var(--nx-text);font-size:11px}
+#page-competitors .competitor-compare-summary{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}
+#page-competitors .competitor-compare-summary span{padding:6px 8px;border:1px solid var(--nx-line);border-radius:8px;color:var(--nx-muted);font-size:8px}
+#page-competitors .competitor-compare-summary strong{color:var(--nx-text);font-size:10px}
+#page-competitors .competitor-direct-comparison-table{min-width:580px}
+#page-competitors .competitor-compare-state{display:inline-block;padding:4px 7px;border-radius:20px;font-size:8px;white-space:nowrap}
+#page-competitors .competitor-compare-competitor{color:#e7b95b;background:rgba(231,185,91,.1)}
+#page-competitors .competitor-compare-own{color:#55c59a;background:rgba(85,197,154,.1)}
+#page-competitors .competitor-compare-both{color:var(--nx-cyan);background:rgba(69,216,208,.08)}
+#page-competitors .competitor-compare-neither,#page-competitors .competitor-compare-unknown{color:var(--nx-muted);background:var(--nx-surface-3)}
+#page-competitors .competitor-compare-note{margin:9px 0 0;color:var(--nx-subtle);font-size:8px;line-height:1.8}
+@media(max-width:760px){#page-competitors .competitor-google-result{padding:11px}#page-competitors .competitor-google-title{font-size:14px}#page-competitors .competitor-direct-comparison{padding:10px}}
+
+
+#page-competitors .competitor-serp-presence-table{margin:10px 0 12px;padding:11px;border:1px solid var(--nx-line-soft);border-radius:11px;background:var(--nx-surface-2)}
+#page-competitors .competitor-serp-presence-table h4{margin:0 0 8px;color:var(--nx-text);font-size:10px}
+#page-competitors .competitor-serp-presence-table>p{margin:8px 0 0;color:var(--nx-subtle);font-size:8px;line-height:1.8}
+#page-competitors .competitor-serp-presence-table tr.is-own-domain td{color:var(--nx-cyan);font-weight:700}
+
+#page-competitors .competitor-legacy-search-notice{padding:9px 11px;border:1px solid var(--nx-line);border-radius:9px;color:var(--nx-muted);background:var(--nx-surface-2);font-size:9px;line-height:1.8}
