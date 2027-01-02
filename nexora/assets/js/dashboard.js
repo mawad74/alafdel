@@ -2769,7 +2769,9 @@
   }
   function competitorSearchLocationLabel(search){
     const metadata=search?.provider_metadata&&typeof search.provider_metadata==='object'?search.provider_metadata:{};
-    return String(metadata.location_canonical_name||metadata.location_name||metadata.location||search?.location_name||'الموقع المحدد');
+    const name=String(metadata.location_name||metadata.location_label||search?.location_name||'نقطة البحث');
+    const lat=Number(metadata.location_latitude??search?.latitude),lon=Number(metadata.location_longitude??search?.longitude);
+    return Number.isFinite(lat)&&Number.isFinite(lon)?`${name} · ${lat.toFixed(6)}, ${lon.toFixed(6)}`:name;
   }
   function renderCompetitorLocationSelection(location){
     const host=$('competitorLocationSelected');if(!host)return;
@@ -2826,7 +2828,7 @@
   function renderCompetitorSearchResults(search){
     const host=$('competitorSearchResults');if(!host)return;
     if(!search){
-      host.innerHTML='<div class="competitor-empty compact"><span>⌖</span><strong>اختر حيًا أو مدينة مدعومة</strong><p>سيظهر هنا ما يعيده محرك Google Ads من الإعلانات المدفوعة للموقع الذي اخترته.</p></div>';
+      host.innerHTML='<div class="competitor-empty compact"><span>⌖</span><strong>أدخل إحداثيات نقطة البحث</strong><p>سيظهر هنا ما يعيده Google Search من الإعلانات المدفوعة فقط حول الإحداثيات التي تدخلها.</p></div>';
       const meta=$('competitorSearchMeta');if(meta)meta.textContent='لم يتم تنفيذ بحث إعلاني بعد';
       const stamp=$('competitorSearchTimestamp');if(stamp)stamp.textContent='—';
       return;
@@ -2955,44 +2957,48 @@
 
   async function runCompetitorSearch(event){
     event?.preventDefault();const button=$('runCompetitorSearch');if(!button||button.disabled)return;
-    let q,location;
+    let q,locationLabel,latitude,longitude;
     try{
-      q=$('competitorSearchQuery').value.trim();
+      q=$('competitorSearchQuery')?.value.trim()||'';
       if(q.length<2)throw new Error('اكتب كلمة بحث من حرفين على الأقل.');
-      location=selectedCompetitorLocation;
-      if(!location)throw new Error('اختَر حيًا أو مدينة من قائمة المواقع المدعومة أولًا.');
-      if(!Array.isArray(location.gps)||location.gps.length!==2)throw new Error('الموقع المختار لا يحتوي على مركز جغرافي مدعوم. اختَر نتيجة أخرى.');
+      const rawLat=$('competitorSearchLatitude')?.value?.trim()||'';
+      const rawLon=$('competitorSearchLongitude')?.value?.trim()||'';
+      if(!rawLat||!rawLon)throw new Error('أدخل خط العرض وخط الطول من خرائط Google.');
+      latitude=Number(rawLat);longitude=Number(rawLon);
+      if(!Number.isFinite(latitude)||latitude < -90||latitude > 90)throw new Error('خط العرض غير صحيح. يجب أن يكون بين -90 و90.');
+      if(!Number.isFinite(longitude)||longitude < -180||longitude > 180)throw new Error('خط الطول غير صحيح. يجب أن يكون بين -180 و180.');
+      locationLabel=$('competitorSearchLocation')?.value.trim()||'نقطة البحث';
     }catch(error){setCompetitorStatus('competitorSearchStatus',error.message,'error');return;}
     const runToken=++competitorSearchRunToken;
-    button.disabled=true;setCompetitorStatus('competitorSearchStatus',`جارٍ جلب إعلانات Google Ads من ${location.canonical_name||location.name}…`,'loading');
+    button.disabled=true;setCompetitorStatus('competitorSearchStatus',`جارٍ البحث عن الإعلانات المدفوعة حول ${locationLabel} باستخدام إحداثيات GPS…`,'loading');
     try{
       const response=await competitorRequest('search',{
-        query:q,location_id:location.id,location_name:location.name,location_canonical_name:location.canonical_name,
-        location_target_type:location.target_type,location_country_code:location.country_code,
-        location_longitude:Number(location.gps[0]),location_latitude:Number(location.gps[1]),
+        query:q,location_mode:'gps',location_name:locationLabel,
+        latitude,longitude,
         country:$('competitorSearchCountry').value,language:$('competitorSearchLanguage').value,device:$('competitorSearchDevice').value
       });
       if(runToken!==competitorSearchRunToken||document.querySelector('.dashboard-page.active')?.dataset.page!=='competitors')return;
       activeCompetitorSearch=response.search||null;
       if(activeCompetitorSearch){
         const metadata=activeCompetitorSearch.provider_metadata||{};
-        if(String(metadata.location_id||'')!==String(location.id)||String(metadata.location_canonical_name||'')!==String(location.canonical_name||''))throw new Error('الموقع المحفوظ لا يطابق الموقع الذي اخترته. أوقفنا عرض هذه النتائج.');
+        const savedLat=Number(metadata.location_latitude),savedLon=Number(metadata.location_longitude);
+        if(!Number.isFinite(savedLat)||!Number.isFinite(savedLon)||Math.abs(savedLat-latitude)>0.000001||Math.abs(savedLon-longitude)>0.000001)throw new Error('الإحداثيات المحفوظة لا تطابق نقطة البحث التي أدخلتها. أوقفنا عرض هذه النتائج.');
         activeCompetitorSearch.results=(Array.isArray(response.search.results)?response.search.results:[]).filter(row=>String(row?.result_type||'').toLowerCase()==='ad');
         renderCompetitorSearchResults(activeCompetitorSearch);renderCompetitorAccountBenchmark();
         if(selectedGoogleAdsAccount?.customer_id&&(!lastGoogleAdsReport||!lastGoogleAdsInsights))void refreshCompetitorAccountBenchmark();
         const adCount=activeCompetitorSearch.results.length;
-        const locationLabel=metadata.location_canonical_name||metadata.location_name||location.canonical_name||location.name;
+        const label=competitorSearchLocationLabel(activeCompetitorSearch);
         const statusMessage=adCount>0
-          ?`تم جلب ${adCount} إعلان مدفوع من ${locationLabel}.`
-          :`لم يُرجع Google Ads إعلانات مدفوعة للكلمة «${q}» في ${locationLabel} بهذه اللقطة.`;
+          ?`تم جلب ${adCount} إعلان مدفوع من Google Search حول ${label}.`
+          :`لم يُرجع Google أي إعلانات مدفوعة للكلمة «${q}» عند نقطة البحث ${label} في هذه اللقطة.`;
         setCompetitorStatus('competitorSearchStatus',statusMessage,adCount>0?'success':'error');
       }else throw new Error('اكتمل الطلب دون أن يرجع سجل نتائج.');
       competitorWorkspaceLoaded=false;await loadCompetitorWorkspace(true);
     }catch(error){
       const message=error.message||'تعذر تنفيذ بحث الإعلانات المدفوعة.';
-      if(/SERPAPI_API_KEY|محرك الإعلانات|تهيئة البحث/i.test(message))setCompetitorSearchRunTokenSafe(runToken,'محرك Google Ads داخل NEXORA يحتاج مفتاح SERPAPI_API_KEY على Supabase.');
+      if(/SERPAPI_API_KEY|محرك الإعلانات|تهيئة البحث/i.test(message))setCompetitorSearchRunTokenSafe(runToken,'محرك Google Search داخل NEXORA يحتاج مفتاح SERPAPI_API_KEY على Supabase.');
       else setCompetitorSearchRunTokenSafe(runToken,message);
-    }finally{button.disabled=!selectedCompetitorLocation;}
+    }finally{button.disabled=false;}
   }
 
   function setCompetitorSearchRunTokenSafe(runToken,message){
@@ -3227,26 +3233,8 @@
   $('saveClickQualityReport')?.addEventListener('click',saveClickQualityReport);
   $('refreshCompetitors')?.addEventListener('click',()=>{competitorWorkspaceLoaded=false;void loadCompetitorWorkspace(true);});
   $('competitorSearchForm')?.addEventListener('submit',runCompetitorSearch);
-  $('competitorSearchLocation')?.addEventListener('input',()=>{
-    competitorLocationRequestToken++;
-    selectedCompetitorLocation=null;competitorSupportedLocations=[];
-    const runButton=$('runCompetitorSearch');if(runButton)runButton.disabled=true;
-    renderCompetitorLocationSelection(null);
-    clearCompetitorSearchSession();
-    if(competitorLocationSearchTimer)clearTimeout(competitorLocationSearchTimer);
-    const query=$('competitorSearchLocation').value.trim();
-    competitorLocationSearchTimer=setTimeout(()=>void requestCompetitorLocationSuggestions(query),350);
-  });
-  $('competitorSearchCountry')?.addEventListener('change',()=>{
-    competitorLocationRequestToken++;
-    selectedCompetitorLocation=null;competitorSupportedLocations=[];
-    const runButton=$('runCompetitorSearch');if(runButton)runButton.disabled=true;
-    renderCompetitorLocationSelection(null);
-    clearCompetitorSearchSession();
-    const query=$('competitorSearchLocation')?.value.trim()||'';
-    if(competitorLocationSearchTimer)clearTimeout(competitorLocationSearchTimer);
-    if(query.length>=2)competitorLocationSearchTimer=setTimeout(()=>void requestCompetitorLocationSuggestions(query),100);
-  });
+  ['competitorSearchLocation','competitorSearchLatitude','competitorSearchLongitude','competitorSearchQuery'].forEach(id=>$(id)?.addEventListener('input',clearCompetitorSearchSession));
+  ['competitorSearchCountry','competitorSearchLanguage','competitorSearchDevice'].forEach(id=>$(id)?.addEventListener('change',clearCompetitorSearchSession));
   $('refreshCompetitorBenchmark')?.addEventListener('click',refreshCompetitorAccountBenchmark);
   $('competitorAddForm')?.addEventListener('submit',submitCompetitorForm);
   $('scanSelectedCompetitor')?.addEventListener('click',()=>{const competitor=getSelectedCompetitor();if(competitor)void scanCompetitor(competitor.id);});
