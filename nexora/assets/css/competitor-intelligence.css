@@ -98,18 +98,18 @@
 /* Local Google SERP workspace — isolated under the competitor page. */
 #page-competitors .competitor-search-panel{margin-bottom:15px;overflow:hidden}
 #page-competitors .competitor-search-layout{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(320px,.88fr);gap:15px;padding:14px 16px 16px}
-#page-competitors .competitor-map-column{min-width:0}
-#page-competitors .competitor-map{height:260px;min-height:220px;border:1px solid var(--nx-line);border-radius:12px;overflow:hidden;background:var(--nx-surface-2);z-index:0}
-#page-competitors .competitor-map-loading,#page-competitors .competitor-map-fallback{height:100%;min-height:220px;display:grid;place-content:center;gap:8px;text-align:center;padding:20px;color:var(--nx-muted);font-size:10px;line-height:1.8}
-#page-competitors .competitor-map-fallback strong{color:var(--nx-text);font-size:12px}
-#page-competitors .competitor-map-fallback a{color:var(--nx-cyan)}
-#page-competitors .competitor-coordinates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:10px}
-#page-competitors .competitor-coordinates input{direction:ltr;text-align:left;font-variant-numeric:tabular-nums}
-#page-competitors .competitor-map-note{margin-top:7px;color:var(--nx-subtle);font-size:9px;line-height:1.7}
+
+
+
+
+
+
+
+
 #page-competitors .competitor-search-controls{display:grid;align-content:start;gap:11px;min-width:0}
 #page-competitors .competitor-search-controls input,#page-competitors .competitor-search-controls select{min-height:40px}
 #page-competitors .competitor-search-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-#page-competitors .competitor-search-actions{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+#page-competitors .competitor-search-actions{display:grid;grid-template-columns:1fr;gap:8px}
 #page-competitors .competitor-search-actions .btn{min-height:40px;font-size:10px}
 #page-competitors .competitor-provider-note{display:grid;gap:4px;padding:10px 11px;border:1px solid var(--nx-line-soft);border-radius:10px;background:var(--nx-surface-2)}
 #page-competitors .competitor-provider-note strong{color:var(--nx-text);font-size:9px}
@@ -282,3 +282,5 @@
 #page-competitors .competitor-location-selected small{font-size:8px;color:var(--nx-muted);line-height:1.7;overflow-wrap:anywhere}
 #page-competitors #runCompetitorSearch:disabled{opacity:.45;cursor:not-allowed}
 @media(max-width:900px){#page-competitors .competitor-search-layout{grid-template-columns:1fr}}
+
+#page-competitors .competitor-location-note{margin-top:7px;color:var(--nx-subtle);font-size:9px;line-height:1.7}
