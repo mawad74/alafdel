@@ -21,7 +21,7 @@
   <link rel="stylesheet" href="assets/css/light-global-v11.css?v=20261231-light-global-v11">
   <link rel="stylesheet" href="assets/css/reference-palette-v12.css?v=20261231-reference-palette-v12">
   <link rel="stylesheet" href="assets/css/identity-repair-v14.css?v=20261231-identity-repair-v14">
-  <link rel="stylesheet" href="assets/css/landing-builder.css?v=20270102-landing-ux-v1">
+  <link rel="stylesheet" href="assets/css/landing-builder.css?v=20270102-landing-workspace-v2">
 </head>
 <body class="nexora-dashboard">
 <div class="wrap">
@@ -462,13 +462,20 @@
           </div>
         </details>
 
-        <section class="panel landing-health-panel" aria-labelledby="landingHealthTitle">
+        <details class="landing-health-details" id="landingHealthDetails">
+          <summary class="landing-health-summary-toggle">
+            <span class="landing-health-summary-icon" aria-hidden="true">⌁</span>
+            <span class="landing-health-summary-copy"><strong>فحص التتبع واستقرار النشر</strong><small>تشخيص تقني للموقع الحالي — افتحه عند الحاجة فقط</small></span>
+            <span class="landing-health-summary-action">عرض الفحص الفني <b aria-hidden="true">⌄</b></span>
+          </summary>
+          <section class="panel landing-health-panel" aria-labelledby="landingHealthTitle">
           <div class="panel-head"><div><h2 id="landingHealthTitle">صحة التتبع واستقرار النشر</h2><span class="count">فحص الاتصال والجداول وأخطاء التتبع الأخيرة للموقع الحالي</span></div><button id="refreshTrackingHealth" class="btn small" type="button">فحص الآن</button></div>
           <div id="trackingHealthSummary" class="landing-health-summary" role="status" aria-live="polite">لم يتم إجراء الفحص بعد.</div>
           <div id="trackingHealthChecks" class="landing-health-checks"></div>
           <div class="landing-diagnostics-head"><strong>سجل مشكلات التتبع</strong><small>تُسجل رموز الأخطاء فقط، دون حفظ رسائل العملاء أو بيانات النماذج.</small></div>
           <div id="trackingDiagnosticsList" class="landing-diagnostics-list"><div class="landing-health-empty">جارٍ تحميل حالة التتبع…</div></div>
-        </section>
+          </section>
+        </details>
 
         <div class="landing-builder-layout">
           <section class="panel landing-form-panel">
@@ -509,6 +516,14 @@
 
           <section class="panel landing-preview-panel">
             <div class="panel-head"><div><h2>معاينة</h2><span class="count">شكل الصفحة للزائر — تتحدث مع تعديلاتك</span></div><span class="landing-preview-badge">معاينة مباشرة</span></div>
+            <div class="landing-preview-toolbar">
+              <div class="landing-preview-toolbar-copy"><strong>طريقة عرض المعاينة</strong><small>اختر الجهاز لمراجعة توزيع الصفحة والصور قبل النشر</small></div>
+              <div class="landing-preview-device-switch" id="landingPreviewDevices" role="group" aria-label="حجم شاشة المعاينة">
+                <button type="button" class="is-active" data-landing-preview-device="desktop" aria-pressed="true">كمبيوتر</button>
+                <button type="button" data-landing-preview-device="tablet" aria-pressed="false">تابلت</button>
+                <button type="button" data-landing-preview-device="mobile" aria-pressed="false">موبايل</button>
+              </div>
+            </div>
             <details class="landing-preview-controls" id="landingPreviewControls">
               <summary><span><strong>تخصيص شكل الصفحة</strong><small>القالب وترتيب الأقسام — الإعدادات قريبة من المعاينة</small></span><i aria-hidden="true">⌄</i></summary>
               <div class="landing-layout-controls">
@@ -526,7 +541,11 @@
                 <ol id="landingSectionOrder" class="landing-section-order" aria-label="ترتيب أقسام صفحة الهبوط"></ol>
               </div>
             </details>
-            <iframe id="landingBuilderPreviewFrame" class="landing-preview-iframe" title="معاينة صفحة الهبوط كما ستظهر للزائر" sandbox="allow-scripts"></iframe>
+            <div class="landing-preview-viewport" id="landingPreviewViewport" data-preview-device="desktop" aria-label="مساحة معاينة صفحة الهبوط">
+              <div class="landing-preview-stage" id="landingPreviewStage">
+                <iframe id="landingBuilderPreviewFrame" class="landing-preview-iframe" title="معاينة صفحة الهبوط كما ستظهر للزائر" sandbox="allow-scripts"></iframe>
+              </div>
+            </div>
             <div class="landing-preview-actions"><button id="landingPublishCurrent" class="btn primary" type="button" disabled>نشر الصفحة الحالية</button><button id="landingOpenCurrent" class="btn" type="button" disabled>فتح الصفحة المنشورة</button></div>
           </section>
         </div>
@@ -739,7 +758,7 @@
 </div>
 
 <script src="assets/js/visitor-intelligence.js?v=20270101-rules-v4.0"></script>
-  <script src="assets/js/landing-builder.js?v=20270102-template-variants-v1"></script>
+  <script src="assets/js/landing-builder.js?v=20270102-landing-workspace-v2"></script>
 <script src="assets/js/dashboard.js?v=20270101-geo-targeting-v1"></script>
 </body>
 </html>
