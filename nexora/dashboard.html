@@ -22,7 +22,8 @@
   <link rel="stylesheet" href="assets/css/reference-palette-v12.css?v=20261231-reference-palette-v12">
   <link rel="stylesheet" href="assets/css/identity-repair-v14.css?v=20261231-identity-repair-v14">
   <link rel="stylesheet" href="assets/css/landing-builder.css?v=20270102-landing-workspace-v2">
-  <link rel="stylesheet" href="assets/css/competitor-intelligence.css?v=20270102-google-direct-v1">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="assets/css/competitor-intelligence.css?v=20270102-mini-map-v1">
 </head>
 <body class="nexora-dashboard">
 <div class="wrap">
@@ -650,6 +651,15 @@
               <label class="competitor-field">اسم الحي أو نقطة البحث (للتعريف فقط)
                 <input id="competitorSearchLocation" class="filter" type="text" maxlength="160" autocomplete="off" placeholder="مثال: حي الفيصلية – الدمام">
               </label>
+              <button class="btn small competitor-map-toggle" id="toggleCompetitorMap" type="button" aria-expanded="false" aria-controls="competitorMapPanel">اختيار الموقع من الخريطة</button>
+              <div class="competitor-map-shell" id="competitorMapPanel" hidden>
+                <div class="competitor-map-toolbar">
+                  <strong>اضغط على الخريطة لتحديد نقطة البحث</strong>
+                  <span>يمكنك سحب الدبوس لتعديل مكانه</span>
+                </div>
+                <div id="competitorLocationMap" class="competitor-location-map" role="application" aria-label="خريطة تحديد موقع البحث"></div>
+                <div class="competitor-map-attribution">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a></div>
+              </div>
               <div class="competitor-coordinate-fields">
                 <label class="competitor-field">خط العرض (Latitude)
                   <input id="competitorSearchLatitude" class="filter" type="number" inputmode="decimal" step="any" min="-90" max="90" placeholder="26.3739690">
@@ -876,6 +886,7 @@
 
 <script src="assets/js/visitor-intelligence.js?v=20270101-rules-v4.0"></script>
   <script src="assets/js/landing-builder.js?v=20270102-landing-workspace-v2"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script src="assets/js/dashboard.js?v=20270102-google-direct-v3"></script>
 </body>
 </html>
