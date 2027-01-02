@@ -2736,7 +2736,6 @@
         const data=await competitorRequest('list');
         competitorRegistry=Array.isArray(data.competitors)?data.competitors:[];
         competitorSearches=Array.isArray(data.searches)?data.searches:[];
-        if(activeCompetitorSearch&&Number.isFinite(Number(activeCompetitorSearch.latitude))&&Number.isFinite(Number(activeCompetitorSearch.longitude))){setCompetitorCoordinates(Number(activeCompetitorSearch.latitude),Number(activeCompetitorSearch.longitude));}
         if(!competitorRegistry.some(item=>item.id===selectedCompetitorId))selectedCompetitorId=competitorRegistry[0]?.id||'';
         competitorWorkspaceLoaded=true;
         $('competitorWorkspaceLabel').textContent=activeSiteContext?.domain||'الموقع الحالي';
@@ -2785,6 +2784,12 @@
     if($('competitorSearchLng'))$('competitorSearchLng').value=safeLng.toFixed(7);
     if(moveMap&&competitorMapInstance&&competitorMapMarker){const point=[safeLat,safeLng];competitorMapMarker.setLatLng(point);competitorMapInstance.panTo(point);}
   }
+  function syncCompetitorMapFromInputs(){
+    const point=competitorCoordinates();
+    if(competitorMapMarker)competitorMapMarker.setLatLng([point.lat,point.lng]);
+    if(competitorMapInstance){competitorMapInstance.panTo([point.lat,point.lng]);competitorMapInstance.invalidateSize();}
+    return point;
+  }
   function loadCompetitorMapLibrary(){
     if(window.L)return Promise.resolve(window.L);
     if(competitorMapLoadPromise)return competitorMapLoadPromise;
@@ -2825,86 +2830,58 @@
   }
   function buildCompetitorGooglePreviewUrl(){
     const {lat,lng}=competitorCoordinates(),q=$('competitorSearchQuery').value.trim();if(!q)throw new Error('اكتب كلمة البحث أولًا.');
-    const params=new URLSearchParams({ip:'0.0.0.0',hl:$('competitorSearchLanguage').value,gl:$('competitorSearchCountry').value,adtest:'on',igu:'1',uule:encodeCompetitorUule(lat,lng),q});
+    const params=new URLSearchParams({ip:'0.0.0.0',hl:$('competitorSearchLanguage').value,gl:$('competitorSearchCountry').value,igu:'1',uule:encodeCompetitorUule(lat,lng),q});
     params.set('adtest-useragent',competitorGoogleUserAgent());
     return `https://www.google.com/search?${params.toString()}`;
   }
   function renderCompetitorSearchResults(search){
     const host=$('competitorSearchResults');if(!host)return;
-    if(!search){host.innerHTML='<div class="competitor-empty compact"><span>⌖</span><strong>حدد نقطة البحث واكتب كلمة</strong><p>ستظهر الإعلانات المدفوعة ثم النتائج الطبيعية من Google Search، كما تظهر في صفحة البحث التي أرسلتها.</p></div>';return;}
+    if(!search){
+      host.innerHTML='<div class="competitor-empty compact"><span>⌖</span><strong>حدد نقطة البحث واكتب كلمة</strong><p>سيظهر هنا الإعلانات المدفوعة التي يعيدها Google Search من إحداثيات GPS المحددة فقط.</p></div>';
+      const meta=$('competitorSearchMeta');if(meta)meta.textContent='لم يتم تنفيذ بحث إعلاني بعد';
+      const stamp=$('competitorSearchTimestamp');if(stamp)stamp.textContent='—';
+      return;
+    }
     const results=Array.isArray(search.results)?search.results:[];
+    const ads=results.filter(row=>String(row?.result_type||row?.type||'').trim().toLowerCase()==='ad'||row?.is_ad===true);
     const lat=Number(search.latitude),lng=Number(search.longitude);
-    $('competitorSearchMeta').textContent=`${results.length} نتيجة · ${search.query_text||''} · ${Number.isFinite(lat)&&Number.isFinite(lng)?`${lat.toFixed(5)}, ${lng.toFixed(5)}`:'موقع غير محفوظ'} · Google Search`;
-    $('competitorSearchTimestamp').textContent=competitorDate(search.created_at||search.searched_at);
+    const pointText=Number.isFinite(lat)&&Number.isFinite(lng)?`${lat.toFixed(7)}, ${lng.toFixed(7)}`:'إحداثيات غير محفوظة';
+    const meta=$('competitorSearchMeta');
+    if(meta)meta.textContent=`${ads.length} إعلان مدفوع · ${search.query_text||''} · GPS ${pointText}`;
+    const stamp=$('competitorSearchTimestamp');
+    if(stamp)stamp.textContent=competitorDate(search.created_at||search.searched_at);
     const ownDomain=String(activeSiteContext?.domain||'').toLowerCase().replace(/^www\./,'').split('/')[0];
-    const resultKind=row=>String(row?.result_type||row?.type||'').trim().toLowerCase();
-    const ads=results.filter(row=>resultKind(row)==='ad'||row?.is_ad===true);
-    const organic=results.filter(row=>resultKind(row)==='organic');
-    const legacyMapResults=results.some(row=>row.result_type==='maps');
-    const searchMetadata=search.provider_metadata&&typeof search.provider_metadata==='object'?search.provider_metadata:{};
-    const adsFallback=searchMetadata.ads_fallback&&typeof searchMetadata.ads_fallback==='object'?searchMetadata.ads_fallback:{};
-    const adsFetchFailed=adsFallback.status==='fallback_error';
-    const adsFetchError=String(adsFallback.error||'تعذر الوصول إلى مصدر الإعلانات المدفوعة.');
-    const adsSearchLocation=String(adsFallback.location||adsFallback.location_used||'');
-    const sourceAdsCount=Math.max(0,Number(adsFallback.raw_ads_count||searchMetadata.raw_google_ads_count||0));
-    const parsedAdsCount=Math.max(0,Number(searchMetadata.parsed_ads_count||0));
-    const adsPayloadMismatch=ads.length===0&&(sourceAdsCount>0||parsedAdsCount>0);
     const card=(row,index)=>{
       const url=competitorSafeLink(row.link);
       const domain=String(row.domain||(()=>{try{return new URL(url).hostname.replace(/^www\./,'');}catch{return '';}})()).toLowerCase().replace(/^www\./,'');
-      const isAd=resultKind(row)==='ad'||row?.is_ad===true,position=Number(row.position)||index+1,isOwn=!!ownDomain&&domain===ownDomain;
-      const favicon=competitorSafeLink(row.favicon),display=String(row.displayed_link||domain||'Google result');
+      const isOwn=!!ownDomain&&domain===ownDomain;
+      const favicon=competitorSafeLink(row.favicon);
+      const display=String(row.displayed_link||domain||'Google advertiser');
       const extensions=Array.isArray(row.extensions)?row.extensions.slice(0,4):[];
       const sitelinksRaw=row.sitelinks?.inline||row.sitelinks?.expanded||[];
       const sitelinks=Array.isArray(sitelinksRaw)?sitelinksRaw.slice(0,4):[];
-      const analyzeAttrs=isOwn?'':`data-analyze-serp-competitor="${index}" role="button" tabindex="0" aria-label="${isAd?'تحليل المعلن ومقارنة إعلانه':'تحليل موقع المنافس ومقارنته بموقعك'}"`;
-      return `<article class="competitor-google-result ${isAd?'is-ad':''} ${isOwn?'is-own':''} ${isOwn?'':'is-analyzable'}" ${analyzeAttrs}>
-        <div class="competitor-google-result-top"><span class="competitor-google-favicon">${favicon?`<img src="${esc(favicon)}" alt="" loading="lazy" onerror="this.hidden=true">`:'G'}</span><div class="competitor-google-site"><strong>${esc(domain||display)}</strong><small>${esc(display)}</small></div><span class="competitor-google-position">${isAd?'إعلان مدفوع':'نتيجة '+position}</span></div>
-        <a class="competitor-google-title" href="${isOwn?esc(url||'#'):'#'}" ${isOwn?'target="_blank" rel="noopener noreferrer"':'data-serp-analyze-link'}>${esc(row.title||domain||'نتيجة بدون عنوان')}</a>
-        <p class="competitor-google-snippet">${esc(row.snippet||'لا يوجد وصف متاح لهذه النتيجة.')}</p>
+      return `<article class="competitor-paid-ad-card ${isOwn?'is-own':''} ${isOwn?'':'is-analyzable'}" ${isOwn?'':'data-analyze-serp-competitor="'+index+'" role="button" tabindex="0"'} aria-label="${isOwn?'إعلان موقعك':'حلّل المعلن وقارن إعلانه بموقعك'}">
+        <div class="competitor-paid-ad-top"><span class="competitor-google-favicon">${favicon?`<img src="${esc(favicon)}" alt="" loading="lazy" onerror="this.hidden=true">`:'G'}</span><div class="competitor-paid-ad-domain"><strong>${esc(domain||display)}</strong><small>${esc(display)}</small></div><span class="competitor-paid-ad-badge">إعلان مدفوع</span></div>
+        <strong class="competitor-paid-ad-title">${esc(row.title||domain||'إعلان Google')}</strong>
+        <p class="competitor-paid-ad-description">${esc(row.snippet||'لا يوجد وصف إضافي متاح لهذا الإعلان.')}</p>
         ${extensions.length?`<div class="competitor-google-extensions">${extensions.map(item=>`<span>${esc(item)}</span>`).join('')}</div>`:''}
-        ${sitelinks.length?`<div class="competitor-google-sitelinks">${sitelinks.map(item=>{const t=typeof item==='string'?item:item.title||item.link||'';return t?`<span>${esc(t)}</span>`:'';}).join('')}</div>`:''}
-        <div class="competitor-google-result-footer"><span class="competitor-tag">${isOwn?'موقعك':isAd?'إعلان منافس':'نتيجة طبيعية'}</span>${isOwn?'<span class="competitor-own-result-note">ظهور موقعك في هذه اللقطة</span>':`<span class="competitor-result-action-hint">${isAd?'اضغط لتحليل الإعلان والمنافس':'اضغط لتحليل الموقع ومقارنته'}</span><button class="btn small" type="button" data-add-serp-competitor="${index}">${isAd?'حلّل المعلن وقارن الإعلان':'حلّل المنافس'}</button>`}</div>
+        ${sitelinks.length?`<div class="competitor-google-sitelinks">${sitelinks.map(item=>{const t=typeof item==='string'?item:item.title||'';return t?`<span>${esc(t)}</span>`:'';}).join('')}</div>`:''}
+        <div class="competitor-paid-ad-footer"><span>${isOwn?'إعلان نطاقك':`موضع الإعلان #${Number(row.position)||index+1}`}</span>${isOwn?'<span class="competitor-own-result-note">إعلانك في نفس اللقطة</span>':'<button class="btn small" type="button" data-add-serp-competitor="'+index+'">حلّل الإعلان وقارن</button>'}</div>
       </article>`;
     };
-    const makeGroup=(kind,title,rows,emptyMessage='')=>{
-      const isPaid=kind==='ads';
-      const content=rows.length?rows.map(row=>card(row,results.indexOf(row))).join(''):`<div class="competitor-empty compact"><strong>${emptyMessage}</strong></div>`;
-      const countLabel=rows.length?(isPaid?`${rows.length} إعلان مدفوع`:`${rows.length} نتيجة طبيعية`):'لا توجد نتائج في هذه اللقطة';
-      return `<details class="competitor-google-result-group ${isPaid?'is-paid-group':'is-organic-group'}" open>
-        <summary class="competitor-google-group-title"><span class="competitor-google-group-heading"><strong>${title}</strong><small>${countLabel}${isPaid&&adsSearchLocation?' · '+esc(adsSearchLocation):''}</small></span><span class="competitor-google-group-toggle">إخفاء / عرض</span></summary>
-        <div class="competitor-google-group-content">${content}</div>
-      </details>`;
-    };
-    const adEmptyMessage=adsFetchFailed
-      ?`تعذّر جلب الإعلانات المدفوعة: ${esc(adsFetchError)}. لا يمكن اعتبار اللقطة خالية من الإعلانات.`
-      :adsPayloadMismatch
-        ?`المصدر رجّع ${sourceAdsCount||parsedAdsCount} إعلانًا، لكن بطاقات الإعلانات لم تصل للواجهة. أعد البحث حتى تظهر البطاقات نفسها.`
-        :adsFallback.status==='no_ads_returned'
-          ?`محرك الإعلانات لم يُرجع إعلانًا لهذه اللقطة${adsSearchLocation?` في ${esc(adsSearchLocation)}`:''}.`
-          :'لم يُرجع مصدر الإعلانات المدفوعة إعلانات لهذه اللقطة.';
-    const adSection=makeGroup('ads','الإعلانات المدفوعة على Google',ads,adEmptyMessage);
-    const organicSection=makeGroup('organic','النتائج الطبيعية',organic,'لم تُرجع اللقطة نتائج طبيعية.');
-    const adsFetchNotice=(adsFetchFailed||adsPayloadMismatch)?`<div class="competitor-legacy-search-notice"><strong>${adsFetchFailed?'تعذّر جلب الإعلانات المدفوعة':'اختلاف بين المصدر والبطاقات المعروضة'}</strong><br>${adsFetchFailed?esc(adsFetchError):`المصدر: ${sourceAdsCount||parsedAdsCount} · البطاقات: ${ads.length}`}<br>لن يتم احتساب إعلان ظاهر إلا بعد وصول بطاقته.</div>`:''; 
-    const legacyNotice=legacyMapResults?'<div class="competitor-legacy-search-notice">هذا سجل بحث قديم من مصدر محلي مختلف؛ أعد البحث من الدبوس لتوليد نتائج Google Search العادية بدل بيانات النشاطات المحلية.</div>':'';
-    host.innerHTML=legacyNotice+adsFetchNotice+adSection+organicSection;
-    const analyzeResult=(index,trigger)=>{
-      const row=results[Number(index)];
-      if(!row||String(row.domain||'').toLowerCase().replace(/^www\./,'')===ownDomain)return;
-      void addSerpCompetitor(row,search,trigger);
-    };
-    host.querySelectorAll('[data-add-serp-competitor]').forEach(button=>button.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();analyzeResult(button.dataset.addSerpCompetitor,button);}));
+    if(!ads.length){
+      host.innerHTML=`<section class="competitor-paid-ads-panel"><header class="competitor-paid-ads-header"><div><strong>الإعلانات المدفوعة على Google</strong><small>0 إعلان مدفوع · ${esc(search.query_text||'')} · GPS ${esc(pointText)}</small></div><span class="competitor-paid-ads-count">0</span></header><div class="competitor-paid-ads-empty"><strong>لم يُرجع Google Search إعلانًا مدفوعًا لهذه النقطة في هذه اللقطة.</strong><p>لم نستخدم نتائج مدينة بديلة، ولم نعرض النتائج الطبيعية بدل الإعلانات.</p></div></section>`;
+      return;
+    }
+    host.innerHTML=`<section class="competitor-paid-ads-panel"><header class="competitor-paid-ads-header"><div><strong>الإعلانات المدفوعة على Google</strong><small>${ads.length} إعلان · ${esc(search.query_text||'')} · GPS ${esc(pointText)}</small></div><span class="competitor-paid-ads-count">${ads.length}</span></header><div class="competitor-paid-ads-list">${ads.map((row,index)=>card(row,index)).join('')}</div></section>`;
+    const analyze=(index,trigger)=>{const row=ads[Number(index)];if(!row||String(row.domain||'').toLowerCase().replace(/^www\./,'')===ownDomain)return;void addSerpCompetitor(row,search,trigger);};
+    host.querySelectorAll('[data-add-serp-competitor]').forEach(button=>button.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();analyze(button.dataset.addSerpCompetitor,button);}));
     host.querySelectorAll('[data-analyze-serp-competitor]').forEach(cardNode=>{
-      cardNode.addEventListener('click',event=>{
-        if(event.target.closest('button'))return;
-        if(event.target.closest('[data-serp-analyze-link]'))event.preventDefault();
-        analyzeResult(cardNode.dataset.analyzeSerpCompetitor,cardNode);
-      });
-      cardNode.addEventListener('keydown',event=>{
-        if(event.key==='Enter'||event.key===' '){event.preventDefault();analyzeResult(cardNode.dataset.analyzeSerpCompetitor,cardNode);}
-      });
+      cardNode.addEventListener('click',event=>{if(event.target.closest('button'))return;analyze(cardNode.dataset.analyzeSerpCompetitor,cardNode);});
+      cardNode.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();analyze(cardNode.dataset.analyzeSerpCompetitor,cardNode);}});
     });
   }
+
   function clearCompetitorSearchSession(){
     competitorSearchRunToken++;
     activeCompetitorSearch=null;
@@ -2939,8 +2916,7 @@
     const ownDomain=String(activeSiteContext?.domain||'').toLowerCase().replace(/^www\./,'').split('/')[0];
     const serpRows=Array.isArray(activeCompetitorSearch?.results)?activeCompetitorSearch.results:[];
     const ownAds=serpRows.filter(row=>row.result_type==='ad'&&String(row.domain||'').toLowerCase().replace(/^www\./,'')===ownDomain).sort((a,b)=>Number(a.position)-Number(b.position));
-    const ownOrganic=serpRows.filter(row=>row.result_type==='organic'&&String(row.domain||'').toLowerCase().replace(/^www\./,'')===ownDomain).sort((a,b)=>Number(a.position)-Number(b.position));
-    const ownPresence=!activeCompetitorSearch?'لم يتم تنفيذ بحث Google Search بعد':(ownAds.length||ownOrganic.length)?`إعلانك: ${ownAds.length?'#'+ownAds[0].position:'غير ظاهر'} · طبيعي: ${ownOrganic.length?'#'+ownOrganic[0].position:'غير ظاهر'}`:'موقعك لم يظهر في عينة البحث الحالية';
+    const ownPresence=!activeCompetitorSearch?'لم يتم تنفيذ بحث إعلاني بعد':ownAds.length?`إعلانك المدفوع: #${ownAds[0].position}`:'لم يظهر إعلان نطاقك في لقطة البحث الحالية';
     const pct=value=>value==null?'غير متاح':`${(Math.max(0,Number(value))*100).toFixed(1)}%`;
     const searchCampaigns=campaigns.filter(row=>String(row.channel_type||'').toUpperCase()==='SEARCH'&&[row.search_impression_share,row.search_budget_lost_impression_share,row.search_rank_lost_impression_share].some(value=>value!==null&&value!==undefined)).slice(0,8);
     const recommendations=[];
@@ -2954,15 +2930,16 @@
     const recommendationHtml=recommendations.length?recommendations.slice(0,6).map(item=>`<article class="competitor-recommendation ${item.kind}"><strong>${esc(item.title)}</strong><p>${esc(item.detail)}</p></article>`).join(''):'<p class="competitor-benchmark-empty">لا توجد حاليًا إشارة مرتفعة إلى خسارة ظهور بسبب الميزانية أو Ad Rank في حقول التقرير المتاحة. راجع عبارات البحث ونتائج Google Search معًا.</p>';
     const serpPresence=new Map();
     for(const row of serpRows){
+      if(String(row.result_type||'').toLowerCase()!=='ad')continue;
       const domain=String(row.domain||'').toLowerCase().replace(/^www\./,'');if(!domain)continue;
-      const item=serpPresence.get(domain)||{domain,title:row.title||domain,ads:0,organic:0,firstAd:null,firstOrganic:null};
-      if(row.result_type==='ad'){item.ads++;item.firstAd=item.firstAd===null?Number(row.position)||null:Math.min(item.firstAd,Number(row.position)||99);}
-      if(row.result_type==='organic'){item.organic++;item.firstOrganic=item.firstOrganic===null?Number(row.position)||null:Math.min(item.firstOrganic,Number(row.position)||99);}
+      const item=serpPresence.get(domain)||{domain,title:row.title||domain,ads:0,firstAd:null};
+      item.ads++;
+      item.firstAd=item.firstAd===null?Number(row.position)||null:Math.min(item.firstAd,Number(row.position)||99);
       serpPresence.set(domain,item);
     }
-    if(ownDomain&&!serpPresence.has(ownDomain))serpPresence.set(ownDomain,{domain:ownDomain,title:ownDomain,ads:0,organic:0,firstAd:null,firstOrganic:null});
-    const serpPresenceRows=[...serpPresence.values()].sort((a,b)=>(b.ads+b.organic)-(a.ads+a.organic)||((a.firstAd??99)+(a.firstOrganic??99))-((b.firstAd??99)+(b.firstOrganic??99))).slice(0,8);
-    const serpVisibilityHtml=serpPresenceRows.length?`<section class="competitor-serp-presence-table"><h4>مقارنة الظهور داخل لقطة Google الحالية</h4><div class="table-wrap"><table class="competitor-pages-table"><thead><tr><th>النطاق</th><th>عدد الإعلانات</th><th>أول إعلان</th><th>النتائج الطبيعية</th><th>أول ترتيب طبيعي</th></tr></thead><tbody>${serpPresenceRows.map(item=>`<tr class="${item.domain===ownDomain?'is-own-domain':''}"><td>${esc(item.domain)}${item.domain===ownDomain?' <strong>(موقعك)</strong>':''}</td><td>${item.ads}</td><td>${item.firstAd===null?'—':'#'+item.firstAd}</td><td>${item.organic}</td><td>${item.firstOrganic===null?'—':'#'+item.firstOrganic}</td></tr>`).join('')}</tbody></table></div><p>هذا رصد لنتائج صفحة بحث واحدة للكلمة والموقع والجهاز والوقت المحددين، وليس تقريرًا كاملًا عن كل ظهورات المنافس.</p></section>`:'<section class="competitor-serp-presence-table"><h4>مقارنة الظهور داخل لقطة Google الحالية</h4><p>نفّذ بحثًا أولًا حتى نعرض نطاقك والمنافسين الذين ظهروا في النتائج.</p></section>';
+    if(ownDomain&&!serpPresence.has(ownDomain))serpPresence.set(ownDomain,{domain:ownDomain,title:ownDomain,ads:0,firstAd:null});
+    const serpPresenceRows=[...serpPresence.values()].sort((a,b)=>b.ads-a.ads||(a.firstAd??99)-(b.firstAd??99)).slice(0,8);
+    const serpVisibilityHtml=serpPresenceRows.length?`<section class="competitor-serp-presence-table"><h4>مقارنة ظهور الإعلانات المدفوعة في لقطة Google الحالية</h4><div class="table-wrap"><table class="competitor-pages-table"><thead><tr><th>النطاق</th><th>عدد الإعلانات المدفوعة</th><th>أول ترتيب إعلان</th></tr></thead><tbody>${serpPresenceRows.map(item=>`<tr class="${item.domain===ownDomain?'is-own-domain':''}"><td>${esc(item.domain)}${item.domain===ownDomain?' <strong>(موقعك)</strong>':''}</td><td>${item.ads}</td><td>${item.firstAd===null?'—':'#'+item.firstAd}</td></tr>`).join('')}</tbody></table></div><p>هذه لقطة للإعلانات المدفوعة فقط عند الكلمة والإحداثيات والجهاز والوقت المحددين.</p></section>`:'<section class="competitor-serp-presence-table"><h4>مقارنة ظهور الإعلانات المدفوعة</h4><p>لم يُرجع بحث النقطة الحالية إعلانات مدفوعة.</p></section>';
     host.innerHTML=`<div class="competitor-benchmark-presence"><strong>ظهور نطاقك في عينة Google Search</strong><span>${esc(ownPresence)}</span><small>العينة الحالية: ${esc(activeCompetitorSearch?.query_text||'لا يوجد بحث')}${Number.isFinite(Number(activeCompetitorSearch?.latitude))&&Number.isFinite(Number(activeCompetitorSearch?.longitude))?' · دبوس '+Number(activeCompetitorSearch.latitude).toFixed(5)+', '+Number(activeCompetitorSearch.longitude).toFixed(5):''}</small></div><div class="competitor-benchmark-metrics">
       <div class="competitor-metric"><span>مرات الظهور</span><strong>${number(totals.impressions)}</strong><small>حسابك المرتبط</small></div>
       <div class="competitor-metric"><span>النقرات</span><strong>${number(totals.clicks)}</strong><small>حسابك المرتبط</small></div>
@@ -2991,7 +2968,7 @@
   async function runCompetitorSearch(event){
     event?.preventDefault();const button=$('runCompetitorSearch');if(!button||button.disabled)return;
     let q,point;
-    try{q=$('competitorSearchQuery').value.trim();if(q.length<2)throw new Error('اكتب كلمة بحث من حرفين على الأقل.');point=competitorCoordinates();}
+    try{q=$('competitorSearchQuery').value.trim();if(q.length<2)throw new Error('اكتب كلمة بحث من حرفين على الأقل.');point=syncCompetitorMapFromInputs();}
     catch(error){setCompetitorStatus('competitorSearchStatus',error.message,'error');return;}
     const runToken=++competitorSearchRunToken;
     button.disabled=true;setCompetitorStatus('competitorSearchStatus','جارٍ تنفيذ بحث Google Search من إحداثيات الدبوس…','loading');
@@ -3000,20 +2977,16 @@
       if(runToken!==competitorSearchRunToken||document.querySelector('.dashboard-page.active')?.dataset.page!=='competitors')return;
       activeCompetitorSearch=response.search||null;
       if(activeCompetitorSearch){
-        activeCompetitorSearch.results=Array.isArray(response.search.results)?response.search.results:[];
+        const savedLat=Number(activeCompetitorSearch.latitude),savedLng=Number(activeCompetitorSearch.longitude);
+        if(!Number.isFinite(savedLat)||!Number.isFinite(savedLng)||Math.abs(savedLat-point.lat)>0.00000005||Math.abs(savedLng-point.lng)>0.00000005)throw new Error('الإحداثيات التي حُفظت في نتيجة البحث لا تطابق الإحداثيات التي أدخلتها. أوقفنا عرض نتيجة بموقع مختلف.');
+        activeCompetitorSearch.results=(Array.isArray(response.search.results)?response.search.results:[]).filter(row=>String(row?.result_type||'').toLowerCase()==='ad');
         renderCompetitorSearchResults(activeCompetitorSearch);renderCompetitorAccountBenchmark();
         if(selectedGoogleAdsAccount?.customer_id&&(!lastGoogleAdsReport||!lastGoogleAdsInsights))void refreshCompetitorAccountBenchmark();
-        const adCount=activeCompetitorSearch.results.filter(row=>String(row?.result_type||row?.type||'').trim().toLowerCase()==='ad'||row?.is_ad===true).length;
-        const organicCount=activeCompetitorSearch.results.filter(row=>String(row?.result_type||row?.type||'').trim().toLowerCase()==='organic').length;
-        const metadata=activeCompetitorSearch.provider_metadata||{};
-        const fallback=metadata.ads_fallback||{};
-        const sourceAdCount=Number(fallback.raw_ads_count||metadata.raw_google_ads_count||metadata.parsed_ads_count||0);
-        const statusMessage=fallback.status==='fallback_error'
-          ?`تم جلب ${organicCount} نتيجة طبيعية، لكن تعذّر جلب الإعلانات المدفوعة: ${fallback.error||'خطأ غير محدد'}`
-          :adCount===0&&sourceAdCount>0
-            ?`مصدر الإعلانات رجّع ${sourceAdCount} إعلانًا، لكن بطاقات الإعلانات لم تصل للواجهة؛ لم يتم احتسابها كإعلانات ظاهرة.`
-            :`اكتمل بحث Google Search من الدبوس: ${adCount} إعلان مدفوع ظاهر و${organicCount} نتيجة طبيعية.`;
-        setCompetitorStatus('competitorSearchStatus',statusMessage,(fallback.status==='fallback_error'||(adCount===0&&sourceAdCount>0))?'error':'success');
+        const adCount=activeCompetitorSearch.results.length;
+        const statusMessage=adCount>0
+          ?`تم جلب ${adCount} إعلان مدفوع من Google Search عند النقطة ${point.lat.toFixed(7)}, ${point.lng.toFixed(7)}.`
+          :`Google Search لم يُرجع إعلانات مدفوعة عند النقطة ${point.lat.toFixed(7)}, ${point.lng.toFixed(7)} في هذه اللقطة. لم نستخدم نتائج مدينة بديلة.`;
+        setCompetitorStatus('competitorSearchStatus',statusMessage,adCount>0?'success':'error');
       }
       else throw new Error('اكتمل الطلب دون أن يرجع سجل نتائج.');
       competitorWorkspaceLoaded=false;await loadCompetitorWorkspace(true);
@@ -3253,8 +3226,11 @@
   $('saveClickQualityReport')?.addEventListener('click',saveClickQualityReport);
   $('refreshCompetitors')?.addEventListener('click',()=>{competitorWorkspaceLoaded=false;void loadCompetitorWorkspace(true);});
   $('competitorSearchForm')?.addEventListener('submit',runCompetitorSearch);
-  $('competitorSearchLat')?.addEventListener('change',()=>{try{const p=competitorCoordinates();setCompetitorCoordinates(p.lat,p.lng);}catch(error){setCompetitorStatus('competitorSearchStatus',error.message,'error');}});
-  $('competitorSearchLng')?.addEventListener('change',()=>{try{const p=competitorCoordinates();setCompetitorCoordinates(p.lat,p.lng);}catch(error){setCompetitorStatus('competitorSearchStatus',error.message,'error');}});
+  const syncTypedCompetitorCoordinates=()=>{try{const p=syncCompetitorMapFromInputs();setCompetitorStatus('competitorSearchStatus',`تم تحديث دبوس البحث إلى ${p.lat.toFixed(7)}, ${p.lng.toFixed(7)}.`,'');}catch(error){if(error?.message)setCompetitorStatus('competitorSearchStatus',error.message,'error');}};
+  $('competitorSearchLat')?.addEventListener('input',syncTypedCompetitorCoordinates);
+  $('competitorSearchLng')?.addEventListener('input',syncTypedCompetitorCoordinates);
+  $('competitorSearchLat')?.addEventListener('change',syncTypedCompetitorCoordinates);
+  $('competitorSearchLng')?.addEventListener('change',syncTypedCompetitorCoordinates);
   $('refreshCompetitorBenchmark')?.addEventListener('click',refreshCompetitorAccountBenchmark);
   $('openCompetitorGooglePreview')?.addEventListener('click',()=>{try{const url=buildCompetitorGooglePreviewUrl();const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener noreferrer';link.referrerPolicy='no-referrer';link.style.display='none';document.body.appendChild(link);link.click();link.remove();setCompetitorStatus('competitorSearchStatus','تم إرسال معاينة Google إلى تبويب جديد.','success');}catch(error){setCompetitorStatus('competitorSearchStatus',error.message,'error');}});
   $('competitorAddForm')?.addEventListener('submit',submitCompetitorForm);
