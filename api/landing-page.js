@@ -62,11 +62,6 @@ module.exports = async function landingPageProxy(req, res) {
         method: 'GET', headers: { Accept: 'text/html' }, redirect: 'error', signal: controller.signal
       });
       const contentType = String(upstream.headers.get('content-type') || '').toLowerCase();
-      if (upstream.ok && !contentType.includes('text/html')) {
-        res.statusCode = 502;
-        res.setHeader('Content-Type', 'text/plain; charset=utf-8');
-        return res.end('Landing page service returned an unexpected content type.');
-      }
       const declaredLength = Number(upstream.headers.get('content-length') || 0);
       if (declaredLength > 2 * 1024 * 1024) {
         res.statusCode = 502;
@@ -78,6 +73,17 @@ module.exports = async function landingPageProxy(req, res) {
         res.statusCode = 502;
         res.setHeader('Content-Type', 'text/plain; charset=utf-8');
         return res.end('Landing page response exceeded the allowed size.');
+      }
+
+      // Some deployed Edge Function responses have contained a complete HTML
+      // document while incorrectly declaring text/plain. Accept only a real
+      // HTML document in that case; do not turn JSON or plain-text errors into
+      // executable pages. The response below is always normalized to text/html.
+      const isHtmlDocument = /^\s*(?:<!doctype\s+html\b|<html\b)/i.test(body);
+      if (upstream.ok && !contentType.includes('text/html') && !isHtmlDocument) {
+        res.statusCode = 502;
+        res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+        return res.end('Landing page service returned an unexpected content type.');
       }
       // Bind inline scripts to this response only; avoid a blanket unsafe-inline script policy.
       var scriptNonce = crypto.randomBytes(18).toString('base64');
