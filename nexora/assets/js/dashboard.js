@@ -20,6 +20,9 @@
   let competitorSearches = [];
   let activeCompetitorSearch = null;
   let competitorSearchRunToken = 0;
+  let competitorMiniMap = null;
+  let competitorMapMarker = null;
+  const COMPETITOR_MAP_DEFAULT = {lat:26.373969,lon:50.031641};
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_xzD3ZUaJ5Z_GKi1ukMZA1g_TeLynxAC";
   const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
   const $ = id => document.getElementById(id);
@@ -2956,6 +2959,70 @@
     finally{button.disabled=false;button.textContent='تحديث بيانات حسابي';}
   }
 
+  function setCompetitorMapPoint(latlng, options={}){
+    const latitude=Number(latlng?.lat),longitude=Number(latlng?.lng);
+    if(!Number.isFinite(latitude)||latitude < -90||latitude > 90||!Number.isFinite(longitude)||longitude < -180||longitude > 180)return;
+    const latInput=$('competitorSearchLatitude'),lonInput=$('competitorSearchLongitude');
+    if(latInput)latInput.value=latitude.toFixed(7);
+    if(lonInput)lonInput.value=longitude.toFixed(7);
+    if(options.pan&&competitorMiniMap)competitorMiniMap.panTo([latitude,longitude]);
+    clearCompetitorSearchSession();
+    const label= $('competitorSearchLocation')?.value.trim()||'النقطة المحددة على الخريطة';
+    if(!$('competitorSearchLocation')?.value.trim()&&$('competitorSearchLocation'))$('competitorSearchLocation').value=label;
+    setCompetitorStatus('competitorSearchStatus',`تم تحديد نقطة ${label}: ${latitude.toFixed(7)}, ${longitude.toFixed(7)}. اضغط «افتح نتائج Google الأصلية» للمتابعة.`,'success');
+  }
+
+  function syncCompetitorMapFromInputs(){
+    if(!competitorMiniMap||!competitorMapMarker)return;
+    const latitude=Number($('competitorSearchLatitude')?.value);
+    const longitude=Number($('competitorSearchLongitude')?.value);
+    if(!Number.isFinite(latitude)||latitude < -90||latitude > 90||!Number.isFinite(longitude)||longitude < -180||longitude > 180)return;
+    competitorMapMarker.setLatLng([latitude,longitude]);
+    competitorMiniMap.panTo([latitude,longitude]);
+  }
+
+  function openCompetitorMiniMap(){
+    const panel=$('competitorMapPanel'),toggle=$('toggleCompetitorMap');
+    if(!panel||!toggle)return;
+    const willOpen=panel.hidden;
+    panel.hidden=!willOpen;
+    toggle.setAttribute('aria-expanded',String(willOpen));
+    toggle.textContent=willOpen?'إخفاء الخريطة':'اختيار الموقع من الخريطة';
+    if(!willOpen)return;
+    if(!window.L){
+      setCompetitorStatus('competitorSearchStatus','تعذر تحميل مكتبة الخريطة. حدّث الصفحة وحاول مرة أخرى.','error');
+      return;
+    }
+    try{
+      if(!competitorMiniMap){
+        const rawLat=$('competitorSearchLatitude')?.value?.trim()||'';
+        const rawLon=$('competitorSearchLongitude')?.value?.trim()||'';
+        let latitude=Number(rawLat),longitude=Number(rawLon);
+        if(!rawLat||!rawLon||!Number.isFinite(latitude)||latitude < -90||latitude > 90||!Number.isFinite(longitude)||longitude < -180||longitude > 180){
+          latitude=COMPETITOR_MAP_DEFAULT.lat;longitude=COMPETITOR_MAP_DEFAULT.lon;
+          if($('competitorSearchLatitude'))$('competitorSearchLatitude').value=latitude.toFixed(7);
+          if($('competitorSearchLongitude'))$('competitorSearchLongitude').value=longitude.toFixed(7);
+        }
+        competitorMiniMap=window.L.map('competitorLocationMap',{scrollWheelZoom:false}).setView([latitude,longitude],15);
+        window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
+          maxZoom:19,
+          attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>'
+        }).addTo(competitorMiniMap);
+        competitorMapMarker=window.L.marker([latitude,longitude],{draggable:true,autoPan:true}).addTo(competitorMiniMap);
+        competitorMiniMap.on('click',event=>{
+          competitorMapMarker.setLatLng(event.latlng);
+          setCompetitorMapPoint(event.latlng);
+        });
+        competitorMapMarker.on('dragend',()=>{
+          setCompetitorMapPoint(competitorMapMarker.getLatLng());
+        });
+      }
+      window.setTimeout(()=>competitorMiniMap?.invalidateSize(true),120);
+    }catch(error){
+      setCompetitorStatus('competitorSearchStatus',error?.message||'تعذر فتح الخريطة المصغرة.','error');
+    }
+  }
+
   function encodeGoogleCoordinateUule(latitude,longitude){
     const timestamp=Math.floor(Date.now()*1000);
     const payload=[
@@ -3245,8 +3312,12 @@
   $('saveClickQualityReport')?.addEventListener('click',saveClickQualityReport);
   $('refreshCompetitors')?.addEventListener('click',()=>{competitorWorkspaceLoaded=false;void loadCompetitorWorkspace(true);});
   $('competitorSearchForm')?.addEventListener('submit',runCompetitorSearch);
-  ['competitorSearchLocation','competitorSearchLatitude','competitorSearchLongitude','competitorSearchQuery'].forEach(id=>$(id)?.addEventListener('input',clearCompetitorSearchSession));
-  ['competitorSearchCountry','competitorSearchLanguage','competitorSearchDevice'].forEach(id=>$(id)?.addEventListener('change',clearCompetitorSearchSession));
+  $('toggleCompetitorMap')?.addEventListener('click',openCompetitorMiniMap);
+  ['competitorSearchLocation','competitorSearchQuery'].forEach(id=>$(id)?.addEventListener('input',clearCompetitorSearchSession));
+  ['competitorSearchLatitude','competitorSearchLongitude'].forEach(id=>{
+    $(id)?.addEventListener('input',()=>{clearCompetitorSearchSession();syncCompetitorMapFromInputs();});
+  });
+  ['competitorSearchCountry','competitorSearchLanguage'].forEach(id=>$(id)?.addEventListener('change',clearCompetitorSearchSession));
   $('refreshCompetitorBenchmark')?.addEventListener('click',refreshCompetitorAccountBenchmark);
   $('competitorAddForm')?.addEventListener('submit',submitCompetitorForm);
   $('scanSelectedCompetitor')?.addEventListener('click',()=>{const competitor=getSelectedCompetitor();if(competitor)void scanCompetitor(competitor.id);});
